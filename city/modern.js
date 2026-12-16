@@ -145,7 +145,7 @@ export const AGE_WALL_END = `
 export const AGE_ROOF = `
 #ifdef AGE
 { if (vRen > 0.0) { vec3 s = ageState(vRen, vTm.x, uYear, 9.0); if (s.x > 1.5) { float n = 0.86 + 0.28 * fbm(vWP.xz * 0.35 + vRen * 20.0); float u = ageH(vRen, 11.0);
-    vec3 cc = ageLin(u < 0.55 ? vec3(0.72, 0.71, 0.68) : u < 0.8 ? vec3(0.58, 0.58, 0.57) : vec3(0.78, 0.72, 0.62));
+    vec3 cc = ageLin(u < 0.55 ? vec3(0.80, 0.75, 0.66) : u < 0.8 ? vec3(0.66, 0.62, 0.55) : vec3(0.82, 0.73, 0.58));
     diffuseColor.rgb = cc * n / max(vColor, vec3(0.35)); gNS = 0.1; } } }
 #endif
 `;

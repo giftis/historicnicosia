@@ -1,5 +1,5 @@
 ﻿// horizon.js (piece S): sky, the real mountain horizon of Nicosia, the plain of the Mesaoria and the outer town for the three.js city view.
-// Round 20: no blue void any more (it read as a sea, and Nicosia has none): the land runs on to the mountains. The squares remain only while the opening builds the city.
+// Round 20: the land runs on past the detailed city. Round 21: the fog of war is back (owner's wish), further out (FAR_R): fields and outer town break up into squares of light and cloud.
 //
 // World axes (same as city.js): x = east, y = up, z = -north, origin = city centre (lon 33.364, lat 35.1747), y = 0 at city ground.
 // Draw calls: 10 (sky, mountains, floor grid, edge tiles, 3 mist layers, veil, light streaks, particles).
@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612161626';
+//   import { createHorizon } from './city/horizon.js?v=2612161641';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -40,10 +40,11 @@ uniform float uHzRadius;
 #define HZ_TILE 40.0
 float hzCellHash(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 // 0 = solid ground .. 1 = tile gone. Whitening begins 260 m inside the edge.
-const vec3 HZ_HAZE = vec3(0.640, 0.680, 0.705);
+const vec3 HZ_HAZE = vec3(0.640, 0.765, 0.900);
 float hzVN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hzCellHash(i), hzCellHash(i + vec2(1.0, 0.0)), f.x), mix(hzCellHash(i + vec2(0.0, 1.0)), hzCellHash(i + vec2(1.0, 1.0)), f.x), f.y); }
-float hzCloud(vec2 xz, float t){ vec2 q = xz * 0.00135 + vec2(t * 0.0045, t * 0.0018); float n = hzVN(q) * 0.64 + hzVN(q * 2.3 + 7.0) * 0.26 + hzVN(q * 5.1 + 3.0) * 0.10; return 1.0 - 0.42 * smoothstep(0.56, 0.74, n); } // shadow of drifting clouds, 1 = sun
-float hzFog(float d){ return 1.0 - exp(-pow(d / 8600.0, 1.5)); }
+float hzCloud(vec2 xz, float t){ vec2 q = xz * 0.00135 + vec2(t * 0.0045, t * 0.0018); float n = hzVN(q) * 0.64 + hzVN(q * 2.3 + 7.0) * 0.26 + hzVN(q * 5.1 + 3.0) * 0.10; return 1.0 - 0.30 * smoothstep(0.58, 0.76, n); } // shadow of drifting clouds, 1 = sun
+uniform float uHzFocus;
+float hzFog(float d){ return 1.0 - exp(-pow(max(0.0, d - uHzFocus) / 7500.0, 1.4)); } // starts behind the place one looks at: zooming out does not grey the city
 float hzEdge(vec2 xz){ vec2 c = (floor(xz / HZ_TILE) + 0.5) * HZ_TILE; float d = length(c) + hzCellHash(c) * 220.0 - uHzRadius; return smoothstep(-260.0, 40.0, d); }
 `;
 // the plain as light reaching the eye (linear): stubble, red-brown ploughland, green corn, olive groves; p = world xz
@@ -72,7 +73,7 @@ export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endi
 void hzApply(inout vec3 rgb, vec2 xz){
   float e = hzEdge(xz); if (e > 0.999) discard;
   #ifdef GROUND
-  if (uHzRadius > 1600.0) { float k_ = smoothstep(uHzRadius - 700.0, uHzRadius - 260.0, length(xz)); if (k_ > 0.0) rgb = mix(rgb, plainLit(xz, 4.0) * mix(0.62, 1.0, (hzCloud(xz, uTime) - 0.58) / 0.42), k_); } // the fields run on without a seam
+  if (uHzRadius > 1600.0) { float k_ = smoothstep(uHzRadius - 700.0, uHzRadius - 260.0, length(xz)); if (k_ > 0.0) rgb = mix(rgb, plainLit(xz, 4.0) * mix(0.73, 1.0, (hzCloud(xz, uTime) - 0.70) / 0.30), k_); } // the fields run on without a seam
   #endif
   if (uHzRadius < 1600.0) { // only while the opening builds the city: squares of light at its edge
     vec2 f = fract(xz / HZ_TILE); float rim = 1.0 - smoothstep(0.0, 0.06, min(min(f.x, f.y), min(1.0 - f.x, 1.0 - f.y)));
@@ -169,7 +170,7 @@ void main(){
   float aerial = 1.0 - exp(-pow(dist / 70000.0, 1.1));
   float lowHaze = (1.0 - smoothstep(-20.0, 260.0, vW.y)) * (0.35 + 0.6 * (1.0 - exp(-dist / 9000.0)));
   float f = clamp(max(aerial * 0.9, lowHaze), 0.0, 1.0);
-  vec3 haze = mix(vec3(0.50, 0.60, 0.72), uHaze, smoothstep(0.30, 0.85, f));
+  vec3 haze = mix(vec3(0.46, 0.61, 0.82), uHaze, smoothstep(0.35, 0.95, f));
   col = mix(col, haze, f);
   col = mix(col, uHaze * 0.85, uCover * 0.55);
   gl_FragColor = vec4(col, 1.0);
@@ -183,15 +184,34 @@ uniform float uTime, uCover, uYear; uniform sampler2D uTown; varying vec3 vW;
 ${EDGE_COMMON}
 ${PLAIN}
 void main(){
-  vec2 p = vW.xz; float dist = length(vW - cameraPosition), px = max(length(dFdx(p)), length(dFdy(p)));
+  vec2 p = vW.xz; float e = hzEdge(p); if (e > 0.999) discard; float dist = length(vW - cameraPosition), px = max(length(dFdx(p)), length(dFdy(p)));
   vec3 col = plainLit(p, px);
   vec4 tn = texture2D(uTown, vec2(p.x, -p.y) / 11000.0 + 0.5); // r: how built up the ground is, g: the year by which half of it was
   float yr = 1850.0 + tn.g * 180.0, k = smoothstep(yr - 14.0, yr + 14.0, uYear) * smoothstep(0.02, 0.30, tn.r);
   vec3 town = mix(vec3(0.40, 0.36, 0.29), vec3(0.30, 0.30, 0.30), plN(p * 0.02)) * (0.85 + 0.3 * plN(p * 0.06));
   town = mix(town, vec3(0.16, 0.19, 0.08), step(0.70, plN(p * 0.07 + 3.0)) * 0.7 * (1.0 - smoothstep(8.0, 30.0, px)));
   col = mix(col, town, k * 0.9);
-  col *= mix(0.62, 1.0, (hzCloud(p, uTime) - 0.58) / 0.42);
+  col *= mix(0.73, 1.0, (hzCloud(p, uTime) - 0.70) / 0.30);
   col = mix(col, HZ_HAZE, hzFog(dist));
+  { vec2 f2 = fract(p / HZ_TILE); float rim = 1.0 - smoothstep(0.0, 0.06, min(min(f2.x, f2.y), min(1.0 - f2.x, 1.0 - f2.y))); col = mix(col, vec3(1.45, 1.70, 2.05), e * e * 0.92 + rim * e * 0.35); }
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+// the fog of war: a pale, luminous floor with a faint grid under the cloud
+const VOID_VS = /* glsl */`varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const VOID_FS = /* glsl */`
+#define HZ_OCT 3
+uniform vec3 uHaze; uniform float uTime, uGrid; varying vec3 vW;
+${NOISE}
+float gridLine(vec2 p, float s){ vec2 q = p / s; vec2 w = fwidth(q) * 1.1 + 0.0001; vec2 g = abs(fract(q - 0.5) - 0.5); vec2 l = clamp(1.0 - g / (w + 0.025), 0.0, 1.0); vec2 wide = smoothstep(0.35, 1.0, w); l = mix(l, vec2(0.10), wide); return max(l.x, l.y); }
+void main(){
+  float dist = length(vW - cameraPosition); vec2 p = vW.xz;
+  float nb = hzF(p * 0.0012 + uTime * 0.002); vec3 col = mix(vec3(0.78, 1.06, 1.62), vec3(1.62, 1.80, 2.05), smoothstep(0.25, 0.75, nb));
+  float fine = gridLine(p, uGrid), big = gridLine(p, uGrid * 5.0), ph = hzH(floor(p / uGrid));
+  float pulse = smoothstep(0.82, 1.0, sin(uTime * 0.6 + ph * 40.0) * 0.5 + 0.5) * step(0.7, ph);
+  col += vec3(0.40, 0.70, 1.10) * fine * 0.45 + vec3(0.9, 1.1, 1.4) * big * 0.7 + pulse * 0.25;
+  col = mix(col, uHaze * vec3(1.75, 1.75, 1.85), 1.0 - exp(-pow(dist / 7000.0, 1.9)));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -200,6 +220,7 @@ void main(){
 const OUT_VS = /* glsl */`
 attribute vec4 iA; attribute vec3 iB; // x, z, long, short | turn, height, year
 uniform float uYear, uRad; varying vec3 vN; varying vec3 vC; varying float vH; varying float vD; varying vec2 vF; varying float vTop; varying vec2 vXZ;
+${EDGE_COMMON}
 float oh(float n){ return fract(sin(n * 91.7) * 43758.5453); }
 void main(){
   float s = sin(iB.x), c = cos(iB.x); vec3 p = vec3(position.x * iA.z, (position.y + 0.5) * iB.y, position.z * iA.w);
@@ -212,7 +233,7 @@ void main(){
   vC = mix(wall, roof, vTop); vH = p.y; vF = vec2(abs(normal.x) > 0.5 ? p.z : p.x, p.y);
   float up = clamp((uYear - iB.z) / 3.0, 0.0, 1.0); w.y = mix(-12.0, w.y, up);
   vXZ = w.xz; vD = length(w - cameraPosition); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
-  if (up <= 0.0 || uRad < 1600.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  if (up <= 0.0 || uRad < 1600.0 || hzEdge(vec2(iA.x, iA.y)) > 0.55) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 const OUT_FS = /* glsl */`
 uniform vec3 uSun; uniform float uTime; varying vec3 vN; varying vec3 vC; varying float vH; varying float vD; varying vec2 vF; varying float vTop; varying vec2 vXZ;
@@ -258,7 +279,7 @@ void main(){
   c = mix(c, vec3(1.25), vD * 0.4);
   float tl = smoothstep(2.0, 40.0, vTall);
   float edgeGlow = 1.0 - smoothstep(0.0, 0.05, min(vUv.x, 1.0 - vUv.x)); c += vec3(0.5, 0.8, 1.2) * edgeGlow * vSide * 0.6;
-  gl_FragColor = vec4(c, vA * mix(0.85, (0.35 + 0.5 * vG) * (1.0 - 0.3 * tl), vSide) * mix(1.0, 0.8, tl * vTop));
+  gl_FragColor = vec4(c * 1.7, vA * mix(0.85, (0.35 + 0.5 * vG) * (1.0 - 0.3 * tl), vSide) * mix(1.0, 0.8, tl * vTop));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -302,7 +323,7 @@ void main(){
   float sh = 0.78 + 0.22 * smoothstep(-0.8, 0.9, q.y) + (n - 0.5) * 0.25;
   vec3 col = mix(vec3(0.66, 0.74, 0.86), vec3(1.0, 1.02, 1.05), vBright) * sh;
   col = mix(col, uHaze, 0.25);
-  gl_FragColor = vec4(col * 1.18, a * vFade * mix(0.55, 0.85, vBright) * smoothstep(0.0, 28.0, vWy));
+  gl_FragColor = vec4(col * vec3(1.85, 1.95, 2.10), a * vFade * mix(0.55, 0.85, vBright) * smoothstep(0.0, 28.0, vWy));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -424,11 +445,13 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   const J = await (await fetch(url)).json();
   const sun = sunDirection.clone().normalize();
   const col = (h) => new THREE.Color(h);
-  const HAZE = new THREE.Color(0.640, 0.680, 0.705);
+  const HAZE = new THREE.Color(0.640, 0.765, 0.900);
   const shared = {
     uTime: { value: 0 }, uCover: { value: 0 }, uRad: { value: radius }, uThin: { value: 1 }, uBill: { value: 0 },
   };
-  const edgeUniforms = { uHzRadius: { value: radius } };
+  const edgeUniforms = { uHzRadius: { value: radius }, uHzFocus: { value: 900 } };
+  const FAR_R = 2650, fogR = (R) => { const k = Math.min(1, Math.max(0, (R - 1500) / 250)); return R + (FAR_R - 1750) * k * k * (3 - 2 * k); }; // where the known land ends; grows with the city in the opening
+  const fog = { value: fogR(radius) }, farU = { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus };
   const group = new THREE.Group(); group.name = 'horizon'; scene.add(group);
   const objs = []; const add = (o, ro) => { o.renderOrder = ro; o.frustumCulled = false; group.add(o); objs.push(o); return o; };
   const defs = (oct) => ({ HZ_OCT: oct });
@@ -437,7 +460,7 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   // 1. sky dome
   const skyMat = mat({
     vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthTest: false, depthWrite: false,
-    uniforms: { uSun: { value: sun }, uZen: { value: col('#1c4f9c') }, uMid: { value: col('#5d95d3') }, uHaze: { value: HAZE }, uWarm: { value: col('#ffb870') }, uTime: shared.uTime, uCover: shared.uCover },
+    uniforms: { uSun: { value: sun }, uZen: { value: col('#1a55b4') }, uMid: { value: col('#5fa0e6') }, uHaze: { value: HAZE }, uWarm: { value: col('#ffb870') }, uTime: shared.uTime, uCover: shared.uCover },
   });
   add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), skyMat), -100);
 
@@ -453,8 +476,9 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   // 3. the plain, and the outer town on it
   const townTex = (() => { const n = 128, d = new Uint8Array(n * n * 4); const t = new THREE.DataTexture(d, n, n); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
   const floorGeo = new THREE.RingGeometry(1180, 12500, 96, 24).rotateX(-Math.PI / 2);
-  const floorMat = mat({ vertexShader: FLOOR_VS, fragmentShader: FLOOR_FS, uniforms: { uHzRadius: edgeUniforms.uHzRadius, uTime: shared.uTime, uCover: shared.uCover, uYear, uRad: shared.uRad, uTown: { value: townTex } }, extensions: { derivatives: true } });
+  const floorMat = mat({ vertexShader: FLOOR_VS, fragmentShader: FLOOR_FS, uniforms: { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus, uTime: shared.uTime, uCover: shared.uCover, uYear, uRad: shared.uRad, uTown: { value: townTex } }, extensions: { derivatives: true } });
   add(new THREE.Mesh(floorGeo, floorMat), -50);
+  { const v = add(new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), mat({ vertexShader: VOID_VS, fragmentShader: VOID_FS, uniforms: { uHaze: { value: HAZE }, uTime: shared.uTime, uGrid: { value: 40 } }, extensions: { derivatives: true } })), -55); v.position.y = -14; }
   let outer = null, outerAll = 0;
   fetch(new URL('../data/outskirts.bin', import.meta.url).href).then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
     if (!buf) return; const a = new Int16Array(buf), n = Math.floor(a.length / 7), A = new Float32Array(n * 4), Bb = new Float32Array(n * 3), G = 128, dens = new Float32Array(G * G), yr = new Float32Array(G * G);
@@ -464,8 +488,8 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
     }
     const d = townTex.image.data; for (let q = 0; q < G * G; q++) { d[q * 4] = Math.min(255, dens[q] / 7400 / 2.2 * 255 * 1.6); d[q * 4 + 1] = dens[q] ? Math.max(0, Math.min(255, (yr[q] / dens[q] - 1850) / 180 * 255)) : 255; d[q * 4 + 3] = 255; } townTex.needsUpdate = true;
     const bx = new THREE.BoxGeometry(1, 1, 1), ix = Array.from(bx.index.array).filter((v, i, arr) => { const t = Math.floor(i / 3) * 3; return bx.attributes.normal.getY(arr[t]) > -0.5; }); bx.setIndex(ix); // no undersides
-    const g = instancedQuad(THREE, bx, n, [['iA', A, 4], ['iB', Bb, 3]]); outerAll = n; g.instanceCount = low ? Math.min(n, 12000) : n;
-    outer = add(new THREE.Mesh(g, mat({ vertexShader: OUT_VS, fragmentShader: OUT_FS, uniforms: { uYear, uTime: shared.uTime, uHzRadius: edgeUniforms.uHzRadius, uRad: shared.uRad, uSun: { value: sun } } })), -40); outer.material.depthWrite = true;
+    const g = instancedQuad(THREE, bx, n, [['iA', A, 4], ['iB', Bb, 3]]); outerAll = n; { let m = 0; while (m < n && Math.hypot(a[m * 7], a[m * 7 + 1]) < FAR_R + 60) m++; g.instanceCount = low ? Math.min(m, 9000) : m; } // sorted by distance: what lies in the fog is not drawn
+    outer = add(new THREE.Mesh(g, mat({ vertexShader: OUT_VS, fragmentShader: OUT_FS, uniforms: { uYear, uTime: shared.uTime, uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus, uRad: shared.uRad, uSun: { value: sun } } })), -40); outer.material.depthWrite = true;
   }).catch(() => {});
 
   // 4. edge tiles (instanced boxes), rebuilt when the radius changes
@@ -473,11 +497,11 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   const box = new THREE.BoxGeometry(40, 1, 40);
   const cellArr = new Float32Array(TILEMAX * 2);
   const tileGeo = instancedQuad(THREE, box, 0, [['aCell', cellArr, 2]]);
-  const tileMat = mat({ vertexShader: TILE_VS, fragmentShader: TILE_FS, transparent: true, depthWrite: false, uniforms: Object.assign({ uTime: shared.uTime }, edgeUniforms) });
+  const tileMat = mat({ vertexShader: TILE_VS, fragmentShader: TILE_FS, transparent: true, depthWrite: false, uniforms: Object.assign({ uTime: shared.uTime }, farU) });
   const tileMesh = add(new THREE.Mesh(tileGeo, tileMat), 5);
   let builtR = -1e9;
   function rebuildTiles(R) {
-    builtR = R; const S = 40, lo = Math.max(R - 200, 0), hi = R + (low ? 700 : 1140); let n = 0;
+    builtR = R; const S = 40, lo = Math.max(R - 200, 0), hi = R + (low ? 450 : R > 2000 ? 620 : 1140); let n = 0;
     const m = Math.ceil(hi / S) + 1;
     for (let i = -m; i <= m && n < TILEMAX; i++) for (let j = -m; j <= m && n < TILEMAX; j++) {
       const cx = (i + 0.5) * S, cz = (j + 0.5) * S, r = Math.hypot(cx, cz);
@@ -502,7 +526,7 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
       A[i * 4 + 3] = rnd(); S[i * 3] = L.hw[0] + (L.hw[1] - L.hw[0]) * rnd(); S[i * 3 + 1] = L.hh[0] + (L.hh[1] - L.hh[0]) * rnd(); S[i * 3 + 2] = L.w * (0.6 + 0.8 * rnd()) * (i % 2 ? 1 : -1);
     }
     const g = instancedQuad(THREE, quad, n, [['iA', A, 4], ['iS', S, 3]]);
-    const m = mat({ vertexShader: MIST_VS, fragmentShader: MIST_FS, transparent: true, depthWrite: false, defines: defs(low ? 3 : 4), uniforms: { uTime: shared.uTime, uCover: shared.uCover, uRad: shared.uRad, uThin: shared.uThin, uBill: shared.uBill, uKeep: { value: li === 0 ? 0.3 : 0 }, uLayer: { value: li }, uHaze: { value: HAZE } } });
+    const m = mat({ vertexShader: MIST_VS, fragmentShader: MIST_FS, transparent: true, depthWrite: false, defines: defs(low ? 3 : 4), uniforms: { uTime: shared.uTime, uCover: shared.uCover, uRad: fog, uThin: shared.uThin, uBill: shared.uBill, uKeep: { value: li === 2 ? 0.8 : 0.9 }, uLayer: { value: li }, uHaze: { value: HAZE } } });
     mistMats.push(m); mistMeshes.push(add(new THREE.Mesh(g, m), L.order));
   });
 
@@ -514,16 +538,16 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   const sn = low ? 40 : 80, srnd = rng(55), SA = new Float32Array(sn * 4), SB = new Float32Array(sn * 2);
   for (let i = 0; i < sn; i++) { SA[i * 4] = srnd() * Math.PI * 2; SA[i * 4 + 1] = (srnd() - 0.4) * 700; SA[i * 4 + 2] = srnd() * 30; SA[i * 4 + 3] = 0.8 + srnd() * 1.6; SB[i * 2] = 70 + srnd() * 190; SB[i * 2 + 1] = srnd(); }
   const stGeo = instancedQuad(THREE, new THREE.PlaneGeometry(1, 2), sn, [['iA', SA, 4], ['iB', SB, 2]]);
-  const stMat = mat({ vertexShader: STREAK_VS, fragmentShader: STREAK_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uTime: shared.uTime, uRad: shared.uRad } });
+  const stMat = mat({ vertexShader: STREAK_VS, fragmentShader: STREAK_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uTime: shared.uTime, uRad: fog } });
   const streaks = add(new THREE.Mesh(stGeo, stMat), 20);
   const pn = low ? 220 : 520, prnd = rng(91), PA = new Float32Array(pn * 4), PP = new Float32Array(pn * 3);
   for (let i = 0; i < pn; i++) { PA[i * 4] = prnd() * Math.PI * 2; PA[i * 4 + 1] = (prnd() - 0.45) * 900; PA[i * 4 + 2] = prnd() * 220; PA[i * 4 + 3] = prnd(); }
   const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(PP, 3)); pGeo.setAttribute('iA', new THREE.BufferAttribute(PA, 4)); pGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
-  const pMat = mat({ vertexShader: PART_VS, fragmentShader: PART_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: shared.uTime, uRad: shared.uRad, uPx: { value: renderer.getPixelRatio() } } });
+  const pMat = mat({ vertexShader: PART_VS, fragmentShader: PART_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: shared.uTime, uRad: fog, uPx: { value: renderer.getPixelRatio() } } });
   const parts = add(new THREE.Points(pGeo, pMat), 21);
 
   const stats_ = { tiles: 0, updateMs: 0, drawCalls: objs.length, cover: 0, quality };
-  rebuildTiles(radius);
+  rebuildTiles(fog.value);
 
   const on0 = (R) => R < 1600;
   let cover = 0; const dir = new THREE.Vector3(), size = new THREE.Vector2(); let t = 0;
@@ -532,8 +556,9 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   function update(dt, camera) {
     const t0 = performance.now(); t += dt; shared.uTime.value = t;
     const R = edgeUniforms.uHzRadius.value; shared.uRad.value = R;
-    if (Math.abs(R - builtR) > 30) rebuildTiles(R);
-    { const on = R < 1600; tileMesh.visible = streaks.visible = parts.visible = on; mistMeshes[1].visible = mistMeshes[2].visible = cover > 0.005; }
+    fog.value = fogR(R); if (Math.abs(fog.value - builtR) > 30) rebuildTiles(fog.value);
+    edgeUniforms.uHzFocus.value = Math.min(4200, Math.max(350, camera.position.y * 2.4));
+    parts.visible = R < 1600; // the rising lights belong to the opening
     if (outer) outer.visible = uYear.value > 1499 && !on0(R);
     camera.getWorldDirection(dir);
     const down = Math.max(0, -dir.y);                       // 0 level .. 1 straight down
@@ -550,7 +575,7 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   }
   /** onBeforeCompile helper for MeshStandard/Lambert/Basic materials: adds tile break-up at the boundary. Use: material.onBeforeCompile = hz.patchMaterial */
   function patchMaterial(shader) {
-    shader.uniforms.uHzRadius = edgeUniforms.uHzRadius;
+    shader.uniforms.uHzRadius = edgeUniforms.uHzRadius; shader.uniforms.uHzFocus = edgeUniforms.uHzFocus;
     shader.vertexShader = 'varying vec2 vHzXZ;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHzXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
     shader.fragmentShader = 'varying vec2 vHzXZ;\n' + groundEdgeGLSL + '\n' + shader.fragmentShader.replace('#include <dithering_fragment>', 'hzApply(gl_FragColor.rgb, vHzXZ);\n#include <dithering_fragment>');
   }
