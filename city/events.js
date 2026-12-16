@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612161833';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612161833';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612161900';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612161900';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -64,7 +64,8 @@ export function createEventScenes({ THREE, scene, data, groundHeight, uYear, pat
 }
 
 // ------------------------------------------------------------------ UI
-export const KIND = { religion: ['#c9b6f0', 'Religion'], culture: ['#8fd0c8', 'Life in the city'], trade: ['#e6c07f', 'Trade'], construction: ['#d9a441', 'Construction'], disaster: ['#e2705a', 'Disaster'], political: ['#7fa2e6', 'Political'], siege: ['#c77a52', 'Siege'], opening: ['#6fc29a', 'Opening'], transport: ['#a893d6', 'Transport'] };
+// round 24: the kind is always written beside its colour, in plain words; the colours are dark enough to be read as text on white
+export const KIND = { construction: ['#96650a', 'Building'], political: ['#2f5fb3', 'Politics'], culture: ['#17756b', 'City life'], religion: ['#6a4bb0', 'Religion'], disaster: ['#c0282d', 'Disaster'], siege: ['#9c3d1c', 'War'], opening: ['#2b7a4b', 'Opening'], trade: ['#7a661a', 'Trade'], transport: ['#8a3c86', 'Transport'] };
 const STATUS = { verified: 'Verified', 'single-source': 'One source', disputed: 'Sources disagree', unverified: 'Not yet sourced', conjectural: 'Reconstruction', reconstruction: 'Reconstruction' };
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -83,7 +84,7 @@ function injectetyle() {
 .ev-card{position:relative;max-width:430px;background:var(--glass,rgba(28,22,14,.78));color:var(--ink,#f3ead6);border:1px solid var(--line,rgba(217,192,138,.35));border-left:4px solid var(--k,#d9a441);border-radius:3px;padding:10px 14px 10px 12px;font:13px/1.45 "Segoe UI",system-ui,sans-serif}
 .ev-card[hidden]{display:none}.ev-card h3{margin:0 24px 2px 0;font-size:15px;font-weight:600}.ev-card .ev-when{font-size:12px;color:var(--muted,#c7b992);margin-bottom:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ev-card p{margin:5px 0}.ev-card .ev-line{font-style:italic;color:var(--muted,#c7b992)}.ev-badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid currentColor}
-.ev-b-verified{color:#7ccf9a}.ev-b-single-source{color:#e0c060}.ev-b-disputed{color:#f09070}.ev-b-unverified{color:#a9b4c0}.ev-b-conjectural{color:#8fb8ee}
+.ev-b-verified{color:#1f7a45}.ev-b-single-source{color:#7d5c00}.ev-b-disputed{color:#b03a1a}.ev-b-unverified{color:#56677a}.ev-b-conjectural{color:#2f5fb3}body.day .ev-badge{color:#e0c060}
 .ev-card .ev-x{position:absolute;right:6px;top:4px;background:none;border:0;color:inherit;font-size:18px;cursor:pointer;line-height:1;padding:2px 6px}
 .ev-card .ev-row{display:flex;gap:8px;align-items:center;margin-top:8px}.ev-card .ev-row button{background:var(--btn,rgba(217,192,138,.18));color:inherit;border:1px solid var(--line,rgba(217,192,138,.35));border-radius:3px;padding:4px 10px;font:inherit;cursor:pointer}
 .ev-card .ev-row button:hover,.ev-card .ev-row button:focus-visible{background:var(--btnh,rgba(217,192,138,.32))}.ev-card .ev-count{margin-left:auto;font-size:12px;color:var(--muted,#c7b992)}
@@ -98,7 +99,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
   const bar = el('div', 'ev-bar', { role: 'group', 'aria-label': 'Events on the timeline' }), card = el('div', 'ev-card', { role: 'region', 'aria-label': 'Event' }), nav = el('div', 'ev-nav');
   card.hidden = true;
   const bPrev = el('button', '', { type: 'button', 'aria-label': 'Previous event', title: 'Previous event' }), bNext = el('button', '', { type: 'button', 'aria-label': 'Next event', title: 'Next event' });
-  bPrev.innerHTML = '&#9664; Event'; bNext.innerHTML = 'Event &#9654;'; nav.append(bPrev, bNext);
+  bPrev.innerHTML = '&#9664; Previous'; bNext.innerHTML = 'Next &#9654;'; nav.append(bPrev, bNext);
   let sel = null, held = NaN, pop = null, sig = '', markers = [];
   const kc = (e) => (KIND[e.kind] || KIND.political)[0];
   const label = (e) => e.short || e.title;
@@ -136,7 +137,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
     const idx = evs.indexOf(e), when = e.date_label || (fmtYear(e.year_from) + (e.year_to != null && Math.floor(e.year_to) > Math.floor(e.year_from) ? ' to ' + fmtYear(e.year_to) : ''));
     card.style.setProperty('--k', kc(e)); card.hidden = false; document.body.classList.add('ev-open');
     const w = windows[e.id], scrub = w && w[1] - w[0] > 0.01;
-    card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span></div><p>' + esc(e.text) + '</p>'
+    card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-kind">' + esc((KIND[e.kind] || KIND.political)[1]) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span></div><p>' + esc(e.text) + '</p>'
       + (e.id === 'ev-siege-fall' && !/Venetian/.test(e.text || '') ? '<p class="ev-line">' + esc(SIEGE_LINE) + '</p>' : '')
       + (scrub ? '<label>Move through the event<input type="range" aria-label="Move through the event" min="0" max="1000" value="' + Math.round(Math.min(1, Math.max(0, (held - w[0]) / (w[1] - w[0]))) * 1000) + '"></label>' : '')
       + '<div class="ev-row"><button type="button" class="ev-src">Sources</button><span class="ev-count">' + (idx + 1) + ' of ' + evs.length + '</span></div><div class="ev-srcs" hidden></div>';

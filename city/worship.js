@@ -28,6 +28,7 @@ export const WORSHIP = {
   'ay-loukas': { box: [114.4, 610, 16.8, 12.6, -12], h: 5.8, roof: 'cross', rows: 2, bays: 4, rise: 1.7, col: LEAD, win: 4, butt: 5 },
   'akkavuk': { h: 5, roof: 'gable', rise: 1.8, col: OLD, win: 3 },
   'yeni-cami-church': { trim: [0, 2], h: 11, roof: 'flat', col: '#cfc6b4', ap: 4, win: 5, butt: 5 },
+  'fountain': { kiosk: 8 },
   'panagia-east': { trim: [0, 2.6], h: 6, roof: 'cross', rows: 2, bays: 4, rise: 2.2, col: OLD, ap: 3.3, win: 4 },
   'ay-spyridon': { parts: [{ box: [-41.6, -1251.3, 13.4, 13.2, 0], h: 5.2, roof: 'gable', rise: 2.4, col: OLD, win: 3 }, { box: [-28.2, -1250.9, 13.4, 9.4, 0], h: 5.2, roof: 'gable', rise: 2.2, col: OLD, ap: 2.4, win: 2, dome: [[-27.7, -1250.7, 3.2, 11.2, DOLD, 12]] }] },
   'panagia-tinou': { parts: [{ box: [982.1, 371.3, 17.6, 7.6, 11], h: 5, roof: 'barrel', rows: 1, rise: 3.5, col: WHITE, ap: 2.6, win: 3 }, { box: [983.4, 371.5, 12.4, 5.6, 101], h: 4.6, roof: 'barrel', rows: 1, rise: 2.6, col: WHITE }] },
@@ -73,6 +74,8 @@ export function worshipBuilder({ THREE, B, obb, addBox, boxG, openings, revolve,
     revolve(B.wallL, x, -n, [[1.75, 0], [1.75, H * 0.2], [1.2, H * 0.24], [1.05, b], [1.85, b + 0.5 * s], [1.85, b + 1.5 * s], [1.1, b + 1.55 * s], [1, H * 0.8], [1.22, H * 0.81]].map(([r, y]) => [r * s, y]), 14, C('#ece4d4'), f0, t); revolve(B.roofF, x, -n, [[1.25 * s, H * 0.81], [0.75 * s, H * 0.9], [0, H]], 12, C('#8f9698'), f0, t); }
   function one(S, ring, f, t) {
     f = Math.max(f, S.f || f); t = Math.min(t, S.t || t); if (t <= f) return; const bx = boxOf(S, ring), fr = frameOf(bx[0], bx[1], bx[4]), a1 = bx[2] / 2, a0 = -a1, b1 = bx[3] / 2, b0 = -b1, h = S.h, wc = tint(cStone, hash2(bx[0], bx[1]), 0.1), col = C(S.col || OLD), P = fr.p; setHeight(h + (S.rise || 2) + 1); plain = pale(S.col);
+    if (S.kiosk) { // a fountain house: posts under a tented roof round a basin
+      const r = Math.max(1.6, Math.min(bx[2], bx[3]) / 2), x = bx[0], z = -bx[1], N = S.kiosk; setHeight(5); revolve(B.wallL, x, z, [[r * 0.5, 0], [r * 0.5, 1.1], [r * 0.42, 1.1], [0, 1.2]], N, wc, f, t); for (let i = 0; i < N; i++) { const q = i / N * Math.PI * 2; revolve(B.wallL, x + Math.cos(q) * r * 0.86, z + Math.sin(q) * r * 0.86, [[0.16, 0], [0.16, 2.9]], 6, wc, f, t); } revolve(B.roofF, x, z, [[r * 0.9, 2.85], [r * 1.12, 2.9], [r * 0.5, 3.7], [0, 4.2]], N, C('#8f9698'), f, t); return; }
     addBox(B.wallL, fr, a0, a1, b0, b1, 0, h, wc, f, t, 1);
     if (S.roof === 'gable') { gable(fr, a0, a1, b0, b1, h, S.rise, col, wc, f, t); if (S.dorm) for (let i = 0; i < S.dorm; i++) for (const s of [-1, 1]) { const a = a0 + (a1 - a0) * (i + 0.6) / (S.dorm + 0.2), w = (a1 - a0) / S.dorm * 0.36, B0 = s * (b1 + 0.34), top = P(a, s * b1 * 0.25, h + S.rise * 0.76), n = fr.nrm(0, s), pl = P(a - w, B0, h), pr = P(a + w, B0, h), pk = P(a, B0, h + S.rise * 0.72); for (const [q, d] of [[pl, -1], [pr, 1]]) { const m = fr.nrm(d, 0); B.roofT.face([q, pk, top], [m[0], 0.6, m[2]], null, col, f, t); } B.wallG.face([pl, pr, pk], n, [FUV, FUV, FUV], wc, f, t); } }
     else if (S.roof === 'hip') hip(fr, a0 + (S.para ? 0.6 : 0), a1 - (S.para ? 0.6 : 0), b0 + (S.para ? 0.6 : 0), b1 - (S.para ? 0.6 : 0), h, S.rise, col, f, t, S.para ? 0 : 0.35);

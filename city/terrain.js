@@ -1,8 +1,8 @@
 // Heightfield ground (round 6): ~5 m cells over the island, coarser beyond. Two height sets (before / from 1567) are mixed on the GPU by uYear,
 // so the diverted river channel and the dry moat grow in at the 1567 era change with the same effect timing as the buildings.
 import * as THREE from 'three';
-import { T_VENICE } from './fields.js?v=2612161833';
-import { GREEN_GROUND } from './greenery.js?v=2612161833'; // round 10a
+import { T_VENICE } from './fields.js?v=2612161900';
+import { GREEN_GROUND } from './greenery.js?v=2612161900'; // round 10a
 
 function axis(fmin, fmax, h, hm, far) {
   const a = []; for (let v = fmin; v <= fmax + 1e-6; v += h) a.push(v);
@@ -78,7 +78,7 @@ const FRAG = `
   vec3 gravel = mix(vec3(0.62, 0.57, 0.46), vec3(0.82, 0.78, 0.67), smoothstep(0.35, 0.75, nD)) * (0.78 + 0.44 * nA) * (0.86 + 0.28 * nB) * (0.88 + 0.24 * nC);
   gravel = mix(gravel, vec3(0.30, 0.27, 0.22), 0.55 * smoothstep(0.72, 0.9, nB * nC * 1.6)); // dark cobbles
   gravel *= mix(1.0, 0.55, wet);
-  vec3 bankC = mix(earth * 0.9, grassC * vec3(0.8, 1.05, 0.6), 0.82 + 0.18 * smoothstep(0.3, 0.7, nA + 0.25 * nB - 0.12)); // round 10a: a green band along the banks
+  vec3 bankC = mix(earth * 0.9, grassC * vec3(0.80, 0.93, 0.92), 0.82 + 0.18 * smoothstep(0.3, 0.7, nA + 0.25 * nB - 0.12)); // round 10a: a green band along the banks
   g = mix(g, bankC, clamp(bank * (0.75 + 0.5 * nB), 0.0, 1.0));
   { vec3 crackC = texture2D(tCrack, p / 4.0).rgb * uGainC * (0.7 + 0.2 * nA); gravel = mix(gravel, crackC, 0.7 * (1.0 - wet) * smoothstep(0.3, 0.6, bed)); } // cracked mud: the dry river bed only
   g = mix(g, gravel, smoothstep(0.12, 0.8, bed + (nB - 0.5) * 0.25 * (1.0 - abs(bed * 2.0 - 1.0))));

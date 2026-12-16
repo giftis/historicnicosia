@@ -6,9 +6,9 @@ const CSS = `body.dir-active #lm-labels,body.dir-active .ev-label{display:none!i
 #dir-labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .dl{position:absolute;left:0;top:0;opacity:0;transition:opacity .45s}.dl.on{opacity:1}
 .dl i{position:absolute;left:0;bottom:0;width:1px;height:54px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.35))}.dl i::after{content:"";position:absolute;left:-3px;bottom:-3px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28)}
-.dl div{position:absolute;left:0;bottom:54px;transform:translateX(-14px);background:rgba(20,28,38,.86);color:#fff;border-left:3px solid #7fd0ec;padding:5px 11px 6px;border-radius:2px;width:max-content;max-width:250px}
+.dl div{position:absolute;left:0;bottom:54px;transform:translateX(-14px);background:rgba(255,255,255,.93);color:#1f3549;border-left:3px solid #1b6f94;padding:5px 11px 6px;border-radius:5px;box-shadow:0 1px 8px rgba(20,45,70,.28);width:max-content;max-width:250px}
 .dl.side i{top:0;height:1px;width:auto;bottom:auto;transform-origin:0 0;background:rgba(255,255,255,.9)}.dl.side i::after{left:-3px;bottom:-3px}.dl.side div{left:0;bottom:auto;top:0;transform:none}
-.dl b{display:block;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}.dl small{display:block;font:400 11.5px/1.35 "Segoe UI",system-ui,sans-serif;color:#d5e2ea;margin-top:1px}
+.dl b{display:block;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif}.dl small{display:block;font:400 11.5px/1.35 "Segoe UI",system-ui,sans-serif;color:#4b6277;margin-top:1px}
 #dir-sky{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.6s;mix-blend-mode:multiply;background:linear-gradient(#5d6a7c,#8b93a0 45%,#a8a39b)}
 #dir-rain{position:fixed;inset:-30% -10%;pointer-events:none;z-index:2;opacity:0;transition:opacity 1.6s;overflow:hidden;transform:rotate(9deg)}
 #dir-rain i{position:absolute;inset:-100% 0 0;background-repeat:repeat;animation:dirrain linear infinite;will-change:transform}

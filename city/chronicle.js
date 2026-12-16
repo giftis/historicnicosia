@@ -1,6 +1,6 @@
 // Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
 // time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
-import { KIND } from './events.js?v=2612161833';
+import { KIND } from './events.js?v=2612161900';
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -11,15 +11,15 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   const colour = (e) => (KIND[e.kind] || KIND.political)[0];
   // ---- marks under the slider
   const ticks = el('div'); ticks.id = 'evticks'; ticks.setAttribute('aria-hidden', 'true');
-  for (const e of list) { const i = el('i'); i.style.left = (yearToPos(e.show_year) * 100).toFixed(3) + '%'; i.style.background = colour(e); ticks.appendChild(i); }
+  for (const e of list) { const i = el('i'); i.style.left = (yearToPos(e.show_year) * 100).toFixed(3) + '%'; ticks.appendChild(i); }
   // ---- the strip
-  const row = el('div'); row.id = 'chron';
-  const strip = el('div', 'ch-strip'); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'All events in order'); row.appendChild(strip);
+  const row = el('div'); row.id = 'chron'; const lab = el('span', 'rowlab', 'Events');
+  const strip = el('div', 'ch-strip'); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'All events in order'); row.append(strip);
   const cards = []; let era = -1;
   list.forEach((e) => {
     let i = eras.findIndex((r) => e.show_year < r.to); if (i < 0) i = eras.length - 1;
     while (era < i) { era++; const n = list.filter((q) => q.show_year >= eras[era].from && q.show_year < eras[era].to).length, h = el('span', 'ch-era'); h.style.setProperty('--c', eras[era].colour); h.append(el('b', '', eras[era].name), el('small', '', n + (n === 1 ? ' event' : ' events'))); strip.appendChild(h); }
-    const b = el('button', 'ch-c'); b.type = 'button'; b.style.setProperty('--k', colour(e)); b.append(el('b', '', fmtYear(e.show_year)), el('span', '', e.short || e.title)); b.title = e.title + ' (' + (e.date_label || fmtYear(e.year_from)) + ')';
+    const b = el('button', 'ch-c'); b.type = 'button'; b.style.setProperty('--k', colour(e)); { const t = el('b', '', fmtYear(e.show_year).replace(/^AD /, '') + ' \u00b7 '); t.appendChild(el('em', '', (KIND[e.kind] || KIND.political)[1])); b.append(t, el('span', '', e.title)); } // round 24: year, kind in words, the whole title b.title = e.title + ' (' + (e.date_label || fmtYear(e.year_from)) + ')';
     b.onclick = () => { state.free = false; select(e.id); }; strip.appendChild(b); cards.push(b);
   });
   let touched = -1e9, cur = -2;
@@ -37,7 +37,7 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   }
   // ---- Play
   const speedBtn = el('button', '', 'Speed ×1'); speedBtn.type = 'button'; speedBtn.id = 'speed'; speedBtn.title = 'Speed of Play';
-  const state = { playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
+  const state = { lab, playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
   let sp = 0, phase = 'idle', k = 0, dur = 1, p0 = 0, p1 = 0, next = -1, hold = 0;
   speedBtn.onclick = () => { sp = (sp + 1) % SPEEDS.length; speedBtn.textContent = 'Speed ×' + SPEEDS[sp]; };
   function goNext() {
