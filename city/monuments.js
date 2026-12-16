@@ -1,7 +1,7 @@
 // Simple but recognisable monument models (round 7), chosen by the landmark `form`: column, hammam, aqueduct, monument, school, government, theatre.
 // (square = paving only: handled in city.js.) Frame o: centre (cx, cn), long axis (ux, un), short axis (vx, vn), half-extents L, W (full lengths).
 // ctx: { stone: Builder, plaster: Builder, roof: Builder, f, t, c: {stone, granite, white, dark, glass, wood}, h }
-import { hash } from './period.js?v=2612162012';
+import { hash } from './period.js?v=2612162019';
 
 const frame = (o) => ({ p: (a, b, y) => [o.cx + o.ux * a + o.vx * b, y, -(o.cn + o.un * a + o.vn * b)], n: (a, b) => [o.ux * a + o.vx * b, 0, -(o.un * a + o.vn * b)] });
 function box(bd, fr, a0, a1, b0, b1, y0, y1, c, f, t, noTop) {
