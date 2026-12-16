@@ -29,3 +29,5 @@ export function buildStadium(B, C, P3) {
   { const path = [], out = []; for (let k = 0; k <= 10; k++) { const t = Math.PI * (0.98 + 0.42 * k / 10), d = [u[0] * Math.cos(t) + v[0] * Math.sin(t), u[1] * Math.cos(t) + v[1] * Math.sin(t)]; path.push([at(-half, 0)[0] + d[0] * (r + 11), at(-half, 0)[1] + d[1] * (r + 11)]); out.push(d); } steps(path, out, 9, g); } // west end: curved terraces
   return { x: mx, n: my, r: half + r };
 }
+// round 31: the ground of the stadium (a generous rectangle round pitch, track and stands) for everything that must keep off it, trees first of all
+export const STADIUM_GROUND = { r: (() => { const K = [P(497, 492), P(717, 378), P(783, 517), P(563, 628)], m = [0, 1].map((k) => (K[0][k] + K[1][k] + K[2][k] + K[3][k]) / 4); return K.map((p) => [m[0] + (p[0] - m[0]) * 1.62, m[1] + (p[1] - m[1]) * 1.62]); })(), f: F, t: T };

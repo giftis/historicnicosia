@@ -1,13 +1,13 @@
 // Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
 // time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
-import { KIND } from './events.js?v=2612162042';
+import { KIND } from './events.js?v=2612162146';
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 const SPEEDS = [1, 2, 4, 0.5], SPEED_NAME = ['\u00d71', '\u00d72', '\u00d74', '\u00d7\u00bd'];
 export const holdSeconds = (e) => Math.min(40, Math.max(8, 3 + 0.42 * String(e.text || '').split(/\s+/).length)); // about five words a second, and time for the flight
 
-export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor, prepare }) {
+export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor, prepare, pass }) {
   const colour = (e) => (KIND[e.kind] || KIND.political)[0];
   // ---- marks under the slider
   const ticks = el('div'); ticks.id = 'evticks'; ticks.setAttribute('aria-hidden', 'true');
@@ -39,14 +39,14 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   // ---- Play
   const speedBtn = el('button', '', 'Speed ×1'); speedBtn.type = 'button'; speedBtn.id = 'speed'; speedBtn.title = 'Speed of Play';
   let nowMark = null; const markSeen = (id) => { const m = marks.get(id); if (!m) return; if (nowMark) nowMark.classList.remove('now'); m.classList.add('seen', 'now'); nowMark = m; if (!seen.has(id)) { seen.add(id); try { localStorage.setItem('nicosia-seen', JSON.stringify([...seen])); } catch (err) { /* private window */ } showCount(); } };
-  const state = { lab, seen: markSeen, only: null, playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
+  const state = { get rate() { return SPEEDS[sp]; }, lab, seen: markSeen, only: null, playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
   let sp = 0, phase = 'idle', k = 0, dur = 1, p0 = 0, p1 = 0, next = -1, hold = 0;
   speedBtn.onclick = () => { sp = (sp + 1) % SPEEDS.length; speedBtn.textContent = 'Speed ' + SPEED_NAME[sp]; };
   function goNext() {
     const y = getYear(); next = list.findIndex((e) => e.show_year > y + 1e-6 && (!state.only || state.only.has(e.id)));
     p0 = getPos(); p1 = next < 0 ? 1 : yearToPos(list[next].show_year); k = 0; phase = 'run';
-    dur = Math.min(3.2, 1.5 + (p1 - p0) * 60); if (selected()) clear();
-    if (next >= 0 && prepare && !state.free) { dur = Math.max(dur, 2.1); prepare(list[next], (dur + 0.5) * 1000); } // round 22: the camera travels while the years pass and arrives with the event
+    dur = Math.min(3.2, 1.5 + (p1 - p0) * 60); if (next < 0 || state.free || !pass) { if (selected()) clear(); } else pass(list[next]);
+    if (next >= 0 && prepare && !state.free) { dur = Math.max(dur, 2.1); const ms = prepare(list[next], (dur + 0.5) * 1000); if (ms) dur = Math.max(dur, ms / 1000 - 0.5); } // round 22: the camera travels while the years pass and arrives with the event
   }
   state.play = () => { state.playing = true; document.body.classList.add('chron-on'); state.free = false; goNext(); };
   state.pause = () => { state.playing = false; document.body.classList.remove('chron-on'); phase = 'idle'; };

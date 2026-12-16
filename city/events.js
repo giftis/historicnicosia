@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612162042';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612162042';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612162146';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612162146';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -153,9 +153,12 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
   }
   function select(id) {
     const e = typeof id === 'string' ? evs.find((q) => q.id === id) : id; if (!e) return;
-    sel = e; held = e.show_year; closePop(); setYear(held); if (!(director && director.has(e.id))) fly(e); renderCard(e); if (director) director.start(e, card); sig = ''; layout();
+    wait = false; card.classList.remove('ev-wait'); sel = e; held = e.show_year; closePop(); setYear(held); if (!(director && director.has(e.id))) fly(e); renderCard(e); if (director) director.start(e, card); sig = ''; layout();
   }
-  function clear() { document.body.classList.remove('ev-hold'); sel = null; held = NaN; card.hidden = true; document.body.classList.remove('ev-open'); if (director) director.stop(); closePop(); sig = ''; layout(); }
+  // round 31: on the way to the next memory the card stays where it is and already says what comes next; before, it vanished for two seconds and a new one jumped in
+  let wait = false;
+  function pass(e) { document.body.classList.remove('ev-hold'); sel = null; held = NaN; if (director) director.stop(); closePop(); renderCard(e); card.classList.add('ev-wait'); wait = true; sig = ''; layout(); }
+  function clear() { wait = false; card.classList.remove('ev-wait'); document.body.classList.remove('ev-hold'); sel = null; held = NaN; card.hidden = true; document.body.classList.remove('ev-open'); if (director) director.stop(); closePop(); sig = ''; layout(); }
   function step(dir) {
     let i; if (sel) i = evs.indexOf(sel) + dir; else { const y = getYear(); i = dir > 0 ? evs.findIndex((q) => q.show_year > y + 1e-6) : evs.length - 1 - [...evs].reverse().findIndex((q) => q.show_year < y - 1e-6); if (dir > 0 && i < 0) i = 0; if (dir < 0 && i >= evs.length) i = evs.length - 1; }
     select(evs[(i + evs.length) % evs.length]);
@@ -166,5 +169,5 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
   document.addEventListener('keydown', (k) => { if (k.key === 'Escape' && sel && !pop) { /* Escape closes the pop-up first, the card on a second press */ } });
   document.addEventListener('pointerdown', (k) => { if (pop && !bar.contains(k.target)) closePop(); });
   layout();
-  return { look: fly, bar, card, nav, layout, select, next: () => step(1), prev: () => step(-1), clear, tick, selected: () => sel, list: evs };
+  return { look: fly, bar, card, nav, layout, select, pass, waiting: () => wait, next: () => step(1), prev: () => step(-1), clear, tick, selected: () => sel, list: evs };
 }

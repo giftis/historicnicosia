@@ -3828,20 +3828,21 @@
     "fact-n-1803-silihtar"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": 533.9,
+    "y": -284.5,
+    "certainty": "surveyed",
+    "note": "two stretches still stand; the part between them is our reconstruction"
    },
    "kind": "construction",
    "show_year": 1803.0,
    "view": {
     "target": [
-     0,
-     0
+     533.9,
+     -284.5
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 300
    },
    "visual": "Caption only: its line is not known to us.",
    "fx": "caption"
@@ -4987,37 +4988,6 @@
    "fx": "rebuild"
   },
   {
-   "id": "ev-n-1900-law-courts",
-   "history_id": null,
-   "year_from": 1900,
-   "year_to": 1904,
-   "title": "Law Courts built",
-   "short": "Law Courts built",
-   "text": "The Law Courts, designed in 1899 by Charles Bellamy, are built from 14 June 1900 to 1904. The courts, the post office, the land registry and the police move in.",
-   "status": "single-source",
-   "fact_ids": [
-    "law-courts-built"
-   ],
-   "place": {
-    "x": -318.4,
-    "y": 418.1,
-    "certainty": "surveyed"
-   },
-   "kind": "construction",
-   "show_year": 1900.45,
-   "view": {
-    "target": [
-     -318.4,
-     418.1
-    ],
-    "distance_m": 180,
-    "height_m": 100,
-    "heading_deg": 145
-   },
-   "visual": "Show the building rising at the Saray Square landmark, dated 1900-1904.",
-   "fx": "build"
-  },
-  {
    "id": "ev-n-1900-english-school",
    "history_id": null,
    "year_from": 1900,
@@ -5175,6 +5145,37 @@
    },
    "visual": "Show the ruined building at Saray Square replaced by the Law Courts block; the stored gateway is not drawn.",
    "fx": "ruin"
+  },
+  {
+   "id": "ev-n-1900-law-courts",
+   "history_id": null,
+   "year_from": 1900,
+   "year_to": 1904,
+   "title": "Law Courts built",
+   "short": "Law Courts built",
+   "text": "The Law Courts, designed in 1899 by Charles Bellamy, are built from 14 June 1900 to 1904. The courts, the post office, the land registry and the police move in.",
+   "status": "single-source",
+   "fact_ids": [
+    "law-courts-built"
+   ],
+   "place": {
+    "x": -318.4,
+    "y": 418.1,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1904.6,
+   "view": {
+    "target": [
+     -318.4,
+     418.1
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 145
+   },
+   "visual": "Show the building rising at the Saray Square landmark, dated 1900-1904.",
+   "fx": "build"
   },
   {
    "id": "ev-1905-railway",

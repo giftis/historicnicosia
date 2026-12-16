@@ -398,3 +398,7 @@ body.chron-on #hud, body.ev-open #hud { padding: 2px 10px 3px; box-shadow: none;
 body.ev-open #hud:hover #buttons, body.chron-on #hud:hover #buttons { margin: 4px 0 4px; }
 /* round 30: Play waits while the pointer rests on the text */
 body.ev-hold.chron-on #evcard::after { content: "Paused while the pointer is on the text"; order: 7; width: 100%; margin-top: 4px; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--evc); }
+/* ==== round 31: a calm card. It stays between two memories, its text stands there from the start, the sentence being shown is dark. ==== */
+#evcard .ev-steps { min-height: 0; } #evcard .ev-steps span { color: var(--muted); opacity: .72; cursor: pointer; transition: color .5s, opacity .5s; } #evcard .ev-steps span.on { color: var(--ink); opacity: 1; } body.day #evcard .ev-steps span.on { color: #f3ead6; }
+#evcard > p, #evcard .ev-steps, #evcard .ev-frag { transition: opacity .45s; } #evcard.ev-wait > p, #evcard.ev-wait .ev-frag { opacity: .28; } #evcard.ev-wait .ev-row { visibility: hidden; }
+body.chron-on #evcard { min-height: 104px; }

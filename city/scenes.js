@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612162042';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162042';
+import { nameAt } from './names.js?v=2612162146';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162146';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -81,7 +81,7 @@ const readTime = (s) => Math.max(6.5, 2.8 + s.split(/\s+/).length * 0.42); // ro
 
 // how each building event is shown: built from the ground, rebuilt from what was left, only scaffolded (a repair or an addition), or taken down
 const BUILD = { 'ev1209': 0.02, 'ev-n-1211-castle': 0, 'ev-n-1308-tyre-rebuilt': 0.12, 'ev-n-1324-hugh4-dominican': 0, 'ev-n-1564-sophia-restored': 0.55, 'ev-1572-han': 0, 'ev-n-1593-mevlevi': 0, 'ev-n-1662-st-john': 0, 'ev-n-1680-kumarcilar': 0, 'ev-n-1695-trypiotis': 0, 'ev-n-1793-kornesios': 0, 'ev-n-1801-dervish-pasha': 0, 'ev-n-1812-hellenic-school': 0,
-  'ev-e-1540-missirikou': 0, 'ev-e-1736-antonios': 0, 'ev-e-1758-loukas': 0, 'ev-e-1826-tahtelkale': 0, 'ev-e-1825-turunclu': 0, 'ev-e-1851-savvas': 0, 'ev-e-1892-sourp-boghos': 0, 'ev-e-1893-st-paul': 0, 'ev-e-1902-holy-cross-new': 0, 'ev-e-1902-akkavuk': 0, 'ev-e-2021-barnabas': 0,
+  'ev-n-1803-silihtar': 0, 'ev-e-1540-missirikou': 0, 'ev-e-1736-antonios': 0, 'ev-e-1758-loukas': 0, 'ev-e-1826-tahtelkale': 0, 'ev-e-1825-turunclu': 0, 'ev-e-1851-savvas': 0, 'ev-e-1892-sourp-boghos': 0, 'ev-e-1893-st-paul': 0, 'ev-e-1902-holy-cross-new': 0, 'ev-e-1902-akkavuk': 0, 'ev-e-2021-barnabas': 0,
   'ev-e-1973-liberty': 0, 'ev-n-1826-iplik-pazari': 0, 'ev-n-1845-arab-ahmet': 0.1, 'ev-n-1854-ay-kassianos': 0.1, 'ev-n-1872-faneromeni': 0, 'ev-n-1898-gymnasium-rebuilt': 0, 'ev-n-1900-law-courts': 0, 'ev-n-1908-cyprus-museum-building': 0, 'ev-n-1937-government-house-1937': 0, 'ev-n-1939-general-hospital': 0, 'ev-n-1949-ledra-palace-hotel': 0, 'ev-n-1956-archbishops-palace': 0, 'ev-n-1967-municipal-theatre': 0, 'ev-n-2012-state-theatre': 0 };
 const CONVENT = { box: { x: -911, n: -209, w: 50, d: 19, rot: 0 }, h: 16, f: 1340, t: 1567, info: { name: 'Convent of St Dominic' } };
 // a building site at a monument the event itself does not point at; sites of buildings that are not drawn; works shown without people (contested)
@@ -122,10 +122,10 @@ export function addBuildingScenes({ bestView, heart, director, events, landmarks
       if (A && (A.at || A.l)) return [{ x: A.lab ? A.lab[0] : A.at ? A.at[0] : l.box.x, n: A.lab ? A.lab[1] : A.at ? A.at[1] : l.box.n, h: A.l ? A.l.h : 9, r: A.l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: A.label || name, sub: A.sub, off: 7.5 }]; if (grow) return [{ x: grow[3][0], n: grow[3][1], h: 10, title: grow[7], sub: grow[8], off: 7.5 }];
       if (OUT[e.id]) return [{ x: OUT[e.id][1][0], n: OUT[e.id][1][1], h: 8, title: OUT[e.id][2], sub: OUT[e.id][3], off: 9 }];
       return known || l ? [{ x: l ? l.box.x : P.x, n: l ? l.box.n : P.y, h: l ? l.h : 9, r: l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: name, sub, off: 6.5 }] : []; };
-    director.add(e.id, { dur, kind: mode || (grow ? 'grow' : acts && acts.has(e.id) ? 'act' : known ? 'view' : 'overview'), steps: () => { act(); const C = cams(), lb = label(); return parts.map((s, i) => ({ at: at[i], text: s, cam: C[i], labels: i === 0 ? lb : null })); },
+    director.add(e.id, { arrive: () => (grow ? grow[0] : mode === 'build' && !from && L.f <= e.show_year + 0.02 ? L.f - 0.03 : mode === 'ruin' ? L.t - 0.06 : null), done: grow ? [e.show_year, grow[1]] : null, dur, kind: mode || (grow ? 'grow' : acts && acts.has(e.id) ? 'act' : known ? 'view' : 'overview'), steps: () => { act(); const C = cams(), lb = label(); return parts.map((s, i) => ({ at: at[i], text: s, cam: C[i], labels: i === 0 ? lb : null })); },
       start: () => { t0 = 0; const Lf = getLife(); if (mode) { sites.open({ x: L.box.x, n: L.box.n, w: L.box.w, d: L.box.d, rot: L.box.rot, h: L.h * (L.box.k || 1) }, { mode, from, pad: /trypiotis|faneromeni$/.test(e.id) ? 6 : 0, since: L.f, until: mode === 'ruin' ? L.t : null }); if (mode === 'quake' && !reduced) shake(1.1); if (Lf && mode !== 'quake' && !NO_PEOPLE.has(e.id)) Lf.stage(acts.workers({ x: L.box.x, n: L.box.n, w: L.box.w, d: L.box.d, rot: L.box.rot }, e.show_year)); } else if (Lf && A) Lf.stage(A.actors(), A.crowd); if (A && A.start) A.start(); if (quake && !mode && !reduced) shake(0.4); },
       stop: () => { if (mode) sites.close(); if (grow) over(null); if (A && A.stop) A.stop(); const Lf = getLife(); if (Lf) Lf.stage(null); },
-      play: (p, t, dt) => { t0 = t; if (mode) sites.update(Math.min(1, t / Math.min(dur, mode === 'quake' ? 9 : 14)), performance.now() / 1000, dt); if (grow) { const k = Math.min(1, Math.max(0, (t - 1) / 10.5)), gs = grow[2] * (1 - Math.pow(k, 6)) + 0.004; over(t > 13 ? null : { y: grow[0] + (grow[1] - grow[0]) * k, gs, ya: grow[0] }); } if (A && A.play) A.play(t, dt); } }); }
+      play: (p, t, dt) => { t0 = t; if (mode) sites.update(Math.min(1, t / Math.min(dur, mode === 'quake' ? 9 : 14)), performance.now() / 1000, dt); if (grow) { const k = Math.min(1, Math.max(0, (t - 1) / 10.5)), gs = grow[2] * (1 - Math.pow(k, 6)) + 0.004; over({ y: grow[0] + (grow[1] - grow[0]) * k, gs, ya: grow[0] }); } if (A && A.play) A.play(t, dt); } }); }
 }
 
 // ---- the siege, 26 July to 9 September 1570 (Calepio, Sozomeno, Paruta, Diedo in Excerpta Cypria; Jeffery). Places of the works: derived from the texts.
