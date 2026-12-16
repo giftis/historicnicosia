@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612161641';
+//   import { createHorizon } from './city/horizon.js?v=2612161707';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -63,7 +63,8 @@ vec3 plainLit(vec2 p, float px){
   a = mix(a, a * 0.80, smoothstep(0.465, 0.49, bd) * near_);
   float tr = step(0.86, plN(p * 0.085)) * step(h, 0.97) + step(0.5, step(0.90, h)) * step(0.52, plN(p * 0.16)); // carobs and olives as dark dots
   a = mix(a, vec3(0.10, 0.125, 0.055), min(tr, 1.0) * 0.8 * near_);
-  a = mix(a, vec3(0.43, 0.35, 0.21), (1.0 - near_) * 0.45);
+  a = mix(a, vec3(0.43, 0.35, 0.21), 0.14 + (1.0 - near_) * 0.40); // round 22: calmer fields, they flickered while the camera moved
+  { float nat = plN(p * 0.004 + 2.0) * 0.6 + plN(p * 0.013) * 0.4; vec3 wild = mix(vec3(0.50, 0.40, 0.24), vec3(0.34, 0.33, 0.17), smoothstep(0.42, 0.72, nat)); wild = mix(wild, vec3(0.11, 0.135, 0.06), step(0.83, plN(p * 0.09 + 9.0)) * 0.75 * near_); a = mix(wild, a, 0.10 + 0.90 * smoothstep(-1400.0, 1250.0, uYear)); } // scrub and steppe before the fields: ploughed land spreads over the centuries (an illustration)
   a *= 0.84 + 0.32 * plN(p * 0.0017 + 5.0);
   return a * 1.18;
 }
@@ -71,9 +72,9 @@ vec3 plainLit(vec2 p, float px){
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
-  float e = hzEdge(xz); if (e > 0.999) discard;
+  float e = hzEdge(xz); if (uHzRadius > 1600.0) { e = 0.0; if (length(xz) > uHzRadius - 2.0) discard; } else if (e > 0.999) discard;
   #ifdef GROUND
-  if (uHzRadius > 1600.0) { float k_ = smoothstep(uHzRadius - 700.0, uHzRadius - 260.0, length(xz)); if (k_ > 0.0) rgb = mix(rgb, plainLit(xz, 4.0) * mix(0.73, 1.0, (hzCloud(xz, uTime) - 0.70) / 0.30), k_); } // the fields run on without a seam
+  if (uHzRadius > 1600.0) { float k_ = smoothstep(uHzRadius - 700.0, uHzRadius - 260.0, length(xz)); if (k_ > 0.0) rgb = mix(rgb, plainLit(xz, gPX) * mix(0.73, 1.0, (hzCloud(xz, uTime) - 0.70) / 0.30), k_); } // the fields run on without a seam
   #endif
   if (uHzRadius < 1600.0) { // only while the opening builds the city: squares of light at its edge
     vec2 f = fract(xz / HZ_TILE); float rim = 1.0 - smoothstep(0.0, 0.06, min(min(f.x, f.y), min(1.0 - f.x, 1.0 - f.y)));
@@ -178,7 +179,7 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-const FLOOR_VS = /* glsl */`varying vec3 vW; uniform float uRad; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); w.y = mix(-12.0, -0.35, smoothstep(uRad - 330.0, uRad - 210.0, length(w.xz))); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const FLOOR_VS = /* glsl */`varying vec3 vW; uniform float uRad; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); w.y = mix(-9.0, -0.25, smoothstep(uRad - 48.0, uRad - 10.0, length(w.xz))); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FLOOR_FS = /* glsl */`
 uniform float uTime, uCover, uYear; uniform sampler2D uTown; varying vec3 vW;
 ${EDGE_COMMON}
@@ -475,7 +476,9 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
 
   // 3. the plain, and the outer town on it
   const townTex = (() => { const n = 128, d = new Uint8Array(n * n * 4); const t = new THREE.DataTexture(d, n, n); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
-  const floorGeo = new THREE.RingGeometry(1180, 12500, 96, 24).rotateX(-Math.PI / 2);
+  const floorGeo = (() => { // round 22: rings at chosen distances: the plain begins where the detailed ground ends and never lies under it
+    const R = [1640, 1700, 1742, 1790, 2000, 2250, 2500, 2750, 3000], N = 128, pos = [], idx = []; for (const r of R) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } for (let k = 0; k < R.length - 1; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); return q; })();
   const floorMat = mat({ vertexShader: FLOOR_VS, fragmentShader: FLOOR_FS, uniforms: { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus, uTime: shared.uTime, uCover: shared.uCover, uYear, uRad: shared.uRad, uTown: { value: townTex } }, extensions: { derivatives: true } });
   add(new THREE.Mesh(floorGeo, floorMat), -50);
   { const v = add(new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), mat({ vertexShader: VOID_VS, fragmentShader: VOID_FS, uniforms: { uHaze: { value: HAZE }, uTime: shared.uTime, uGrid: { value: 40 } }, extensions: { derivatives: true } })), -55); v.position.y = -14; }
