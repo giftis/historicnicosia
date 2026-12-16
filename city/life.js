@@ -2,7 +2,7 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612162324';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612162343';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -566,8 +566,12 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   let focusX = 0, focusZ = 0, camX = 0, camZ = 0, camY = 0, frame = 0, nextId = 0, cpuMs = 0, total = 0;
   const tmpC = new THREE.Color(), _dirV = new THREE.Vector3();
 
+  function tight(e, Y) { // round 33: an old lane whose line on the map touches a house: no car, cart or bus may use it, they would drive through the wall
+    if (e.gate) return false; const b = Math.floor(Y / 10); if (!e._t) e._t = {}; if (e._t[b] != null) return e._t[b]; const W = widthAt(e, Y) * 0.24; let hit = false;
+    for (let s = 2; s < e.len - 1.5 && !hit; s += 2.5) for (const v of [-W, 0, W]) if (inBuilding(e.x0 + e.ux * s - e.uz * v, e.z0 + e.uz * s + e.ux * v, Y)) { hit = true; break; } return (e._t[b] = hit); }
   function edgeOk(e, k, Y) {
     if (e.f > Y) return false;
+    if (VEHICLE.has(k) && tight(e, Y)) return false;
     if (e.shut && Y >= 1974 && (VEHICLE.has(k) || k === BIKE)) return false;
     if (e.buf && !e.use && Y >= e.bufF) { if (!((e.xing === 1 && Y >= 2008) || (e.xing === 2 && Y >= 2003))) return false; if (k !== WMOD) return false; }
     if (e.cls === 2 && (VEHICLE.has(k) || ANIMAL.has(k) || k === BIKE)) return false;
