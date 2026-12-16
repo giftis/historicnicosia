@@ -1,6 +1,6 @@
 // Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
 // time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
-import { KIND } from './events.js?v=2612161944';
+import { KIND } from './events.js?v=2612162001';
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -11,9 +11,10 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   const colour = (e) => (KIND[e.kind] || KIND.political)[0];
   // ---- marks under the slider
   const ticks = el('div'); ticks.id = 'evticks'; ticks.setAttribute('aria-hidden', 'true');
-  for (const e of list) { const i = el('i'); i.style.left = (yearToPos(e.show_year) * 100).toFixed(3) + '%'; ticks.appendChild(i); }
+  const marks = new Map(); let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem('nicosia-seen') || '[]')); } catch (err) { /* private window */ }
+  for (const e of list) { const i = el('i'); i.style.left = (yearToPos(e.show_year) * 100).toFixed(3) + '%'; if (seen.has(e.id)) i.className = 'seen'; ticks.appendChild(i); marks.set(e.id, i); }
   // ---- the strip
-  const row = el('div'); row.id = 'chron'; const lab = el('span', 'rowlab', 'Events');
+  const row = el('div'); row.id = 'chron'; const lab = el('span', 'rowlab'), count = el('small'); lab.append('Memories', count); const showCount = () => { let n = 0; for (const e of list) if (seen.has(e.id)) n++; count.textContent = n + ' of ' + list.length + ' seen'; }; showCount();
   const strip = el('div', 'ch-strip'); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'All events in order'); row.append(strip);
   const cards = []; let era = -1;
   list.forEach((e) => {
@@ -37,11 +38,12 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   }
   // ---- Play
   const speedBtn = el('button', '', 'Speed ×1'); speedBtn.type = 'button'; speedBtn.id = 'speed'; speedBtn.title = 'Speed of Play';
-  const state = { lab, playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
+  let nowMark = null; const markSeen = (id) => { const m = marks.get(id); if (!m) return; if (nowMark) nowMark.classList.remove('now'); m.classList.add('seen', 'now'); nowMark = m; if (!seen.has(id)) { seen.add(id); try { localStorage.setItem('nicosia-seen', JSON.stringify([...seen])); } catch (err) { /* private window */ } showCount(); } };
+  const state = { lab, seen: markSeen, only: null, playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
   let sp = 0, phase = 'idle', k = 0, dur = 1, p0 = 0, p1 = 0, next = -1, hold = 0;
   speedBtn.onclick = () => { sp = (sp + 1) % SPEEDS.length; speedBtn.textContent = 'Speed ×' + SPEEDS[sp]; };
   function goNext() {
-    const y = getYear(); next = list.findIndex((e) => e.show_year > y + 1e-6);
+    const y = getYear(); next = list.findIndex((e) => e.show_year > y + 1e-6 && (!state.only || state.only.has(e.id)));
     p0 = getPos(); p1 = next < 0 ? 1 : yearToPos(list[next].show_year); k = 0; phase = 'run';
     dur = Math.min(3.2, 1.5 + (p1 - p0) * 60); if (selected()) clear();
     if (next >= 0 && prepare && !state.free) { dur = Math.max(dur, 2.1); prepare(list[next], (dur + 0.5) * 1000); } // round 22: the camera travels while the years pass and arrives with the event

@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612161944';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612161944';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612162001';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612162001';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -93,7 +93,7 @@ function injectetyle() {
   document.head.appendChild(s);
 }
 
-export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra, frag, director }) { // director (round 16): plays an event as a sequence and then moves the camera itself
+export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra, frag, records, director }) { // director (round 16): plays an event as a sequence and then moves the camera itself
   injectetyle(); windows = windows || {};
   const evs = events.slice().sort((a, b) => a.show_year - b.show_year), el = (tag, cls, attrs) => { const e = document.createElement(tag); if (cls) e.className = cls; if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const bar = el('div', 'ev-bar', { role: 'group', 'aria-label': 'Events on the timeline' }), card = el('div', 'ev-card', { role: 'region', 'aria-label': 'Event' }), nav = el('div', 'ev-nav');
@@ -133,11 +133,14 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
     let v = e.view; if (!v || !flyTo) return; if (Math.hypot(v.target[0], v.target[1]) > 1250) { const rr = Math.hypot(v.target[0], v.target[1]), k = 1150 / rr; v = { target: [v.target[0] * k, v.target[1] * k], heading_deg: Math.atan2(v.target[0], v.target[1]) * 180 / Math.PI, distance_m: 450, height_m: 300 }; } /* round 13: a place outside the modelled disc (Snake Hill) is looked at from inside, towards it */ const t = v.target, h = (v.heading_deg || 0) * Math.PI / 180, gy = groundHeight ? groundHeight(t[0], -t[1], e.show_year) : 0, d = v.distance_m;
     flyTo([t[0] - Math.sin(h) * d, gy + v.height_m, -(t[1] - Math.cos(h) * d)], [t[0], gy + 2, -t[1]], 2200);
   }
+  // round 27: how strong the record is. Four marks: all lit = confirmed by independent sources; two = one source, or sources that disagree (second mark amber); one = a reconstruction or not yet verified
+  const FID = { verified: [4, 'Confirmed by independent sources'], 'single-source': [2, 'Rests on one source'], disputed: [2, 'The sources disagree'], conjectural: [1, 'A reconstruction'], unverified: [1, 'Not yet verified'] };
+  function fid(e) { const f = FID[e.status] || FID.unverified, n = records ? records(e) : 0; return '<span class="ev-fid' + (e.status === 'disputed' ? ' split' : '') + '" title="Strength of the record: ' + f[1].toLowerCase() + '">' + [0, 1, 2, 3].map((i) => '<i' + (i < f[0] ? ' class="on"' : '') + '></i>').join('') + (n ? '<em>' + n + (n === 1 ? ' record' : ' records') + '</em>' : '') + '</span>'; }
   function renderCard(e) {
     const idx = evs.indexOf(e), when = e.date_label || (fmtYear(e.year_from) + (e.year_to != null && Math.floor(e.year_to) > Math.floor(e.year_from) ? ' to ' + fmtYear(e.year_to) : ''));
     card.style.setProperty('--k', kc(e)); card.hidden = false; document.body.classList.add('ev-open');
     const w = windows[e.id], scrub = w && w[1] - w[0] > 0.01;
-    card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-kind">' + esc((KIND[e.kind] || KIND.political)[1]) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span></div><p>' + esc(e.text) + '</p>'
+    card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-kind">' + esc((KIND[e.kind] || KIND.political)[1]) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span>' + fid(e) + '</div><p>' + esc(e.text) + '</p>'
       + (e.id === 'ev-siege-fall' && !/Venetian/.test(e.text || '') ? '<p class="ev-line">' + esc(SIEGE_LINE) + '</p>' : '')
       + (scrub ? '<label>Move through the event<input type="range" aria-label="Move through the event" min="0" max="1000" value="' + Math.round(Math.min(1, Math.max(0, (held - w[0]) / (w[1] - w[0]))) * 1000) + '"></label>' : '')
       + '<div class="ev-row"><button type="button" class="ev-src">Sources</button><span class="ev-count">Memory ' + (idx + 1) + ' of ' + evs.length + '</span></div><div class="ev-srcs" hidden></div>';
