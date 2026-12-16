@@ -16,14 +16,14 @@ const CSS = `body.dir-active #lm-labels .river,body.dir-active #lm-labels .recon
 @media (prefers-reduced-motion:reduce){#dir-rain{display:none}}`;
 const rainTile = (n, len, op, seed) => { let r = seed, s = ''; const R = () => { r = (r * 16807) % 2147483647; return r / 2147483647; }; for (let i = 0; i < n; i++) { const x = R() * 400, y = R() * 400, l = len * (0.6 + R() * 0.8); s += `<line x1='${x.toFixed(0)}' y1='${y.toFixed(0)}' x2='${x.toFixed(0)}' y2='${(y + l).toFixed(0)}' stroke='white' stroke-opacity='${(op * (0.5 + R() * 0.5)).toFixed(2)}' stroke-width='1'/>`; } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'>${s}</svg>`)}")`; };
 
-export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi, drift }) { // drift(dt): a slow turn round the place once the camera has arrived, so the picture is never frozen
+export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi, drift, overview }) { // drift(dt): a slow turn round the place once the camera has arrived, so the picture is never frozen
   const el = (id, tag = 'div') => { const e = document.createElement(tag); e.id = id; document.body.appendChild(e); return e; };
   { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
   const sky = el('dir-sky'), rain = el('dir-rain'), box = el('dir-labels'), scenes = new Map(), V = new THREE.Vector3();
   for (const [n, len, op, size, dur] of [[70, 34, 0.5, 400, 0.85], [90, 20, 0.32, 260, 1.15]]) { const i = document.createElement('i'); i.style.backgroundImage = rainTile(n, len, op, n * 77 + 1); i.style.backgroundSize = size + 'px ' + size + 'px'; i.style.animationDuration = dur + 's'; i.style.animationPlayState = 'paused'; rain.appendChild(i); }
   const base = { sun: sun.intensity, hemi: hemi.intensity }; let cur = null, t = 0, step = -1, labels = [], cardEl = null, steps = null, dots = null, storm = 0, free = false, year = 0, raw = null;
   const lerpKeys = (K, x) => { if (x <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (x <= K[i][0]) { const a = K[i - 1], b = K[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return K[K.length - 1][1]; };
-  function shoot(c, ms) { if (!c || free) return; const h = c.heading * Math.PI / 180, gy = groundAt(c.x, -c.n, year); flyTo([c.x - Math.sin(h) * c.dist, gy + c.height, -(c.n - Math.cos(h) * c.dist)], [c.x, gy + (c.up || 2), -c.n], ms); }
+  function shoot(c, ms) { if (!c || free) return; if (c.overview) { overview(); return; } const h = c.heading * Math.PI / 180, gy = groundAt(c.x, -c.n, year); flyTo([c.x - Math.sin(h) * c.dist, gy + c.height, -(c.n - Math.cos(h) * c.dist)], [c.x, gy + (c.up || 2), -c.n], ms); }
   function setLabels(L) { const old = labels; labels = (L || []).map((q) => { const e = document.createElement('div'); e.className = 'dl'; e.innerHTML = '<i></i><div><b></b><small></small></div>'; e.querySelector('b').textContent = q.title; const s = e.querySelector('small'); s.textContent = q.sub || ''; if (!q.sub) s.remove(); box.appendChild(e); requestAnimationFrame(() => requestAnimationFrame(() => e.classList.add('on'))); return { e, p: new THREE.Vector3(q.x, groundAt(q.x, -q.n, year) + (q.h || 6), -q.n) }; }); for (const o of old) { o.e.classList.remove('on'); setTimeout(() => o.e.remove(), 500); } }
   function go(i, ms) { const S = cur.steps[i]; step = i; if (steps) steps.textContent = S.text; if (dots) [...dots.children].forEach((b, k) => b.classList.toggle('on', k <= i)); shoot(S.cam, ms); setLabels(S.labels); }
   const api = {
@@ -39,7 +39,7 @@ export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi, drif
       const want = cur ? cur.storm || 0 : raw ? raw.storm || 0 : 0; if (Math.abs(storm - want) > 0.002) { storm += (want - storm) * Math.min(1, dt * 1.6); sun.intensity = base.sun * (1 - 0.6 * storm); hemi.intensity = base.hemi * (1 + 0.5 * storm); } else storm = want;
       const on = want > 0; if ((sky.dataset.on === '1') !== on) { sky.dataset.on = on ? '1' : '0'; sky.style.opacity = on ? 0.62 : 0; rain.style.opacity = on ? 0.75 : 0; for (const i of rain.children) i.style.animationPlayState = on ? 'running' : 'paused'; }
       if (cur) { t += dt; let i = cur.steps.length - 1; while (i > 0 && cur.steps[i].at > t) i--; if (i > step) go(i, 2600); if (t > cur.dur && cardEl) { cardEl.classList.remove('dir-on'); cardEl = null; } if (cur.play) cur.play(lerpKeys(cur.keys || [[0, 0], [cur.dur, 1]], t), t, dt);
-        if (drift && !free) drift(dt); }
+        if (drift && !free && t < cur.dur + 1.5) drift(dt); }
       const w = innerWidth, h = innerHeight; for (const l of labels) { V.copy(l.p).project(camera); const ok = V.z < 1 && Math.abs(V.x) < 1.02 && Math.abs(V.y) < 1.02; l.e.style.display = ok ? '' : 'none'; if (ok) l.e.style.transform = 'translate(' + ((V.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-V.y * 0.5 + 0.5) * h).toFixed(1) + 'px)'; }
       return !!cur || !!raw || storm > 0.01;
     } };

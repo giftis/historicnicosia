@@ -2,7 +2,7 @@
 // The earth terreplein (grass/earth top, sloping down to the city) and the ditch are in the terrain heightfield (fields.js); this file adds the
 // masonry on top of that, plus the three gatehouses (arched passage) and the causeway bridge across the dry ditch.
 import * as THREE from 'three';
-import { hash } from './fields.js';
+import { hash } from './fields.js?v=2612161115';
 
 const C = (h) => new THREE.Color(h);
 function stations(pts, outward) { // mitred outward offset vectors per point
@@ -147,7 +147,7 @@ export function addBridge(bd, a, b, w, f, t, floorY) { // a, b: [x, north] ends 
 
 // earth fill across a dry ditch: crowned top at road level (y 0.12), batters 1:1.4 down to the ditch floor; time window [f, t)
 function earthFill(P, D, v0, v1, hw, W, bd, f, t, quad) {
-  void quad; const up = [0, 1, 0], cTop = C('#ecdcb8').multiplyScalar(1.12), cSlope = C('#e8d8b4').multiplyScalar(1.45), step = 3, o = W.res();
+  void quad; const up = [0, 1, 0], cTop = C('#e4d2a8').multiplyScalar(1.06), cSlope = C('#d6c294').multiplyScalar(1.08), step = 3, o = W.res();
   const rows = [];
   for (let v = v0; v < v1 + 0.01; v += step) {
     const vv = Math.min(v, v1), p = P(0, vv, 0); void p;

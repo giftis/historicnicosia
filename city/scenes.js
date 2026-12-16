@@ -1,6 +1,6 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { solveFlood, floodMesh, floodDebris } from './flood.js';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612161115';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -72,7 +72,7 @@ export function addBuildingScenes({ director, events, landmarks, sites, sightBlo
     let L = null; if (known) for (const l of landmarks) { const d = Math.hypot(l.x - P.x, -l.z - P.y); const in_ = l.box && Math.abs((P.x - l.box.x) * Math.cos(l.box.rot) + (P.y - l.box.n) * Math.sin(l.box.rot)) < l.box.w / 2 + 12 && Math.abs(-(P.x - l.box.x) * Math.sin(l.box.rot) + (P.y - l.box.n) * Math.cos(l.box.rot)) < l.box.d / 2 + 12; if ((d < 30 || in_) && l.f <= e.show_year + 1 && l.t > e.show_year && l.box && (!L || d < L.d)) L = Object.assign({ d }, { l }); }
     const l = L && L.l, quake = e.fx === 'quake' || ['ev-1267', 'ev-1303', 'ev-1491'].includes(e.id), mode = !l ? null : quake ? 'quake' : MODE[e.fx] || (/-han$|-1209|^ev1209$/.test(e.id) ? 'build' : null), dur = Math.max(T, mode === 'build' || mode === 'rebuild' ? 13 : 5);
     const cams = () => { // the side from which the building is seen best
-      const yr = e.show_year; if (!known) { const h0 = (e.view && e.view.heading_deg) || 0; return parts.map((_, i) => ({ x: -60, n: 20, dist: 980, height: 520, heading: h0 + i * 26 })); }
+      const yr = e.show_year; if (!known) return parts.map((_, i) => (i ? null : { overview: true })); // no known place: the whole city, one slow turn that goes on from event to event
       const x = l ? l.box.x : P.x, n = l ? l.box.n : P.y, size = l ? Math.max(l.box.w, l.box.d, l.h * 1.6) : 40, dist = Math.min(230, Math.max(62, size * 1.75 + 26)), height = dist * 0.56, g = groundAt(x, -n, yr); let best = null;
       for (let k = 0; k < 16; k++) { const a = k * 22.5, r = a * Math.PI / 180, cx = x - Math.sin(r) * dist, cz = -(n - Math.cos(r) * dist); let s = 0; for (const hh of [2, (l ? l.h : 8) * 0.6]) for (const o of [0, 1, -1]) { const w = (l ? l.box.w : 10) * 0.35 * o, ox = Math.cos(r) * w, oz = Math.sin(r) * w; if (!sightBlocked(cx, g + height, cz, x + ox - Math.sin(r) * size * 0.45, g + hh, -n + oz + Math.cos(r) * size * 0.45, yr)) s += 1; } s += 0.35 * Math.cos((a - 20) * Math.PI / 180); if (!best || s > best.s) best = { s, a }; }
       return parts.map((_, i) => ({ x, n, up: l ? l.h * 0.4 : 3, dist: dist * (1 + i * 0.16), height: height * (1 + i * 0.1), heading: best.a + [0, 30, 58][i] })); };

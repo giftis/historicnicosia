@@ -1,7 +1,7 @@
 // The Pedieos stream (round 6): a narrow meandering ribbon of animated water inside the broad gravel bed (the bed is in the terrain).
 // Custom shader: scrolling multi-octave ripple normals, fresnel reflection of the HDRI sky, slight transparency, soft foam / wet edge.
 import * as THREE from 'three';
-import { T_VENICE, sstep } from './fields.js';
+import { T_VENICE, sstep } from './fields.js?v=2612161115';
 
 export function buildWater(W, U, hdrTex, sunDir, glsl) {
   // round 15: the river is shown in the RAINY SEASON: full water over the flat floor of the channel, bank to bank (the edge is found by walking out
@@ -28,8 +28,8 @@ export function buildWater(W, U, hdrTex, sunDir, glsl) {
       const a = R.pts[Math.max(0, i - 1)], b = R.pts[Math.min(n - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
       const s = R.s[i], ww = R.wWater ? R.wWater(s) : R.wBed(s) / 3, m = R.mer(s), cx = R.pts[i][0] - ty * m, cy = R.pts[i][1] + tx * m;
       W.sample(cx, cy, R.st, o);
-      const D = R.depth(s), th = R.big ? 0.7 : 0.3, full = (D * 1.0 + th), ok = (R.big ? o.carve > D * 0.8 : o.carve > full * 0.8) && Math.hypot(cx, cy) < 1900;
-      P.push({ cx, cy, tx, ty, s, hw: ww / 2, y: R.big ? o.base - D + 0.32 : o.base - D - th + 0.3, ok, eL: 0, eR: 0 });
+      const D = R.depth(s), th = R.big ? 0.7 : 0.3, full = (D * 1.0 + th), ok = (R.big ? o.carve > 0.28 : o.carve > full * 0.8) && Math.hypot(cx, cy) < 1900;
+      P.push({ cx, cy, tx, ty, s, hw: ww / 2, y: R.big ? Math.max(o.base - D + 0.32, o.h + 0.22) : /* round 17: where the channel is shallow (a ford, a crossing) the water goes on, only less deep */ o.base - D - th + 0.3, ok, eL: 0, eR: 0 });
     }
     for (let i = 0; i < n; i++) { let acc = 0, c = 0; for (let k = -14; k <= 14; k++) { const j = i + k; if (j >= 0 && j < n) { acc += P[j].y; c++; } } P[i].ys = acc / c; }
     if (R.big) { // bank to bank: walk out on each side until the ground is above the water (at most 10 m, so the channel stays 12 to 20 m wide)

@@ -8,38 +8,38 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { makeWorld } from './city/fields.js';
-import { buildTerrain, patchTerrain } from './city/terrain.js';
-import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './city/ramparts.js';
-import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './city/period.js';
-import { earthRibbon, splitRuns } from './city/streets.js';
-import { buildPlots, buildRuin, wallBox } from './city/gardens.js';
-import { buildBazaar } from './city/bazaar.js';
-import { buildMonument, MONUMENT_MIN } from './city/monuments.js';
-import { buildMoatFill } from './city/moatfill.js';
-import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './city/evidence.js';
-import { buildWater } from './city/water.js';
-import { buildScatter, F as SCAT_F } from './city/scatter.js';
-import { createHorizon } from './city/horizon.js';
-import { createTrees } from './city/trees.js';
-import { createLife, LIFE_NOTE } from './city/life.js';
-import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './city/modern.js';
-import { createStory } from './city/story.js';
-import { createEvents, createEventScenes } from './city/events.js'; // round 11
-import { blendPose, glide, tripTime } from './city/flight.js';
-import { createDirector } from './city/director.js'; // round 16: events as sequences
-import { addFloodScenes, addBuildingScenes, addSiegeScenes } from './city/scenes.js';
-import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './city/sites.js';
-import { createChronicle } from './city/chronicle.js'; // round 14: the event strip and Play from event to event
-import { createPerf } from './city/perf.js'; // piece P
-import { initPanels } from './city/panels.js'; // piece P
-import { chunkScene } from './city/chunks.js'; // piece P
-import { createPhotos, loadJson } from './city/photos.js'; // round 12
-import { createCredits } from './city/credits.js'; // round 12
-import { buildMedieval, gateRoads, MED_LABELS } from './city/medieval.js'; // round 10a: medieval walls, citadel, gate roads
-import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './city/greenery.js'; // round 10a: measured vegetation, buffer zone
-import { buildRiverFx } from './city/river.js'; // round 10a: embankments, bank vegetation
-import { makePedTest, T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './city/paving.js';
+import { makeWorld } from './city/fields.js?v=2612161115';
+import { buildTerrain, patchTerrain } from './city/terrain.js?v=2612161115';
+import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './city/ramparts.js?v=2612161115';
+import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './city/period.js?v=2612161115';
+import { earthRibbon, splitRuns } from './city/streets.js?v=2612161115';
+import { buildPlots, buildRuin, wallBox } from './city/gardens.js?v=2612161115';
+import { buildBazaar } from './city/bazaar.js?v=2612161115';
+import { buildMonument, MONUMENT_MIN } from './city/monuments.js?v=2612161115';
+import { buildMoatFill } from './city/moatfill.js?v=2612161115';
+import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './city/evidence.js?v=2612161115';
+import { buildWater } from './city/water.js?v=2612161115';
+import { buildScatter, F as SCAT_F } from './city/scatter.js?v=2612161115';
+import { createHorizon } from './city/horizon.js?v=2612161115';
+import { createTrees } from './city/trees.js?v=2612161115';
+import { createLife, LIFE_NOTE } from './city/life.js?v=2612161115';
+import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './city/modern.js?v=2612161115';
+import { createStory } from './city/story.js?v=2612161115';
+import { createEvents, createEventScenes } from './city/events.js?v=2612161115'; // round 11
+import { blendPose, glide, tripTime } from './city/flight.js?v=2612161115';
+import { createDirector } from './city/director.js?v=2612161115'; // round 16: events as sequences
+import { addFloodScenes, addBuildingScenes, addSiegeScenes } from './city/scenes.js?v=2612161115';
+import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './city/sites.js?v=2612161115';
+import { createChronicle } from './city/chronicle.js?v=2612161115'; // round 14: the event strip and Play from event to event
+import { createPerf } from './city/perf.js?v=2612161115'; // piece P
+import { initPanels } from './city/panels.js?v=2612161115'; // piece P
+import { chunkScene } from './city/chunks.js?v=2612161115'; // piece P
+import { createPhotos, loadJson } from './city/photos.js?v=2612161115'; // round 12
+import { createCredits } from './city/credits.js?v=2612161115'; // round 12
+import { buildMedieval, gateRoads, MED_LABELS } from './city/medieval.js?v=2612161115'; // round 10a: medieval walls, citadel, gate roads
+import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './city/greenery.js?v=2612161115'; // round 10a: measured vegetation, buffer zone
+import { buildRiverFx } from './city/river.js?v=2612161115'; // round 10a: embankments, bank vegetation
+import { makePedTest, T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './city/paving.js?v=2612161115';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -690,11 +690,11 @@ function depthFor(kind, instant) {
   if (!renderer.getContext()) { showError('WebGL could not start on this device.'); return; }
 
   let city, hist;
-  try { [city, hist] = await Promise.all([getJSON('data/city.json', 'city'), getJSON('data/history.json', 'hist')]); }
+  try { [city, hist] = await Promise.all([getJSON('data/city.json?v=2612161115', 'city'), getJSON('data/history.json?v=2612161115', 'hist')]); }
   catch (e) { showError(e.message); return; }
   if (!hist.eras || !hist.eras.length) { showError('history.json has no eras.'); return; }
   const opt = async (u) => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } }; // optional evidence / garden data: cope when missing
-  const [SRC, VOICES, GARD, MED, GREEN, EV3] = await Promise.all([opt('data/sources.json'), opt('data/voices.json'), opt('data/gardens_1882.json'), opt('data/medieval.json'), opt('data/greenery_today.json'), opt('data/events3d.json')]); // round 10a: medieval plan, measured greenery
+  const [SRC, VOICES, GARD, MED, GREEN, EV3] = await Promise.all([opt('data/sources.json?v=2612161115'), opt('data/voices.json?v=2612161115'), opt('data/gardens_1882.json?v=2612161115'), opt('data/medieval.json?v=2612161115'), opt('data/greenery_today.json?v=2612161115'), opt('data/events3d.json?v=2612161115')]); // round 10a: medieval plan, measured greenery
 
   renderer.debug.onShaderError = (gl2, program, vs, fs) => { const lg = gl2.getShaderInfoLog(fs) || gl2.getShaderInfoLog(vs) || ''; const fl = (gl2.getShaderSource(fs) || '').split('\n'); const m = /ERROR: \d+:(\d+)/.exec(lg); ping('SHADER ERROR ' + lg.slice(0, 400) + (m ? ' >> ' + fl[+m[1] - 1] : '')); };
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -754,7 +754,7 @@ function depthFor(kind, instant) {
   controls.target.set(-110, 10, -30); controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.maxPolarAngle = 1.5; controls.minDistance = 8; controls.maxDistance = 2600; controls.zoomSpeed = 1.2;
   controls.screenSpacePanning = false; controls.zoomToCursor = true; // round 16: pan along the ground, zoom towards the pointer
-  const HOME = { p: new THREE.Vector3(-80, 440, 1040), t: new THREE.Vector3(-110, 10, -30) }, REACH = 1250; // the point we turn around never leaves the city
+  const HOME = { p: new THREE.Vector3(-80, 440, 1040), t: new THREE.Vector3(-110, 10, -30) }, REACH = 1600; // the point we turn around never leaves the city
   if (Q.get('cam')) { const a = Q.get('cam').split(',').map(Number); if (a.length === 6) { camera.position.set(a[0], a[1], a[2]); controls.target.set(a[3], a[4], a[5]); } }
   controls.update();
 
@@ -1160,10 +1160,26 @@ function depthFor(kind, instant) {
       const pm = P(-L / 2 - 1.5, W / 2 + 1.8, 0); minaret(B.wallL, pm[0], pm[2], 0, Math.max(18, H * 1.7), Math.max(f, 1571), t, C('#ece4d4'));
     }
   }
+  // round 17: plain openings with round (or pointed) heads, as dark shapes just in front of a wall. side: 'a' = a row along the long axis at b = at, 'b' = across at a = at
+  function openings(fr, side, at, from, to, n, y, w, h, f, t, o = {}) {
+    const P = fr.p, sg = (o.out || Math.sign(at)) * 0.07, c = o.c || C('#1c1510'); for (let i = 0; i < n; i++) { const m = from + (to - from) * (i + 0.5) / n, q = (d, yy) => (side === 'a' ? P(m + d, at + sg, yy) : P(at + sg, m + d, yy)), pts = [q(-w / 2, y), q(w / 2, y)], r = w / 2, rise = o.pointed ? w * 0.95 : r;
+      for (let k = 0; k <= 8; k++) { const a = k / 8 * Math.PI; pts.push(q(r * Math.cos(a), y + h - rise + rise * Math.pow(Math.sin(a), o.pointed ? 0.75 : 1))); }
+      B.wallL.face(pts, side === 'a' ? fr.nrm(0, Math.sign(sg)) : fr.nrm(Math.sign(sg), 0), pts.map(() => [0.2, 0.2]), c, f, t); }
+  }
+  // St John's (1662): one aisle under a barrel vault, buttresses outside, a portico in the west, no dome (Nicosia Municipality; Deputy Ministry of Tourism)
+  function singleAisle(b, o0, f, t) {
+    const o = eastward(o0), fr = frame(o), P = fr.p, L = o.L, W = o.W, h = b.h, wc = tint(cStone, hash2(o.cx, o.cn), 0.1), aE = L / 2 - Math.min(W * 0.2, 3), aW = -L / 2 + 4.2, rh = W * 0.2;
+    addBox(B.wallL, fr, aW, aE, -W / 2, W / 2, 0, h, wc, f, t, 1);
+    for (const s of [-1, 1]) { const n = fr.nrm(0, s); B.roofT.face([P(aW - 0.3, s * (W / 2 + 0.35), h), P(aE + 0.3, s * (W / 2 + 0.35), h), P(aE + 0.3, 0, h + rh), P(aW - 0.3, 0, h + rh)], [n[0] * rh, W / 2, n[2] * rh], null, cTerra, f, t);
+      for (let i = 0; i < 6; i++) { const a = aW + (aE - aW) * (i + 0.5) / 6; addBox(B.wallL, fr, a - 0.45, a + 0.45, s > 0 ? W / 2 : -W / 2 - 1.1, s > 0 ? W / 2 + 1.1 : -W / 2, 0, h * 0.78, wc, f, t, 1); }
+      openings(fr, 'a', s * W / 2, aW + (aE - aW) / 12, aE - (aE - aW) / 12, 5, h * 0.48, 0.9, h * 0.3, f, t); }
+    gableTri(fr, aW, -W / 2, W / 2, h, h + rh, -1, wc, f, t); gableTri(fr, aE + 0.02, -W / 2, W / 2, h, h + rh, 1, wc, f, t); apse(fr, aE, Math.min(W * 0.3, 4), h * 0.72, wc, cTerra, f, t, 8);
+    addBox(B.wallL, fr, -L / 2, aW, -W / 2, W / 2, 0, h * 0.52, wc, f, t, 1); openings(fr, 'b', -L / 2, -W / 2 + 0.6, W / 2 - 0.6, 3, 0, 2.2, h * 0.4, f, t); openings(fr, 'b', aW, -1.2, 1.2, 1, h * 0.66, 1.3, 2.2, f, t);
+  }
   function orthodox(b, o0, f, t) {
     const o = eastward(o0), fr = frame(o), P = fr.p, L = o.L, W = o.W, h = b.h, wc = tint(cStone, hash2(o.cx, o.cn), 0.1);
     const aE = L / 2 - Math.min(W * 0.2, 3);
-    boxG(B.wallG, fr, -L / 2, aE, -W / 2, W / 2, 0, h, wc, f, t, { skip: ['a+'] });
+    addBox(B.wallL, fr, -L / 2, aE, -W / 2, W / 2, 0, h, wc, f, t, 1); for (const s of [-1, 1]) openings(fr, 'a', s * W / 2, -L / 2 + 1, aE - 1, Math.max(3, Math.round(L / 6)), h * 0.5, 1, h * 0.28, f, t); openings(fr, 'b', -L / 2, -1.6, 1.6, 1, 0, 2.2, 3.8, f, t); // round 17: small round-headed windows, not Gothic lancets
     const R = Math.max(2.4, Math.min(W, L) * 0.3), c0 = P(0, 0, 0), rh = 1.8, rc = mixC(cTerra, cLead, 0.4);
     revolve(B.roofF, c0[0], c0[2], domeProfile(R, R * 0.9, h, 2.6), 18, rc, f, t);
     for (const s of [-1, 1]) { const n = fr.nrm(0, s); B.roofT.face([P(-L / 2, s * W / 2, h), P(aE, s * W / 2, h), P(aE, 0, h + rh), P(-L / 2, 0, h + rh)], [n[0] * rh, W / 2, n[2] * rh], null, cTerra, f, t); }
@@ -1189,8 +1205,10 @@ function depthFor(kind, instant) {
 
   function mosque(b, o0, f, t, withMinaret) {
     const o = eastward(o0), fr = frame(o), P = fr.p, L = o.L, W = o.W, h = b.h, wc = tint(cStone, hash2(o.cx, o.cn), 0.1);
-    boxG(B.wallG, fr, -L / 2, L / 2, -W / 2, W / 2, 0, h, wc, f, t, { top: mixC(cLead, cMud, 0.3) });
-    const R = Math.max(3, Math.min(W, L) * 0.36), c0 = P(0, 0, 0), df = b.k === 'omeriye' ? 1571 : f;
+    addBox(B.wallL, fr, -L / 2, L / 2, -W / 2, W / 2, 0, h, wc, f, t, 1); addBox(B.roofF, fr, -L / 2 - 0.25, L / 2 + 0.25, -W / 2 - 0.25, W / 2 + 0.25, h, h + 0.35, mixC(cLead, cMud, 0.3), f, t, 1);
+    for (const s of [-1, 1]) { const nW = Math.max(3, Math.round(L / 5)); openings(fr, 'a', s * W / 2, -L / 2 + 0.8, L / 2 - 0.8, nW, 1.4, 1.1, 2.3, f, t); openings(fr, 'a', s * W / 2, -L / 2 + 0.8, L / 2 - 0.8, nW, h * 0.62, 0.8, h * 0.2, f, t); openings(fr, 'b', s * L / 2, -W / 2 + 1, W / 2 - 1, 3, h * 0.6, 0.8, h * 0.2, f, t); } // round 17: two rows of plain windows
+    if (b.k === 'arab-ahmet') { const pw = Math.min(W * 0.86, 14), x0 = -L / 2 - 4.2, ph = h * 0.5; addBox(B.wallL, fr, x0, -L / 2, -pw / 2, pw / 2, ph - 0.9, ph, wc, f, t, 1); for (let i = 0; i < 4; i++) { const q = -pw / 2 + pw * i / 3; addBox(B.wallL, fr, x0, x0 + 0.5, q - 0.25, q + 0.25, 0, ph - 0.9, wc, f, t, 1); } for (let i = 0; i < 3; i++) { const pc = P(x0 + 2.1, -pw / 2 + pw * (i + 0.5) / 3, 0); revolve(B.roofF, pc[0], pc[2], domeProfile(pw / 6.6, pw / 7.5, ph, 0), 12, cLead, f, t); } } // a porch with three small domes (Jeffery 1918)
+    const R = b.k === 'arab-ahmet' ? Math.min(W, L) * 0.3 : Math.max(3, Math.min(W, L) * 0.36), c0 = P(0, 0, 0), df = b.k === 'omeriye' ? 1571 : f;
     revolve(B.roofF, c0[0], c0[2], domeProfile(R, R * 0.85, h, 1.8), 20, cLead, df, t);
     if (L > 14) for (const s of [-1, 1]) { const pc = P(L * 0.32, s * W * 0.28, h); revolve(B.roofF, pc[0], pc[2], domeProfile(R * 0.4, R * 0.35, 0, 0).map(([r, y]) => [r, y + h]), 12, cLead, df, t); }
     if (withMinaret) { const pm = P(-L / 2 + 1, W / 2 + 1.8, 0); minaret(B.wallL, pm[0], pm[2], 0, 26, Math.max(f, 1571), t, C('#ece4d4')); }
@@ -1218,6 +1236,10 @@ function depthFor(kind, instant) {
     addCap(B.roofF, ring, hh, C('#d9cdb6'), f, t, [inner.slice().reverse()]);
     addCap(B.roadIn, inner, 0.16, C('#e6dccb'), f, t); // paved court
     const fr = frame(o), P = fr.p; // gatehouse arch on the south-facing long side
+    { const il = L * 0.29, iw = W * 0.29; // round 17: two floors of arches round the court (Wikipedia: two floors round an open courtyard)
+      for (const s of [-1, 1]) for (const y of [0.2, hh * 0.52]) { openings(fr, 'a', s * iw, -il, il, Math.max(4, Math.round(il * 2 / 4)), y, 2.5, hh * 0.38, f, t, { out: -s, c: C('#3a2c1e') }); openings(fr, 'b', s * il, -iw, iw, Math.max(3, Math.round(iw * 2 / 4)), y, 2.5, hh * 0.38, f, t, { out: -s, c: C('#3a2c1e') }); }
+      for (const s of [-1, 1]) { openings(fr, 'a', s * W / 2, -L / 2 + 2, L / 2 - 2, Math.round(L / 5), hh * 0.6, 0.8, 1.5, f, t); openings(fr, 'b', s * L / 2, -W / 2 + 2, W / 2 - 2, Math.round(W / 5), hh * 0.6, 0.8, 1.5, f, t); }
+      if (b.k === 'buyuk-han') { const m = 2.3; for (const sa of [-1, 1]) for (const sb of [-1, 1]) addBox(B.wallL, fr, sa * m - 0.3, sa * m + 0.3, sb * m - 0.3, sb * m + 0.3, 0, 3, wc, f, t, 1); addBox(B.wallL, fr, -m - 0.35, m + 0.35, -m - 0.35, m + 0.35, 3, 5.6, wc, f, t, 1); for (const s of [-1, 1]) { openings(fr, 'a', s * (m + 0.35), -m, m, 2, 3.7, 0.7, 1.4, f, t); openings(fr, 'b', s * (m + 0.35), -m, m, 2, 3.7, 0.7, 1.4, f, t); } const c0 = P(0, 0, 0); revolve(B.roofF, c0[0], c0[2], domeProfile(2.3, 2, 5.6, 0), 14, cLead, f, t); } } // the small mosque over a fountain in the middle of the court (Wikipedia)
     for (const s of [-1, 1]) {
       const pts = [P(-2.2, s * (W / 2 + 0.12), 0), P(2.2, s * (W / 2 + 0.12), 0)];
       for (let i = 0; i <= 8; i++) { const an = i / 8 * Math.PI; pts.push(P(2.2 * Math.cos(an), s * (W / 2 + 0.12), 3.6 + 2.2 * Math.sin(an))); }
@@ -1237,6 +1259,9 @@ function depthFor(kind, instant) {
     const mn = { gothic: [22, 11], orthodox: [14, 10], mosque: [17, 13], tekke: [14, 12], han: [56, 36] }[type];
     if (mn) o = Object.assign({}, o, { L: Math.max(o.L, mn[0]), W: Math.max(o.W, mn[1]) });
     if (type === 'gothic') gothic(b, o, f, t);
+    else if (type === 'orthodox' && b.k === 'st-john') singleAisle(b, Object.assign({}, o, { L: Math.max(o.L, 26), W: Math.max(o.W, 10) }), f, t);
+    else if (type === 'hall') { addWalls(B.wallS, ring, b.h, C('#efe4cc'), f, t, k, false); addHip(B.roofC, ring, o, b.h, 3.2, C('#a7a49c'), f, t); const fr = frame(o); for (const s of [-1, 1]) { openings(fr, 'a', s * o.W / 2, -o.L / 2 + 2, o.L / 2 - 2, Math.round(o.L / 7), 0, 3, b.h * 0.62, f, t); openings(fr, 'b', s * o.L / 2, -o.W / 2 + 2, o.W / 2 - 2, Math.round(o.W / 7), 0, 3, b.h * 0.62, f, t); } } // a plain market hall with wide doors
+    else if (type === 'arcaded') { addWalls(B.wallL, ring, b.h, C('#ead9b6'), f, t, k, false); addHip(B.roofT, ring, o, b.h, 3, C('#e8b493'), f, t); for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 7) continue; const e = { cx: (p[0] + q[0]) / 2, cn: (p[1] + q[1]) / 2, ux: (q[0] - p[0]) / l, un: (q[1] - p[1]) / l, vx: -(q[1] - p[1]) / l, vn: (q[0] - p[0]) / l, L: l, W: 0 }, fr = frame(e); openings(fr, 'a', -0.001, -l / 2 + 1, l / 2 - 1, Math.max(1, Math.round(l / 5)), 0.3, 2.6, b.h * 0.44, f, t, { out: -1, c: C('#4a3826') }); openings(fr, 'a', -0.001, -l / 2 + 1, l / 2 - 1, Math.max(1, Math.round(l / 3.4)), b.h * 0.56, 1.3, b.h * 0.3, f, t, { out: -1 }); } } // rows of round arches on both floors (neo-Byzantine, 1956 to 1960)
     else if (type === 'orthodox') orthodox(b, o, f, t);
     else if (type === 'mosque' || type === 'tekke') mosque(b, o, f, t, type === 'mosque');
     else if (type === 'gate') gate(b, o, f, t);
@@ -1825,7 +1850,7 @@ function depthFor(kind, instant) {
     treeStats.v2 = true; mark('trees-created'); await reveal(before); mark('trees-shown');
     for (let w = 0; !introDone && w < 200; w++) await new Promise((r) => setTimeout(r, 100)); // L2: people (GLB models, skinned programs) wait until the opening has ended, so they cannot hitch it
     before = new Set(scene.children);
-    let trafficJ = null; try { const r = await fetch('data/traffic.json'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
+    let trafficJ = null; try { const r = await fetch('data/traffic.json?v=2612161115'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
     life = createLife({ THREE, scene, city, yearUniform: U.uYear, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), quality: LOWQ ? 'low' : 'high', traffic: trafficJ });
     mark('life-created'); await reveal(before); mark('late-done');
     if (window.__city) { window.__city.trees = trees_; window.__city.life = life; }
@@ -1878,8 +1903,18 @@ function depthFor(kind, instant) {
   function keepInCity(now) {
     const T = controls.target, r = Math.hypot(T.x, T.z), y = Math.min(60, Math.max(0, T.y)); dPiv.set(0, y - T.y, 0);
     if (r > REACH) { dPiv.x = T.x * (REACH / r - 1); dPiv.z = T.z * (REACH / r - 1); }
-    if (dPiv.lengthSq() < 1e-4) return; const k = now ? 1 : 0.18; T.addScaledVector(dPiv, k); if (!flight) camera.position.addScaledVector(dPiv, k);
+    if (dPiv.lengthSq() < 1e-4 || (!now && (flight || (director && director.active)))) return; const k = now ? 1 : 0.18; T.addScaledVector(dPiv, k); if (!flight) camera.position.addScaledVector(dPiv, k);
   }
+  // round 17: one handover for every way of moving on (Play, Story, a period, an event, the slider, the mouse). Whatever was running is ended cleanly first.
+  let quietEnd = false, gsBase = 2, stillY = NaN, stillT = 0;
+  function endIntro() { if (introDone && !introStart) return; introStart = 0; introDone = true; U.uRad.value = RAD; hz.setRadius(RAD); hz.setCover(0); } // the opening counts as over, also when somebody cuts it short
+  function handOver(keepEvent) { // returns true when something else had the camera until now
+    const busy = !!flight || story.active || playing || !!introStart || !!(evUI && evUI.selected());
+    endIntro(); if (walking) { document.exitPointerLock(); endWalk(); } if (story.active) { quietEnd = true; story.stop(); quietEnd = false; }
+    stop(); if (!keepEvent && evUI && evUI.selected()) evUI.clear(); setForm(1); flight = null; controls.enabled = true; return busy;
+  }
+  const inOverview = () => { const T = controls.target, d = camera.position.distanceTo(T); return Math.hypot(T.x, T.z) < 420 && d > 620 && d < 1750 && camera.position.y > 230; };
+  function overview(force) { if (force || !inOverview()) flyTo(HOME.p, HOME.t, 1300); } // the whole city, always from the same side; a visitor who already looks at it is left alone
   function recentre() { // the open event (or landmark) in the middle, otherwise the whole city
     if (story.active) return; if (walking) { document.exitPointerLock(); endWalk(); } flight = null;
     const ev = evUI && evUI.selected(); if (ev) { if (director && director.recentre()) return; evUI.look(ev); return; }
@@ -1889,7 +1924,7 @@ function depthFor(kind, instant) {
     const p0 = camera.position.clone(), t0 = controls.target.clone(); flight = { p0, t0, p1: pos.clone(), t1: target.clone(), s: performance.now(), d: Math.max(dur || 0, tripTime(p0, t0, pos, target) * 1000) };
   }
   function flyToLandmark(l) {
-    if (year < l.f || year >= l.t) setPos(yearToPos(Math.max(l.f + 5, Math.min(l.t - 5, year < l.f ? l.f + 5 : l.t - 5))), true);
+    handOver(); if (year < l.f || year >= l.t) setPos(yearToPos(Math.max(l.f + 5, Math.min(l.t - 5, year < l.f ? l.f + 5 : l.t - 5))), true);
     const dist = 55 + l.r * 2.4, tg = new THREE.Vector3(l.x, l.h * 0.45, l.z);
     flyTo(new THREE.Vector3(l.x - 0.45 * dist, Math.max(14, l.h * 0.7 + dist * 0.28), l.z + 0.85 * dist), tg, 2000);
     select(l);
@@ -1912,7 +1947,7 @@ function depthFor(kind, instant) {
     const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', e.colour);
     b.title = 'Jump to ' + e.name + ' (' + fmtYear(e.from) + ' to ' + fmtYear(e.to) + ')' + (e.land_note ? '. ' + e.land_note : '');
     b.innerHTML = '<i class="fill"></i><span class="nm">' + esc(e.name) + '</span><span class="yr">' + esc(fmtYear(e.from)) + '</span>';
-    b.onclick = () => { stop(); setPos(e.land != null ? yearToPos(e.land) : EP[i] + 1e-5); }; b.style.flex = String(e.w || 1) + ' 1 0';
+    b.onclick = () => { const busy = handOver(); select(null); setPos(e.land != null ? yearToPos(e.land) : EP[i] + 1e-5); overview(busy); }; b.style.flex = String(e.w || 1) + ' 1 0';
     $('ticks').appendChild(b); tickBtns.push(b);
   });
   { const t = document.createElement('span'); t.className = 'endlabel'; t.innerHTML = 'Today <b>' + esc(String(eras[N - 1].to)) + '</b>'; $('ticks').appendChild(t); }
@@ -1934,7 +1969,7 @@ function depthFor(kind, instant) {
     $('year').dataset.m = year >= 1570.5 && year < 1570.72 ? MONTHS[Math.floor((year % 1) * 12)] + ': the siege' : ''; // round 14: the weeks of the siege are named
     if (i !== eraI) {
       const first = eraI < 0;
-      eraI = i; U.uG.value = 1; U.uGs.value = Math.min(2, Math.max(0.5, 0.15 * (e.to - e.from))); // the white "about to exist" phase never lasts more than 2 years of slider time, whatever the era length
+      eraI = i; U.uG.value = 1; gsBase = U.uGs.value = Math.min(2, Math.max(0.5, 0.15 * (e.to - e.from))); // the white "about to exist" phase never lasts more than 2 years of slider time, whatever the era length
       $('era-name').textContent = e.name; $('era-text').textContent = e.text;
       document.documentElement.style.setProperty('--accent', e.colour);
       tickBtns.forEach((b, k) => b.classList.toggle('on', k === i));
@@ -1952,12 +1987,12 @@ function depthFor(kind, instant) {
     if (selected && (year < selected.f || year >= selected.t) && !quiet) select(null);
     { const v = voiceFor(VOICES, year), vk = v ? v.year + v.author : ''; if (vk !== voiceKey) { voiceKey = vk; const el = $('voice'); if (el) { el.innerHTML = voiceHtml(v); el.hidden = !v; } } }
   }
-  $('slider').addEventListener('input', function () { stop(); setPos(this.value / SLIDER_MAX); });
+  $('slider').addEventListener('input', function () { const wasEvent = !!(evUI && evUI.selected()); if (playing || introStart || wasEvent || story.active) { handOver(); if (wasEvent) overview(); } setPos(this.value / SLIDER_MAX); });
   let playing = false, chron = null; // round 14: Play goes from event to event (city/chronicle.js)
   function stop() { playing = false; if (chron) chron.pause(); $('play').classList.remove('on'); $('play').innerHTML = '<span class="ic">&#9654;</span> Play'; }
   $('play').onclick = () => {
     if (playing) { stop(); return; }
-    if (pos >= 0.999) setPos(0);
+    handOver(true); select(null); if (pos >= 0.999) setPos(0);
     playing = true; if (chron) chron.play(); $('play').classList.add('on'); $('play').innerHTML = '<span class="ic">&#10074;&#10074;</span> Pause';
   };
   const y0 = parseFloat(Q.get('year'));
@@ -2117,12 +2152,12 @@ function depthFor(kind, instant) {
   { let best = null, bd = 1e9; for (const rd of city.roads) { if (rd.c !== 'major' || rd.f > 1960 || rd.p.length < 8) continue; for (let i = 2; i + 3 < rd.p.length; i += 2) { const d = Math.hypot(rd.p[i], rd.p[i + 1] + 40); if (d < bd) { bd = d; best = [rd.p, i]; } } }
     if (best) { const p = best[0], i = best[1], dx = p[i + 2] - p[i - 2], dz = -(p[i + 3] - p[i - 1]), l = Math.hypot(dx, dz) || 1; anchors.mainroad = mkAnc(p[i], -p[i + 1], dx / l, dz / l); } else anchors.mainroad = anchors.centre; }
   const story = createStory({ THREE, camera, controls, hist, ev3: EV3 && EV3.events, voices: VOICES, srcs: SRC, anchors, groundAt: (x, z, yr) => scat.heightAt(x, -z, yr), setYear: (y) => setPos(yearToPos(y), true), setForm, reduced: RM,
-    wash: () => { washStart = performance.now(); }, onStart: () => { stop(); select(null); if (evUI) evUI.clear(); flight = null; introStart = 0; controls.enabled = false; $('story-btn').textContent = 'Leave story'; }, onEnd: () => { controls.enabled = true; director && director.fx(null); $('story-btn').textContent = 'Story'; keepInCity(true); flyTo(HOME.p, HOME.t, 2600); }, sceneFx: (id, sec) => { if (director) director.fx(id, sec); } });
+    wash: () => { washStart = performance.now(); }, onStart: () => { endIntro(); stop(); select(null); if (evUI) evUI.clear(); flight = null; controls.enabled = false; $('story-btn').textContent = 'Leave story'; }, onEnd: () => { controls.enabled = true; director && director.fx(null); $('story-btn').textContent = 'Story'; keepInCity(true); if (!quietEnd) flyTo(HOME.p, HOME.t, 2600); }, sceneFx: (id, sec) => { if (director) director.fx(id, sec); } });
   $('story-btn').onclick = () => { if (story.active) story.stop(); else { if (walking) { document.exitPointerLock(); endWalk(); } story.start(0, 0); } };
 
   // ---- round 12: period pictures (city/photos.js, docs/PHOTOS.md): cards near their year, viewer, Compare. Off by default; the Pictures button turns them on.
   try {
-    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json'), loadJson('data/photo-views.json'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
+    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json?v=2612161115'), loadJson('data/photo-views.json?v=2612161115'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
     photos = createPhotos({ THREE, photos: PH, views: PV, camera, controls, uYear: U.uYear, container: document.body, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), enabled: false,
       flyTo: (p, t, ms) => flyTo(p, t, ms), setYear: (y) => { stop(); flight = null; setPos(yearToPos(y), true); }, onOpen: () => { if (story.active) story.stop(); },
       occluded: (cx, cy, cz, tx, ty, tz) => sightBlocked(cx, cy, cz, tx, ty, tz), onNotice: (m) => { try { showError(m); } catch (e) { /* notice only */ } } });
@@ -2141,7 +2176,7 @@ function depthFor(kind, instant) {
       const oldRiverPl = city.lines.filter((l) => l.kind === 'river' && l.e === 2).map((l) => pathPts(l.p));
       evScenes = createEventScenes({ THREE, scene, data: EV3, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), uYear: U.uYear, patchMaterial: (shader, info) => hzInst(shader, info), quality: LOWQ ? 'low' : 'high',
         oldRiver: oldRiverPl, stSophia: SOPHIA, campPos: { x: 1050, y: -1100 }, domElement: renderer.domElement });
-      director = createDirector({ THREE, camera, flyTo: (p, t, ms) => flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms), groundAt: (x, z, yr) => scat.heightAt(x, -z, yr), sun, hemi, drift: (dt) => { if (flight || RM) return; const T = controls.target, p = camera.position, a = dt * 0.028, c = Math.cos(a), s = Math.sin(a), x = p.x - T.x, z = p.z - T.z; p.x = T.x + x * c - z * s; p.z = T.z + x * s + z * c; } });
+      director = createDirector({ THREE, camera, flyTo: (p, t, ms) => flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms), groundAt: (x, z, yr) => scat.heightAt(x, -z, yr), sun, hemi, overview: () => overview(), drift: (dt) => { if (flight || RM) return; const T = controls.target, p = camera.position, a = dt * 0.028, c = Math.cos(a), s = Math.sin(a), x = p.x - T.x, z = p.z - T.z; p.x = T.x + x * c - z * s; p.z = T.z + x * s + z * c; } });
       floods = addFloodScenes({ THREE, scene, director, world, scat, F: SCAT_F, blocks: occl, hdrTex, sunDir, uTime: U.uTime, oldRiver: oldRiverPl, gates: world.gates || [] });
       (window.requestIdleCallback || ((f) => setTimeout(f, 6000)))(() => setTimeout(() => { try { floods.prepare(); } catch (e) { console.error('floods', e); } }, 4000)); // solved while the visitor looks at the first picture
       if (floods.places.bridge) anchors.bridge = mkAnc(floods.places.bridge[0], -floods.places.bridge[1], -0.97, 0.24); if (floods.places.gate) anchors.paphosGate = mkAnc(floods.places.gate[0], -floods.places.gate[1], -0.95, 0.3);
@@ -2149,11 +2184,11 @@ function depthFor(kind, instant) {
         addSiegeScenes({ director, data: EV3, guns: fx16.guns, campPos: { x: 1050, y: -1100 } });
         addBuildingScenes({ director, events: EV3.events, landmarks, sites: fx16.sites, sightBlocked: (a, b, c, d, e, f) => sightBlocked(a, b, c, d, e, f), groundAt: gr, reduced: RM, shake: (s) => { shakeT = performance.now(); shakeA = s; } }); }
       evUI = createEvents({ director, extra: evPictures, events: EV3.events, yearToPos, getYear: () => year, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), windows: evScenes.windows,
-        setYear: (y) => { if (!chron || !chron.arriving) stop(); flight = null; setPos(yearToPos(y), true); },
+        setYear: (y) => { if (!chron || !chron.arriving) handOver(true); flight = null; setPos(yearToPos(y), true); },
         flyTo: (p, t, ms) => (chron && chron.playing && chron.free) || flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms),
         onSelect: (e) => { const ids = (e.fact_ids || []).filter((i) => SRC && SRC[i]); return ids.length ? sourcesHtml(ids, SRC).replace('<details class="srcs">', '<details class="srcs" open>') : '<div class="nosrc">No source listed for this event yet.</div>'; } });
       chron = createChronicle({ holdFor: (e) => director.holdFor(e), list: evUI.list, eras, yearToPos, getPos: () => pos, getYear: () => year, setPos, select: (id) => evUI.select(id), clear: () => evUI.clear(), selected: () => evUI.selected(), onEnd: () => stop() });
-      controls.addEventListener('start', () => { chron.free = true; director.release(); }); // the visitor took the camera: Play goes on without moving it
+      controls.addEventListener('start', () => { flight = null; endIntro(); chron.free = true; director.release(); }); // the visitor's hand always wins // the visitor took the camera: Play goes on without moving it
       $('timeline').insertBefore(chron.ticks, $('ticks')); $('timeline').insertBefore(chron.row, $('credit')); chron.row.prepend(evUI.nav.firstChild); chron.row.append(evUI.nav.lastChild); $('controls').appendChild(chron.speedBtn); chron.sync(year); evUI.card.id = 'evcard'; document.body.appendChild(evUI.card);
       { const b = document.createElement('button'); b.id = 'recentre'; b.type = 'button'; b.title = 'Back to the middle: the open event, or the whole city (key C or Home)'; b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="6"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg><span>Centre</span>'; b.onclick = recentre; document.body.appendChild(b);
         addEventListener('keydown', (e) => { if ((e.code === 'KeyC' || e.code === 'Home') && !walking && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); recentre(); } });
@@ -2189,6 +2224,7 @@ function depthFor(kind, instant) {
   renderer.setAnimationLoop((ts) => {
     renderer.info.reset();
     const now = performance.now(), dt = Math.min((now - lastFrame) / 1000, 0.1); lastFrame = now;
+    if (year !== stillY) { stillY = year; stillT = now; } if (!(fx16 && fx16.sites.active)) { const k = Math.min(1, Math.max(0, (now - stillT - 260) / 700)); U.uGs.value = Math.max(0.004, gsBase * (1 - k)); if (k < 1) yearDirty = true; } // round 17: things appear and vanish in light only while time moves; when it stands still everything is finished
     U.uTime.value = (now - clock0) / 1000; U.uFlick.value = RM ? 0 : 1;
     if (playing) { if (chron) chron.update(dt); else { const p = pos + dt / 120; if (p >= 1) { setPos(1); stop(); } else setPos(p); } }
     if (introStart) {
@@ -2204,7 +2240,7 @@ function depthFor(kind, instant) {
     }
     story.update(dt);
     if (walking) walkStep(dt); else if (!story.active) { keepInCity(); controls.update(); if (camera.position.y < 3) camera.position.y = 3; }
-    camera.near = camera.position.y < 40 ? 0.5 : 3; camera.updateProjectionMatrix();
+    camera.near = camera.position.y < 40 ? 0.5 : 3; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); // round 17: the labels are placed with this frame's camera, not the last one's
     if (photos) photos.update(year, { walking }); // round 12
     if (yearDirty && perf.shadowDue(now)) { renderer.shadowMap.needsUpdate = true; yearDirty = false; }
     if (perf.labelsDue(now)) { updateLabels(); hideUnderHud(now); } // round 12

@@ -22,6 +22,7 @@ const OLD_ID = { 'st-sophia': 'gothic', 'haydar-pasha': 'gothic', 'armenian-chur
   'kyrenia-gate': 'gate', 'paphos-gate': 'gate', 'buyuk-han': 'han', 'kumarcilar-han': 'han' };
 const FORM_FALLBACK = { cathedral: 'gothic', 'gothic-church': 'gothic', church: 'orthodox', mosque: 'mosque', han: 'han', gate: 'gate', market: 'gothic' };
 export function landmarkModel(id, name, form) {
+  if (id === 'bandabuliya') return 'hall'; if (id === 'archbishops-palace') return 'arcaded'; if (id === 'cyprus-museum') return 'government'; // round 17: a market hall of 1932, a palace of 1960 with arcades, a museum with a portico
   if (form && NEW_FORMS.has(form)) return form;
   if (OLD_ID[id]) return OLD_ID[id];
   const nm = String(name || '');

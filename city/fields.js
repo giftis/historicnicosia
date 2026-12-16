@@ -162,17 +162,17 @@ export function makeWorld(city, opts = {}) {
   W.setCalm = (circles, roadList) => {
     const c = W.calmCell, N = Math.ceil(2 * 2000 / c); W.calmN = N; W.calmO = -2000;
     const mk = () => new Float32Array(N * N).fill(1e3);
-    const dB = mk(), dR = mk();
+    const dB = mk(), dR = mk(), dB0 = mk(); // round 17: dB0 = only buildings that stood before 1567; today's houses must not fill the old river
     const stamp = (g, x, y, r) => { const i0 = Math.floor((x - r + 2000) / c), i1 = Math.floor((x + r + 2000) / c), j0 = Math.floor((y - r + 2000) / c), j1 = Math.floor((y + r + 2000) / c);
       for (let j = Math.max(0, j0); j <= Math.min(N - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(N - 1, i1); i++) { const d = Math.hypot((i + 0.5) * c - 2000 - x, (j + 0.5) * c - 2000 - y) - r; if (d < g[j * N + i]) g[j * N + i] = d; } };
-    for (const [x, y, r] of circles) { stamp(dB, x, y, Math.max(r, 4)); stamp(dR, x, y, Math.max(r, 4)); }
+    for (const [x, y, r, f] of circles) { stamp(dB, x, y, Math.max(r, 4)); stamp(dR, x, y, Math.max(r, 4)); if (f != null && f < T_VENICE) stamp(dB0, x, y, Math.max(r, 4)); }
     for (const [pts, w] of roadList) for (let i = 0; i < pts.length - 1; i++) { const l = dist(pts[i], pts[i + 1]), k = Math.max(1, Math.ceil(l / 5)); for (let s = 0; s <= k; s++) stamp(dR, pts[i][0] + (pts[i + 1][0] - pts[i][0]) * s / k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * s / k, w / 2); }
     const chamfer = (g) => { // two-pass distance spreading (in metres)
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let v = g[j * N + i]; if (i > 0) v = Math.min(v, g[j * N + i - 1] + c); if (j > 0) { v = Math.min(v, g[(j - 1) * N + i] + c); if (i > 0) v = Math.min(v, g[(j - 1) * N + i - 1] + c * 1.41); if (i < N - 1) v = Math.min(v, g[(j - 1) * N + i + 1] + c * 1.41); } g[j * N + i] = v; }
       for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) { let v = g[j * N + i]; if (i < N - 1) v = Math.min(v, g[j * N + i + 1] + c); if (j < N - 1) { v = Math.min(v, g[(j + 1) * N + i] + c); if (i < N - 1) v = Math.min(v, g[(j + 1) * N + i + 1] + c * 1.41); if (i > 0) v = Math.min(v, g[(j + 1) * N + i - 1] + c * 1.41); } g[j * N + i] = v; }
     };
-    chamfer(dB); chamfer(dR);
-    W.calmB = dB; W.calmR = dR;
+    chamfer(dB); chamfer(dR); chamfer(dB0);
+    W.calmB = dB; W.calmR = dR; W.calmOld = dB0;
   };
   const gridAt = (g, x, y) => { if (!g) return 1e3; const c = W.calmCell, fi = (x + 2000) / c - 0.5, fj = (y + 2000) / c - 0.5, i = Math.floor(fi), j = Math.floor(fj), N = W.calmN; if (i < 0 || j < 0 || i >= N - 1 || j >= N - 1) return 1e3; const u = fi - i, v = fj - j;
     return (g[j * N + i] * (1 - u) + g[j * N + i + 1] * u) * (1 - v) + (g[(j + 1) * N + i] * (1 - u) + g[(j + 1) * N + i + 1] * u) * v; };
@@ -183,7 +183,7 @@ export function makeWorld(city, opts = {}) {
   // sample the ground at (x, y) for state st: height h and the masks (all 0..1)
   W.sample = (x, y, st, o) => {
     o = o || RES(); o.bed = o.bank = o.wet = o.moat = o.ramp = o.carve = o.ditch = 0; o.sd = 99;
-    const calm = sstep(14, 60, gridAt(W.calmR, x, y)), calmB0 = sstep(2, 26, gridAt(W.calmB, x, y));
+    const calm = sstep(14, 60, gridAt(W.calmR, x, y)), calmB0 = sstep(2, 26, gridAt(st === 0 ? W.calmOld : W.calmB, x, y));
     const base = W.undul(x, y) * calm; let h = base; o.base = base;
     for (const R of W.riverIdx[st]) {
       const q = R.idx.nearest(x, y, R.reach); if (!q) continue;
