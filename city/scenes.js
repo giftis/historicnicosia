@@ -59,3 +59,53 @@ export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks,
   if (gate) places.gate = [gate.x, gate.n];
   return { places, shows, prepare: () => shows.forEach((o) => o.get()), idle: (year, dt, t) => { let on = false; for (const o of shows) if (o.idle(year, dt, t)) on = true; return on; }, info: () => shows.map((o) => { const s = o.get(); return { id: o.id, tris: s.f.tris, verts: s.sol.pos.length / 3 }; }) };
 }
+
+// ---- events at a building, and all the others: the sentences of the event itself, one at a time, with a camera that keeps moving a little
+const sentences = (s) => String(s).split(/(?<=[.!?])\s+(?=[A-Z0-9'"(])/);
+function inParts(text, max) { const S = sentences(text); if (S.length <= max) return S; const out = [], per = text.length / max; let cur = ''; for (const s of S) { if (cur && out.length < max - 1 && cur.length + s.length * 0.5 > per) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; } out.push(cur); return out; }
+const readTime = (s) => Math.max(4.2, 1.8 + s.split(/\s+/).length * 0.27);
+
+export function addBuildingScenes({ director, events, landmarks, sites, sightBlocked, groundAt, shake, reduced }) {
+  const MODE = { build: 'build', rebuild: 'rebuild', convert: null, opening: null, quake: 'quake' };
+  for (const e of events) {
+    if (director.has(e.id)) continue; const P = e.place, known = P && P.x != null && P.certainty !== 'unknown' && Math.hypot(P.x, P.y) < 1200, parts = inParts(e.text, 3), at = []; let T = 0; for (const s of parts) { at.push(T); T += readTime(s); }
+    let L = null; if (known) for (const l of landmarks) { const d = Math.hypot(l.x - P.x, -l.z - P.y); const in_ = l.box && Math.abs((P.x - l.box.x) * Math.cos(l.box.rot) + (P.y - l.box.n) * Math.sin(l.box.rot)) < l.box.w / 2 + 12 && Math.abs(-(P.x - l.box.x) * Math.sin(l.box.rot) + (P.y - l.box.n) * Math.cos(l.box.rot)) < l.box.d / 2 + 12; if ((d < 30 || in_) && l.f <= e.show_year + 1 && l.t > e.show_year && l.box && (!L || d < L.d)) L = Object.assign({ d }, { l }); }
+    const l = L && L.l, quake = e.fx === 'quake' || ['ev-1267', 'ev-1303', 'ev-1491'].includes(e.id), mode = !l ? null : quake ? 'quake' : MODE[e.fx] || (/-han$|-1209|^ev1209$/.test(e.id) ? 'build' : null), dur = Math.max(T, mode === 'build' || mode === 'rebuild' ? 13 : 5);
+    const cams = () => { // the side from which the building is seen best
+      const yr = e.show_year; if (!known) { const h0 = (e.view && e.view.heading_deg) || 0; return parts.map((_, i) => ({ x: -60, n: 20, dist: 980, height: 520, heading: h0 + i * 26 })); }
+      const x = l ? l.box.x : P.x, n = l ? l.box.n : P.y, size = l ? Math.max(l.box.w, l.box.d, l.h * 1.6) : 40, dist = Math.min(230, Math.max(62, size * 1.75 + 26)), height = dist * 0.56, g = groundAt(x, -n, yr); let best = null;
+      for (let k = 0; k < 16; k++) { const a = k * 22.5, r = a * Math.PI / 180, cx = x - Math.sin(r) * dist, cz = -(n - Math.cos(r) * dist); let s = 0; for (const hh of [2, (l ? l.h : 8) * 0.6]) for (const o of [0, 1, -1]) { const w = (l ? l.box.w : 10) * 0.35 * o, ox = Math.cos(r) * w, oz = Math.sin(r) * w; if (!sightBlocked(cx, g + height, cz, x + ox - Math.sin(r) * size * 0.45, g + hh, -n + oz + Math.cos(r) * size * 0.45, yr)) s += 1; } s += 0.35 * Math.cos((a - 20) * Math.PI / 180); if (!best || s > best.s) best = { s, a }; }
+      return parts.map((_, i) => ({ x, n, up: l ? l.h * 0.4 : 3, dist: dist * (1 + i * 0.16), height: height * (1 + i * 0.1), heading: best.a + [0, 30, 58][i] })); };
+    director.add(e.id, { dur, steps: () => { const C = cams(); return parts.map((s, i) => ({ at: at[i], text: s, cam: C[i], labels: i === 0 && known ? [{ x: l ? l.box.x : P.x, n: l ? l.box.n : P.y, h: (l ? l.h : 6) + 3, title: l ? String(l.info.name).split(/ \(| \/ /)[0] : e.short, sub: mode === 'build' || mode === 'rebuild' ? 'the building site is an illustration' : mode === 'quake' ? 'how much fell is our estimate' : '' }] : [] })); },
+      start: mode ? () => { sites.open({ x: l.box.x, n: l.box.n, w: l.box.w, d: l.box.d, rot: l.box.rot, h: l.h * (l.box.k || 1) }, { mode, from: mode === 'rebuild' ? 0.35 : 0, since: l.f }); if (mode === 'quake' && !reduced) shake(1.1); } : null,
+      stop: mode ? () => sites.close() : null, play: mode ? (p, t, dt) => sites.update(Math.min(1, t / Math.min(dur, mode === 'quake' ? 9 : 12.5)), performance.now() / 1000, dt) : null });
+  }
+}
+
+// ---- the siege, 26 July to 9 September 1570 (Calepio, Sozomeno, Paruta, Diedo in Excerpta Cypria; Jeffery). Places of the works: derived from the texts.
+export function addSiegeScenes({ director, data, guns, campPos }) {
+  const s = data.siege1570; if (!s) return; const B = (n) => s.bastions.find((b) => b.name === n), F = (id) => s.forts.find((f) => f.id === id), bP = B('Podocattaro'), bC = B('Costanza'), bD = B("D'Avila"), bT = B('Tripoli'), sm = F('fort-santa-marina'), mg = F('fort-margheriti'), adv = ['podocattaro', 'costanza', 'davila', 'tripoli'].map((k) => F('fort-adv-' + k));
+  const pairs = [[adv[0], bP], [adv[1], bC], [adv[2], bD], [adv[3], bT]].filter((q) => q[0] && q[1]).map(([a, b]) => [[a.x, a.y], [b.x, b.y]]), far = [[[sm.x, sm.y], [bP.x, bP.y]], [[mg.x, mg.y], [(bP.x + bC.x) / 2, (bP.y + bC.y) / 2]]];
+  const gun = (P, rate) => (p, t) => guns.update(performance.now() / 1000, P, rate), off = () => guns.stop(), lab = (q, title, sub, h) => ({ x: q.x, n: q.y, h: h || 7, title, sub });
+  const add = (id, steps, play) => { let T = 0; for (const q of steps) { q.at = T; T += readTime(q.text) + 1.2; } director.add(id, { dur: T, steps, play, stop: off }); };
+  const c = campPos, look = (q, dist, height, heading, up) => ({ x: q.x, n: q.y, dist, height, heading, up }), gateF = s.gates && s.gates.find((g) => /Famagusta|Giuliana/i.test(g.name || g.id || '')) || { x: 628, y: -44 };
+  add('ev-siege-camp', [
+    { text: 'The Ottoman army reaches Nicosia on 25 and 26 July 1570. It camps on the hills of Mandia, south-east of the walls.', cam: look(c, 300, 120, 318, 4), labels: [lab(c, 'Ottoman camp', 'its exact place is not known', 9)] },
+    { text: 'The commander, Mustafa Pasha, has his pavilion here. The camp faces four bastions of the new walls.', cam: look(c, 130, 46, 300, 4), labels: [lab(c, 'The commander\u2019s pavilion', 'its look is an illustration', 10)] },
+    { text: 'The walls in front of it are three years old: earth without its facing of stone, and a ditch that is not finished and has no water.', cam: look(bP, 250, 105, 300), labels: [lab(bP, 'Podocattaro bastion', 'bare earth, unfinished', 9)] }]);
+  add('ev-siege-forts', [
+    { text: 'By 30 July the Ottomans have raised their first fort of earth on the hill of Santa Marina.', cam: look(sm, 190, 74, 305), labels: [lab(sm, 'Santa Marina', '270 paces from the bastion (Sozomeno), 140 in Calepio', 8)] },
+    { text: 'Three more follow on the hills around. They can only reach the houses, not break the main wall.', cam: look({ x: (sm.x + mg.x) / 2, y: (sm.y + mg.y) / 2 }, 440, 200, 335), labels: [lab(sm, 'Santa Marina'), lab(mg, 'Margheriti hill')] },
+    { text: 'So they move closer: four new forts, one facing each of the bastions Podocattaro, Costanza, D\u2019Avila and Tripoli, only 80 paces from the ditch.', cam: look({ x: 60, y: -700 }, 640, 310, 8), labels: [lab(bP, 'Podocattaro'), lab(bC, 'Costanza'), lab(bD, 'D\u2019Avila'), lab(bT, 'Tripoli')] }], gun(far.concat(pairs), 0.8));
+  add('ev-siege-sortie', [
+    { text: '15 August, midday. The defenders come out through the gate towards Famagusta.', cam: look(gateF, 170, 70, 285), labels: [lab(gateF, 'Gate towards Famagusta', 'today\u2019s Famagusta Gate', 10)] },
+    { text: 'They take two of the Ottoman forts, but are driven back. Sozomeno and Calepio each count about a hundred men lost or taken.', cam: look(adv[0] || sm, 260, 110, 325), labels: [lab(adv[0] || sm, 'An Ottoman fort', 'which two were taken is not recorded', 7)] }], gun(pairs, 0.5));
+  add('ev-siege-trenches', [
+    { text: 'For four days the guns fire at the walls. It does little harm: the balls stick in the soft earth.', cam: look(bC, 230, 92, 338), labels: [lab(bC, 'Costanza bastion', 'its edges and parapets crumble', 9)] },
+    { text: 'So the Ottomans dig. Trenches run in zigzags towards the edge of the ditch, then down into it.', cam: look({ x: (adv[1].x + bC.x) / 2, y: (adv[1].y + bC.y) / 2 }, 120, 70, 350), labels: [lab({ x: (adv[1].x + bC.x) / 2, y: (adv[1].y + bC.y) / 2 }, 'Siege trench', 'drawn after the accounts', 4)] },
+    { text: 'They heap up banks of earth, 25 feet broad, to cross the ditch. Inside, the defenders build new walls behind the broken bastions.', cam: look(bP, 170, 84, 318), labels: [lab(bP, 'Podocattaro bastion', 'a second wall is built inside it', 9)] }], gun(pairs, 1.3));
+  add('ev-siege-fall', [
+    { text: '9 September 1570. From dawn the Ottomans attack four bastions at once.', cam: look({ x: 0, y: -640 }, 560, 230, 5), labels: [lab(bP, 'Podocattaro'), lab(bC, 'Costanza'), lab(bD, 'D\u2019Avila'), lab(bT, 'Tripoli')] },
+    { text: 'Where they break in, the sources disagree: at the Podocattaro bastion (Sozomeno, Calepio) or at the Costanza (Diedo, Jeffery).', cam: look({ x: (bP.x + bC.x) / 2, y: (bP.y + bC.y) / 2 }, 330, 150, 335), labels: [lab(bP, 'Podocattaro', 'Sozomeno and Calepio'), lab(bC, 'Costanza', 'Diedo and Jeffery')] },
+    { text: 'The city falls after about 45 days. All the eyewitness accounts we found come from the Venetian side.', cam: look({ x: 0, y: -120 }, 860, 420, 350), labels: [] }], gun(pairs, 1.8));
+}

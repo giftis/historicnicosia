@@ -483,20 +483,20 @@
     "fact-e-1209"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1209.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "",
    "date_label": "1209 (one account: 1193)"
@@ -545,20 +545,20 @@
     "q-quake-1267-1303-1491"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1267.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 170,
     "height_m": 90,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "The cathedral (begun 1209) still unfinished: scaffolding and fallen stone at the nave; dust."
   },
@@ -606,20 +606,20 @@
     "q-quake-1267-1303-1491"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1303.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 170,
     "height_m": 90,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Cracked walls and rubble at the cathedral; dust; later scaffolding at the abbey."
   },
@@ -729,20 +729,20 @@
     "fact-e-1326"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 1326.85,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 170,
     "height_m": 90,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "The finished cathedral and a small crowd before the west front; no banners."
   },
@@ -852,20 +852,20 @@
     "fact-n-1348-nuns"
    ],
    "place": {
-    "x": -646.0,
-    "y": 110.6,
+    "x": -531.0,
+    "y": 36.2,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1348.5,
    "view": {
     "target": [
-     -646.0,
-     110.6
+     -531.0,
+     36.2
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 100
+    "heading_deg": 95
    },
    "visual": "Caption only; show the gravestones as an inscription, no figures.",
    "fx": "epidemic"
@@ -883,20 +883,20 @@
     "fact-n-1359-peter1-crowned"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "political",
    "show_year": 1359.9,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Caption at the cathedral; the interior is not drawn.",
    "fx": "gathering"
@@ -914,20 +914,20 @@
     "fact-n-1360-riot"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "political",
    "show_year": 1360.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Caption only. No figures; the nature of the damage is not described.",
    "fx": "caption"
@@ -1099,20 +1099,20 @@
     "fact-n-1398-janus-crowned"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "political",
    "show_year": 1398.85,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Caption at the cathedral.",
    "fx": "gathering"
@@ -1254,20 +1254,20 @@
     "fact-n-1480-suriano-quake"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1480.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Dust and rubble at the cathedral.",
    "fx": "quake"
@@ -1379,20 +1379,20 @@
     "q-quake-1267-1303-1491"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1491.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 170,
     "height_m": 90,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Fallen part of the building, scaffolding, dust."
   },
@@ -1440,20 +1440,20 @@
     "fact-n-1547-quake"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1547.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Cracked and partly fallen cathedral shown as damaged, using the earlier damage as a base; no sensational detail.",
    "fx": "quake"
@@ -1502,20 +1502,20 @@
     "fact-n-1564-sophia-restored"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1564.5,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "The cathedral shown repaired; no detail of what was repaired.",
    "fx": "rebuild"
@@ -1756,16 +1756,16 @@
     "q-siege-sortie"
    ],
    "place": {
-    "x": 627.9,
-    "y": -44.2,
+    "x": 654.8,
+    "y": -50.5,
     "certainty": "surveyed"
    },
    "kind": "siege",
    "show_year": 1570.624,
    "view": {
     "target": [
-     627.9,
-     -44.2
+     654.8,
+     -50.5
     ],
     "distance_m": 400,
     "height_m": 220,
@@ -1886,20 +1886,20 @@
     "fact-n-1570-selimiye-friday"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "religion",
    "show_year": 1570.7,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "The cathedral with its Gothic front; Wikipedia says two minarets were added in 1570, Ali Bey saw two in 1806.",
    "date_label": "15 September 1570",
@@ -1918,20 +1918,20 @@
     "fact-n-1570-armenian-grant"
    ],
    "place": {
-    "x": -646.0,
-    "y": 110.6,
+    "x": -531.0,
+    "y": 36.2,
     "certainty": "surveyed"
    },
    "kind": "religion",
    "show_year": 1570.9,
    "view": {
     "target": [
-     -646.0,
-     110.6
+     -531.0,
+     36.2
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 100
+    "heading_deg": 95
    },
    "visual": "Caption at the church in the north-west of the city; no new building is shown.",
    "fx": "caption"
@@ -1949,20 +1949,20 @@
     "fact-n-1571-omeriye"
    ],
    "place": {
-    "x": 136.5,
-    "y": -221.1,
+    "x": 143.2,
+    "y": -310.3,
     "certainty": "surveyed"
    },
    "kind": "religion",
    "show_year": 1571.0,
    "view": {
     "target": [
-     136.5,
-     -221.1
+     143.2,
+     -310.3
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 330
+    "heading_deg": 335
    },
    "visual": "Church replaced by a mosque with a tall minaret on the same plan (stored in the landmark data).",
    "fx": "convert"
@@ -1980,16 +1980,16 @@
     "fact-e-1572"
    ],
    "place": {
-    "x": -127.4,
-    "y": 176.9,
+    "x": -129.6,
+    "y": 173.7,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1572.5,
    "view": {
     "target": [
-     -127.4,
-     176.9
+     -129.6,
+     173.7
     ],
     "distance_m": 160,
     "height_m": 90,
@@ -2010,20 +2010,20 @@
     "bedesten-converted"
    ],
    "place": {
-    "x": 36.4,
-    "y": 143.7,
+    "x": 17.9,
+    "y": 159.0,
     "certainty": "surveyed"
    },
    "kind": "trade",
    "show_year": 1573.0,
    "view": {
     "target": [
-     36.4,
-     143.7
+     17.9,
+     159.0
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 25
+    "heading_deg": 185
    },
    "visual": "Market stalls in front of the former church; stored landmark shape used.",
    "fx": "trade"
@@ -2041,16 +2041,16 @@
     "buyuk-hamam-converted"
    ],
    "place": {
-    "x": -211.1,
-    "y": 228.9,
+    "x": -211.3,
+    "y": 228.3,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1575.0,
    "view": {
     "target": [
-     -211.1,
-     228.9
+     -211.3,
+     228.3
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -2073,16 +2073,16 @@
     "mevlevi-tekke-built"
    ],
    "place": {
-    "x": -209.3,
-    "y": 718.7,
+    "x": -191.4,
+    "y": 673.9,
     "certainty": "surveyed"
    },
    "kind": "religion",
    "show_year": 1593.0,
    "view": {
     "target": [
-     -209.3,
-     718.7
+     -191.4,
+     673.9
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -2198,20 +2198,20 @@
     "st-john-built"
    ],
    "place": {
-    "x": 364.0,
-    "y": -121.6,
+    "x": 355.9,
+    "y": -154.8,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1662.3,
    "view": {
     "target": [
-     364.0,
-     -121.6
+     355.9,
+     -154.8
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 290
+    "heading_deg": 295
    },
    "visual": "Church shown as a small rebuilt chapel with a caption giving both dates.",
    "date_label": "1662 or 1665",
@@ -2294,20 +2294,20 @@
     "kumarcilar-han-built"
    ],
    "place": {
-    "x": -154.7,
-    "y": 243.3,
+    "x": -125.7,
+    "y": 257.1,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1680.004,
    "view": {
     "target": [
-     -154.7,
-     243.3
+     -125.7,
+     257.1
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 150
+    "heading_deg": 155
    },
    "visual": "Two-storey courtyard inn with an arched entrance; date shown as \"about 1680-1700\".",
    "date_label": "about 1680-1700",
@@ -2358,16 +2358,16 @@
     "trypiotis-built"
    ],
    "place": {
-    "x": -200.2,
-    "y": -409.1,
+    "x": -204.3,
+    "y": -405.7,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1695.0,
    "view": {
     "target": [
-     -200.2,
-     -409.1
+     -204.3,
+     -405.7
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -2422,20 +2422,20 @@
     "fact-n-1720-st-john-archbishop"
    ],
    "place": {
-    "x": 364.0,
-    "y": -121.6,
+    "x": 355.9,
+    "y": -154.8,
     "certainty": "surveyed"
    },
    "kind": "religion",
    "show_year": 1720.0,
    "view": {
     "target": [
-     364.0,
-     -121.6
+     355.9,
+     -154.8
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 290
+    "heading_deg": 295
    },
    "visual": "Caption at the church; the later archbishop's palace is not shown.",
    "date_label": "1720; rebuilt about 1730",
@@ -2485,20 +2485,20 @@
     "fact-n-1735-quake"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1735.0,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Cracked and partly fallen cathedral-mosque; fallen houses. Show no casualty number.",
    "fx": "quake"
@@ -2581,20 +2581,20 @@
     "fact-n-1741-quake"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1741.0,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "One minaret missing or fallen on the mosque for a short time.",
    "date_label": "about 1741",
@@ -2740,20 +2740,20 @@
     "fact-n-1769-bastion-garden"
    ],
    "place": {
-    "x": 254.8,
-    "y": -387.0,
+    "x": 129.7,
+    "y": -624.1,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1769.5,
    "view": {
     "target": [
-     254.8,
-     -387.0
+     129.7,
+     -624.1
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 325
+    "heading_deg": 350
    },
    "visual": "Garden with trees on the bastion, tombs kept; position only approximate (between the Famagusta and Paphos gates).",
    "fx": "build"
@@ -2833,20 +2833,20 @@
     "fact-n-1793-kornesios-1809"
    ],
    "place": {
-    "x": 327.6,
-    "y": -276.4,
+    "x": 252.1,
+    "y": -311.2,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1793.0,
    "view": {
     "target": [
-     327.6,
-     -276.4
+     252.1,
+     -311.2
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 310
+    "heading_deg": 320
    },
    "visual": "Two-storey stone house round a garden court; the 1809 fate in the caption only.",
    "fx": "build"
@@ -2864,20 +2864,20 @@
     "dervish-pasha-built"
    ],
    "place": {
-    "x": -618.8,
-    "y": 276.4,
+    "x": -500.1,
+    "y": 184.8,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1801.0,
    "view": {
     "target": [
-     -618.8,
-     276.4
+     -500.1,
+     184.8
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 115
+    "heading_deg": 110
    },
    "visual": "Mansion with its door dated; earlier Gothic parts are not drawn.",
    "fx": "build"
@@ -3023,16 +3023,16 @@
     "fact-n-1812-hellenic-jeffery"
    ],
    "place": {
-    "x": 473.2,
-    "y": -154.8,
+    "x": 423.1,
+    "y": -165.4,
     "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 1812.0,
    "view": {
     "target": [
-     473.2,
-     -154.8
+     423.1,
+     -165.4
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3123,16 +3123,16 @@
     "fact-n-1821-gate-tdv"
    ],
    "place": {
-    "x": -200.2,
-    "y": 785.1,
+    "x": -200.0,
+    "y": 767.5,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1821.6,
    "view": {
     "target": [
-     -200.2,
-     785.1
+     -200.0,
+     767.5
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3154,16 +3154,16 @@
     "iplik-pazari-mosque-built"
    ],
    "place": {
-    "x": -192.1,
-    "y": 269.7,
+    "x": -193.3,
+    "y": 275.0,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1826.0,
    "view": {
     "target": [
-     -192.1,
-     269.7
+     -193.3,
+     275.0
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3185,16 +3185,16 @@
     "laleli-mosque-converted"
    ],
    "place": {
-    "x": -121.3,
-    "y": 432.5,
+    "x": -126.6,
+    "y": 449.9,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1827.0,
    "view": {
     "target": [
-     -121.3,
-     432.5
+     -126.6,
+     449.9
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3279,20 +3279,20 @@
     "arab-ahmet-altered"
    ],
    "place": {
-    "x": -573.3,
-    "y": 232.2,
+    "x": -547.3,
+    "y": 261.1,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1845.0,
    "view": {
     "target": [
-     -573.3,
-     232.2
+     -547.3,
+     261.1
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 110
+    "heading_deg": 115
    },
    "visual": "Domed mosque with a three-domed porch.",
    "fx": "rebuild"
@@ -3310,16 +3310,16 @@
     "ay-kassianos-built"
    ],
    "place": {
-    "x": 458.6,
-    "y": 254.3,
+    "x": 458.3,
+    "y": 254.8,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1854.0,
    "view": {
     "target": [
-     458.6,
-     254.3
+     458.3,
+     254.8
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3341,20 +3341,20 @@
     "fact-n-1857-faneromeni-school"
    ],
    "place": {
-    "x": -136.5,
-    "y": -110.6,
+    "x": -135.9,
+    "y": -134.7,
     "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 1857.0,
    "view": {
     "target": [
-     -136.5,
-     -110.6
+     -135.9,
+     -134.7
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 50
+    "heading_deg": 45
    },
    "visual": "School building opposite the church; two dates in the caption.",
    "date_label": "1852 or 1857",
@@ -3374,20 +3374,20 @@
     "fact-r-flood-1859"
    ],
    "place": {
-    "x": -764.3,
-    "y": -22.1,
+    "x": -662.0,
+    "y": -107.1,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 1859.82,
    "view": {
     "target": [
-     -764.3,
-     -22.1
+     -662.0,
+     -107.1
     ],
     "distance_m": 420,
     "height_m": 260,
-    "heading_deg": 90
+    "heading_deg": 80
    },
    "visual": "The water comes over the fields, stands against the walls, enters by the gate and follows the old riverbed; no figures.",
    "date_label": "26 or 29 October 1859"
@@ -3405,20 +3405,20 @@
     "fact-n-1860-belfry"
    ],
    "place": {
-    "x": -646.0,
-    "y": 110.6,
+    "x": -531.0,
+    "y": 36.2,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1860.0,
    "view": {
     "target": [
-     -646.0,
-     110.6
+     -531.0,
+     36.2
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 100
+    "heading_deg": 95
    },
    "visual": "Small belfry against the church.",
    "fx": "build"
@@ -3468,20 +3468,20 @@
     "faneromeni-built"
    ],
    "place": {
-    "x": -136.5,
-    "y": -110.6,
+    "x": -135.9,
+    "y": -134.7,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1872.0,
    "view": {
     "target": [
-     -136.5,
-     -110.6
+     -135.9,
+     -134.7
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 50
+    "heading_deg": 45
    },
    "visual": "The present Faneromeni church; the earlier one is not known.",
    "fx": "rebuild"
@@ -3499,20 +3499,20 @@
     "fact-n-1874-aziziye"
    ],
    "place": {
-    "x": 36.4,
-    "y": 188.0,
+    "x": 51.1,
+    "y": 199.9,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1874.0,
    "view": {
     "target": [
-     36.4,
-     188.0
+     51.1,
+     199.9
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 190
+    "heading_deg": 195
    },
    "visual": "Gate on the east end of the mosque.",
    "fx": "build"
@@ -3591,20 +3591,20 @@
     "fact-e-1879"
    ],
    "place": {
-    "x": -764.3,
-    "y": -22.1,
+    "x": -662.0,
+    "y": -107.1,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1879.5,
    "view": {
     "target": [
-     -764.3,
-     -22.1
+     -662.0,
+     -107.1
     ],
     "distance_m": 220,
     "height_m": 120,
-    "heading_deg": 90
+    "heading_deg": 80
    },
    "visual": "A gap in the rampart beside the old gate with a new road."
   },
@@ -3745,16 +3745,16 @@
     "pancyprian-gymnasium-altered"
    ],
    "place": {
-    "x": 473.2,
-    "y": -154.8,
+    "x": 423.1,
+    "y": -165.4,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1898.5,
    "view": {
     "target": [
-     473.2,
-     -154.8
+     423.1,
+     -165.4
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3776,20 +3776,20 @@
     "law-courts-built"
    ],
    "place": {
-    "x": -318.5,
-    "y": 376.0,
+    "x": -318.4,
+    "y": 418.1,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1900.45,
    "view": {
     "target": [
-     -318.5,
-     376.0
+     -318.4,
+     418.1
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 140
+    "heading_deg": 145
    },
    "visual": "Show the building rising at the Saray Square landmark, dated 1900-1904.",
    "fx": "build"
@@ -3838,20 +3838,20 @@
     "fact-n-1904-saray-demolished"
    ],
    "place": {
-    "x": -318.5,
-    "y": 376.0,
+    "x": -318.4,
+    "y": 418.1,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1904.5,
    "view": {
     "target": [
-     -318.5,
-     376.0
+     -318.4,
+     418.1
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 140
+    "heading_deg": 145
    },
    "visual": "Show the ruined building at Saray Square replaced by the Law Courts block; the stored gateway is not drawn.",
    "fx": "ruin"
@@ -3902,20 +3902,20 @@
     "cyprus-museum-built"
    ],
    "place": {
-    "x": -782.5,
-    "y": -309.6,
+    "x": -750.5,
+    "y": -328.1,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1908.5,
    "view": {
     "target": [
-     -782.5,
-     -309.6
+     -750.5,
+     -328.1
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 70
+    "heading_deg": 65
    },
    "visual": "Show the museum at its landmark with the dates 1908-1924.",
    "fx": "build"
@@ -4057,16 +4057,16 @@
     "presidential-palace-built"
    ],
    "place": {
-    "x": -1392.2,
-    "y": -1901.9,
+    "x": -1503.6,
+    "y": -2120.8,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1937.5,
    "view": {
     "target": [
-     -1392.2,
-     -1901.9
+     -1503.6,
+     -2120.8
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -4120,20 +4120,20 @@
     "ledra-palace-event-2"
    ],
    "place": {
-    "x": -864.4,
-    "y": 475.5,
+    "x": -837.6,
+    "y": 368.0,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1949.77,
    "view": {
     "target": [
-     -864.4,
-     475.5
+     -837.6,
+     368.0
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 120
+    "heading_deg": 115
    },
    "visual": "Show the hotel at its landmark with the date; the buffer-zone use comes later.",
    "fx": "opening"
@@ -4182,20 +4182,20 @@
     "archbishops-palace-built"
    ],
    "place": {
-    "x": 409.5,
-    "y": -88.5,
+    "x": 319.6,
+    "y": -196.5,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1956.5,
    "view": {
     "target": [
-     409.5,
-     -88.5
+     319.6,
+     -196.5
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 280
+    "heading_deg": 300
    },
    "visual": "Show the palace at its landmark, dated 1956-1960.",
    "fx": "build"
@@ -4336,16 +4336,16 @@
     "municipal-theatre-built"
    ],
    "place": {
-    "x": -812.6,
-    "y": -227.8,
+    "x": -812.7,
+    "y": -229.2,
     "certainty": "surveyed"
    },
    "kind": "culture",
    "show_year": 1967.5,
    "view": {
     "target": [
-     -812.6,
-     -227.8
+     -812.7,
+     -229.2
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -4491,16 +4491,16 @@
     "fact-n-1981-famagusta-gate"
    ],
    "place": {
-    "x": 627.9,
-    "y": -44.2,
+    "x": 654.8,
+    "y": -50.5,
     "certainty": "surveyed"
    },
    "kind": "culture",
    "show_year": 1981.5,
    "view": {
     "target": [
-     627.9,
-     -44.2
+     654.8,
+     -50.5
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -4615,20 +4615,20 @@
     "fact-e-2003"
    ],
    "place": {
-    "x": -864.4,
-    "y": 475.5,
+    "x": -837.6,
+    "y": 368.0,
     "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 2003.3,
    "view": {
     "target": [
-     -864.4,
-     475.5
+     -837.6,
+     368.0
     ],
     "distance_m": 250,
     "height_m": 140,
-    "heading_deg": 120
+    "heading_deg": 115
    },
    "visual": "The checkpoint at Ledra Palace and a caption."
   },
@@ -4737,20 +4737,20 @@
     "fact-n-2009-bedestan"
    ],
    "place": {
-    "x": 36.4,
-    "y": 143.7,
+    "x": 17.9,
+    "y": 159.0,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 2009.85,
    "view": {
     "target": [
-     36.4,
-     143.7
+     17.9,
+     159.0
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 25
+    "heading_deg": 185
    },
    "visual": "Show the Bedestan at its landmark, restored, dated 2009.",
    "fx": "rebuild"
@@ -4831,16 +4831,16 @@
     "fact-n-2018-famagusta-gate-flood"
    ],
    "place": {
-    "x": 627.9,
-    "y": -44.2,
+    "x": 654.8,
+    "y": -50.5,
     "certainty": "surveyed"
    },
    "kind": "disaster",
    "show_year": 2018.8,
    "view": {
     "target": [
-     627.9,
-     -44.2
+     654.8,
+     -50.5
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -5094,22 +5094,22 @@
   "gates": [
    {
     "name": "Famagusta Gate",
-    "x": 627.9,
-    "y": -44.2,
+    "x": 654.8,
+    "y": -50.5,
     "certainty": "surveyed",
     "basis": "landmark point of history.json"
    },
    {
     "name": "Kyrenia Gate",
-    "x": -200.2,
-    "y": 785.1,
+    "x": -200.0,
+    "y": 767.5,
     "certainty": "surveyed",
     "basis": "landmark point of history.json"
    },
    {
     "name": "Paphos Gate (St Domenico)",
-    "x": -764.3,
-    "y": -22.1,
+    "x": -662.0,
+    "y": -107.1,
     "certainty": "surveyed",
     "basis": "landmark point of history.json"
    }

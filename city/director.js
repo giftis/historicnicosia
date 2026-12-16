@@ -2,7 +2,7 @@
 // things, and weather. Scenes are added with add(eventId, scene):
 //   { dur, storm: 0..1, steps: [{ at, text, cam: { x, n, dist, height, heading }, labels: [{ x, n, h, title, sub }] }], play(p, t, dt), stop() }
 //   p = progress 0..1 (from `keys`: [[seconds, p], ...]); x east, n north, in metres. Texts must follow from the event's sources.
-const CSS = `body.dir-active #lm-labels .river,body.dir-active #lm-labels .recon{display:none!important}
+const CSS = `body.dir-active #lm-labels .river,body.dir-active #lm-labels .recon,body.dir-active .ev-label{display:none!important}
 #dir-labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .dl{position:absolute;left:0;top:0;opacity:0;transition:opacity .45s}.dl.on{opacity:1}
 .dl i{position:absolute;left:0;bottom:0;width:1px;height:54px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.35))}.dl i::after{content:"";position:absolute;left:-3px;bottom:-3px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28)}
@@ -16,7 +16,7 @@ const CSS = `body.dir-active #lm-labels .river,body.dir-active #lm-labels .recon
 @media (prefers-reduced-motion:reduce){#dir-rain{display:none}}`;
 const rainTile = (n, len, op, seed) => { let r = seed, s = ''; const R = () => { r = (r * 16807) % 2147483647; return r / 2147483647; }; for (let i = 0; i < n; i++) { const x = R() * 400, y = R() * 400, l = len * (0.6 + R() * 0.8); s += `<line x1='${x.toFixed(0)}' y1='${y.toFixed(0)}' x2='${x.toFixed(0)}' y2='${(y + l).toFixed(0)}' stroke='white' stroke-opacity='${(op * (0.5 + R() * 0.5)).toFixed(2)}' stroke-width='1'/>`; } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'>${s}</svg>`)}")`; };
 
-export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi }) {
+export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi, drift }) { // drift(dt): a slow turn round the place once the camera has arrived, so the picture is never frozen
   const el = (id, tag = 'div') => { const e = document.createElement(tag); e.id = id; document.body.appendChild(e); return e; };
   { const s = document.createElement('style'); s.textContent = CSS; document.head.appendChild(s); }
   const sky = el('dir-sky'), rain = el('dir-rain'), box = el('dir-labels'), scenes = new Map(), V = new THREE.Vector3();
@@ -31,14 +31,15 @@ export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi }) {
     scenes, add(id, s) { scenes.set(id, s); }, has: (id) => scenes.has(id), holdFor: (e) => (scenes.has(e.id) ? scenes.get(e.id).dur : 0), get active() { return !!cur; }, get id() { return cur && cur.id; },
     recentre() { if (!cur) return false; free = false; shoot(cur.steps[Math.max(0, step)].cam, 1200); return true; },
     release() { free = true; }, // the visitor took the camera: texts and labels go on, the camera stays with them
-    start(e, card) { api.stop(); const s = scenes.get(e.id); if (!s) return false; cur = Object.assign({ id: e.id }, s); document.body.classList.add('dir-active'); t = 0; free = false; year = e.show_year;
+    start(e, card) { api.stop(); const s0 = scenes.get(e.id); if (!s0) return false; year = e.show_year; const s = Object.assign({}, s0, { steps: typeof s0.steps === 'function' ? s0.steps() : s0.steps }); cur = Object.assign({ id: e.id }, s); document.body.classList.add('dir-active'); t = 0; free = false; year = e.show_year;
       if (card) { steps = document.createElement('div'); steps.className = 'ev-steps'; dots = document.createElement('div'); dots.className = 'ev-dots'; s.steps.forEach((q, i) => { const b = document.createElement('button'); b.type = 'button'; b.title = q.text; b.setAttribute('aria-label', 'Part ' + (i + 1) + ': ' + q.text); b.onclick = () => { t = q.at; free = false; go(i, 1600); }; dots.appendChild(b); }); const p = card.querySelector('p'); p.after(steps, dots); card.classList.add('dir-on'); cardEl = card; }
       if (s.start) s.start(); go(0, 2000); return true; },
     stop() { if (!cur) return; if (cur.stop) cur.stop(); if (cardEl) cardEl.classList.remove('dir-on'); cardEl = null; document.body.classList.remove('dir-active'); cur = null; step = -1; steps = dots = null; setLabels([]); },
     update(dt) {
       const want = cur ? cur.storm || 0 : raw ? raw.storm || 0 : 0; if (Math.abs(storm - want) > 0.002) { storm += (want - storm) * Math.min(1, dt * 1.6); sun.intensity = base.sun * (1 - 0.6 * storm); hemi.intensity = base.hemi * (1 + 0.5 * storm); } else storm = want;
       const on = want > 0; if ((sky.dataset.on === '1') !== on) { sky.dataset.on = on ? '1' : '0'; sky.style.opacity = on ? 0.62 : 0; rain.style.opacity = on ? 0.75 : 0; for (const i of rain.children) i.style.animationPlayState = on ? 'running' : 'paused'; }
-      if (cur) { t += dt; let i = cur.steps.length - 1; while (i > 0 && cur.steps[i].at > t) i--; if (i > step) go(i, 2600); if (t > cur.dur && cardEl) { cardEl.classList.remove('dir-on'); cardEl = null; } if (cur.play) cur.play(lerpKeys(cur.keys || [[0, 0], [cur.dur, 1]], t), t, dt); }
+      if (cur) { t += dt; let i = cur.steps.length - 1; while (i > 0 && cur.steps[i].at > t) i--; if (i > step) go(i, 2600); if (t > cur.dur && cardEl) { cardEl.classList.remove('dir-on'); cardEl = null; } if (cur.play) cur.play(lerpKeys(cur.keys || [[0, 0], [cur.dur, 1]], t), t, dt);
+        if (drift && !free) drift(dt); }
       const w = innerWidth, h = innerHeight; for (const l of labels) { V.copy(l.p).project(camera); const ok = V.z < 1 && Math.abs(V.x) < 1.02 && Math.abs(V.y) < 1.02; l.e.style.display = ok ? '' : 'none'; if (ok) l.e.style.transform = 'translate(' + ((V.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-V.y * 0.5 + 0.5) * h).toFixed(1) + 'px)'; }
       return !!cur || !!raw || storm > 0.01;
     } };

@@ -28,7 +28,8 @@ import { createStory } from './city/story.js';
 import { createEvents, createEventScenes } from './city/events.js'; // round 11
 import { blendPose, glide, tripTime } from './city/flight.js';
 import { createDirector } from './city/director.js'; // round 16: events as sequences
-import { addFloodScenes } from './city/scenes.js';
+import { addFloodScenes, addBuildingScenes, addSiegeScenes } from './city/scenes.js';
+import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './city/sites.js';
 import { createChronicle } from './city/chronicle.js'; // round 14: the event strip and Play from event to event
 import { createPerf } from './city/perf.js'; // piece P
 import { initPanels } from './city/panels.js'; // piece P
@@ -167,6 +168,7 @@ const U = {
   uRad: { value: RAD },    // radius (m) of the rendered world; beyond it is the void (fog of war). Negative = all void (intro start)
   uWash: { value: 0 },      // era change: the void washes over the whole city for a moment
   uSkyVoid: { value: 1 },   // sky: 1 = all void (intro start / void only), 0 = real sky overhead
+  ...siteUniforms(THREE), // round 16: the open building site (city/sites.js)
   uVoidAll: { value: 0 },   // 1 = "Void only" comparison look
   uAmb: { value: 1.6 },     // round 9: strength of the sky / bounce lift on shaded faces near the camera
 };
@@ -270,6 +272,9 @@ vec3 vcol;
     vcol = mix(vcol, vec3(1.0), uPale);
     vcol = mix(vcol, vec3(1.0, 0.84, 0.52) * (0.72 + 0.55 * lum), uWarmth);
   #endif
+  #if !defined(SIM_ROAD) && !defined(SIM_WATER) && !defined(GROUND)
+  ${SITE_GLSL}
+  #endif
   #if !defined(INSTANT)
   {
     float y = vWP.y, hh = max(vTm.z, 3.0);
@@ -330,6 +335,8 @@ float vAmt = voidAmt(vWP.xz);`;
 }
 
 let HZ = null; // the horizon module (set in main before any material compiles)
+function orientedBox(ring) { // the smallest rectangle round a footprint, along one of its own sides; x east, n north, rot as a turn about the vertical axis
+  let best = null; for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 2) continue; const ux = (q[0] - p[0]) / l, uy = (q[1] - p[1]) / l; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const r of ring) { const a = r[0] * ux + r[1] * uy, b = -r[0] * uy + r[1] * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); } const area = (a1 - a0) * (b1 - b0); if (!best || area < best.area) { const ca = (a0 + a1) / 2, cb = (b0 + b1) / 2; best = { area, x: ca * ux - cb * uy, n: ca * uy + cb * ux, w: a1 - a0, d: b1 - b0, rot: Math.atan2(uy, ux) }; } } return best; }
 const PATCHED = []; // L2: every patched material, so main() can compile all programs up front (warmShaders)
 function patch(mat, kind, opts = {}) {
   PATCHED.push(mat);
@@ -351,6 +358,7 @@ function patch(mat, kind, opts = {}) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 ${HZ ? HZ.groundEdgeGLSL : ''}
+${SITE_DECL}
 uniform float uYear; uniform float uGs; uniform float uSim; uniform float uTime; uniform float uFlick; uniform float uReveal; uniform float uPale; uniform float uWarmth; uniform float uRad; uniform float uWash; uniform float uVoidAll;
 varying vec2 vMet; varying vec3 vWP;
 #ifdef K_TIMED
@@ -1356,7 +1364,7 @@ function depthFor(kind, instant) {
     CUR_REN = (!b.k && b.e !== 2) ? 0.001 + 0.998 * hash2(k * 1.31, 77.7) : 0; // round 9: this house's own renewal hash
     const ce = centroid(ring);
     nearIdx.push([ce[0], ce[1], Math.sqrt(area / Math.PI) * 1.2 + 3, f, b.e, t]);
-    if (b.k) landmarks.push({ id: b.k, x: ce[0], z: -ce[1], h, r: Math.max(14, Math.sqrt(area) * 0.8), f, t, e: b.e, info: lmInfo[b.k] || { name: b.n || b.k, text: '', from: f, to: t } });
+    if (b.k) landmarks.push({ box: orientedBox(ring), id: b.k, x: ce[0], z: -ce[1], h, r: Math.max(14, Math.sqrt(area) * 0.8), f, t, e: b.e, info: lmInfo[b.k] || { name: b.n || b.k, text: '', from: f, to: t } });
     if (b.e === 2) { // round 10a: the two court items are drawn by medieval.js (still clickable); suburb houses are pale and complete; only byz-castle stays a ghost
       if (b.k === 'st-dominic' || b.k === 'lusignan-castle-1211') return;
       if (!b.k) { addWalls(B.wallMu, ring, h, tint(C('#f2e6cc'), hash2(k, 3.1), 0.1), f, t, k, false); addCap(B.roofF, ring, h, tint(C('#ecdcb6'), hash2(k, 4.1), 0.1), f, t); addLip(B.roofF, ring, h, C('#e0cfa6'), f, t); return; } // round 11: Ledra's houses are plain mud brick with flat earth roofs (a reconstruction: the label says so)
@@ -1897,7 +1905,7 @@ function depthFor(kind, instant) {
   $('lm-toggle').onclick = () => { const p = $('lm-panel'); p.hidden = !p.hidden; };
 
   // ---- time UI
-  let director = null, floods = null, evScenes = null, evUI = null, evAct = false, photos = null;
+  let fx16 = null, shakeT = 0, shakeA = 0, director = null, floods = null, evScenes = null, evUI = null, evAct = false, photos = null;
   let pos = 0, year = eras[0].from, eraI = -1, evKey = '', lastFlash = -1e9, introDone = NOINTRO;
   const tickBtns = [];
   eras.forEach((e, i) => {
@@ -2133,10 +2141,13 @@ function depthFor(kind, instant) {
       const oldRiverPl = city.lines.filter((l) => l.kind === 'river' && l.e === 2).map((l) => pathPts(l.p));
       evScenes = createEventScenes({ THREE, scene, data: EV3, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), uYear: U.uYear, patchMaterial: (shader, info) => hzInst(shader, info), quality: LOWQ ? 'low' : 'high',
         oldRiver: oldRiverPl, stSophia: SOPHIA, campPos: { x: 1050, y: -1100 }, domElement: renderer.domElement });
-      director = createDirector({ THREE, camera, flyTo: (p, t, ms) => flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms), groundAt: (x, z, yr) => scat.heightAt(x, -z, yr), sun, hemi });
+      director = createDirector({ THREE, camera, flyTo: (p, t, ms) => flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms), groundAt: (x, z, yr) => scat.heightAt(x, -z, yr), sun, hemi, drift: (dt) => { if (flight || RM) return; const T = controls.target, p = camera.position, a = dt * 0.028, c = Math.cos(a), s = Math.sin(a), x = p.x - T.x, z = p.z - T.z; p.x = T.x + x * c - z * s; p.z = T.z + x * s + z * c; } });
       floods = addFloodScenes({ THREE, scene, director, world, scat, F: SCAT_F, blocks: occl, hdrTex, sunDir, uTime: U.uTime, oldRiver: oldRiverPl, gates: world.gates || [] });
       (window.requestIdleCallback || ((f) => setTimeout(f, 6000)))(() => setTimeout(() => { try { floods.prepare(); } catch (e) { console.error('floods', e); } }, 4000)); // solved while the visitor looks at the first picture
       if (floods.places.bridge) anchors.bridge = mkAnc(floods.places.bridge[0], -floods.places.bridge[1], -0.97, 0.24); if (floods.places.gate) anchors.paphosGate = mkAnc(floods.places.gate[0], -floods.places.gate[1], -0.95, 0.3);
+      { const gr = (x, z, yr) => scat.heightAt(x, -z, yr == null ? year : yr), puffs = createPuffs(THREE, scene); fx16 = { puffs, sites: createSites({ THREE, scene, U, groundAt: gr, puffs }), guns: createGuns({ THREE, scene, groundAt: gr, puffs }) };
+        addSiegeScenes({ director, data: EV3, guns: fx16.guns, campPos: { x: 1050, y: -1100 } });
+        addBuildingScenes({ director, events: EV3.events, landmarks, sites: fx16.sites, sightBlocked: (a, b, c, d, e, f) => sightBlocked(a, b, c, d, e, f), groundAt: gr, reduced: RM, shake: (s) => { shakeT = performance.now(); shakeA = s; } }); }
       evUI = createEvents({ director, extra: evPictures, events: EV3.events, yearToPos, getYear: () => year, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), windows: evScenes.windows,
         setYear: (y) => { if (!chron || !chron.arriving) stop(); flight = null; setPos(yearToPos(y), true); },
         flyTo: (p, t, ms) => (chron && chron.playing && chron.free) || flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms),
@@ -2200,7 +2211,8 @@ function depthFor(kind, instant) {
     { const k = (now - washStart) / 1700; U.uWash.value = k >= 0 && k < 1 ? 0.14 * Math.pow(Math.sin(Math.PI * k), 1.4) : 0; // era change: the void washes over the city, then recedes
       if (!introStart && introDone && !formActive) hz.setCover(U.uWash.value); }
     if (evScenes) evAct = evScenes.update(year, now / 1000, camera) || !!(evUI && evUI.selected());
-    if (director && introDone) { const a = director.update(dt), b = floods && !introStart && floods.idle(year, dt, now / 1000); evAct = evAct || a || b; } // round 16
+    if (director && introDone) { const a = director.update(dt), b = floods && !introStart && floods.idle(year, dt, now / 1000); evAct = evAct || a || b; if (fx16 && fx16.puffs.update(now / 1000)) evAct = true; } // round 16
+    if (shakeA && now - shakeT < 900) { const k = (1 - (now - shakeT) / 900) * shakeA, r = controls.target.distanceTo(camera.position) * 0.006; controls.target.x += Math.sin(now * 0.09) * r * k; controls.target.z += Math.cos(now * 0.113) * r * k; }
     const pdt = perf.begin(now, dt); // -1: nothing moved, keep the last picture (the idle rate still redraws a few times a second)
     if (pdt >= 0) { hz.update(pdt, camera); if (trees_) trees_.update(pdt, camera); if (life) life.update(pdt, camera, year); perf.render(); }
     frames++;
