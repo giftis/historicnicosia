@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612162312';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162312';
+import { nameAt } from './names.js?v=2612162324';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162324';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -113,7 +113,8 @@ export function addBuildingScenes({ bestView, heart, director, events, landmarks
     const cams = () => { // the side from which the thing is seen best
       const yr = e.show_year, l = A && A.l && !A.lab ? A.l : A ? null : L, Q = A && A.at ? A.at : grow ? grow[3] : l ? [l.box.x, l.box.n] : known ? [P.x, P.y] : null; if (!Q && OUT[e.id]) return parts.map((_, i) => (i ? null : { x: -60, n: 0, up: 2, dist: 900, height: 400, heading: OUT[e.id][0] })); if (!Q) { const H2 = parts.length > 1 && heart ? heart(e.id, yr) : null; return parts.map((_, i) => { if (!i) return { overview: true }; if (i > 1 || !H2) return null; const v = bestView({ x: H2.box.x, n: H2.box.n, yr, w: H2.box.w, d: H2.box.d, h: H2.h, rot: H2.box.rot, dist: Math.min(120, Math.max(70, Math.max(H2.box.w, H2.box.d) * 1.2 + 44)) }); return { x: H2.box.x, n: H2.box.n, up: 5, dist: v.dist, height: v.height, heading: v.heading }; }); } // round 22: first the town, then down into one of its quarters, beside a building that stood at the time // no known place: the whole city, one slow turn that goes on from event to event
       const x = Q[0], n = Q[1], size = e.id === 'ev1209' ? 36 : l ? Math.max(l.box.w, l.box.d, l.h * 1.5) : 24, g = groundAt(x, -n, yr);
-      if (A && A.fix) return parts.map((_, i) => ({ x, n, up: 2.2, dist: A.dist * [1, 0.86, 1.2][i], height: A.height * [1, 0.9, 1.25][i], heading: A.heading + [0, -6, 7][i] })); // along a street: the houses on both sides leave one view
+      const clear = (i, dx) => { const h = (A.heading + [0, -6, 7][i]) * Math.PI / 180, D = A.dist * [1, 0.86, 1.2][i], g = groundAt(x, -n, yr) || 0, c = Math.cos(h), s = Math.sin(h); const K = A.height * [1, 0.9, 1.25][i]; return !sightBlocked || (!sightBlocked(x - s * D, g + K, -(n - c * D), x + c * dx, g + 1.6, -(n - s * dx), yr) && !sightBlocked(x - s * D, g + K, -(n - c * D), x - s * D * 0.4, g + 1.6, -(n - c * D * 0.4), yr)); }; // round 33: a fixed view along a street is kept only where no house stands in it
+      if (A && A.fix && [0, 1].every((i) => clear(i, 0) && (clear(i, 7) || clear(i, -7)))) return parts.map((_, i) => ({ x, n, up: 2.2, dist: A.dist * [1, 0.86, 1.2][i], height: A.height * [1, 0.9, 1.25][i], heading: A.heading + [0, -6, 7][i] })); // along a street: the houses on both sides leave one view
       if (A && A.dist > 200) return parts.map((_, i) => ({ x, n, up: 3, dist: A.dist * (1 + i * 0.08), height: A.height * (1 + i * 0.05), heading: (A.heading || 0) + [0, 20, 38][i] })); // a view of the whole town, on purpose
       if (grow) return parts.map((_, i) => ({ x, n, up: 3, dist: grow[4] * (1 + i * 0.1), height: grow[5] * (1 + i * 0.06), heading: grow[6] + [0, 22, 42][i] })); // works over a large area keep their wide view
       // round 22: first the whole thing from its best side, then closer from a little to the left or right, then a step back with the town round it
