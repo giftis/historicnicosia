@@ -23,7 +23,7 @@ function showError(msg) {
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 function load(name, empty) {
-  return fetch(BASE + name + '?v=2612161436').then(function (r) {
+  return fetch(BASE + name + '?v=2612161452').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).catch(function (e) {
@@ -123,7 +123,7 @@ function start(hist, data) {
     [lm, lost, hist.lines || {}].forEach(function (g) { Object.keys(g).forEach(function (k) { add(g[k]); }); });
     $('summary').innerHTML = STATUS_ORDER.filter(function (s) { return n[s]; }).map(function (s) {
       return '<span class="cnt">' + badge(s) + ' ' + n[s] + '</span>';
-    }).join(' ') + '<div class="small">' + total + ' items (eras, events, buildings, lost places, lines). Pending a historian\'s review.</div>';
+    }).join(' ') + '<div class="small">' + total + ' items (eras, events, buildings, lost places, lines).</div>';
   })();
 
   function itemHtml(info, q, id) {
@@ -570,7 +570,7 @@ function start(hist, data) {
   photos.forEach(function (p) { pById[p.id] = p; });
   var pvMod = null;
   function pvLoad() {
-    return pvMod || (pvMod = import('./city/photos.js?v=2612161436').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
+    return pvMod || (pvMod = import('./city/photos.js?v=2612161452').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
   }
   function picDate(p) {
     var d = String(p.date_label || p.year_from);

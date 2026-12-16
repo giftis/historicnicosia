@@ -1,8 +1,8 @@
 # Nicosia through time
 
-A draft web app that shows Nicosia (Cyprus) from about 3000 BC to today, as a 3D city (`city.html`) and a 2D map (`index.html`) with a time slider.
+A web app that shows Nicosia (Cyprus) from about 3000 BC to today, as a 3D city (`city.html`) and a 2D map (`index.html`) with a time slider.
 
-**This is a prototype. The history has not yet been reviewed by a historian.** Every statement shows its sources and how certain it is:
+Compiled from the sources listed below; not yet reviewed by a historian. Every statement shows its sources and how certain it is:
 verified, one source, sources disagree, or reconstruction. Ordinary houses, their dates and most heights are estimates.
 If you find a mistake, please open an issue and name your source.
 
