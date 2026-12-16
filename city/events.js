@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612162030';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612162030';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612162042';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612162042';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -146,6 +146,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
       + '<div class="ev-row"><button type="button" class="ev-src">Sources</button><span class="ev-count">Memory ' + (idx + 1) + ' of ' + evs.length + '</span></div><div class="ev-srcs" hidden></div>';
     if (extra) { try { const n = extra(e); if (n) { card.querySelector('.ev-row').before(n); card.querySelector('.ev-src').textContent = 'Sources and pictures'; } } catch (err) { console.error('event pictures', err); } } // round 12: pictures for the siege events
     if (frag) { try { const n = frag(e); if (n) card.appendChild(n); } catch (err) { console.error('event fragments', err); } } // round 25: old pictures of the place, of about that time, beside the text
+    card.onmouseenter = () => document.body.classList.add('ev-hold'); card.onmouseleave = () => document.body.classList.remove('ev-hold'); // round 30: the text waits while the pointer rests on it
     card.querySelector('.ev-x').onclick = () => clear(); card.querySelector('.ev-src').onclick = () => { const r = onSelect ? onSelect(e) : null; const box = card.querySelector('.ev-srcs'); if (typeof r === 'string') { box.innerHTML = r; box.hidden = !box.hidden; } };
     const r = card.querySelector('input[type=range]');
     if (r) r.oninput = () => { held = w[0] + (w[1] - w[0]) * r.value / 1000; setYear(held); };
@@ -154,7 +155,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
     const e = typeof id === 'string' ? evs.find((q) => q.id === id) : id; if (!e) return;
     sel = e; held = e.show_year; closePop(); setYear(held); if (!(director && director.has(e.id))) fly(e); renderCard(e); if (director) director.start(e, card); sig = ''; layout();
   }
-  function clear() { sel = null; held = NaN; card.hidden = true; document.body.classList.remove('ev-open'); if (director) director.stop(); closePop(); sig = ''; layout(); }
+  function clear() { document.body.classList.remove('ev-hold'); sel = null; held = NaN; card.hidden = true; document.body.classList.remove('ev-open'); if (director) director.stop(); closePop(); sig = ''; layout(); }
   function step(dir) {
     let i; if (sel) i = evs.indexOf(sel) + dir; else { const y = getYear(); i = dir > 0 ? evs.findIndex((q) => q.show_year > y + 1e-6) : evs.length - 1 - [...evs].reverse().findIndex((q) => q.show_year < y - 1e-6); if (dir > 0 && i < 0) i = 0; if (dir < 0 && i >= evs.length) i = evs.length - 1; }
     select(evs[(i + evs.length) % evs.length]);

@@ -396,3 +396,5 @@ body.chron-on #tl-more { display: block; } body.chron-on:not(.tl-open) #ticks, b
 body.chron-on #hud-hint, body.ev-open #hud-hint, body.chron-on #hud-hint.say, body.ev-open #hud-hint.say { display: none !important; }
 body.chron-on #hud, body.ev-open #hud { padding: 2px 10px 3px; box-shadow: none; } body.chron-on #year, body.ev-open #year { font-size: 20px; font-weight: 300; } body.chron-on #hud-top, body.ev-open #hud-top { gap: 9px; }
 body.ev-open #hud:hover #buttons, body.chron-on #hud:hover #buttons { margin: 4px 0 4px; }
+/* round 30: Play waits while the pointer rests on the text */
+body.ev-hold.chron-on #evcard::after { content: "Paused while the pointer is on the text"; order: 7; width: 100%; margin-top: 4px; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--evc); }

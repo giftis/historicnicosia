@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612162030';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162030';
+import { nameAt } from './names.js?v=2612162042';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162042';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -77,7 +77,7 @@ export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks,
 // ---- events at a building, and all the others: the sentences of the event itself, one at a time, with a camera that keeps moving a little
 const sentences = (s) => String(s).split(/(?<=[.!?])\s+(?=[A-Z0-9'"(])/);
 function inParts(text, max) { const S = sentences(text); if (S.length <= max) return S; const out = [], per = text.length / max; let cur = ''; for (const s of S) { if (cur && out.length < max - 1 && cur.length + s.length * 0.5 > per) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; } out.push(cur); return out; }
-const readTime = (s) => Math.max(4.2, 1.8 + s.split(/\s+/).length * 0.27);
+const readTime = (s) => Math.max(6.5, 2.8 + s.split(/\s+/).length * 0.42); // round 30: time to read at an easy pace (about two and a half words a second), after the text has typed itself out; it was set for a fast adult reader
 
 // how each building event is shown: built from the ground, rebuilt from what was left, only scaffolded (a repair or an addition), or taken down
 const BUILD = { 'ev1209': 0.02, 'ev-n-1211-castle': 0, 'ev-n-1308-tyre-rebuilt': 0.12, 'ev-n-1324-hugh4-dominican': 0, 'ev-n-1564-sophia-restored': 0.55, 'ev-1572-han': 0, 'ev-n-1593-mevlevi': 0, 'ev-n-1662-st-john': 0, 'ev-n-1680-kumarcilar': 0, 'ev-n-1695-trypiotis': 0, 'ev-n-1793-kornesios': 0, 'ev-n-1801-dervish-pasha': 0, 'ev-n-1812-hellenic-school': 0,
@@ -106,7 +106,7 @@ export function addBuildingScenes({ bestView, heart, director, events, landmarks
     else if (SITES[e.id]) { L = SITES[e.id]; mode = 'build'; }
     else if ((known || FORCE[e.id]) && e.id in BUILD) { L = FORCE[e.id] ? landmarks.filter((l) => l.id === FORCE[e.id] && l.box && l.f <= e.show_year + 7 && l.t > e.show_year).sort((a, b) => b.r - a.r)[0] : near(7); if (L) { mode = 'build'; from = BUILD[e.id]; if (e.id === 'ev1209') L = Object.assign({}, L, { h: 2.4 }); } else if (e.id === 'ev-n-1324-hugh4-dominican') { L = CONVENT; mode = 'build'; } else if (e.id === 'ev-n-1211-castle') { L = { box: { x: P.x, n: P.y, w: 52, d: 52, rot: 0 }, h: 13, f: 1211, t: 1375, info: { name: 'The castle' } }; mode = 'build'; } }
     else if (known && REPAIR.has(e.id)) { L = near(1); mode = L ? 'restore' : null; if (L && e.id === 'ev-n-1821-gates') L = Object.assign({}, L, { box: Object.assign({}, L.box, { w: 21, d: 13 }), h: 10 }); if (L && e.id === 'ev-n-1874-aziziye') { const b = L.box, c = Math.cos(b.rot), s = Math.sin(b.rot), q = c < 0 ? -1 : 1; L = { box: { x: b.x + c * q * (b.w / 2 + 3), n: b.n + s * q * (b.w / 2 + 3), w: 9, d: 9, rot: b.rot }, h: 7, f: L.f, t: L.t, info: { name: 'Aziziye Gate' } }; } } else if (known && quake) { L = near(1); mode = L ? 'quake' : null; } else if (known) L = near(1);
-    const dur = Math.max(T, mode === 'build' ? 15 : grow ? 13 : 9); let A = null, t0 = 0;
+    const dur = Math.max(T + 1.5, mode === 'build' ? 16 : grow ? 14 : 12); let A = null, t0 = 0;
     const act = () => (A = !grow && !mode && acts && acts.has(e.id) ? acts.get(e.id, e.show_year, known ? [P.x, P.y] : null) : null);
     const cams = () => { // the side from which the thing is seen best
       const yr = e.show_year, l = A && A.l && !A.lab ? A.l : A ? null : L, Q = A && A.at ? A.at : grow ? grow[3] : l ? [l.box.x, l.box.n] : known ? [P.x, P.y] : null; if (!Q && OUT[e.id]) return parts.map((_, i) => (i ? null : { x: -60, n: 0, up: 2, dist: 900, height: 400, heading: OUT[e.id][0] })); if (!Q) { const H2 = parts.length > 1 && heart ? heart(e.id, yr) : null; return parts.map((_, i) => { if (!i) return { overview: true }; if (i > 1 || !H2) return null; const v = bestView({ x: H2.box.x, n: H2.box.n, yr, w: H2.box.w, d: H2.box.d, h: H2.h, rot: H2.box.rot, dist: Math.min(120, Math.max(70, Math.max(H2.box.w, H2.box.d) * 1.2 + 44)) }); return { x: H2.box.x, n: H2.box.n, up: 5, dist: v.dist, height: v.height, heading: v.heading }; }); } // round 22: first the town, then down into one of its quarters, beside a building that stood at the time // no known place: the whole city, one slow turn that goes on from event to event

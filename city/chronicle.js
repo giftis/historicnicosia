@@ -1,11 +1,11 @@
 // Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
 // time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
-import { KIND } from './events.js?v=2612162030';
+import { KIND } from './events.js?v=2612162042';
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-const SPEEDS = [1, 2, 4];
-export const holdSeconds = (e) => Math.min(12, Math.max(4.5, 2.5 + 0.19 * String(e.text || '').split(/\s+/).length)); // about five words a second, and time for the flight
+const SPEEDS = [1, 2, 4, 0.5], SPEED_NAME = ['\u00d71', '\u00d72', '\u00d74', '\u00d7\u00bd'];
+export const holdSeconds = (e) => Math.min(40, Math.max(8, 3 + 0.42 * String(e.text || '').split(/\s+/).length)); // about five words a second, and time for the flight
 
 export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor, prepare }) {
   const colour = (e) => (KIND[e.kind] || KIND.political)[0];
@@ -41,7 +41,7 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   let nowMark = null; const markSeen = (id) => { const m = marks.get(id); if (!m) return; if (nowMark) nowMark.classList.remove('now'); m.classList.add('seen', 'now'); nowMark = m; if (!seen.has(id)) { seen.add(id); try { localStorage.setItem('nicosia-seen', JSON.stringify([...seen])); } catch (err) { /* private window */ } showCount(); } };
   const state = { lab, seen: markSeen, only: null, playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
   let sp = 0, phase = 'idle', k = 0, dur = 1, p0 = 0, p1 = 0, next = -1, hold = 0;
-  speedBtn.onclick = () => { sp = (sp + 1) % SPEEDS.length; speedBtn.textContent = 'Speed ×' + SPEEDS[sp]; };
+  speedBtn.onclick = () => { sp = (sp + 1) % SPEEDS.length; speedBtn.textContent = 'Speed ' + SPEED_NAME[sp]; };
   function goNext() {
     const y = getYear(); next = list.findIndex((e) => e.show_year > y + 1e-6 && (!state.only || state.only.has(e.id)));
     p0 = getPos(); p1 = next < 0 ? 1 : yearToPos(list[next].show_year); k = 0; phase = 'run';
@@ -52,7 +52,7 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   state.pause = () => { state.playing = false; document.body.classList.remove('chron-on'); phase = 'idle'; };
   state.update = (dt) => {
     if (!state.playing) return; dt *= SPEEDS[sp];
-    if (phase === 'hold') { hold -= dt; if (hold <= 0) goNext(); return; }
+    if (phase === 'hold') { if (document.body.classList.contains('ev-hold')) return; hold -= dt; if (hold <= 0) goNext(); return; } // round 30: Play waits while the pointer rests on the text
     if (phase !== 'run') return;
     k = Math.min(1, k + dt / dur); setPos(p0 + (p1 - p0) * ease(k));
     if (k < 1) return;
