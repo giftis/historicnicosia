@@ -1,7 +1,7 @@
 // Round 18: people act the events out. For every event that is not a flood, a siege scene or a building site there is a short act: travellers at a gate, a procession, a market,
 // riders on the square, smoke over the roofs, a line drawn across the city, a train. What the sources say is in the card; who walks where is an illustration and the label says so.
 // Never shown: fighting, killing, weapons, flags, portraits of real people. Contested events get no people at all.
-import { SUK } from './suk.js?v=2612170039';
+import { SUK } from './suk.js?v=2612170049';
 const ILL = 'the people are an illustration';
 
 export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates, medGates, landmarks, greenline, puffs, guns, groundAt, battle }) {
@@ -153,7 +153,7 @@ export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates,
     'ev-e-1947-airport': () => Object.assign({ at: [-300, 0], dist: 760, height: 330, heading: 270, label: 'Towards the airport', sub: 'about 7 km west of the centre, outside this model; the aircraft is an illustration', actors: () => [] }, plane()),
     // after 1960 (events of 1955 to 1974 about the conflict keep their own scenes, without people)
     'ev-e-1996-ledra-dig': (Y) => withProps({ at: ledraHill, dist: 70, height: 30, label: 'The dig on the hill of Ayios Georgios', sub: 'trenches and people are an illustration', actors: () => crowd(ledraHill, 16, 3, 22, Y).concat([0, 1, 2].map((i) => ({ k: 'person', path: [[ledraHill[0] - 18, ledraHill[1] + i * 6], [ledraHill[0] + 20, ledraHill[1] - 8 + i * 5]], back: true, v: 0.7 }))) }, () => { for (let i = 0; i < 6; i++) { const x = ledraHill[0] + (i % 3 - 1) * 11, n = ledraHill[1] + (Math.floor(i / 3) - 0.5) * 10; prop('box', x, n, 0.03, 7, 0.07, 4.2, '#6d5a41'); prop('box', x, n, 0.06, 6.2, 0.07, 3.4, '#8b7353'); prop('cone', x + 5.2, n + 3, 0, 2.6, 1.1, 2.6, '#b79c73'); } prop('box', ledraHill[0] - 18, ledraHill[1] - 14, 2.2, 6, 0.08, 4, '#e8e4d8'); for (const s of [[-2.8, -1.8], [2.8, -1.8], [-2.8, 1.8], [2.8, 1.8]]) prop('cyl', ledraHill[0] - 18 + s[0], ledraHill[1] - 14 + s[1], 0, 0.1, 2.2, 0.1, '#777777'); }),
-    'ev-e-1996-eaved-house': doorAt([96, 250], 16, 'The Eaved House', 'near the Selimiye mosque; placed approximately; the people are an illustration'), 'ev-e-2014-leventis-gallery': doorAt([-640, -640], 22, 'The Leventis Gallery', ILL), 'ev-e-2010-pope': atDoor('lady-of-graces', 40, { stand: 34, label: 'The Maronite cathedral', sub: 'the crowd is an illustration' }),
+    'ev-e-1996-eaved-house': doorAt([96, 250], 16, 'The Eaved House', 'near the Selimiye mosque; placed approximately; the people are an illustration'), 'ev-e-2014-leventis-gallery': doorAt([-640, -640], 22, 'The Leventis Gallery', ILL), 'ev-e-2010-pope': (Y) => { const c = spot([-533, -113], Y, 5); return { at: c, lab: [-560, -104], dist: 50, height: 24, heading: 308, label: 'The Maronite cathedral', sub: 'the crowd is an illustration', actors: () => crowd(c, 62, 1, 13, Y, [-552, -106]).concat(toDoor({ p: [-549, -108], d: [1, -0.2] }, 20, Y)) }; },
   });
   // ---- round 29: fights, drawn as in a history atlas (city/battle.js). Arrows show the way an army took, a ring the place of the fighting, men walk in formation along the arrows.
   // What is never shown: killing, the dead, flags. Where the way or the field is not recorded, the label says so. Events of 1955 to 1974 are not touched here.
