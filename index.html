@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nicosia through time</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="city/photos.css" data-pv="1">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div id="app">
+  <div id="mapwrap">
+    <div id="map"></div>
+    <div id="errors" hidden></div>
+    <div id="pictools" role="group" aria-label="Pictures and period plan">
+      <label><input type="checkbox" id="pics-toggle"> Pictures</label>
+      <label><input type="checkbox" id="pics-any"> any year</label>
+      <div id="plan-row">
+        <label><input type="checkbox" id="plan-toggle"> Plan of 1882</label>
+        <input type="range" id="plan-op" min="0" max="100" value="65" aria-label="Opacity of the 1882 plan" title="Opacity of the 1882 plan">
+      </div>
+      <div id="plan-note" hidden></div>
+    </div>
+    <div id="timeline">
+      <div id="controls">
+        <button id="play" type="button" aria-label="Play">&#9654;</button>
+        <input id="slider" type="range" min="0" max="10000" step="1" value="0" aria-label="Year">
+      </div>
+      <div id="evmarks" aria-label="Events on the timeline"><div id="evtip" role="tooltip" hidden></div></div>
+      <div id="ticks"></div>
+    </div>
+  </div>
+  <aside id="side">
+    <header>
+      <h1>Nicosia through time</h1>
+      <div id="year">&nbsp;</div>
+      <h2 id="era-name"></h2>
+      <p id="era-text"></p>
+      <div id="era-meta"></div>
+    </header>
+    <section>
+      <h3>Status of the history shown</h3>
+      <div id="summary"></div>
+    </section>
+    <section id="selection" hidden></section>
+    <section id="citypics" hidden></section>
+    <section id="voices" hidden></section>
+    <section>
+      <h3>Events</h3>
+      <ul id="events"></ul>
+    </section>
+    <section>
+      <h3>Legend</h3>
+      <ul id="legend">
+        <li><span class="sw sw0" id="sw0"></span><span><b>Dated.</b> The date comes from a source.</span></li>
+        <li><span class="sw sw1"></span><span><b>Estimated.</b> A present-day building whose date is a guess from its position.</span></li>
+        <li><span class="sw sw2"></span><span><b>Conjectural.</b> A lost or stand-in structure; place or shape is uncertain.</span></li>
+        <li><span class="sw dotkey"></span><span><b>Event markers</b> under the slider: click or press Enter to go to the year and place. Colour shows the kind: building (brown), disaster (red), political (blue), siege (purple), transport (green), opening (light green). A number means several events close together.</span></li>
+      </ul>
+      <label class="toggle"><input type="checkbox" id="places-toggle"> Show Wikidata places</label>
+    </section>
+    <section><a href="city.html">Enter the city (3D)</a></section>
+    <footer>Building dates before the modern era are mostly estimates. Data from OpenStreetMap contributors (ODbL), Wikidata and Wikipedia.</footer>
+  </aside>
+</div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="app.js"></script>
+<style>@media (max-width:900px),(max-height:520px){#draft{top:auto!important;bottom:2px;font-size:10px!important;padding:1px 8px!important}}</style><div id="draft" style="position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:9999;pointer-events:none;font:600 12px/1.4 system-ui,sans-serif;color:#2b3a4a;background:rgba(255,255,255,.88);padding:4px 12px;border-radius:12px;white-space:nowrap">Draft prototype: history not yet reviewed by a historian</div>
+</body>
+</html>

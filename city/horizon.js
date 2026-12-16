@@ -1,0 +1,496 @@
+﻿// horizon.js (piece S): sky, the real mountain horizon of Nicosia, and the fog of war for the three.js city view.
+//
+// World axes (same as city.js): x = east, y = up, z = -north, origin = city centre (lon 33.364, lat 35.1747), y = 0 at city ground.
+// Draw calls: 10 (sky, mountains, floor grid, edge tiles, 3 mist layers, veil, light streaks, particles).
+//
+// Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
+//
+// Integration (city.js):
+//   import { createHorizon } from './city/horizon.js';
+//   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
+//   // every frame, after the camera moved:  hz.update(dt, camera);
+//   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
+//   // radius changes (intro grows it):  hz.setRadius(r)   or write hz.edgeUniforms.uHzRadius.value
+//   // ground and building materials (see groundEdgeGLSL below): material.onBeforeCompile = hz.patchMaterial  (or paste the snippet by hand)
+//   // remove the old void sky / void floor / FogExp2 white band; keep scene.background unset (the sky dome draws first).
+//   // camera.far must be >= 14000 (the floor reaches 12 km; the sky and mountains use a depth trick and need no range).
+
+export const HORIZON_ATTRIBUTION = 'Terrain: Terrain Tiles (Mapzen/Tilezen) on AWS Open Data; SRTM and GMTED2010 courtesy of the U.S. Geological Survey; ETOPO1 (NOAA); Copernicus EU-DEM where used.';
+
+// ---- shared GLSL ------------------------------------------------------------------------------------------------
+const NOISE = /* glsl */`
+float hzH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float hzN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hzH(i), hzH(i + vec2(1.0, 0.0)), f.x), mix(hzH(i + vec2(0.0, 1.0)), hzH(i + vec2(1.0, 1.0)), f.x), f.y); }
+float hzF(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < HZ_OCT; i++) { s += a * hzN(p); p = p * 2.03 + 17.3; a *= 0.5; } return s; }
+`;
+
+/** GLSL for the ground and building materials. Adds the tile break-up at the edge of the rendered world.
+ *  Needs: uniform uHzRadius (metres, use hz.edgeUniforms.uHzRadius so the value is shared), and the world xz of the fragment.
+ *  Fragment shader: paste it before main(), then, after lighting and before tone mapping, call
+ *      hzApply(gl_FragColor.rgb, worldPos.xz);
+ *  hzApply discards tiles that are fully gone (they are redrawn by horizon.js as lifted white tiles dissolving into light)
+ *  and whitens the tiles near the edge. Tiles are 40 m squares aligned to the world; each tile has its own random offset
+ *  of up to 220 m, so the boundary breaks up into a ragged field of squares and not a circle.
+ *  hz.patchMaterial(shader) does all of this for a standard three.js material (it needs a varying vHzXZ, added for you). */
+const EDGE_COMMON = /* glsl */`
+// ---- horizon.js ground edge (tile break-up) ----
+uniform float uHzRadius;
+#define HZ_TILE 40.0
+float hzCellHash(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+// 0 = solid ground .. 1 = tile gone. Whitening begins 260 m inside the edge.
+float hzEdge(vec2 xz){ vec2 c = (floor(xz / HZ_TILE) + 0.5) * HZ_TILE; float d = length(c) + hzCellHash(c) * 220.0 - uHzRadius; return smoothstep(-260.0, 40.0, d); }
+`;
+export const groundEdgeGLSL = EDGE_COMMON + /* glsl */`
+// fragment shaders only (discard is illegal in vertex shaders)
+void hzApply(inout vec3 rgb, vec2 xz){
+  float e = hzEdge(xz); if (e > 0.999) discard;
+  vec2 f = fract(xz / HZ_TILE); float rim = 1.0 - smoothstep(0.0, 0.06, min(min(f.x, f.y), min(1.0 - f.x, 1.0 - f.y)));
+  rgb = mix(rgb, vec3(0.88, 1.0, 1.2), e * e * 0.92 + rim * e * 0.3);
+}
+`;
+
+const SKY_VS = /* glsl */`
+varying vec3 vD;
+void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); gl_Position = vec4(p.xy, p.w * 0.9999, p.w); }`;
+const SKY_FS = /* glsl */`
+#define HZ_OCT 5
+uniform vec3 uSun, uZen, uMid, uHaze, uWarm; uniform float uTime, uCover;
+varying vec3 vD;
+${NOISE}
+void main(){
+  vec3 d = normalize(vD); float up = d.y; float t = clamp(up, 0.0, 1.0);
+  float sd = max(dot(d, uSun), 0.0);
+  vec3 c = mix(uHaze, uMid, smoothstep(0.0, 0.20, t));
+  c = mix(c, uZen, smoothstep(0.10, 0.80, pow(t, 0.8)));
+  float gl = (pow(sd, 6.0) * 0.45 + pow(sd, 50.0) * 0.5) * (1.0 - 0.5 * smoothstep(0.0, 0.5, t));
+  c = mix(c, uWarm * 1.05, min(gl, 0.75));
+  c += vec3(1.0, 0.93, 0.8) * smoothstep(0.99990, 0.99997, sd) * 3.0;
+  if (up > 0.0) {
+    vec2 p = d.xz / (up + 0.14) * 0.85 + vec2(uTime * 0.004, uTime * 0.0015);
+    float f = hzF(p * 0.9);
+    float cov = 0.52 - 0.10 * uCover;
+    float dens = smoothstep(cov, cov + 0.28, f);
+    vec2 sp = normalize(uSun.xz + 1e-4) * 0.10;
+    float f2 = hzF((p + sp) * 0.9);
+    float lit = clamp(0.55 + (f - f2) * 5.0, 0.0, 1.0);
+    vec3 cc = mix(vec3(0.60, 0.67, 0.78), vec3(1.0, 0.97, 0.92), lit);
+    cc = mix(cc, vec3(1.0, 0.86, 0.68), pow(sd, 6.0) * 0.5 * lit);
+    cc *= 1.0 - 0.18 * smoothstep(0.6, 1.0, dens) * (1.0 - lit);
+    float hfade = smoothstep(0.01, 0.20, up);
+    c = mix(c, cc, dens * hfade * 0.92);
+  }
+  // overcast: a grey, heavy cloud deck (era changes and the void look)
+  float deck = hzF(d.xz / (abs(up) + 0.25) * 1.2 + uTime * 0.003);
+  vec3 g = mix(vec3(0.44, 0.49, 0.56), vec3(0.80, 0.84, 0.90), smoothstep(0.25, 0.85, deck));
+  g = mix(g, uHaze * 1.05, 1.0 - smoothstep(0.0, 0.25, up));
+  c = mix(c, g, uCover * 0.8);
+  if (up < 0.0) c = mix(c, uHaze, smoothstep(0.0, -0.02, up));
+  c = max(c, 0.0);
+  c += (hzH(gl_FragCoord.xy) - 0.5) / 255.0;
+  gl_FragColor = vec4(c, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const MTN_VS = /* glsl */`
+uniform float uK; attribute float aH; varying vec3 vN; varying vec3 vW; varying float vH;
+void main(){
+  vN = normal; vW = position; vH = aH;
+  vec3 p = cameraPosition + (position - cameraPosition) * uK;     // shrink about the camera: same angles, fits the far plane
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}`;
+const MTN_FS = /* glsl */`
+#define HZ_OCT 3
+uniform vec3 uSun, uHaze, uSunCol; uniform float uCover, uNear; varying vec3 vN; varying vec3 vW; varying float vH;
+${NOISE}
+void main(){
+  vec3 n = normalize(vN);
+  { // fine relief: gullies and ridge texture from noise gradients, stronger on slopes (real DEM is 125 m; this adds the missing small scale)
+    float e = 40.0; vec2 q = vW.xz * 0.0045;
+    float b0 = hzN(q), bx = hzN(q + vec2(0.04, 0.0)), bz = hzN(q + vec2(0.0, 0.04));
+    float q2 = hzN(vW.xz * 0.013), q2x = hzN(vW.xz * 0.013 + vec2(0.05, 0.0)), q2z = hzN(vW.xz * 0.013 + vec2(0.0, 0.05));
+    vec2 gr = vec2(bx - b0, bz - b0) * 6.0 + vec2(q2x - q2, q2z - q2) * 3.0;
+    float k = 0.35 + 2.2 * (1.0 - n.y);
+    n = normalize(n + vec3(gr.x, 0.0, gr.y) * k);
+  }
+  vec3 toC = vW - cameraPosition; float dist = length(toC.xz);
+  float sea = 1.0 - smoothstep(0.5, 8.0, vH);
+  float slope = 1.0 - n.y;
+  // rock and scrub: pale limestone on steep faces (Pentadaktylos), olive scrub and dry grass lower down, pines high up on Troodos
+  float nz = hzF(vW.xz * 0.0007) * 0.7 + hzN(vW.xz * 0.004) * 0.3;
+  vec3 scrub = mix(vec3(0.20, 0.23, 0.14), vec3(0.32, 0.30, 0.20), nz);
+  vec3 pine = vec3(0.17, 0.25, 0.16);
+  vec3 rock = mix(vec3(0.40, 0.40, 0.40), vec3(0.56, 0.54, 0.51), nz);
+  vec3 alb = mix(scrub, pine, smoothstep(900.0, 1500.0, vH) * 0.8);
+  alb = mix(alb, rock, smoothstep(0.10, 0.30, slope));
+  // light: soft, wrapped diffuse from the sun, plus sky fill; ridges read from the slope against the sun
+  float ndl = dot(n, normalize(uSun));
+  float lit = clamp(ndl * 0.8 + 0.3, 0.0, 1.0); lit *= lit;
+  vec3 col = alb * (vec3(0.22, 0.29, 0.42) + uSunCol * lit * 0.95);
+  col *= 0.82 + 0.36 * hzN(vW.xz * 0.0016);
+  // sea: deep Mediterranean blue with a glint towards the sun
+  vec3 v = normalize(cameraPosition - vW); vec3 r = reflect(-normalize(uSun), vec3(0.0, 1.0, 0.0));
+  vec3 seaC = vec3(0.10, 0.30, 0.50) + pow(max(dot(r, v), 0.0), 12.0) * vec3(0.9, 0.8, 0.6);
+  col = mix(col, seaC, sea);
+  // aerial perspective: bluer and paler with distance; low ground sits in a valley haze
+  float aerial = 1.0 - exp(-pow(dist / 70000.0, 1.1));
+  float lowHaze = (1.0 - smoothstep(-20.0, 260.0, vW.y)) * (0.35 + 0.6 * (1.0 - exp(-dist / 9000.0)));
+  float f = clamp(max(aerial * 0.9, lowHaze), 0.0, 1.0);
+  vec3 haze = mix(vec3(0.46, 0.61, 0.82), uHaze, smoothstep(0.35, 0.95, f));
+  col = mix(col, haze, f);
+  col = mix(col, uHaze * 0.85, uCover * 0.55);
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const FLOOR_VS = /* glsl */`varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const FLOOR_FS = /* glsl */`
+#define HZ_OCT 3
+uniform vec3 uHaze; uniform float uTime, uCover, uGrid; varying vec3 vW;
+${NOISE}
+float gridLine(vec2 p, float s){ vec2 q = p / s; vec2 w = fwidth(q) * 1.1 + 0.0001; vec2 g = abs(fract(q - 0.5) - 0.5); vec2 l = clamp(1.0 - g / (w + 0.025), 0.0, 1.0); vec2 wide = smoothstep(0.35, 1.0, w); l = mix(l, vec2(0.10), wide); return max(l.x, l.y); }
+void main(){
+  float dist = length(vW - cameraPosition);
+  vec2 p = vW.xz;
+  float nb = hzF(p * 0.0012); vec3 base = mix(vec3(0.52, 0.72, 1.0), vec3(0.80, 0.92, 1.1), nb) * 1.12; base = mix(base, vec3(0.95, 1.02, 1.12), exp(-dist / 2500.0) * 0.15);
+  float fine = gridLine(p, uGrid), big = gridLine(p, uGrid * 5.0);
+  vec2 cell = floor(p / uGrid); float ph = hzH(cell);
+  float pulse = smoothstep(0.82, 1.0, sin(uTime * 0.6 + ph * 40.0) * 0.5 + 0.5) * step(0.7, ph);
+  vec3 col = base + vec3(0.35, 0.60, 0.95) * fine * 0.55 + vec3(0.9, 1.05, 1.3) * big * 1.1 + pulse * 0.25;
+  float fogT = 1.0 - exp(-pow(dist / 6500.0, 1.9));
+  col = mix(col, uHaze * 1.04, fogT);
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+// edge tiles: instanced boxes at the cells the ground shader discards, lifted, white, dissolving outward
+const TILE_VS = /* glsl */`
+${EDGE_COMMON}
+uniform float uTime; attribute vec2 aCell; varying float vA; varying float vTop; varying vec2 vUv; varying float vSide; varying float vD; varying float vG; varying float vTall;
+void main(){
+  vec2 c = (aCell + 0.5) * HZ_TILE; float h = hzCellHash(c); float h2 = hzCellHash(c + 7.7);
+  float d = length(c) + h * 220.0 - uHzRadius;
+  float on = step(40.0, d);
+  float far = smoothstep(60.0, 1100.0, d);
+  float lift = (0.4 + 2.6 * h2) * smoothstep(40.0, 260.0, d) * (1.0 - 0.5 * far) + sin(uTime * 0.7 + h * 30.0) * 0.25 * far;
+  vec3 p = position; p.xz *= 0.96; float tall = pow(smoothstep(0.5, 1.0, h2), 1.6) * 70.0 * (1.0 - smoothstep(250.0, 1100.0, d)) * smoothstep(40.0, 140.0, d);
+  vG = position.y + 0.5; vTall = tall;
+  p.y = (p.y + 0.5) * (0.8 + 1.2 * h2 + tall) + lift - 0.2;
+  p.xz += c;
+  vA = on * (1.0 - far) * step(smoothstep(250.0, 1100.0, d) * 0.9, h2) ;
+  vTop = step(0.5, normal.y); vSide = 1.0 - vTop; vUv = uv; vD = far;
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+  if (vA <= 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+const TILE_FS = /* glsl */`
+varying float vA; varying float vTop; varying vec2 vUv; varying float vSide; varying float vD; varying float vG; varying float vTall;
+void main(){
+  float rim = 1.0 - smoothstep(0.0, 0.07, min(min(vUv.x, vUv.y), min(1.0 - vUv.x, 1.0 - vUv.y)));
+  vec3 c = mix(mix(vec3(0.40, 0.60, 0.92), vec3(0.75, 0.90, 1.15), vG), vec3(1.05, 1.14, 1.25), vTop);
+  c += vec3(0.25, 0.4, 0.6) * rim * vTop * 0.5;
+  c = mix(c, vec3(1.25), vD * 0.4);
+  float tl = smoothstep(2.0, 40.0, vTall);
+  float edgeGlow = 1.0 - smoothstep(0.0, 0.05, min(vUv.x, 1.0 - vUv.x)); c += vec3(0.5, 0.8, 1.2) * edgeGlow * vSide * 0.6;
+  gl_FragColor = vec4(c, vA * mix(0.85, (0.35 + 0.5 * vG) * (1.0 - 0.3 * tl), vSide) * mix(1.0, 0.8, tl * vTop));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const MIST_VS = /* glsl */`
+attribute vec4 iA;   // angle, radius, y, seed
+attribute vec3 iS;   // half width, half height, angular speed
+uniform float uTime, uCover, uRad, uThin, uBill; varying vec2 vUv; varying float vSeed; varying float vFade; varying float vBright; varying float vWy;
+void main(){
+  vUv = position.xy; vSeed = iA.w;
+  float cv = smoothstep(0.0, 1.0, uCover);
+  float rr = max(uRad, 0.0) / 1750.0; cv = pow(cv, 1.3);
+  float ang = iA.x + uTime * iS.z;
+  float r = mix(iA.y * rr, iA.y * rr * 0.12, cv);
+  vec3 c = vec3(cos(ang) * r, iA.z * (0.3 + cv * 2.2), -sin(ang) * r);
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  float bl = max(uBill, cv);
+  vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), camUp, bl));
+  float hh = mix(iS.y, iS.x * 0.62, bl); c.y += hh * 0.55;
+  float breathe = 1.0 + 0.06 * sin(uTime * 0.07 + iA.w * 20.0);
+  vec3 w = c + right * position.x * iS.x * breathe * (1.0 + cv * 1.4) + up * position.y * hh * (1.0 + cv * 0.8);
+  vWy = w.y; float dcam = length(w - cameraPosition);
+  vFade = smoothstep(60.0, 420.0, dcam) * mix(uThin, 1.0, cv);
+  vBright = 1.0 - smoothstep(0.0, 1.0, (r - uRad) / 3200.0);
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+}`;
+const MIST_FS = /* glsl */`
+#ifndef HZ_OCT
+#define HZ_OCT 4
+#endif
+uniform float uTime, uLayer; uniform vec3 uHaze; varying vec2 vUv; varying float vSeed; varying float vFade; varying float vBright; varying float vWy;
+${NOISE}
+void main(){
+  vec2 q = vUv; float rr = length(q * vec2(0.92, 1.0));
+  float mask = 1.0 - smoothstep(0.30, 1.0, rr);
+  vec2 np = q * vec2(1.7, 1.1) + vSeed * 37.0 + vec2(uTime * 0.012, -uTime * 0.004);
+  float n = hzF(np);
+  float a = smoothstep(0.18, 0.85, n * 1.25 * mask + mask * 0.35 - 0.12);
+  a *= mask;
+  float sh = 0.78 + 0.22 * smoothstep(-0.8, 0.9, q.y) + (n - 0.5) * 0.25;
+  vec3 col = mix(vec3(0.66, 0.74, 0.86), vec3(1.0, 1.02, 1.05), vBright) * sh;
+  col = mix(col, uHaze, 0.25);
+  gl_FragColor = vec4(col * 1.18, a * vFade * mix(0.55, 0.85, vBright) * smoothstep(0.0, 28.0, vWy));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const VEIL_VS = /* glsl */`varying vec2 vUv; void main(){ vUv = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const VEIL_FS = /* glsl */`
+#ifndef HZ_OCT
+#define HZ_OCT 4
+#endif
+uniform float uTime, uCover, uAspect; uniform vec3 uHaze; varying vec2 vUv;
+${NOISE}
+void main(){
+  vec2 p = vUv * vec2(uAspect, 1.0) * 1.3 + vec2(uTime * 0.02, uTime * 0.01);
+  float n = hzF(p) * 0.65 + hzF(p * 2.3 + 11.0) * 0.35;
+  float cv = smoothstep(0.0, 1.0, uCover);
+  float a = cv * smoothstep(0.05, 0.9, n * 1.3 + cv * 0.35) * 0.9;
+  vec3 col = mix(vec3(0.78, 0.86, 0.95), vec3(1.0, 1.02, 1.04), n);
+  gl_FragColor = vec4(col * 1.2, a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const STREAK_VS = /* glsl */`
+attribute vec4 iA; // angle, radial offset, height, width
+attribute vec2 iB; // length, seed
+uniform float uTime, uRad; varying float vA; varying float vY;
+void main(){
+  float ang = iA.x + uTime * 0.004 * (0.5 + iB.y);
+  float r = max(uRad, 0.0) + iA.y + sin(uTime * 0.2 + iB.y * 30.0) * 8.0;
+  vec3 base = vec3(cos(ang) * r, 0.0, -sin(ang) * r);
+  vec3 toC = normalize(vec3(cameraPosition.x - base.x, 0.0, cameraPosition.z - base.z) + 1e-5);
+  vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), toC));
+  float grow = 0.5 + 0.5 * sin(uTime * 0.35 + iB.y * 50.0);
+  float h = iB.x * (0.4 + 0.6 * grow);
+  vec3 p = base + side * position.x * iA.w + vec3(0.0, (position.y * 0.5 + 0.5) * h + iA.z, 0.0);
+  vY = position.y * 0.5 + 0.5;
+  vA = (1.0 - smoothstep(0.0, 500.0, abs(iA.y))) * (0.35 + 0.65 * grow) * smoothstep(80.0, 600.0, length(p - cameraPosition));
+  gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+}`;
+const STREAK_FS = /* glsl */`varying float vA; varying float vY;
+void main(){ float a = vA * sin(vY * 3.14159) * 0.32; gl_FragColor = vec4(vec3(0.85, 0.95, 1.2) * a, a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const PART_VS = /* glsl */`
+attribute vec4 iA; // angle, radial offset, height, seed
+uniform float uTime, uRad, uPx; varying float vA;
+void main(){
+  float ang = iA.x + uTime * 0.003 * (0.5 + iA.w);
+  float r = max(uRad, 0.0) + iA.y + sin(uTime * 0.15 + iA.w * 40.0) * 20.0;
+  float y = mod(iA.z + uTime * (3.0 + iA.w * 5.0), 220.0);
+  vec3 p = vec3(cos(ang) * r, y, -sin(ang) * r);
+  vec4 mv = viewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(uPx * (2.0 + 2.0 * iA.w) * 60.0 / max(-mv.z, 1.0), 1.5, 6.0 * uPx);
+  vA = (1.0 - smoothstep(0.0, 600.0, abs(iA.y))) * sin(3.14159 * y / 220.0) * (0.4 + 0.6 * iA.w);
+}`;
+const PART_FS = /* glsl */`varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.0, 1.0, r)); a *= a * vA; gl_FragColor = vec4(vec3(0.9, 0.97, 1.2) * a, a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+// ---- helpers --------------------------------------------------------------------------------------------------
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+function decodeHeights(b64) {
+  const bin = atob(b64); const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new Uint16Array(u8.buffer);
+}
+
+function buildMountainGeometry(THREE, J, relief, step) {
+  const AZ = J.azSteps, NR = J.nRings, H = decodeHeights(J.heights), R = 6371000, h0 = J.h0;
+  const azs = [], rs = [];
+  for (let a = 0; a <= AZ; a += step.az) azs.push(Math.min(a, AZ));
+  if (azs[azs.length - 1] !== AZ) azs.push(AZ);
+  for (let k = 0; k < NR; k += step.ring) rs.push(k);
+  if (rs[rs.length - 1] !== NR - 1) rs.push(NR - 1);
+  const na = azs.length, nr = rs.length, pos = new Float32Array(na * nr * 3), hh = new Float32Array(na * nr), nor = new Float32Array(na * nr * 3);
+  for (let i = 0; i < na; i++) {
+    const a = azs[i], th = a * J.azStepDeg * Math.PI / 180, s = Math.sin(th), c = Math.cos(th);
+    for (let j = 0; j < nr; j++) {
+      const r = J.rings[rs[j]], h = H[(a % AZ) * NR + rs[j]] / 4, d = h - h0, y = (d > 0 ? d * relief : d) - r * r / (2 * R);
+      const o = (i * nr + j); pos[o * 3] = r * s; pos[o * 3 + 1] = y; pos[o * 3 + 2] = -r * c; hh[o] = h;
+    }
+  }
+  for (let i = 0; i < na; i++) for (let j = 0; j < nr; j++) { // normals from neighbouring vertices
+    const ia = Math.max(i - 2, 0), ib = Math.min(i + 2, na - 1), ja = Math.max(j - 2, 0), jb = Math.min(j + 2, nr - 1);
+    const A = (ib * nr + j) * 3, B = (ia * nr + j) * 3, C = (i * nr + jb) * 3, D = (i * nr + ja) * 3;
+    const ax = pos[A] - pos[B], ay = pos[A + 1] - pos[B + 1], az = pos[A + 2] - pos[B + 2], bx = pos[C] - pos[D], by = pos[C + 1] - pos[D + 1], bz = pos[C + 2] - pos[D + 2];
+    // along-azimuth (a) x along-ring (b); choose the sign so the normal points up
+    let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; }
+    const l = Math.hypot(nx, ny, nz) || 1; const o = (i * nr + j) * 3; nor[o] = nx / l; nor[o + 1] = ny / l; nor[o + 2] = nz / l;
+  }
+  const idx = new Uint32Array((na - 1) * (nr - 1) * 6); let q = 0;
+  for (let j = nr - 2; j >= 0; j--) for (let i = 0; i < na - 1; i++) { // far rings first: painter order (the mountains are drawn without a depth test)
+    const a = i * nr + j, b = (i + 1) * nr + j, c = (i + 1) * nr + j + 1, d = i * nr + j + 1;
+    idx[q++] = a; idx[q++] = b; idx[q++] = c; idx[q++] = a; idx[q++] = c; idx[q++] = d;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aH', new THREE.BufferAttribute(hh, 1));
+  g.setIndex(new THREE.BufferAttribute(idx, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
+  return g;
+}
+
+function instancedQuad(THREE, geo, n, attrs) {
+  const g = new THREE.InstancedBufferGeometry(); g.index = geo.index;
+  for (const k of Object.keys(geo.attributes)) g.setAttribute(k, geo.attributes[k]);
+  for (const [name, arr, size] of attrs) g.setAttribute(name, new THREE.InstancedBufferAttribute(arr, size));
+  g.instanceCount = n; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
+  return g;
+}
+
+/** createHorizon: see the header. Extra options: dataUrl (horizon.json), relief (vertical exaggeration of the mountains; default 1 = true height, keep it: the project promises real history and real terrain). */
+export async function createHorizon({ THREE, scene, renderer, sunDirection, radius = 1750, quality = 'high', uYear, dataUrl, relief = 1 }) {
+  const low = quality === 'low';
+  const url = dataUrl || new URL('../data/horizon.json', import.meta.url).href;
+  const J = await (await fetch(url)).json();
+  const sun = sunDirection.clone().normalize();
+  const col = (h) => new THREE.Color(h);
+  const HAZE = col('#cfe0ee');
+  const shared = {
+    uTime: { value: 0 }, uCover: { value: 0 }, uRad: { value: radius }, uThin: { value: 1 }, uBill: { value: 0 },
+  };
+  const edgeUniforms = { uHzRadius: { value: radius } };
+  const group = new THREE.Group(); group.name = 'horizon'; scene.add(group);
+  const objs = []; const add = (o, ro) => { o.renderOrder = ro; o.frustumCulled = false; group.add(o); objs.push(o); return o; };
+  const defs = (oct) => ({ HZ_OCT: oct });
+  const mat = (o) => new THREE.ShaderMaterial(Object.assign({ fog: false, toneMapped: true }, o));
+
+  // 1. sky dome
+  const skyMat = mat({
+    vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthTest: false, depthWrite: false,
+    uniforms: { uSun: { value: sun }, uZen: { value: col('#1c4f9c') }, uMid: { value: col('#5d95d3') }, uHaze: { value: HAZE }, uWarm: { value: col('#ffb870') }, uTime: shared.uTime, uCover: shared.uCover },
+  });
+  add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), skyMat), -100);
+
+  // 2. real mountains
+  const step = low ? { az: 2, ring: 2 } : { az: 1, ring: 1 };
+  const mGeo = buildMountainGeometry(THREE, J, relief, step);
+  const mMat = mat({
+    vertexShader: MTN_VS, fragmentShader: MTN_FS, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { uK: { value: 0.12 }, uSun: { value: sun }, uHaze: { value: HAZE }, uSunCol: { value: col('#ffe2b8') }, uCover: shared.uCover },
+  });
+  add(new THREE.Mesh(mGeo, mMat), -90);
+
+  // 3. glowing floor grid that continues under the broken-up ground
+  const floorGeo = new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2);
+  const floorMat = mat({ vertexShader: FLOOR_VS, fragmentShader: FLOOR_FS, uniforms: { uHaze: { value: HAZE }, uTime: shared.uTime, uCover: shared.uCover, uGrid: { value: 40 } }, extensions: { derivatives: true } });
+  const floor = add(new THREE.Mesh(floorGeo, floorMat), -50); floor.position.y = -12; // round 8: below the ditch floor (-6 m) and river beds, so the glowing floor shows only where the ground tiles are gone
+
+  // 4. edge tiles (instanced boxes), rebuilt when the radius changes
+  const TILEMAX = low ? 8000 : 14000;
+  const box = new THREE.BoxGeometry(40, 1, 40);
+  const cellArr = new Float32Array(TILEMAX * 2);
+  const tileGeo = instancedQuad(THREE, box, 0, [['aCell', cellArr, 2]]);
+  const tileMat = mat({ vertexShader: TILE_VS, fragmentShader: TILE_FS, transparent: true, depthWrite: false, uniforms: Object.assign({ uTime: shared.uTime }, edgeUniforms) });
+  add(new THREE.Mesh(tileGeo, tileMat), 5);
+  let builtR = -1e9;
+  function rebuildTiles(R) {
+    builtR = R; const S = 40, lo = Math.max(R - 200, 0), hi = R + (low ? 700 : 1140); let n = 0;
+    const m = Math.ceil(hi / S) + 1;
+    for (let i = -m; i <= m && n < TILEMAX; i++) for (let j = -m; j <= m && n < TILEMAX; j++) {
+      const cx = (i + 0.5) * S, cz = (j + 0.5) * S, r = Math.hypot(cx, cz);
+      if (r < lo || r > hi) continue; cellArr[n * 2] = i; cellArr[n * 2 + 1] = j; n++;
+    }
+    tileGeo.instanceCount = n; tileGeo.attributes.aCell.needsUpdate = true; stats_.tiles = n;
+  }
+
+  // 5. mist: three layers of large camera-facing noise sprites, far layer drawn first
+  const quad = new THREE.PlaneGeometry(2, 2);
+  const layers = [
+    { n: 54, r0: 2000, r1: 5200, hw: [900, 1500], hh: [70, 95], y: 28, w: 0.0016, order: 10 },
+    { n: 44, r0: 900, r1: 2400, hw: [650, 1100], hh: [48, 70], y: 20, w: 0.0022, order: 11 },
+    { n: 34, r0: 80, r1: 700, hw: [450, 800], hh: [34, 52], y: 14, w: 0.003, order: 12 },
+  ];
+  const mistMats = [], mistMeshes = [];
+  layers.forEach((L, li) => {
+    const n = Math.round(L.n * (low ? 0.5 : 1)), rnd = rng(1000 + li * 77), A = new Float32Array(n * 4), S = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      A[i * 4] = ((i + rnd() * 0.8) / n) * Math.PI * 2; A[i * 4 + 1] = radius + L.r0 + (L.r1 - L.r0) * rnd(); // radius is stored relative: shader scales by uRad/1750 (so keep 1750-based)
+      A[i * 4 + 1] = 1750 + L.r0 + (L.r1 - L.r0) * rnd(); A[i * 4 + 2] = L.y * (0.5 + rnd());
+      A[i * 4 + 3] = rnd(); S[i * 3] = L.hw[0] + (L.hw[1] - L.hw[0]) * rnd(); S[i * 3 + 1] = L.hh[0] + (L.hh[1] - L.hh[0]) * rnd(); S[i * 3 + 2] = L.w * (0.6 + 0.8 * rnd()) * (i % 2 ? 1 : -1);
+    }
+    const g = instancedQuad(THREE, quad, n, [['iA', A, 4], ['iS', S, 3]]);
+    const m = mat({ vertexShader: MIST_VS, fragmentShader: MIST_FS, transparent: true, depthWrite: false, defines: defs(low ? 3 : 4), uniforms: { uTime: shared.uTime, uCover: shared.uCover, uRad: shared.uRad, uThin: shared.uThin, uBill: shared.uBill, uLayer: { value: li }, uHaze: { value: HAZE } } });
+    mistMats.push(m); mistMeshes.push(add(new THREE.Mesh(g, m), L.order));
+  });
+
+  // 6. veil (cover): a screen-space mist sheet
+  const veilMat = mat({ vertexShader: VEIL_VS, fragmentShader: VEIL_FS, transparent: true, depthTest: false, depthWrite: false, defines: defs(low ? 3 : 4), uniforms: { uTime: shared.uTime, uCover: shared.uCover, uAspect: { value: 1.6 }, uHaze: { value: HAZE } } });
+  const veil = add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veilMat), 1000); veil.visible = false;
+
+  // 7. light streaks and 8. particles near the boundary
+  const sn = low ? 40 : 80, srnd = rng(55), SA = new Float32Array(sn * 4), SB = new Float32Array(sn * 2);
+  for (let i = 0; i < sn; i++) { SA[i * 4] = srnd() * Math.PI * 2; SA[i * 4 + 1] = (srnd() - 0.4) * 700; SA[i * 4 + 2] = srnd() * 30; SA[i * 4 + 3] = 0.8 + srnd() * 1.6; SB[i * 2] = 70 + srnd() * 190; SB[i * 2 + 1] = srnd(); }
+  const stGeo = instancedQuad(THREE, new THREE.PlaneGeometry(1, 2), sn, [['iA', SA, 4], ['iB', SB, 2]]);
+  const stMat = mat({ vertexShader: STREAK_VS, fragmentShader: STREAK_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uTime: shared.uTime, uRad: shared.uRad } });
+  add(new THREE.Mesh(stGeo, stMat), 20);
+  const pn = low ? 220 : 520, prnd = rng(91), PA = new Float32Array(pn * 4), PP = new Float32Array(pn * 3);
+  for (let i = 0; i < pn; i++) { PA[i * 4] = prnd() * Math.PI * 2; PA[i * 4 + 1] = (prnd() - 0.45) * 900; PA[i * 4 + 2] = prnd() * 220; PA[i * 4 + 3] = prnd(); }
+  const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(PP, 3)); pGeo.setAttribute('iA', new THREE.BufferAttribute(PA, 4)); pGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9);
+  const pMat = mat({ vertexShader: PART_VS, fragmentShader: PART_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: shared.uTime, uRad: shared.uRad, uPx: { value: renderer.getPixelRatio() } } });
+  add(new THREE.Points(pGeo, pMat), 21);
+
+  const stats_ = { tiles: 0, updateMs: 0, drawCalls: objs.length, cover: 0, quality };
+  rebuildTiles(radius);
+
+  let cover = 0; const dir = new THREE.Vector3(), size = new THREE.Vector2(); let t = 0;
+  function setCover(c) { cover = Math.max(0, Math.min(1, c)); shared.uCover.value = Math.pow(cover, 1.5); veil.visible = cover > 0.01; stats_.cover = cover; }
+  function setRadius(r) { edgeUniforms.uHzRadius.value = r; }
+  function update(dt, camera) {
+    const t0 = performance.now(); t += dt; shared.uTime.value = t;
+    const R = edgeUniforms.uHzRadius.value; shared.uRad.value = R;
+    if (Math.abs(R - builtR) > 30) rebuildTiles(R);
+    camera.getWorldDirection(dir);
+    const down = Math.max(0, -dir.y);                       // 0 level .. 1 straight down
+    const high = Math.min(1, Math.max(0, (camera.position.y - 120) / 700));
+    const thin = Math.min(1, Math.max(0, (down - 0.18) / 0.5));
+    shared.uBill.value = Math.max(thin, high * 0.9);
+    shared.uThin.value = 1 - 0.5 * Math.max(thin, high * 0.8);   // the mist thins when the camera looks down or is high: it never hides the city
+    renderer.getSize(size); veilMat.uniforms.uAspect.value = size.x / Math.max(size.y, 1);
+    stats_.updateMs = performance.now() - t0;
+  }
+  function stats() {
+    return Object.assign({ drawCalls: objs.filter((o) => o.visible).length, mountainTris: (mGeo.index.count / 3) | 0, relief,
+      h0: J.h0, oldCity: J.oldCity, skylineSummary: J.summary, attribution: J.attribution, licence: J.licence }, stats_);
+  }
+  /** onBeforeCompile helper for MeshStandard/Lambert/Basic materials: adds tile break-up at the boundary. Use: material.onBeforeCompile = hz.patchMaterial */
+  function patchMaterial(shader) {
+    shader.uniforms.uHzRadius = edgeUniforms.uHzRadius;
+    shader.vertexShader = 'varying vec2 vHzXZ;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHzXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    shader.fragmentShader = 'varying vec2 vHzXZ;\n' + groundEdgeGLSL + '\n' + shader.fragmentShader.replace('#include <dithering_fragment>', 'hzApply(gl_FragColor.rgb, vHzXZ);\n#include <dithering_fragment>');
+  }
+  function dispose() { scene.remove(group); for (const o of objs) { o.geometry.dispose(); o.material.dispose(); } }
+  setCover(0);
+  return { update, setCover, setRadius, groundEdgeGLSL, edgeUniforms, patchMaterial, stats, dispose, group, attribution: J.attribution };
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

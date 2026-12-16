@@ -1,0 +1,309 @@
+{
+ "licence": "CC0",
+ "source": "https://polyhaven.com",
+ "textures": [
+  {
+   "id": "roof_tiles_14",
+   "name": "Roof Tiles 14",
+   "role": "roof_tile_a",
+   "category": "roof",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/roof_tiles_14",
+   "maps": {
+    "diffuse": "assets/textures/roof_tile_a/roof_tiles_14_diffuse_1k.jpg",
+    "normal": "assets/textures/roof_tile_a/roof_tiles_14_normal_1k.jpg",
+    "roughness": "assets/textures/roof_tile_a/roof_tiles_14_roughness_1k.jpg",
+    "ao": "assets/textures/roof_tile_a/roof_tiles_14_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "clay_roof_tiles_02",
+   "name": "Clay Roof Tiles 02",
+   "role": "roof_tile_b",
+   "category": "roof",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/clay_roof_tiles_02",
+   "maps": {
+    "diffuse": "assets/textures/roof_tile_b/clay_roof_tiles_02_diffuse_1k.jpg",
+    "normal": "assets/textures/roof_tile_b/clay_roof_tiles_02_normal_1k.jpg",
+    "roughness": "assets/textures/roof_tile_b/clay_roof_tiles_02_roughness_1k.jpg",
+    "ao": "assets/textures/roof_tile_b/clay_roof_tiles_02_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.5,
+    2.5
+   ]
+  },
+  {
+   "id": "clay_plaster",
+   "name": "Clay Plaster",
+   "role": "roof_flat_earth",
+   "category": "roof",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/clay_plaster",
+   "maps": {
+    "diffuse": "assets/textures/roof_flat_earth/clay_plaster_diffuse_1k.jpg",
+    "normal": "assets/textures/roof_flat_earth/clay_plaster_normal_1k.jpg",
+    "roughness": "assets/textures/roof_flat_earth/clay_plaster_roughness_1k.jpg",
+    "ao": "assets/textures/roof_flat_earth/clay_plaster_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "sandstone_brick_wall_01",
+   "name": "Sandstone Brick Wall 01",
+   "role": "wall_sandstone",
+   "category": "wall",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/sandstone_brick_wall_01",
+   "maps": {
+    "diffuse": "assets/textures/wall_sandstone/sandstone_brick_wall_01_diffuse_1k.jpg",
+    "normal": "assets/textures/wall_sandstone/sandstone_brick_wall_01_normal_1k.jpg",
+    "roughness": "assets/textures/wall_sandstone/sandstone_brick_wall_01_roughness_1k.jpg",
+    "ao": "assets/textures/wall_sandstone/sandstone_brick_wall_01_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "rustic_stone_wall",
+   "name": "Rustic Stone Wall",
+   "role": "wall_rubble",
+   "category": "wall",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/rustic_stone_wall",
+   "maps": {
+    "diffuse": "assets/textures/wall_rubble/rustic_stone_wall_diffuse_1k.jpg",
+    "normal": "assets/textures/wall_rubble/rustic_stone_wall_normal_1k.jpg",
+    "roughness": "assets/textures/wall_rubble/rustic_stone_wall_roughness_1k.jpg",
+    "ao": "assets/textures/wall_rubble/rustic_stone_wall_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    1.52,
+    1.52
+   ]
+  },
+  {
+   "id": "white_plaster_rough_01",
+   "name": "White Plaster Rough 01",
+   "role": "wall_plaster_white",
+   "category": "wall",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/white_plaster_rough_01",
+   "maps": {
+    "diffuse": "assets/textures/wall_plaster_white/white_plaster_rough_01_diffuse_1k.jpg",
+    "normal": "assets/textures/wall_plaster_white/white_plaster_rough_01_normal_1k.jpg",
+    "roughness": "assets/textures/wall_plaster_white/white_plaster_rough_01_roughness_1k.jpg",
+    "ao": "assets/textures/wall_plaster_white/white_plaster_rough_01_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "id": "yellow_plaster_02",
+   "name": "Yellow Plaster 02",
+   "role": "wall_plaster_ochre",
+   "category": "wall",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/yellow_plaster_02",
+   "maps": {
+    "diffuse": "assets/textures/wall_plaster_ochre/yellow_plaster_02_diffuse_1k.jpg",
+    "normal": "assets/textures/wall_plaster_ochre/yellow_plaster_02_normal_1k.jpg",
+    "roughness": "assets/textures/wall_plaster_ochre/yellow_plaster_02_roughness_1k.jpg",
+    "ao": "assets/textures/wall_plaster_ochre/yellow_plaster_02_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "clay_block_wall",
+   "name": "Clay Block Wall",
+   "role": "wall_mudbrick",
+   "category": "wall",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/clay_block_wall",
+   "maps": {
+    "diffuse": "assets/textures/wall_mudbrick/clay_block_wall_diffuse_1k.jpg",
+    "normal": "assets/textures/wall_mudbrick/clay_block_wall_normal_1k.jpg",
+    "roughness": "assets/textures/wall_mudbrick/clay_block_wall_roughness_1k.jpg",
+    "ao": "assets/textures/wall_mudbrick/clay_block_wall_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "medieval_wall_02",
+   "name": "Medieval Wall 02",
+   "role": "wall_castle",
+   "category": "wall",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/medieval_wall_02",
+   "maps": {
+    "diffuse": "assets/textures/wall_castle/medieval_wall_02_diffuse_1k.jpg",
+    "normal": "assets/textures/wall_castle/medieval_wall_02_normal_1k.jpg",
+    "roughness": "assets/textures/wall_castle/medieval_wall_02_roughness_1k.jpg",
+    "ao": "assets/textures/wall_castle/medieval_wall_02_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    3.5,
+    3.5
+   ]
+  },
+  {
+   "id": "dry_ground_01",
+   "name": "Dry Ground 01",
+   "role": "ground_dry_earth",
+   "category": "ground",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/dry_ground_01",
+   "maps": {
+    "diffuse": "assets/textures/ground_dry_earth/dry_ground_01_diffuse_1k.jpg",
+    "normal": "assets/textures/ground_dry_earth/dry_ground_01_normal_1k.jpg",
+    "roughness": "assets/textures/ground_dry_earth/dry_ground_01_roughness_1k.jpg",
+    "ao": "assets/textures/ground_dry_earth/dry_ground_01_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    4.0,
+    4.0
+   ]
+  },
+  {
+   "id": "cobblestone_floor_04",
+   "name": "Cobblestone Floor 04",
+   "role": "ground_cobble",
+   "category": "ground",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/cobblestone_floor_04",
+   "maps": {
+    "diffuse": "assets/textures/ground_cobble/cobblestone_floor_04_diffuse_1k.jpg",
+    "normal": "assets/textures/ground_cobble/cobblestone_floor_04_normal_1k.jpg",
+    "roughness": "assets/textures/ground_cobble/cobblestone_floor_04_roughness_1k.jpg",
+    "ao": "assets/textures/ground_cobble/cobblestone_floor_04_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "id": "withered_grass",
+   "name": "Withered Grass",
+   "role": "ground_dry_grass",
+   "category": "ground",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/withered_grass",
+   "maps": {
+    "diffuse": "assets/textures/ground_dry_grass/withered_grass_diffuse_1k.jpg",
+    "normal": "assets/textures/ground_dry_grass/withered_grass_normal_1k.jpg",
+    "roughness": "assets/textures/ground_dry_grass/withered_grass_roughness_1k.jpg",
+    "ao": "assets/textures/ground_dry_grass/withered_grass_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "gravel",
+   "name": "Gravel",
+   "role": "ground_gravel",
+   "category": "ground",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/gravel",
+   "maps": {
+    "diffuse": "assets/textures/ground_gravel/gravel_diffuse_1k.jpg",
+    "normal": "assets/textures/ground_gravel/gravel_normal_1k.jpg",
+    "roughness": "assets/textures/ground_gravel/gravel_roughness_1k.jpg",
+    "ao": "assets/textures/ground_gravel/gravel_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.0,
+    2.0
+   ]
+  },
+  {
+   "id": "farm_soil",
+   "name": "Farm Soil",
+   "role": "ground_ploughed",
+   "category": "ground",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/farm_soil",
+   "maps": {
+    "diffuse": "assets/textures/ground_ploughed/farm_soil_diffuse_1k.jpg",
+    "normal": "assets/textures/ground_ploughed/farm_soil_normal_1k.jpg",
+    "roughness": "assets/textures/ground_ploughed/farm_soil_roughness_1k.jpg",
+    "ao": "assets/textures/ground_ploughed/farm_soil_ao_1k.jpg"
+   },
+   "tile_size_m": [
+    2.0,
+    2.0
+   ]
+  }
+ ],
+ "hdri": [
+  {
+   "id": "qwantani_late_afternoon",
+   "name": "Qwantani Late Afternoon",
+   "role": "sky_late_afternoon",
+   "category": "hdri",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/qwantani_late_afternoon",
+   "file": "assets/hdri/qwantani_late_afternoon_1k.hdr",
+   "resolution": "2k"
+  }
+ ],
+ "models": [
+  {
+   "id": "shrub_02",
+   "name": "Shrub 02",
+   "role": "shrub_a",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/shrub_02",
+   "file": "assets/models/shrub_02/shrub_02_1k.gltf"
+  },
+  {
+   "id": "shrub_03",
+   "name": "Shrub 03",
+   "role": "shrub_b",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/shrub_03",
+   "file": "assets/models/shrub_03/shrub_03_1k.gltf"
+  },
+  {
+   "id": "shrub_04",
+   "name": "Shrub 04",
+   "role": "shrub_c",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/shrub_04",
+   "file": "assets/models/shrub_04/shrub_04_1k.gltf"
+  },
+  {
+   "id": "wild_rooibos_bush",
+   "name": "Wild Rooibos Bush",
+   "role": "shrub_dry_scrub",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/wild_rooibos_bush",
+   "file": "assets/models/wild_rooibos_bush/wild_rooibos_bush_1k.gltf"
+  }
+ ],
+ "total_bytes": 53939023
+}

@@ -1,0 +1,182 @@
+[
+ {
+  "year": 1610,
+  "author": "George Sandys",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "roofs",
+  "quote": "The buildings are low, flat rooft, the entrances little, for the most part ascended by staires for the more difficult entry.",
+  "raw": "The buildings are low, flat rooft, the entrances little, for the most part ascended by staires for the more difficult entry.",
+  "fact_id": "roofs-flat",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 13146 of the archived text"
+ },
+ {
+  "year": 1631,
+  "author": "Stochove",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "vegetation",
+  "quote": "The city is rich in gardens full chiefly of date palms: the number of crows is incredible, the trees are black with them ...",
+  "raw": "The city is licli in gardens full chiefly of date palms: the number of crows is incredible, the trees are black with them:",
+  "fact_id": "veg-date-palms",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 13732 of the archived text"
+ },
+ {
+  "year": 1670,
+  "author": "Hurtrel",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "vegetation",
+  "quote": "The houses are set in beautiful gardens, well planted, chiefly with the palms which bear dates.",
+  "raw": "The htmses are set in beautiful gardens, well planted, chiefly with the palms which bear dates.",
+  "fact_id": "veg-date-palms",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 14682 of the archived text"
+ },
+ {
+  "year": 1670,
+  "author": "Hurtrel",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "street-life",
+  "quote": "... it stands opposite to a large square, wherein is a pyramid, and every Friday the Turks learn horsemanship.",
+  "raw": "it stands opposite to a large square, wherein is a pyramid, and every Friday the Turks learn horsemanship.",
+  "fact_id": "street-processions-hurtrel",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 14677 of the archived text"
+ },
+ {
+  "year": 1683,
+  "author": "Cornelis van Bruyn",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "vegetation",
+  "quote": "Outside the city are many palm trees. Silk stuffs and very good dimities are made there.",
+  "raw": "Outside the city are many palm trees. Silk .stuffs and very good dimities are made there.",
+  "fact_id": "veg-date-palms",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 15045 of the archived text"
+ },
+ {
+  "year": 1738,
+  "author": "Richard Pococke",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "moat",
+  "quote": "... it is fortified with very large ramparts, but has no fossee, and consequently is a very indifferent fortification;",
+  "raw": "it is fortified with very large ramparts, but has no fossee, and conseciuently is a very indifferent fortification ;",
+  "fact_id": "moat-pococke-1738",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 16264 of the archived text"
+ },
+ {
+  "year": 1738,
+  "author": "Richard Pococke",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "water",
+  "quote": "... they have here the best water in Cyprus, brought by an aqueduct from the mountains.",
+  "raw": "they have here the best water in Cyprus, brought by an aqueduct from the mountains.",
+  "fact_id": "aqueduct-pococke-1738",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 16288 of the archived text"
+ },
+ {
+  "year": 1750,
+  "author": "Alexander Drummond",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "vegetation",
+  "quote": "... not well inhabited; a circumstance to which it owes its very pleasant and beautiful appearance; for this want of people affords room for a great number of gardens, planted with orange, lemon, cypress, mulberry, olive, and almond trees, which exhibit a most delightful variety to the eye of one who walks upon the ramparts.",
+  "raw": "not well inhabited ; a circumstance to which it owes its very pleasant and beautiful appearance; for this want of people affords room for a great number of gardens, planted with orange, lemon, cypress, mulberry, olive, and almond trees, which exhibit a most delightful variety to the eye of one who walks upon the ramparts.",
+  "fact_id": "veg-gardens-inside-walls",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 17922 of the archived text"
+ },
+ {
+  "year": 1769,
+  "author": "Giovanni Mariti",
+  "work": "Travels through Cyprus, Syria and Palestine (English ed. 1792; Italian ed. 1769)",
+  "topic": "street-life",
+  "quote": "The bazar, or market-place, is extensive and lively, well supplied with provisions; and, above all, remarkably clean.",
+  "raw": "The bazar, or market-place, is extenſive and jud: lively, well ſupplied with proviſions ; and, above add all, remarkably clean.",
+  "fact_id": "street-bazaar-1769",
+  "locator": "Travels through Cyprus, Syria and Palestine; line 5631 of the archived text"
+ },
+ {
+  "year": 1800,
+  "author": "W. M. Leake",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "moat",
+  "quote": "The ramparts of the Venetian fortifications of Lefkosia exist in tolerable preservation; but the ditch is filled up, and there is no appearance of there having been a covert way.",
+  "raw": "The ramparts of the Venetian fortifications of Lefkosia exist in tolerable preservation; but the ditch is filled up, and there is no appearance of there having been a covert way.",
+  "fact_id": "moat-dry-1800-1814",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 21454 of the archived text"
+ },
+ {
+  "year": 1800,
+  "author": "W. M. Leake",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "roofs",
+  "quote": "The flat roofs, trellised windows, and light balconies of the better order of houses, situated as they are in the midst of gardens of oranges and lemons, give together with the fortifications, a respectable and picturesque appearance to Lefkosia at a little distance, but, upon entering it, the narrow dirty streets, and miserable habitations of the lower classes, make a very different impression upon the traveller;",
+  "raw": "The flat roofs, trellised windows, and light balconies of the better order of houses, situated as they are in the midst of gardens of oranges and lemons, give together with the fortifications, a respectable and picturesque appearance to Lefkosia at a little distance, but, upon entering it, the narrow dirty streets, and miserable habitations of the lower classes, make a very different impression upon the traveller ;",
+  "fact_id": "roofs-flat",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 21460 of the archived text"
+ },
+ {
+  "year": 1801,
+  "author": "E. D. Clarke",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "moat",
+  "quote": "The moat is half a mile wide; it is now dry, or at best an unwholesome swamp.",
+  "raw": "The moat is half a mile wide; it is now dry, or at best an unwholesome swamp.",
+  "fact_id": "moat-dry-1800-1814",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 24377 of the archived text"
+ },
+ {
+  "year": 1806,
+  "author": "Ali Bey",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "vegetation",
+  "quote": "... but it is a desert: you see large gardens and great open spaces full of ruins and rubbish.",
+  "raw": "but it is a desert: you see large gardens and great open spaces full of ruins and rubbish.",
+  "fact_id": "veg-gardens-inside-walls",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 24776 of the archived text"
+ },
+ {
+  "year": 1806,
+  "author": "Ali Bey",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "street-life",
+  "quote": "There are a few fine streets in the Greek quarter, but the rest are narrow, crooked, and above all unpaved and very dirty.",
+  "raw": "There are a few fine streets in the Greek quarter, but the rest are narrow, crooked, and c. 50 S94 EXCERPTA CYPRIA. above all unpaved and very dirty.",
+  "fact_id": "street-streets-condition",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 24790 of the archived text"
+ },
+ {
+  "year": 1814,
+  "author": "J. M. Kinneir",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "moat",
+  "quote": "... the ditch is dry and shallow, but so broad that it now yields a considerable quantity of corn;",
+  "raw": "the ditch is dry and shallow, but so broad that it now yields a considerable quantity of corn ;",
+  "fact_id": "moat-dry-1800-1814",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 26194 of the archived text"
+ },
+ {
+  "year": 1814,
+  "author": "J. M. Kinneir",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "roofs",
+  "quote": "The bazar, although tolerably well supplied, is not even arched, but roofed with reeds and mats, which admit the rain in all directions.",
+  "raw": "The bazar, although tolerably well supplied, is not even arched, but roofed with reeds and mats, which admit the rain in all directions.",
+  "fact_id": "roofs-bazaar-reeds",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 26206 of the archived text"
+ },
+ {
+  "year": 1815,
+  "author": "W. Turner",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "roofs",
+  "quote": "All the present houses are of mud, which (like those of Larnaca) require yearly reparation to keep out the rain.",
+  "raw": "All the present hou.ses are of mud, which (like tho.se of Larnaca) require yearly reparation to keep out the rain.",
+  "fact_id": "roofs-mud-houses",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 27399 of the archived text"
+ },
+ {
+  "year": 1815,
+  "author": "W. Turner",
+  "work": "Excerpta Cypria, ed. C. D. Cobham (1908)",
+  "topic": "street-life",
+  "quote": "The streets of the city are without pavement, and in general between ten and fifteen feet broad: they are now decently clean, but in winter are almost impassable.",
+  "raw": "The streets of the city are without pavement, and in general between ten and fifteen feet broad : they are now decently clean, but in winter are almost impassable.",
+  "fact_id": "street-streets-condition",
+  "locator": "Excerpta Cypria (ed. C. D. Cobham, 1908); line 27402 of the archived text"
+ }
+]

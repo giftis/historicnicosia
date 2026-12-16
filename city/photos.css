@@ -1,0 +1,75 @@
+/* Piece PV: viewer, preview cards, compare overlay and preview strips. Neutral dark/paper look that fits both the 2D map and the city. */
+.pvx { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #2e2a24; }
+.pvx[hidden] { display: none; }
+.pvx-shade { position: absolute; inset: 0; background: rgba(20, 16, 10, .82); }
+.pvx-box { position: relative; display: flex; width: min(1280px, 96vw); height: min(86vh, 900px); background: #faf5e8; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.pvx-stage { position: relative; flex: 1; min-width: 0; background: #1d1a15; overflow: hidden; cursor: default; outline-offset: -3px; touch-action: none; }
+.pvx-stage.zoomed { cursor: grab; }
+.pvx-stage.drag { cursor: grabbing; }
+.pvx-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 50%; user-select: none; -webkit-user-drag: none; }
+.pvx-img.lowres { filter: blur(1px); }
+.pvx-busy { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.65); color: #fff; padding: 3px 9px; border-radius: 3px; font-size: 12px; }
+.pvx-side { width: 330px; flex: none; padding: 12px 16px 14px; overflow-y: auto; background: #faf5e8; border-left: 1px solid #d9ccae; }
+.pvx-tools { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.pvx-tools button { min-width: 32px; height: 30px; border: 1px solid #c9b995; background: #fff; border-radius: 3px; font-size: 16px; cursor: pointer; color: #2e2a24; }
+.pvx-tools button:hover, .pvx-nav button:hover:not(:disabled), .pvx-cmpb:hover { background: #efe5cc; }
+.pvx-tools .pvx-z0 { font-size: 12px; }
+.pvx-hint { flex: 1; font-size: 11px; color: #7a7160; line-height: 1.2; }
+.pvx button:focus-visible, .pvx a:focus-visible, .pvx-stage:focus-visible { outline: 3px solid #1a6fd4; outline-offset: 1px; }
+.pvx-title { font-size: 17px; margin: 0 0 4px; line-height: 1.25; }
+.pvx-date { margin: 0 0 8px; font-size: 13px; color: #5a5242; }
+.pvx-time { font-weight: 600; color: #8c6d46; }
+.pvx-cert { color: #7a7160; }
+.pvx-modern { display: inline-block; background: #2f6b4f; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 3px; margin-left: 4px; }
+.pvx-modern[hidden] { display: none; }
+.pvx-kind { display: block; font-size: 12px; color: #7a7160; }
+.pvx-cap { margin: 0 0 10px; font-size: 13.5px; }
+.pvx-meta { display: grid; grid-template-columns: 62px 1fr; gap: 3px 8px; margin: 0 0 10px; font-size: 12.5px; }
+.pvx-meta dt { color: #7a7160; }
+.pvx-meta dd { margin: 0; }
+.pvx-meta a { color: #8c6d46; }
+.pvx-cmp { margin-bottom: 10px; }
+.pvx-cmpb { padding: 6px 10px; border: 1px solid #8c6d46; background: #fff; color: #5b4527; border-radius: 3px; cursor: pointer; font-size: 13px; }
+.pvx-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pvx-nav button { padding: 5px 9px; border: 1px solid #c9b995; background: #fff; border-radius: 3px; cursor: pointer; font-size: 13px; color: #2e2a24; }
+.pvx-nav button:disabled { opacity: .4; cursor: default; }
+.pvx-pos { font-size: 12px; color: #7a7160; }
+.pvx-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 760px) {
+  .pvx-box { flex-direction: column; height: 94vh; width: 98vw; }
+  .pvx-stage { flex: 1 1 55%; }
+  .pvx-side { width: auto; flex: 1 1 45%; border-left: 0; border-top: 1px solid #d9ccae; }
+}
+
+/* 3D preview cards */
+.pvl { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+.pvl-fixed { position: fixed; }
+.pvl[hidden] { display: none; }
+.pvc { position: absolute; left: 0; top: 0; display: block; width: 58px; padding: 3px 3px 2px; border: 1px solid rgba(217,192,138,.8); border-radius: 3px; background: rgba(250,245,232,.94); box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; pointer-events: auto; font: 11px/1.1 system-ui, sans-serif; color: #2e2a24; text-align: center; transition: opacity .25s; will-change: transform; }
+.pvc::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -5px; border: 5px solid transparent; border-top-color: rgba(250,245,232,.94); border-bottom: 0; }
+.pvc img { display: block; width: 52px; height: 38px; object-fit: cover; background: #cdbf9f; }
+.pvc-y { display: block; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.pvc-n { position: absolute; right: -6px; top: -7px; background: #8c6d46; color: #fff; border-radius: 9px; padding: 1px 5px; font-size: 10px; }
+.pvc:hover, .pvc:focus-visible { z-index: 2; border-color: #fff; width: 74px; }
+.pvc:hover img, .pvc:focus-visible img { width: 68px; height: 50px; }
+.pvc:focus-visible { outline: 3px solid #1a6fd4; }
+
+/* Compare overlay */
+.pvo { position: fixed; inset: 0; z-index: 4; pointer-events: none; display: flex; align-items: center; justify-content: center; }
+.pvo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pvo-panel { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 2100; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; max-width: 92vw; padding: 8px 12px; background: rgba(28,22,14,.86); color: #f3ead6; border: 1px solid rgba(217,192,138,.5); border-radius: 4px; font: 13px system-ui, sans-serif; }
+.pvo-panel b { font-weight: 600; }
+.pvo-panel input[type=range] { width: 150px; vertical-align: middle; }
+.pvo-panel button { background: #f3ead6; color: #2e2a24; border: 0; border-radius: 3px; padding: 4px 9px; cursor: pointer; font: inherit; }
+.pvo-panel button:focus-visible, .pvo-panel input:focus-visible { outline: 3px solid #6db3ff; }
+.pvo-n { flex-basis: 100%; font-size: 11.5px; color: #d9c08a; }
+
+/* preview strips in landmark and event panels */
+.pvs { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.pvs-b { display: block; width: 84px; padding: 3px; border: 1px solid #d9ccae; border-radius: 3px; background: #fff; cursor: pointer; text-align: center; font: 11px/1.2 system-ui, sans-serif; color: #2e2a24; }
+.pvs-b img { display: block; width: 76px; height: 56px; object-fit: cover; background: #e4dccb; }
+.pvs-b:hover { background: #efe5cc; }
+.pvs-b:focus-visible { outline: 3px solid #1a6fd4; }
+.pvs-t { display: block; margin-top: 2px; }
+.pvs-t em { font-style: normal; color: #2f6b4f; font-weight: 700; }
+html.pvx-open { overflow: hidden; }

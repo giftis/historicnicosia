@@ -1,0 +1,6161 @@
+{
+ "generated": "2026-12-16",
+ "note": "Piece Q, built by scripts/build_events.py (piece M). Positions in metres east/north of the project centre (33.364 E, 35.1747 N) as in city.json. Statuses follow docs/SOURCING.md; casualty and strength figures appear only as attributed text. Every event has short, view and show_year; where the place is unknown, `place.certainty` is 'unknown' and `view` is the whole town. `history_id` links an event to its entry in history.json (null: new there under the same id).",
+ "events": [
+  {
+   "id": "ev-before-ledra",
+   "history_id": null,
+   "year_from": -3000,
+   "year_to": -1050,
+   "title": "Before Ledra: first settlement",
+   "short": "Before Ledra: first settlers",
+   "text": "Occupation of Nicosia's area is dated to the Chalcolithic (from 3900 or 3000 BC, depending on the source) or its first settlers to about 2500 BC; the Agios Georgios hill shows occupation from the Chalcolithic onward. We found no source that says what was built there.",
+   "status": "disputed",
+   "fact_ids": [
+    "q-before-ledra-chalcolithic",
+    "q-ledra-hill-extent",
+    "q-ledra-hill-location"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "construction",
+   "show_year": -2500,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 420,
+    "height_m": 280,
+    "heading_deg": 35
+   },
+   "visual": "Only the faint hatched outline of the hill (about 5 ha) with the label 'occupied from the Chalcolithic, layout unknown'; no buildings, no figures."
+  },
+  {
+   "id": "ev-ledra-founded",
+   "history_id": null,
+   "year_from": -1050,
+   "year_to": -1050,
+   "title": "Ledra said to be founded",
+   "short": "Ledra said to be founded",
+   "text": "Ledra is said to have been established in 1050 BC; other sources date its founding to the 7th century BC.",
+   "status": "disputed",
+   "fact_ids": [
+    "q-ledra-founding-versions",
+    "fact-era-ledra-1"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "construction",
+   "show_year": -1050,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 420,
+    "height_m": 280,
+    "heading_deg": 35
+   },
+   "visual": "Hill outline with a label showing both dates; no buildings."
+  },
+  {
+   "id": "ev-ledra-prism",
+   "history_id": "ev-672",
+   "year_from": -672,
+   "year_to": -672,
+   "title": "Ledra on the Assyrian tribute list",
+   "short": "Ledra on tribute list",
+   "text": "A list of the Assyrian king Esarhaddon (673-672 BC) names Lidir (Ledra) and its king Onasagoras among ten Cypriot kingdoms. A later tradition speaks of twelve kingdoms, founded after the Trojan War.",
+   "status": "disputed",
+   "fact_ids": [
+    "q-ledra-prism-list",
+    "q-ledra-kingdoms-number",
+    "fact-e-672a",
+    "fact-e-672b"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "political",
+   "show_year": -672,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 380,
+    "height_m": 240,
+    "heading_deg": 35
+   },
+   "visual": "About 40 plain low houses inside the hill outline, labelled 'Reconstruction: no source describes the layout', and a caption. No palace, temple, wall or figures."
+  },
+  {
+   "id": "ev-ledra-coins",
+   "history_id": null,
+   "year_from": -500,
+   "year_to": -401,
+   "title": "Silver coin hoard of the 5th century BC",
+   "short": "Silver coin hoard, 5th c. BC",
+   "text": "A hoard of silver coins of the 5th century BC, found on the Agios Georgios hill in 2006 and the oldest then found in Cyprus, is said to confirm indirectly that Ledra lay there.",
+   "status": "single-source",
+   "fact_ids": [
+    "agios-georgios-hill-ledra",
+    "q-ledra-hill-finds"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "political",
+   "show_year": -450,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 380,
+    "height_m": 240,
+    "heading_deg": 35
+   },
+   "visual": "The reconstructed houses and a single marker on the hill: 'coin hoard (found 2006)'."
+  },
+  {
+   "id": "ev-ledra-small-330",
+   "history_id": null,
+   "year_from": -330,
+   "year_to": -330,
+   "title": "A small town of little significance",
+   "short": "Small town, 330 BC",
+   "text": "By 330 BC Ledra is recorded as a small town or village of little significance, dependent on the nearby Chytri and living mainly from farming.",
+   "status": "single-source",
+   "fact_ids": [
+    "q-ledra-end-early",
+    "fact-era-ledra-4"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "political",
+   "show_year": -330,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 380,
+    "height_m": 240,
+    "heading_deg": 35
+   },
+   "visual": "About 20 plain low houses inside the hill outline (labelled reconstruction), fields around; no walls or temples."
+  },
+  {
+   "id": "ev-ledra-leucos",
+   "history_id": "ev-300",
+   "year_from": -280,
+   "year_to": -280,
+   "title": "Restoration by Leucos (tradition)",
+   "short": "Leucos restores (tradition)",
+   "text": "A tradition says the town was restored about 280 BC by Leucos, son of Ptolemy I, and renamed Leukotheon; the historian Hill dismissed this as a fancy based on a false etymology, and dates given range from 300 to 200 BC.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-300",
+    "q-ledra-names"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "political",
+   "show_year": -280,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 380,
+    "height_m": 240,
+    "heading_deg": 35
+   },
+   "visual": "Caption only: 'restoration by Leucos, tradition'; no new building."
+  },
+  {
+   "id": "ev-ledra-roman",
+   "history_id": null,
+   "year_from": 1,
+   "year_to": 100,
+   "title": "A small insignificant settlement",
+   "short": "Small settlement, 1st c. AD",
+   "text": "In the 1st century AD Ledra is described as a small, insignificant settlement.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-era-ledra-4"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "political",
+   "show_year": 50,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 380,
+    "height_m": 240,
+    "heading_deg": 35
+   },
+   "visual": "About 10 plain low houses, the fewest of all periods, same reconstruction label."
+  },
+  {
+   "id": "ev-ledra-bishopric",
+   "history_id": "ev348",
+   "year_from": 300,
+   "year_to": 399,
+   "title": "Bishopric of Ledron / Leucotheon",
+   "short": "Bishopric of Ledron",
+   "text": "By the 4th century the town was the seat of a bishopric and its bishop Saint Triphyllius is named; two or three basilicas are reported, without saying where they stood. The name Ledra stayed in use until AD 392.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-e-348a",
+    "q-ledra-christian-town",
+    "q-ledra-hill-finds",
+    "q-ledra-name-until-392"
+   ],
+   "place": {
+    "x": -766.3,
+    "y": -1028.4,
+    "certainty": "from text"
+   },
+   "kind": "construction",
+   "show_year": 350,
+   "view": {
+    "target": [
+     -766.3,
+     -1028.4
+    ],
+    "distance_m": 380,
+    "height_m": 240,
+    "heading_deg": 35
+   },
+   "visual": "Text only for the basilicas: no outlines, because no source gives a place. The small group of about 10 reconstructed houses stays."
+  },
+  {
+   "id": "ev-n-647-salamis-inland",
+   "history_id": null,
+   "year_from": 647,
+   "year_to": 647,
+   "title": "Arab raids: the coast suffers, Nicosia gains",
+   "short": "Coast raided, inland gains",
+   "text": "Arab raids destroy Salamis, the island's capital, in 647 and damage other towns on the coast. Inland towns with water and farmland around them, like Nicosia, become more important.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-647-salamis-inland"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 647.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption on a map: coastal raids, Nicosia inland on the plain. No drawing of buildings.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev965",
+   "history_id": "ev965",
+   "year_from": 647,
+   "year_to": 965,
+   "title": "Becomes capital of Cyprus",
+   "short": "Becomes capital (disputed)",
+   "text": "Becomes capital: 7th century or about 965, sources disagree",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-965"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 965.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "7th century or about 965"
+  },
+  {
+   "id": "ev-n-1183-isaac-last-governor",
+   "history_id": null,
+   "year_from": 1183,
+   "year_to": 1191,
+   "title": "Isaac Komnenos, the last Byzantine ruler",
+   "short": "Last Byzantine ruler",
+   "text": "Nicosia is the seat of the Byzantine governors. The last of them, Isaac Komnenos, declares himself emperor of the island and rules from 1183 until Richard I takes Cyprus in 1191. The Byzantine fort in the town was rather weak.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1183-isaac-governor"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1183.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only. The position of the Byzantine fort is not known.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev1191",
+   "history_id": "ev1191",
+   "year_from": 1191,
+   "year_to": 1191,
+   "title": "Richard I takes Cyprus",
+   "short": "Richard I takes Cyprus",
+   "text": "Richard I of England takes Cyprus and sells it (to the Templars, who return it; then to Guy de Lusignan). Jeffery doubts Nicosia was involved.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-1191"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1191.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": ""
+  },
+  {
+   "id": "ev-n-1192-templar-revolt",
+   "history_id": null,
+   "year_from": 1192,
+   "year_to": 1192,
+   "title": "Revolt in Nicosia against the Templars",
+   "short": "Revolt against Templars",
+   "text": "Richard I sells Cyprus to the Templars. The people of Nicosia rise against them: at Easter 1192 in Wikipedia, about 1194 in Stephen Lusignan (1573), who says that the townsfolk destroyed a castle. The Templars give the island back. We found only accounts from the Latin side.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1192-templar-revolt"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1192.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Crowd in an open space, no named individuals; the position of the old castle (near the river, per Lusignan) is not drawn.",
+   "date_label": "1192 (Lusignan 1573: about 1194)",
+   "fx": "gathering"
+  },
+  {
+   "id": "ev1192",
+   "history_id": "ev1192",
+   "year_from": 1192,
+   "year_to": 1192,
+   "title": "Lusignan rule begins",
+   "short": "Lusignan rule begins",
+   "text": "Guy de Lusignan acquires Cyprus; Frankish (Lusignan) rule begins and lasts to 1489.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-e-1192"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1192.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": ""
+  },
+  {
+   "id": "ev-n-1196-cathedral-chapter",
+   "history_id": null,
+   "year_from": 1196,
+   "year_to": 1196,
+   "title": "A Latin cathedral chapter at Nicosia",
+   "short": "Cathedral chapter endowed",
+   "text": "A papal bull of 13 December 1196, cited by Jeffery, names the village of Peristerona as property of the Nicosia Cathedral Chapter: the earliest dated sign in our sources of the Latin church in the city.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1196-chapter"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1196.95,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption with the date only; no building is shown because the first cathedral's place is not known.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev1209",
+   "history_id": "ev1209",
+   "year_from": 1209,
+   "year_to": 1209,
+   "title": "Cathedral of St Sophia founded",
+   "short": "St Sophia begun",
+   "text": "Foundation of the Cathedral of St Sophia: 1209 (commonly cited) or 1193 (earlier attribution).",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-1209"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1209.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "",
+   "date_label": "1209 (one account: 1193)"
+  },
+  {
+   "id": "ev-n-1211-castle",
+   "history_id": null,
+   "year_from": 1211,
+   "year_to": 1211,
+   "title": "A strong castle is built at Nicosia",
+   "short": "Castle built",
+   "text": "Wilbrand of Oldenburg, visiting in 1211, finds Nicosia the king's capital with no city walls but with a strong castle just built. Jeffery calls it the earliest evidence of a fortress round which the medieval city grew. Where exactly it stood is uncertain.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1211-castle"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1211.7,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A small castle shape as a ghost, position not fixed; the city is open (no wall).",
+   "fx": "build"
+  },
+  {
+   "id": "ev-1267",
+   "history_id": null,
+   "year_from": 1267,
+   "year_to": 1267,
+   "title": "Earthquake damages the cathedral",
+   "short": "Earthquake, 1267",
+   "text": "An earthquake damages the unfinished cathedral of St Sophia and delays the building of its nave.",
+   "status": "verified",
+   "fact_ids": [
+    "q-quake-1267-1303-1491"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1267.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 170,
+    "height_m": 90,
+    "heading_deg": 190
+   },
+   "visual": "The cathedral (begun 1209) still unfinished: scaffolding and fallen stone at the nave; dust."
+  },
+  {
+   "id": "ev-n-1267-hugh3-coronation",
+   "history_id": null,
+   "year_from": 1267,
+   "year_to": 1267,
+   "title": "Hugh III is crowned: Nicosia or Famagusta?",
+   "short": "Hugh III crowned",
+   "text": "Hugh III is crowned at Christmas 1267: in St Sophia in Nicosia according to Wikipedia, probably at Famagusta according to Jeffery (1918).",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1267-hugh3-coronation"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1267.98,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption showing both versions; no ceremony is drawn.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-1303",
+   "history_id": null,
+   "year_from": 1303,
+   "year_to": 1303,
+   "title": "Great earthquake",
+   "short": "Great earthquake, 1303",
+   "text": "A great earthquake damages St Sophia and destroys the abbey of Notre Dame de Tyre, which is rebuilt in 1308-1310.",
+   "status": "verified",
+   "fact_ids": [
+    "q-quake-1267-1303-1491"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1303.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 170,
+    "height_m": 90,
+    "heading_deg": 190
+   },
+   "visual": "Cracked walls and rubble at the cathedral; dust; later scaffolding at the abbey."
+  },
+  {
+   "id": "ev-n-1308-tyre-rebuilt",
+   "history_id": null,
+   "year_from": 1308,
+   "year_to": 1310,
+   "title": "Notre Dame de Tyre nunnery rebuilt",
+   "short": "Tyre nunnery rebuilt",
+   "text": "The Benedictine nunnery of Notre Dame de Tyre, wrecked by the earthquake of 1303, is rebuilt between 1308 and 1310 by Henry II. Jeffery doubts that today's Armenian church is this building.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1308-tyre-rebuilt"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1308.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; the building's position is uncertain.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1310-amalric-murder",
+   "history_id": null,
+   "year_from": 1310,
+   "year_to": 1310,
+   "title": "Amalric of Tyre murdered at Nicosia",
+   "short": "Amalric murdered",
+   "text": "Amalric of Tyre, who had taken power from his brother King Henry II, is murdered at Nicosia on 5 June 1310 by Simon of Montolif and buried in St Sophia. Henry II returns to power. We found one source only (Wikipedia).",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1310-amalric"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1310.43,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; the place of the killing is not given.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1324-henry2-death",
+   "history_id": null,
+   "year_from": 1324,
+   "year_to": 1324,
+   "title": "Henry II dies at Strovolos near Nicosia",
+   "short": "Henry II dies",
+   "text": "King Henry II dies on 31 March 1324 at his villa in Strovolos, a village just outside Nicosia, and is buried at the Franciscan church in the city. His nephew Hugh IV succeeds him. Jeffery names Strovolos as Henry's favourite country house.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1324-henry2-death"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1324.25,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Funeral caption only; the Franciscan church's position is not known.",
+   "fx": "procession"
+  },
+  {
+   "id": "ev-1326",
+   "history_id": "ev1326",
+   "year_from": 1326,
+   "year_to": 1326,
+   "title": "Cathedral of St Sophia consecrated",
+   "short": "St Sophia consecrated",
+   "text": "The cathedral of St Sophia is solemnly consecrated on 5 November 1326.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-e-1326"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 1326.85,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 170,
+    "height_m": 90,
+    "heading_deg": 190
+   },
+   "visual": "The finished cathedral and a small crowd before the west front; no banners."
+  },
+  {
+   "id": "ev-1330",
+   "history_id": null,
+   "year_from": 1330,
+   "year_to": 1330,
+   "title": "Flood of the Pedieos",
+   "short": "Flood of the Pedieos",
+   "text": "The Pedieos floods Nicosia on 10 November 1330; one Wikipedia article gives 3,000 dead and says the river then ran inside the city, which Jeffery doubts.",
+   "status": "single-source",
+   "fact_ids": [
+    "st-george-of-the-latins-event-flood",
+    "old-pedieos-location-2"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "disaster",
+   "show_year": 1330.86,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Muddy water along the old river course (a reconstruction); no figures; the number of dead appears only in the text with its source."
+  },
+  {
+   "id": "ev-n-1335-jacobus-verona",
+   "history_id": null,
+   "year_from": 1335,
+   "year_to": 1335,
+   "title": "A pilgrim preaches before Hugh IV in Nicosia",
+   "short": "Pilgrim preaches to king",
+   "text": "Jacobus of Verona, an Augustinian monk, visits Nicosia in July 1335 and preaches before King Hugh IV. He calls the city adorned with many gardens, with many nobles, and a day's journey from Famagusta. It is one of the first traveller accounts of the city.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1335-verona"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1335.55,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Traveller arriving by road from Famagusta; gardens as a caption.",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-n-1324-hugh4-dominican",
+   "history_id": null,
+   "year_from": 1324,
+   "year_to": 1359,
+   "title": "Hugh IV founds the Dominican convent at the palace",
+   "short": "Dominican convent founded",
+   "text": "King Hugh IV founds the great convent of St Dominic next to the royal palace. Later kings are buried there. Jeffery gives only his reign (1324 to 1359), not the year.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1324-hugh4-dominican"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1340,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Convent drawn as a ghost beside the palace area outside the present Paphos Gate (Jeffery's guess), clearly marked as uncertain.",
+   "date_label": "between 1324 and 1359",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1348-nuns-pestilence",
+   "history_id": null,
+   "year_from": 1348,
+   "year_to": 1348,
+   "title": "Nuns die in one year: a pestilence?",
+   "short": "Nuns die, 1348",
+   "text": "In the Armenian church, once the chapel of a convent, Jeffery found the gravestones of several nuns, all of 1348, and concluded that a pestilence killed them. We found no written account of an outbreak in Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1348-nuns"
+   ],
+   "place": {
+    "x": -646.0,
+    "y": 110.6,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1348.5,
+   "view": {
+    "target": [
+     -646.0,
+     110.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 100
+   },
+   "visual": "Caption only; show the gravestones as an inscription, no figures.",
+   "fx": "epidemic"
+  },
+  {
+   "id": "ev-n-1359-peter1-crowned",
+   "history_id": null,
+   "year_from": 1359,
+   "year_to": 1359,
+   "title": "Peter I is crowned in St Sophia",
+   "short": "Peter I crowned",
+   "text": "Peter I, born in Nicosia in 1328, is crowned King of Cyprus in the cathedral of St Sophia on 24 November 1359 by Guy of Ibelin, bishop of Limassol.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1359-peter1-crowned"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1359.9,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "Caption at the cathedral; the interior is not drawn.",
+   "fx": "gathering"
+  },
+  {
+   "id": "ev-n-1360-riot",
+   "history_id": null,
+   "year_from": 1360,
+   "year_to": 1360,
+   "title": "Rioters damage the inside of St Sophia",
+   "short": "Riot damages cathedral",
+   "text": "Rioters damage the interior of St Sophia in 1360 (Jeffery). Turkish Wikipedia mentions bloody clashes in the city in 1313 and 1360. Who rioted, and why, our sources do not establish.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1360-riot"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1360.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "Caption only. No figures; the nature of the damage is not described.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1369-peter1-murder",
+   "history_id": null,
+   "year_from": 1369,
+   "year_to": 1369,
+   "title": "King Peter I is assassinated",
+   "short": "Peter I assassinated",
+   "text": "Peter I is killed in January 1369 by a group of nobles. English Wikipedia places the murder at the palace of La Cava in Nicosia and the burial in St Dominic's. Jeffery gives 1368 for the plotters' meeting, in a Famagusta church. The place is not confirmed.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1369-peter1-murder"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1369.04,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption with both dates; no scene drawn.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-1373",
+   "history_id": "ev1373",
+   "year_from": 1373,
+   "year_to": 1373,
+   "title": "Genoese invasion",
+   "short": "Genoese invasion, 1373",
+   "text": "The Genoese invade Cyprus and Nicosia is occupied and ravaged.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-e-1373"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1373.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; at most a haze of smoke over the roofs."
+  },
+  {
+   "id": "ev-1375",
+   "history_id": null,
+   "year_from": 1375,
+   "year_to": 1375,
+   "title": "Medieval city wall built",
+   "short": "Medieval wall built",
+   "text": "A wall round Nicosia is built after the Genoese occupation of Famagusta: 1375 (Jeffery), 1372 or 1383 in Wikipedia versions; its line is a reconstruction.",
+   "status": "disputed",
+   "fact_ids": [
+    "lusignan-walls-built",
+    "lusignan-walls-dates-1191-1383"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1376,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Ghost line of the medieval wall (reconstruction) appearing."
+  },
+  {
+   "id": "ev-n-1394-martoni",
+   "history_id": null,
+   "year_from": 1394,
+   "year_to": 1394,
+   "title": "A notary from Carinola describes Nicosia",
+   "short": "Martoni describes city",
+   "text": "Nicolo of Martoni, a notary on pilgrimage, reaches Nicosia on 10 December 1394. He finds it larger than Aversa, with a brook through the middle crossed by stone and wooden bridges, thinly built in places, with fine houses. He describes the royal palace, St Sophia and gardens inside the walls.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1394-martoni"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1394.95,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption from his words; no invented street scenes. The brook is the Pedieos branch.",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-n-1396-anglure",
+   "history_id": null,
+   "year_from": 1396,
+   "year_to": 1396,
+   "title": "French pilgrims are received at the Nicosia court",
+   "short": "Pilgrims at the court",
+   "text": "The pilgrim party of Ogier d'Anglure reaches Nicosia on 4 January 1396, lodges with the Franciscans and is received by King James I. He notes the king lives in Nicosia more than anywhere else. A member of the party dies and is buried in the Franciscan church.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1396-anglure"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1396.03,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption; no depiction of the court.",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-n-1398-janus-crowned",
+   "history_id": null,
+   "year_from": 1398,
+   "year_to": 1398,
+   "title": "Janus is crowned in St Sophia",
+   "short": "Janus crowned",
+   "text": "Janus becomes king after his father's death on 9 September 1398 and is crowned in St Sophia, Nicosia, on 11 November. Jeffery notes that after the Genoese took Famagusta the royal coronation was moved to Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1398-janus-crowned"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1398.85,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "Caption at the cathedral.",
+   "fx": "gathering"
+  },
+  {
+   "id": "ev-1426",
+   "history_id": "ev1426",
+   "year_from": 1426,
+   "year_to": 1426,
+   "title": "Mamluk raid ruins Nicosia",
+   "short": "Mamluk raid, 1426",
+   "text": "A Mamluk raid ruins Nicosia in 1426; King Janus is taken prisoner at Choirokoitia on 7 July.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-e-1426a",
+    "fact-e-1426b"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1426.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; at most a haze of smoke over the roofs."
+  },
+  {
+   "id": "ev-n-1427-alexis-executed",
+   "history_id": null,
+   "year_from": 1427,
+   "year_to": 1427,
+   "title": "Rebel leader executed in Nicosia",
+   "short": "Rebel leader executed",
+   "text": "According to Wikipedia, after the Mamluk raid of 1426 the leader of a rebellion that broke out while King Janus was held in Cairo is arrested, tortured and executed in Nicosia on 12 May 1427, the day Janus reached Paphos. No second source was found.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1427-alexis"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1427.36,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1453-mangana",
+   "history_id": null,
+   "year_from": 1453,
+   "year_to": 1453,
+   "title": "Queen Helena founds St George of Mangana",
+   "short": "Mangana monastery built",
+   "text": "Queen Helena Palaiologina, wife of King John II, builds the monastery of St George of Mangana in 1453 for Orthodox monks who fled Constantinople after its fall. Its site is not known.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1453-mangana"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1453.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Monastery as a ghost icon, position unknown, so shown in a caption.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1460-otto-walls",
+   "history_id": null,
+   "year_from": 1460,
+   "year_to": 1460,
+   "title": "A German duke sees Nicosia's walls in ruins",
+   "short": "Walls seen in ruins",
+   "text": "Duke Otto of the Palatinate visits Nicosia in 1460 and notes the crumbling ruins of the medieval city walls, useless for defence. Jeffery reports this from the account of one of his companions.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1460-otto"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1460.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Wall drawn as a damaged ghost on the reconstructed line, labelled uncertain.",
+   "fx": "ruin"
+  },
+  {
+   "id": "ev-n-1480-quake",
+   "history_id": null,
+   "year_from": 1480,
+   "year_to": 1480,
+   "title": "Earthquake of 1480",
+   "short": "Earthquake, 1480",
+   "text": "An earthquake in 1480 nearly destroys Nicosia and hurts St Sophia badly, according to Francesco Suriano, who visited in 1484. Jeffery knows only the earthquake of 1491; the two may be the same or two different ones.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1480-suriano-quake"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1480.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "Dust and rubble at the cathedral.",
+   "fx": "quake"
+  },
+  {
+   "id": "ev-n-1483-faber",
+   "history_id": null,
+   "year_from": 1483,
+   "year_to": 1483,
+   "title": "Felix Faber finds a trading city and a ruined palace",
+   "short": "Faber visits Nicosia",
+   "text": "The monk Felix Faber of Ulm finds merchants from every part of the world, Christians and others, and stores of eastern spices. The royal palace is a ruin. The river through the town, a mighty stream in the rains, has not a drop of water when he is there.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1483-faber",
+    "fact-r-seasonal-torrent"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1483.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption; palace drawn as a ruin ghost.",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-n-1489-cornaro-departs",
+   "history_id": null,
+   "year_from": 1489,
+   "year_to": 1489,
+   "title": "Caterina Cornaro leaves Nicosia",
+   "short": "Caterina leaves Nicosia",
+   "text": "On 15 February 1489 Queen Caterina Cornaro rides out of Nicosia towards Famagusta, to leave Cyprus. Venice takes over the island. A chronicle says that the people wept as she passed.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1489-cornaro-departs"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1489.12,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A rider procession leaving the city; keep unnamed, no crowd count.",
+   "fx": "procession"
+  },
+  {
+   "id": "ev1489",
+   "history_id": "ev1489",
+   "year_from": 1489,
+   "year_to": 1489,
+   "title": "Venice takes over Cyprus",
+   "short": "Venice takes Cyprus",
+   "text": "Queen Caterina Cornaro cedes Cyprus to Venice: 1489, though one traveller gives 1473.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-1489"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1489.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1489 (one traveller: 1473)"
+  },
+  {
+   "id": "ev-1491",
+   "history_id": null,
+   "year_from": 1491,
+   "year_to": 1491,
+   "title": "Earthquake destroys part of the cathedral",
+   "short": "Earthquake, 1491",
+   "text": "An earthquake destroys part of the cathedral of St Sophia.",
+   "status": "verified",
+   "fact_ids": [
+    "q-quake-1267-1303-1491"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1491.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 170,
+    "height_m": 90,
+    "heading_deg": 190
+   },
+   "visual": "Fallen part of the building, scaffolding, dust."
+  },
+  {
+   "id": "ev-n-1518-le-saige",
+   "history_id": null,
+   "year_from": 1518,
+   "year_to": 1518,
+   "title": "A pilgrim finds Nicosia large but run down",
+   "short": "Le Saige visits",
+   "text": "Jacques Le Saige, a merchant from Douai, reaches Nicosia on 2 September 1518. He finds it very large but poor to look at, with houses of earth and reeds and crooked streets. He prays in St Sophia, with its unfinished bell tower, and visits a garden convent watered by a horse-wheel.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1518-le-saige"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1518.67,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption from his words; show houses plainly (earth roofs), no invented details.",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-n-1547-sophia-quake",
+   "history_id": null,
+   "year_from": 1547,
+   "year_to": 1547,
+   "title": "Earthquake ruins St Sophia; clergy leave",
+   "short": "Earthquake, 1547",
+   "text": "According to Jeffery, an earthquake in 1547 ruins the cathedral of St Sophia, the second after that of 1491, and the clergy desert it. The Lieutenant Governor can hardly find a chaplain to say services there. It is restored for use in 1564.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1547-quake"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1547.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "Cracked and partly fallen cathedral shown as damaged, using the earlier damage as a base; no sensational detail.",
+   "fx": "quake"
+  },
+  {
+   "id": "ev-n-1553-locke",
+   "history_id": null,
+   "year_from": 1553,
+   "year_to": 1553,
+   "title": "An English pilgrim describes Venetian Nicosia",
+   "short": "Locke visits Nicosia",
+   "text": "John Locke, an English pilgrim, rides to Nicosia in 1553. He finds it walled but weak in wall and ground, with unpaved streets and many gardens and date trees. A fountain rented from the Venetian state waters the gardens every eight days. He notes monasteries of both Franks and Greeks.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1553-locke"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1553.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Gardens and the weak medieval wall as captions; not the later star-shaped wall.",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-n-1564-sophia-restored",
+   "history_id": null,
+   "year_from": 1564,
+   "year_to": 1564,
+   "title": "St Sophia is restored for service",
+   "short": "St Sophia restored",
+   "text": "The cathedral of St Sophia, ruined by the earthquake of 1547 and deserted by its clergy, is restored for service in 1564.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1564-sophia-restored"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1564.5,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "The cathedral shown repaired; no detail of what was repaired.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1565-savorgnano-report",
+   "history_id": null,
+   "year_from": 1565,
+   "year_to": 1565,
+   "title": "Savorgnano reports on the old city",
+   "short": "Savorgnano report",
+   "text": "The Venetian engineer Giulio Savorgnano reports in 1565 on the fortification of Nicosia. Jeffery takes from it that the medieval city was about one Italian mile greater in circuit than the walls built two years later.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1565-savorgnano"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1565.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Two outlines as caption: old circuit (ghost) and new. Do not draw positions.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1567-dominic-demolished",
+   "history_id": null,
+   "year_from": 1567,
+   "year_to": 1567,
+   "title": "Venetians destroy St Dominic and the royal tombs",
+   "short": "St Dominic destroyed",
+   "text": "To make the city smaller and stronger, Venice destroys the royal convent of St Dominic in 1567. Stephen Lusignan (1573) remembers two marble-paved cloisters full of orange trees and the church with the tombs of the kings. It may have stood outside today's Paphos Gate.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1567-dominic-demolished"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1567.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Ghost monastery, then removed; position marked uncertain.",
+   "fx": "ruin"
+  },
+  {
+   "id": "ev-n-1567-mangana-demolished",
+   "history_id": null,
+   "year_from": 1567,
+   "year_to": 1567,
+   "title": "Venetians demolish the Mangana monastery",
+   "short": "Mangana demolished",
+   "text": "For the new fortifications the Venetians also pull down the Orthodox monastery of St George of Mangana, founded in 1453.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1567-mangana-demolished"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1567.55,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption; site unknown.",
+   "fx": "ruin"
+  },
+  {
+   "id": "ev-1567-works",
+   "history_id": "ev1567",
+   "year_from": 1567,
+   "year_to": 1567,
+   "title": "Venetian fortifications begun",
+   "short": "Venetian walls begun",
+   "text": "The Venetians begin new earth fortifications designed by Giulio Savorgnano and demolish the old walls and many buildings, palaces, churches and monasteries.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-e-1567a",
+    "fact-e-1567b",
+    "q-walls-design-earth"
+   ],
+   "place": {
+    "x": -29.7,
+    "y": 42.6,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1567.6,
+   "view": {
+    "target": [
+     -29.7,
+     42.6
+    ],
+    "distance_m": 1500,
+    "height_m": 1000,
+    "heading_deg": 25
+   },
+   "visual": "Raw earth banks and bastion shapes rising along the ring, earth carts and workers' huts; houses outside cleared; no stone facing."
+  },
+  {
+   "id": "ev-walls-unfinished",
+   "history_id": null,
+   "year_from": 1567,
+   "year_to": 1570.55,
+   "title": "Walls unfinished in 1570",
+   "short": "Walls unfinished, 1570",
+   "text": "By 1570 the earth ramparts and eleven bastions stand without their stone facing, and the ditch is not finished; accounts differ on how far it was dug.",
+   "status": "verified",
+   "fact_ids": [
+    "q-walls-unfinished-1570",
+    "q-walls-ditch-state-1570",
+    "q-walls-outworks-none"
+   ],
+   "place": {
+    "x": -29.7,
+    "y": 42.6,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1570.3,
+   "view": {
+    "target": [
+     -29.7,
+     42.6
+    ],
+    "distance_m": 1500,
+    "height_m": 1000,
+    "heading_deg": 25
+   },
+   "visual": "Bare earth banks (no stone facing), shallow dry unfinished ditch, no outworks.",
+   "date_label": "1567 to July 1570"
+  },
+  {
+   "id": "ev-siege-camp",
+   "history_id": null,
+   "year_from": 1570.56,
+   "year_to": 1570.71,
+   "title": "Ottoman army arrives and camps",
+   "short": "Ottoman army camps",
+   "text": "The Ottoman army arrives on 25-26 July 1570 and camps on the hills of Mandia, with the commander's pavilion; some accounts date the siege from 22 July.",
+   "status": "disputed",
+   "fact_ids": [
+    "q-siege-start",
+    "q-siege-camp"
+   ],
+   "place": {
+    "x": 1500,
+    "y": -1300,
+    "certainty": "unknown"
+   },
+   "kind": "siege",
+   "show_year": 1570.58,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Tents and one larger pavilion on the south-east hills, labelled 'position unknown'; camp-fire smoke; no figures.",
+   "date_label": "25-26 July 1570"
+  },
+  {
+   "id": "ev-siege-forts",
+   "history_id": null,
+   "year_from": 1570.58,
+   "year_to": 1570.71,
+   "title": "Ottoman forts raised outside the walls",
+   "short": "Ottoman forts raised",
+   "text": "From 30 July the Ottomans raise earth forts on hills outside the walls, the first on Santa Marina hill, 270 paces (about 470 m) from the Podocattaro bastion according to Sozomeno (140 paces, about 244 m, in Calepio). Later four forts are set 80 paces from the ditch facing the Podocattaro, Costanza, D'Avila and Tripoli bastions.",
+   "status": "disputed",
+   "fact_ids": [
+    "q-siege-fort-santa-marina",
+    "q-siege-forts-first-four",
+    "q-siege-forts-advanced"
+   ],
+   "place": {
+    "x": 1005.4,
+    "y": -649.6,
+    "certainty": "from text"
+   },
+   "kind": "siege",
+   "show_year": 1570.62,
+   "view": {
+    "target": [
+     1005.4,
+     -649.6
+    ],
+    "distance_m": 650,
+    "height_m": 380,
+    "heading_deg": 305
+   },
+   "visual": "Low earthen forts with timber facing and gun embrasures; puffs of gun smoke and dust; no figures, no flags.",
+   "date_label": "from 30 July 1570"
+  },
+  {
+   "id": "ev-siege-sortie",
+   "history_id": null,
+   "year_from": 1570.62,
+   "year_to": 1570.62,
+   "title": "Sortie of 15 August",
+   "short": "Sortie of 15 August",
+   "text": "On 15 August a sortie from the gate towards Famagusta takes two Ottoman forts at mid-day but is driven back; Sozomeno and Calepio each report about a hundred men lost or taken.",
+   "status": "verified",
+   "fact_ids": [
+    "q-siege-sortie"
+   ],
+   "place": {
+    "x": 627.9,
+    "y": -44.2,
+    "certainty": "surveyed"
+   },
+   "kind": "siege",
+   "show_year": 1570.624,
+   "view": {
+    "target": [
+     627.9,
+     -44.2
+    ],
+    "distance_m": 400,
+    "height_m": 220,
+    "heading_deg": 275
+   },
+   "visual": "Smoke at the forts south of the Famagusta Gate; no figures, no bodies."
+  },
+  {
+   "id": "ev-siege-trenches",
+   "history_id": null,
+   "year_from": 1570.6,
+   "year_to": 1570.69,
+   "title": "Trenches reach the ditch",
+   "short": "Trenches reach the ditch",
+   "text": "The Ottomans dig trenches up to the counterscarp and into the ditch and make earth causeways towards the bastions; a four-day bombardment does little harm to the earth ramparts.",
+   "status": "verified",
+   "fact_ids": [
+    "q-siege-trenches",
+    "q-siege-bombardment"
+   ],
+   "place": {
+    "x": 205.9,
+    "y": -786.2,
+    "certainty": "from text"
+   },
+   "kind": "siege",
+   "show_year": 1570.66,
+   "view": {
+    "target": [
+     205.9,
+     -786.2
+    ],
+    "distance_m": 520,
+    "height_m": 300,
+    "heading_deg": 345
+   },
+   "visual": "Zig-zag earth trenches with fascine bundles, dust and smoke at the bastions, earth mounds in the ditch; no figures."
+  },
+  {
+   "id": "ev-siege-fall",
+   "history_id": "ev1570",
+   "year_from": 1570.69,
+   "year_to": 1570.69,
+   "title": "Assault of 9 September and fall of Nicosia",
+   "short": "Assault of 9 September",
+   "text": "On 9 September 1570 the Ottomans assault the Podocattaro, Costanza, D'Avila and Tripoli bastions from dawn and take the city; Sozomeno and Calepio place the break-in at the Podocattaro bastion, Diedo and Jeffery at the Costanza. All the accounts we found are from the Venetian side.",
+   "status": "disputed",
+   "fact_ids": [
+    "q-siege-final-assault",
+    "q-siege-breach-point",
+    "fact-e-1570",
+    "q-siege-duration"
+   ],
+   "place": {
+    "x": 588.8,
+    "y": -432.5,
+    "certainty": "from text"
+   },
+   "kind": "siege",
+   "show_year": 1570.69,
+   "view": {
+    "target": [
+     588.8,
+     -432.5
+    ],
+    "distance_m": 650,
+    "height_m": 380,
+    "heading_deg": 305
+   },
+   "visual": "Dust and smoke over the south front; no figures, no bodies, no ladders, no flags or standards, no banners on the walls. The caption says all accounts are Venetian.",
+   "versions": [
+    "Dead on 9 September, as reported: about 20,000 (Paruta, Diedo, Lusignan, en Wikipedia); Calepio records 6,500 inhabitants registered when the city was invested.",
+    "Army: 100,000 (Sozomeno, Calepio) or 50,000 infantry and 2,500 cavalry at the landing (Diedo); defenders: 10,000 villagers and 1,500 Italians (Diedo), 1,300 Italians of whom 400 were fit (Sozomeno, Calepio).",
+    "Length: 45 days (Calepio, en Wikipedia) or 46 (Sozomeno); 15 assaults (Sozomeno) or 12-15 (Calepio)."
+   ]
+  },
+  {
+   "id": "ev-n-1570-dandolo",
+   "history_id": null,
+   "year_from": 1570,
+   "year_to": 1570,
+   "title": "Dandolo killed at his palace on 9 September",
+   "short": "Dandolo killed",
+   "text": "As the Ottomans enter the city on 9 September 1570, the Venetian governor Dandolo and the bishop take refuge in the palace and offer to surrender. Dandolo is killed in the rush and the bishop is taken prisoner, according to an eyewitness. We found only accounts from the Venetian side.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1570-dandolo"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "siege",
+   "show_year": 1570.696,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption of the palace on the square, no scene.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1570-selimiye-friday",
+   "history_id": null,
+   "year_from": 1570,
+   "year_to": 1570,
+   "title": "St Sophia becomes a mosque: first Friday prayer",
+   "short": "Cathedral becomes mosque",
+   "text": "After the fall of the city the cathedral of St Sophia is cleared and washed for Muslim worship. The first Friday prayer is held there on 15 September 1570, in the presence of the commander Lala Mustafa Pasha. Today it is the Selimiye Mosque.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1570-selimiye-friday"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1570.7,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "The cathedral with its Gothic front; Wikipedia says two minarets were added in 1570, Ali Bey saw two in 1806.",
+   "date_label": "15 September 1570",
+   "fx": "convert"
+  },
+  {
+   "id": "ev-n-1570-armenian-grant",
+   "history_id": null,
+   "year_from": 1570,
+   "year_to": 1571,
+   "title": "Armenians receive Notre Dame de Tyre and a gate",
+   "short": "Armenian church granted",
+   "text": "After the conquest Sultan Selim II grants the church of Notre Dame de Tyre to the Armenians, together with the keeping of the Paphos Gate.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1570-armenian-grant"
+   ],
+   "place": {
+    "x": -646.0,
+    "y": 110.6,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1570.9,
+   "view": {
+    "target": [
+     -646.0,
+     110.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 100
+   },
+   "visual": "Caption at the church in the north-west of the city; no new building is shown.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1571-omeriye",
+   "history_id": null,
+   "year_from": 1571,
+   "year_to": 1571,
+   "title": "Omeriye mosque on the site of St Mary",
+   "short": "Omeriye mosque",
+   "text": "Lala Mustafa Pasha orders a mosque on the site of the Augustinian church of St Mary, damaged in the siege. A popular belief said that the caliph Umar was buried there.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1571-omeriye"
+   ],
+   "place": {
+    "x": 136.5,
+    "y": -221.1,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1571.0,
+   "view": {
+    "target": [
+     136.5,
+     -221.1
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 330
+   },
+   "visual": "Church replaced by a mosque with a tall minaret on the same plan (stored in the landmark data).",
+   "fx": "convert"
+  },
+  {
+   "id": "ev-1572-han",
+   "history_id": "ev1572",
+   "year_from": 1572,
+   "year_to": 1572,
+   "title": "Büyük Han built",
+   "short": "Büyük Han built",
+   "text": "The Büyük Han is built in 1572 according to English and Greek Wikipedia, in the 1570s according to Turkish Wikipedia.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-e-1572"
+   ],
+   "place": {
+    "x": -127.4,
+    "y": 176.9,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1572.5,
+   "view": {
+    "target": [
+     -127.4,
+     176.9
+    ],
+    "distance_m": 160,
+    "height_m": 90,
+    "heading_deg": 145
+   },
+   "visual": "A caravanserai court appearing in the Ottoman town centre."
+  },
+  {
+   "id": "ev-n-1573-bedesten",
+   "history_id": null,
+   "year_from": 1573,
+   "year_to": 1573,
+   "title": "St Nicholas becomes the Bedesten market",
+   "short": "Bedesten market",
+   "text": "In 1573 the Ottoman authorities gave the former church of St Nicholas to the Haramayn foundation (Mecca and Medina) to be used as a bedesten, a covered market. It was in use as a bazaar by 1700.",
+   "status": "verified",
+   "fact_ids": [
+    "bedesten-converted"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 143.7,
+    "certainty": "surveyed"
+   },
+   "kind": "trade",
+   "show_year": 1573.0,
+   "view": {
+    "target": [
+     36.4,
+     143.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "Market stalls in front of the former church; stored landmark shape used.",
+   "fx": "trade"
+  },
+  {
+   "id": "ev-n-1571-buyuk-hamam",
+   "history_id": null,
+   "year_from": 1571,
+   "year_to": 1590,
+   "title": "Buyuk Hamam opens as a public bath",
+   "short": "Buyuk Hamam bath",
+   "text": "A building near the thread market, perhaps a medieval church, was made into a hamam (bathhouse) in the first years of Ottoman rule, run as a Mustafa Pasha foundation. Wikipedia says 1571-1590; George Jeffery suggests it may have served as a bath before 1570.",
+   "status": "disputed",
+   "fact_ids": [
+    "buyuk-hamam-converted"
+   ],
+   "place": {
+    "x": -211.1,
+    "y": 228.9,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1575.0,
+   "view": {
+    "target": [
+     -211.1,
+     228.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 135
+   },
+   "visual": "The hamam shown from its first Ottoman years; door level lower than today is not shown (ground has risen).",
+   "date_label": "1571-1590",
+   "fx": "convert"
+  },
+  {
+   "id": "ev-n-1593-mevlevi",
+   "history_id": null,
+   "year_from": 1593,
+   "year_to": 1607,
+   "title": "Mevlevi lodge near the Kyrenia Gate",
+   "short": "Mevlevi lodge",
+   "text": "A lodge of the Mevlevi (whirling) dervishes stood near the Kyrenia Gate. Ottoman archives mention it in 1593 as the foundation of Arab Ahmed Pasha; the Evkaf date it the same. After it fell into ruin, Ferhad Pasha built a new lodge on its foundations in 1607.",
+   "status": "disputed",
+   "fact_ids": [
+    "mevlevi-tekke-built"
+   ],
+   "place": {
+    "x": -209.3,
+    "y": 718.7,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1593.0,
+   "view": {
+    "target": [
+     -209.3,
+     718.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 165
+   },
+   "visual": "Lodge shown at the Kyrenia Gate; two dates in the caption, not one.",
+   "date_label": "1593 or 1607",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1599-cotovicus",
+   "history_id": null,
+   "year_from": 1599,
+   "year_to": 1599,
+   "title": "Cotovicus visits Nicosia: a large, ruinous city",
+   "short": "Cotovicus visit",
+   "text": "The Dutch traveller Cotovicus visits Nicosia in spring 1599. He finds a very large round city with eleven bastions and a broad ditch, but full of ruins.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1599-cotovicus"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1599.2,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; walls and bastions as in the stored plan, some ruined houses inside.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1610-sandys",
+   "history_id": null,
+   "year_from": 1610,
+   "year_to": 1610,
+   "title": "Sandys describes Nicosia: low flat-roofed houses",
+   "short": "Sandys visit",
+   "text": "George Sandys, travelling in 1610, called Nicosia a circular city of five miles round that had once rivalled the chief cities of Italy. He saw low, flat-roofed houses with small entrances reached by stairs, with Greeks, Turks and Moors living in them.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1610-sandys"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1610.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Houses drawn low with flat roofs, small doors; no tiles.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1631-stochove",
+   "history_id": null,
+   "year_from": 1631,
+   "year_to": 1631,
+   "title": "Stochove: the palace square and Friday horsemanship",
+   "short": "Stochove visit",
+   "text": "The Flemish traveller Stochove, in Cyprus in May 1631, describes the Pasha's palace and the fine square in front of it. In its middle stands a column like those in Rome, and the Turks exercise their horses there every Friday.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1631-stochove"
+   ],
+   "place": {
+    "x": -282.1,
+    "y": 378.7,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1631.4,
+   "view": {
+    "target": [
+     -282.1,
+     378.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 145
+   },
+   "visual": "Horsemen in the square beside the column on a Friday; the column is dated by this source to before 1631.",
+   "fx": "gathering"
+  },
+  {
+   "id": "ev-n-1662-st-john",
+   "history_id": null,
+   "year_from": 1662,
+   "year_to": 1665,
+   "title": "Archbishop Nikephoros rebuilds St John's",
+   "short": "St John's rebuilt",
+   "text": "Archbishop Nikephoros rebuilt the church of St John. A foundation slab dated 30 April 1662 is reported by Wikipedia; George Jeffery reads the inscription as 1665.",
+   "status": "disputed",
+   "fact_ids": [
+    "st-john-built"
+   ],
+   "place": {
+    "x": 364.0,
+    "y": -121.6,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1662.3,
+   "view": {
+    "target": [
+     364.0,
+     -121.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 290
+   },
+   "visual": "Church shown as a small rebuilt chapel with a caption giving both dates.",
+   "date_label": "1662 or 1665",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1668-council",
+   "history_id": null,
+   "year_from": 1668,
+   "year_to": 1668,
+   "title": "Church council held in Nicosia",
+   "short": "Church council",
+   "text": "Archbishop Nikephoros assembled a council of the Church of Cyprus in Nicosia in 1668 to denounce the doctrines of the Protestants, according to George Jeffery. The place of meeting is not stated; the archbishop's church was then St John's.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1668-council"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1668.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; no scene is known.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1680-boyaci",
+   "history_id": null,
+   "year_from": 1680,
+   "year_to": 1687,
+   "title": "Boyacıoğlu Mehmed holds Nicosia",
+   "short": "Boyaci revolt",
+   "text": "The aghas of Nicosia fight over the right to collect the taxes. Mehmed Boyacıoğlu becomes their leader and holds out against the government: for seven years, says the French consul Astier, who asked two old eyewitnesses; for two, says Wikipedia. Troops arrive, he flees, is caught and hanged.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1680-boyaci",
+    "fact-n-1680-tdv"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1680.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only. No picture of fighting; gates shown closed.",
+   "date_label": "about 1680",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1680-kumarcilar",
+   "history_id": null,
+   "year_from": 1680,
+   "year_to": 1680,
+   "title": "Kumarcilar Han, a smaller inn, built",
+   "short": "Kumarcilar Han",
+   "text": "A second caravanserai, the Kumarcilar Han, was built in the later 17th century, smaller and plainer than the Buyuk Han. Jeffery sees a 17th-century moulded arch at the entrance; Wikipedia says about the end of that century. No builder is known.",
+   "status": "verified",
+   "fact_ids": [
+    "kumarcilar-han-built"
+   ],
+   "place": {
+    "x": -154.7,
+    "y": 243.3,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1680.004,
+   "view": {
+    "target": [
+     -154.7,
+     243.3
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 150
+   },
+   "visual": "Two-storey courtyard inn with an arched entrance; date shown as \"about 1680-1700\".",
+   "date_label": "about 1680-1700",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1683-vanbruyn",
+   "history_id": null,
+   "year_from": 1683,
+   "year_to": 1683,
+   "title": "Cloth is made in Nicosia (Van Bruyn)",
+   "short": "Cloth trade",
+   "text": "Cornelis van Bruyn noted in 1683 that silk stuffs and very good dimities (cotton cloth) were made in Nicosia. Pococke in 1738 and Mariti in 1769 also describe cotton weaving as the chief trade of the city and its bazaar.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1683-vanbruyn",
+    "street-cotton-trade"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "trade",
+   "show_year": 1683.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Looms or cloth stalls in the bazaar; no number of workers is known.",
+   "fx": "trade"
+  },
+  {
+   "id": "ev-n-1695-trypiotis",
+   "history_id": null,
+   "year_from": 1690,
+   "year_to": 1695,
+   "title": "Trypiotis church built",
+   "short": "Trypiotis church",
+   "text": "The church of Archangel Michael Trypiotis was built or rebuilt at the cost of a priest, Iakovos, and Christian parishioners. An inscription by the south porch gives 1695 (Wikipedia); Jeffery read 1690. The 18th-century iconostasis is later.",
+   "status": "disputed",
+   "fact_ids": [
+    "trypiotis-built"
+   ],
+   "place": {
+    "x": -200.2,
+    "y": -409.1,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1695.0,
+   "view": {
+    "target": [
+     -200.2,
+     -409.1
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "Parish church with date caption \"1690 or 1695\".",
+   "date_label": "1690 or 1695",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1712-levendler",
+   "history_id": null,
+   "year_from": 1712,
+   "year_to": 1712,
+   "title": "Armed sailors arrested in a Nicosia khan",
+   "short": "Sailors arrested",
+   "text": "About twenty sailors of the Ottoman fleet enter Nicosia armed, lodge in a khan and say that they have orders to remove the governor. The governor and the aghas have them seized and put to death. We found only the account of Kyprianos (1788).",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1712-levendler"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1712.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; a khan courtyard (Buyuk Han) may illustrate the type, not the event.",
+   "date_label": "about 1712",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1720-st-john-archbishop",
+   "history_id": null,
+   "year_from": 1720,
+   "year_to": 1730,
+   "title": "St John's becomes the archbishop's church",
+   "short": "Archbishop at St John's",
+   "text": "St John's church became the residence of the Archbishop of Cyprus in 1720. George Jeffery adds that about 1730 Archbishop Silvestros rebuilt parts of the premises, including a spacious narthex at the west end.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1720-st-john-archbishop"
+   ],
+   "place": {
+    "x": 364.0,
+    "y": -121.6,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1720.0,
+   "view": {
+    "target": [
+     364.0,
+     -121.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 290
+   },
+   "visual": "Caption at the church; the later archbishop's palace is not shown.",
+   "date_label": "1720; rebuilt about 1730",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1723-count",
+   "history_id": null,
+   "year_from": 1723,
+   "year_to": 1723,
+   "title": "The city in numbers, 1723",
+   "short": "The city in numbers, 1723",
+   "text": "A count of 1723 finds 4,000 households in 16 quarters, with two large mosques, fourteen small ones, three schools of higher learning, four dervish lodges, five baths, thirty-one fountains and six libraries.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1723-count"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1723.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "The whole town from above.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1735-quake",
+   "history_id": null,
+   "year_from": 1735,
+   "year_to": 1735,
+   "title": "Earthquake damages Nicosia and the mosque",
+   "short": "Earthquake of 1735",
+   "text": "In 1735 an earthquake greatly damaged Nicosia. Pococke saw two thirds of the St Sophia mosque thrown down, with St George's church; Drummond says it fell in; Turner says it completed the ruin of the city.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1735-quake"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1735.0,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "Cracked and partly fallen cathedral-mosque; fallen houses. Show no casualty number.",
+   "fx": "quake"
+  },
+  {
+   "id": "ev-n-1738-pococke",
+   "history_id": null,
+   "year_from": 1738,
+   "year_to": 1738,
+   "title": "Pococke visits: walls, water and cloth",
+   "short": "Pococke visit",
+   "text": "Richard Pococke traces the medieval walls with their semicircular towers all round the city. Nicosia has the best water in Cyprus, brought by an aqueduct from the mountains, and makes very fine cotton cloth.",
+   "status": "single-source",
+   "fact_ids": [
+    "aqueduct-pococke-1738",
+    "lusignan-walls-towers-pococke-1738",
+    "street-cotton-trade"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1738.9,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Aqueduct arches near the Kyrenia Gate; caption with the traveller's words.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1738-christians-on-foot",
+   "history_id": null,
+   "year_from": 1738,
+   "year_to": 1750,
+   "title": "Christians must enter the city on foot",
+   "short": "Enter on foot",
+   "text": "Two travellers report a rule at the gates: Pococke (1738) says Christians were not allowed to go in or out otherwise than on foot, and Drummond (1745-50) dismounted at the bridge because Christians could not ride into town.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1738-christians-on-foot"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1740.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A rider dismounting at a bridge before a gate; the gate is not named by the source.",
+   "date_label": "1738 to 1750",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-n-1741-quake",
+   "history_id": null,
+   "year_from": 1741,
+   "year_to": 1741,
+   "title": "Earthquake brings down the Selimiye minaret",
+   "short": "Earthquake of 1741",
+   "text": "An earthquake brings down the minaret of the former St Sophia, which does much damage as it falls (Kyprianos, 1788).",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1741-quake"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1741.0,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "One minaret missing or fallen on the mosque for a short time.",
+   "date_label": "about 1741",
+   "fx": "quake"
+  },
+  {
+   "id": "ev-n-1750-drummond-gardens",
+   "history_id": null,
+   "year_from": 1750,
+   "year_to": 1750,
+   "title": "Drummond: gardens fill the walled city",
+   "short": "Gardens within walls",
+   "text": "Alexander Drummond, visiting in 1750, found room inside the walls for many gardens of orange, lemon, cypress, mulberry, olive and almond trees. Leake (1800), Ali Bey (1806) and Turner (1815) also describe gardens and open ground.",
+   "status": "verified",
+   "fact_ids": [
+    "veg-gardens-inside-walls"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1750.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Orchard trees between the houses; open ground between the quarters.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1754-firman",
+   "history_id": null,
+   "year_from": 1754,
+   "year_to": 1754,
+   "title": "Bishops recognised as representatives of Christians",
+   "short": "Bishops recognised",
+   "text": "About 1754 a firman from the Vizier recognised the archbishop and his three bishops as guardians and representatives of the Christian taxpayers, with the right to petition the Porte. The archbishop lived in Nicosia. Source: Kyprianos (1788), himself a cleric.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1754-firman"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1754.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1764-chil-osman",
+   "history_id": null,
+   "year_from": 1764,
+   "year_to": 1764,
+   "title": "Governor Çil Osman killed, the palace burnt",
+   "short": "Governor killed",
+   "text": "In a dispute over a new tax a crowd sets fire to the governor's palace and kills the governor, Çil Osman Agha, with eighteen of his men. The Greek chronicler Kyprianos blames his demands; the Turkish encyclopaedia TDV also speaks of the disorder that he caused.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1764-chil-osman",
+    "fact-n-1764-tdv"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1764.85,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; no scene of violence shown.",
+   "date_label": "October or 5 November 1764",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1766-khalil-siege",
+   "history_id": null,
+   "year_from": 1766,
+   "year_to": 1766,
+   "title": "Khalil's forces besiege Nicosia",
+   "short": "Khalil's siege",
+   "text": "In January 1766 Khalil, commander of Kyrenia castle, camps before Nicosia with an armed following in the same tax dispute. Guns are fired from both sides. Kyprianos, who was inside, says that the people lived on beans for nearly fifty days.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1766-khalil-siege"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "siege",
+   "show_year": 1766.1,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Camp outside the walls at Hagia Paraskeva (Kyprianos); no violence drawn.",
+   "date_label": "January 1766",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1769-bastion-garden",
+   "history_id": null,
+   "year_from": 1769,
+   "year_to": 1769,
+   "title": "Governor makes a garden on a bastion",
+   "short": "Bastion garden",
+   "text": "The governor Soliman makes a garden on the Costanza bastion, where the Ottomans broke in on 9 September 1570. It had been a memorial cemetery since then (Jeffery, after Mariti).",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1769-bastion-garden"
+   ],
+   "place": {
+    "x": 254.8,
+    "y": -387.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1769.5,
+   "view": {
+    "target": [
+     254.8,
+     -387.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 325
+   },
+   "visual": "Garden with trees on the bastion, tombs kept; position only approximate (between the Famagusta and Paphos gates).",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1769-mariti-bazaar",
+   "history_id": null,
+   "year_from": 1769,
+   "year_to": 1769,
+   "title": "Mariti: a lively bazaar of cotton and leather",
+   "short": "Mariti bazaar",
+   "text": "The Italian Giovanni Mariti, who lived in Cyprus in the 1760s, found the Nicosia bazaar large and well supplied. The chief trade was cotton cloth woven in the city, plus Turkey leather and painted cottons; Turkish, Greek and Armenian merchants traded there.",
+   "status": "single-source",
+   "fact_ids": [
+    "street-bazaar-1769"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "trade",
+   "show_year": 1769.504,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Bazaar lane with cloth and leather stalls; no vaulted roof stated.",
+   "fx": "trade"
+  },
+  {
+   "id": "ev-n-1793-kornesios",
+   "history_id": null,
+   "year_from": 1793,
+   "year_to": 1793,
+   "title": "Kornesios mansion built",
+   "short": "Kornesios mansion",
+   "text": "Hadjigeorgakis Kornesios, the dragoman, builds his mansion in 1793. His power makes him enemies, and he is beheaded in Constantinople on 31 March 1809. Today the house is a museum.",
+   "status": "single-source",
+   "fact_ids": [
+    "kornesios-built",
+    "fact-n-1793-kornesios-1809"
+   ],
+   "place": {
+    "x": 327.6,
+    "y": -276.4,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1793.0,
+   "view": {
+    "target": [
+     327.6,
+     -276.4
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 310
+   },
+   "visual": "Two-storey stone house round a garden court; the 1809 fate in the caption only.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1801-dervish-pasha",
+   "history_id": null,
+   "year_from": 1801,
+   "year_to": 1801,
+   "title": "Dervish Pasha mansion dated 1801",
+   "short": "Dervish Pasha mansion",
+   "text": "A house now called the Dervish Pasha Mansion has the date 1801 on its front door, which suggests when it was built. It stands on an older Gothic building and was repaired in 1869.",
+   "status": "single-source",
+   "fact_ids": [
+    "dervish-pasha-built"
+   ],
+   "place": {
+    "x": -618.8,
+    "y": 276.4,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1801.0,
+   "view": {
+    "target": [
+     -618.8,
+     276.4
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 115
+   },
+   "visual": "Mansion with its door dated; earlier Gothic parts are not drawn.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1801-clarke",
+   "history_id": null,
+   "year_from": 1801,
+   "year_to": 1801,
+   "title": "Clarke at the gate: beggars and a procession",
+   "short": "Clarke at the gate",
+   "text": "The English traveller Edward Clarke found the entrance to Nicosia filled with beggars in 1801. He also saw a procession of banished women led through the city, with a Turk riding by on a donkey smoking his pipe. His account alone describes the scene.",
+   "status": "single-source",
+   "fact_ids": [
+    "street-gate-clarke-1801"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1801.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption and a figure group at a gate; the gate is not named by the source.",
+   "fx": "procession"
+  },
+  {
+   "id": "ev-n-1803-silihtar",
+   "history_id": null,
+   "year_from": 1801,
+   "year_to": 1803,
+   "title": "The Silihtar aqueduct brings water",
+   "short": "Silihtar aqueduct",
+   "text": "The Silihtar aqueduct, built between 1801 and 1803, brings water into Nicosia, as the Arab Ahmet aqueduct already does.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1803-silihtar"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1803.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only: its line is not known to us.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1804-turks-rising",
+   "history_id": null,
+   "year_from": 1804,
+   "year_to": 1804,
+   "title": "Rising of 1804",
+   "short": "Rising of 1804",
+   "text": "Turks of Nicosia and nearby villages rise against the power of the Greek clergy, on a rumour that food was running short, and hold the city for a time; troops end it (Lacroix, 1853). The Turkish encyclopaedia TDV says that the archbishop's abuse of his powers caused the rising.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1804-turks-rise",
+    "fact-n-1804-1821-tdv"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1804.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1806-alibey",
+   "history_id": null,
+   "year_from": 1806,
+   "year_to": 1806,
+   "title": "Ali Bey: a large city, half empty",
+   "short": "Ali Bey visit",
+   "text": "Ali Bey, visiting in 1806, wrote that Nicosia could hold 100,000 people but was \"a desert\" with large gardens and open ground full of ruins. He was told it had at most a thousand Turkish families and as many Greek.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1806-alibey",
+    "street-streets-condition",
+    "roofs-flat"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1806.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Narrow unpaved streets, flat roofs, gardens and ruins inside the walls.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1812-hellenic-school",
+   "history_id": null,
+   "year_from": 1812,
+   "year_to": 1812,
+   "title": "Archbishop Kyprianos founds the Hellenic School",
+   "short": "Hellenic School",
+   "text": "On New Year's Day 1812 Archbishop Kyprianos dedicated a high school near the archbishop's residence to the Holy Trinity. Called the Hellenic School of Nicosia, it later became the Pancyprian Gymnasium.",
+   "status": "single-source",
+   "fact_ids": [
+    "pancyprian-gymnasium-built",
+    "fact-n-1812-hellenic-jeffery"
+   ],
+   "place": {
+    "x": 473.2,
+    "y": -154.8,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 1812.0,
+   "view": {
+    "target": [
+     473.2,
+     -154.8
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 290
+   },
+   "visual": "School building near the archbishopric; no pupils or numbers given.",
+   "date_label": "1 January 1812",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-1814-kinneir-turner",
+   "history_id": null,
+   "year_from": 1814,
+   "year_to": 1815,
+   "title": "Kinneir and Turner: mud houses, reed-roofed bazaars",
+   "short": "Mud houses, reed bazaars",
+   "text": "In 1814-15 Kinneir and Turner found the bazaars tolerably supplied but roofed with reeds and mats, and most of the houses of mud and brick needing yearly repair, many built on the foundations of old buildings.",
+   "status": "verified",
+   "fact_ids": [
+    "street-bazaar-1814-15",
+    "roofs-mud-houses"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1814.8,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Bazaar lanes roofed with reed matting; mud-brick houses.",
+   "date_label": "1814-1815",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1821-executions",
+   "history_id": null,
+   "year_from": 1821,
+   "year_to": 1821,
+   "title": "Executions of 9 July 1821",
+   "short": "Executions of 1821",
+   "text": "During the Greek War of Independence the governor Küçük Mehmed has Archbishop Kyprianos, three bishops and other Christian notables put to death in Nicosia. Greek and French accounts differ on how many died. The Turkish encyclopaedia TDV says that Kyprianos, linked to the rising in Greece, meant to free the island from the Turks.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1821-executions",
+    "fact-n-1804-1821-tdv"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1821.52,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only, no scene. The Faneromeni church holds the burials (Jeffery).",
+   "date_label": "9 July 1821",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1821-gates",
+   "history_id": null,
+   "year_from": 1821,
+   "year_to": 1821,
+   "title": "Kyrenia and Famagusta gates rebuilt",
+   "short": "Gates rebuilt",
+   "text": "The Ottomans rebuild the Kyrenia Gate in 1821, with a square room above it and panels of verses from the Koran, and repair the Famagusta Gate. Wikipedia says that the lookouts were added for fear of a Greek revolt.",
+   "status": "single-source",
+   "fact_ids": [
+    "kyrenia-gate-altered-2",
+    "famagusta-gate-altered",
+    "fact-n-1821-gate-tdv"
+   ],
+   "place": {
+    "x": -200.2,
+    "y": 785.1,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1821.6,
+   "view": {
+    "target": [
+     -200.2,
+     785.1
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 165
+   },
+   "visual": "Gate with an added upper chamber and an inscription panel.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1826-iplik-pazari",
+   "history_id": null,
+   "year_from": 1826,
+   "year_to": 1826,
+   "title": "Iplik Pazari mosque built in the thread bazaar",
+   "short": "Iplik Pazari mosque",
+   "text": "The governor pays for a mosque in the bazaar of the thread makers, as its inscription of 1826 says. The present building replaced it in 1898.",
+   "status": "single-source",
+   "fact_ids": [
+    "iplik-pazari-mosque-built"
+   ],
+   "place": {
+    "x": -192.1,
+    "y": 269.7,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1826.0,
+   "view": {
+    "target": [
+     -192.1,
+     269.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 145
+   },
+   "visual": "A small mosque amid bazaar stalls.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1827-laleli",
+   "history_id": null,
+   "year_from": 1827,
+   "year_to": 1827,
+   "title": "Laleli mosque enlarged by the governor",
+   "short": "Laleli mosque enlarged",
+   "text": "In 1827 the governor Ali Ruhi Efendi paid for a minaret, pulpit, prayer niche and porch for the Laleli chapel, making it a full mosque. The minaret was replaced in 1978-79.",
+   "status": "single-source",
+   "fact_ids": [
+    "laleli-mosque-converted"
+   ],
+   "place": {
+    "x": -121.3,
+    "y": 432.5,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1827.0,
+   "view": {
+    "target": [
+     -121.3,
+     432.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 165
+   },
+   "visual": "Small mosque with a new minaret.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1831-census",
+   "history_id": null,
+   "year_from": 1831,
+   "year_to": 1831,
+   "title": "Ottoman census of 1831 counts the quarters",
+   "short": "Census of 1831",
+   "text": "An Ottoman census of 1831 counted people in each quarter of Nicosia, males only. Wikipedia reports the Ayia Sophia quarter as wholly Muslim and the Chrysaliniotissa quarter as wholly Christian. Totals for the city were not found.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1831-census"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1831.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption on the quarter map; no totals.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1840-council",
+   "history_id": null,
+   "year_from": 1839,
+   "year_to": 1856,
+   "title": "A council of both communities",
+   "short": "Council at Nicosia",
+   "text": "The reforms that begin in 1839 bring a council to Nicosia that advises the governor. Turks, Greeks and other minorities sit in it in proportion to their numbers, according to the Turkish encyclopaedia TDV.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1840-council"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1840.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only.",
+   "date_label": "after 1839",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1845-arab-ahmet",
+   "history_id": null,
+   "year_from": 1845,
+   "year_to": 1845,
+   "title": "Arab Ahmet mosque rebuilt",
+   "short": "Arab Ahmet rebuilt",
+   "text": "The Arab Ahmet mosque gets its present form in 1845.",
+   "status": "single-source",
+   "fact_ids": [
+    "arab-ahmet-altered"
+   ],
+   "place": {
+    "x": -573.3,
+    "y": 232.2,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1845.0,
+   "view": {
+    "target": [
+     -573.3,
+     232.2
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 110
+   },
+   "visual": "Domed mosque with a three-domed porch.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1854-ay-kassianos",
+   "history_id": null,
+   "year_from": 1854,
+   "year_to": 1854,
+   "title": "Ayios Kassianos church rebuilt",
+   "short": "Ay. Kassianos rebuilt",
+   "text": "The parish church of Ayios Kassianos was rebuilt in 1854, with pieces of an older church set into its walls. An icon is dated 1529. It is the only surviving church in Cyprus dedicated to St Cassian.",
+   "status": "single-source",
+   "fact_ids": [
+    "ay-kassianos-built"
+   ],
+   "place": {
+    "x": 458.6,
+    "y": 254.3,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1854.0,
+   "view": {
+    "target": [
+     458.6,
+     254.3
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 240
+   },
+   "visual": "Parish church with older stones in the wall.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1857-faneromeni-school",
+   "history_id": null,
+   "year_from": 1852,
+   "year_to": 1857,
+   "title": "Girls' school opens by Faneromeni church",
+   "short": "Faneromeni girls school",
+   "text": "A girls' school, the first all-girls school in Cyprus, was set up opposite the Faneromeni church, by Archbishop Makarios I. Wikipedia gives 1857 in one place and 1852 in another for its founding.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1857-faneromeni-school"
+   ],
+   "place": {
+    "x": -136.5,
+    "y": -110.6,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 1857.0,
+   "view": {
+    "target": [
+     -136.5,
+     -110.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 50
+   },
+   "visual": "School building opposite the church; two dates in the caption.",
+   "date_label": "1852 or 1857",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-1859",
+   "history_id": null,
+   "year_from": 1859,
+   "year_to": 1859,
+   "title": "Flood of 1859",
+   "short": "Flood of 1859",
+   "text": "Nicosia is flooded on 29 October 1859. The source gives only the date; the water is drawn along the old riverbed, which is known to have flooded the streets around it.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-r-flood-1859",
+    "fact-r-bed-covered-1881"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "disaster",
+   "show_year": 1859.83,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Muddy water along the old riverbed; no figures."
+  },
+  {
+   "id": "ev-n-1860-belfry",
+   "history_id": null,
+   "year_from": 1860,
+   "year_to": 1860,
+   "title": "Bell tower added to the Armenian church",
+   "short": "Armenian church belfry",
+   "text": "The Armenian church of Notre Dame de Tyre gets a bell tower in 1860, one of the first in Ottoman Cyprus.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1860-belfry"
+   ],
+   "place": {
+    "x": -646.0,
+    "y": 110.6,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1860.0,
+   "view": {
+    "target": [
+     -646.0,
+     110.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 100
+   },
+   "visual": "Small belfry against the church.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1862-rusdiye",
+   "history_id": null,
+   "year_from": 1862,
+   "year_to": 1863,
+   "title": "The first state secondary school",
+   "short": "First state school",
+   "text": "The first Ottoman state secondary school (rüşdiye) of the island opens: in 1862 according to the Turkish encyclopaedia TDV; a timeline of Nicosia gives 1863.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1862-rusdiye"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1862.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only: its site is not known to us.",
+   "date_label": "1862 or 1863",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-1872-faneromeni",
+   "history_id": null,
+   "year_from": 1872,
+   "year_to": 1872,
+   "title": "Faneromeni church rebuilt",
+   "short": "Faneromeni rebuilt",
+   "text": "The church of Faneromeni (Our Lady Revealed) was completely rebuilt in 1872, according to Jeffery. Wikipedia adds that it stands on the site of an ancient Orthodox nunnery. Jeffery says no trace remains of the original church of the Phaneromene.",
+   "status": "verified",
+   "fact_ids": [
+    "faneromeni-built"
+   ],
+   "place": {
+    "x": -136.5,
+    "y": -110.6,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1872.0,
+   "view": {
+    "target": [
+     -136.5,
+     -110.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 50
+   },
+   "visual": "The present Faneromeni church; the earlier one is not known.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1874-aziziye",
+   "history_id": null,
+   "year_from": 1874,
+   "year_to": 1874,
+   "title": "Aziziye Gate added to the Selimiye mosque",
+   "short": "Aziziye Gate",
+   "text": "In 1874, on a rumour that Sultan Abdulaziz would visit Nicosia, an ornate new gate, the Aziziye Gate, was built at the east end of the Selimiye mosque. The visit is not recorded in our sources.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1874-aziziye"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 188.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1874.0,
+   "view": {
+    "target": [
+     36.4,
+     188.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "Gate on the east end of the mosque.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-1878-british",
+   "history_id": "ev1878",
+   "year_from": 1878,
+   "year_to": 1878,
+   "title": "British administration begins",
+   "short": "British administration",
+   "text": "Britain takes over the administration of Cyprus in 1878; Nicosia comes under British rule on 5 July (en Wikipedia) or 12 July (tr Wikipedia).",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-1878a",
+    "fact-e-1878b"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1878.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; no flag, no figures."
+  },
+  {
+   "id": "ev-1878-govhouse",
+   "history_id": null,
+   "year_from": 1878,
+   "year_to": 1878,
+   "title": "Prefabricated Government House",
+   "short": "Government House (wooden)",
+   "text": "A prefabricated wooden Government House is erected in November 1878 on Snake Hill.",
+   "status": "single-source",
+   "fact_ids": [
+    "old-government-house-built"
+   ],
+   "place": {
+    "x": -1374.0,
+    "y": -1924.0,
+    "certainty": "from text"
+   },
+   "kind": "construction",
+   "show_year": 1878.9,
+   "view": {
+    "target": [
+     -1374.0,
+     -1924.0
+    ],
+    "distance_m": 250,
+    "height_m": 140,
+    "heading_deg": 35
+   },
+   "visual": "A timber house on a low hill outside the walls."
+  },
+  {
+   "id": "ev-1879-cutting",
+   "history_id": "ev1879",
+   "year_from": 1879,
+   "year_to": 1879,
+   "title": "First opening through the walls",
+   "short": "First opening in the walls",
+   "text": "The first opening through the walls is cut near the Paphos Gate in 1879.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-e-1879"
+   ],
+   "place": {
+    "x": -764.3,
+    "y": -22.1,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1879.5,
+   "view": {
+    "target": [
+     -764.3,
+     -22.1
+    ],
+    "distance_m": 220,
+    "height_m": 120,
+    "heading_deg": 90
+   },
+   "visual": "A gap in the rampart beside the old gate with a new road."
+  },
+  {
+   "id": "ev-1881-riverbed",
+   "history_id": null,
+   "year_from": 1881,
+   "year_to": 1881,
+   "title": "Old riverbed covered: Hermes Street",
+   "short": "Riverbed becomes a street",
+   "text": "The old bed of the Pedieos still runs through the town in 1878 as an open sewer and rubbish dump. In 1881 it is covered, and Hermes Street is built over it.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-r-bed-covered-1881"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1881.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "The open channel closing; a street in its place."
+  },
+  {
+   "id": "ev-1882-municipal",
+   "history_id": null,
+   "year_from": 1882,
+   "year_to": 1882,
+   "title": "Municipal council elected",
+   "short": "Municipal council, 1882",
+   "text": "The Nicosia municipal council is elected under the Municipal Ordinance of 1882.",
+   "status": "single-source",
+   "fact_ids": [
+    "q-municipal-1882"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1882.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only."
+  },
+  {
+   "id": "ev-n-1882-cyprus-museum-founded",
+   "history_id": null,
+   "year_from": 1882,
+   "year_to": 1882,
+   "title": "Cyprus Museum founded",
+   "short": "Cyprus Museum founded",
+   "text": "The Cyprus Museum is founded in 1882, after a petition by leaders of the Christian and Muslim communities to the British administration. Wikipedia's timeline says 1883. The museum has its own premises on Victoria Street from 1889; the present building follows in 1908-1924.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1882-cyprus-museum"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1882.504,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A caption with the founding year; no building is shown because the 1882 premises are not located in the sources.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-1882-hajisavvas-opening",
+   "history_id": null,
+   "year_from": 1882,
+   "year_to": 1882,
+   "title": "Wooden Hajisavvas Opening cut in the walls",
+   "short": "Hajisavvas Opening, 1882",
+   "text": "A wooden bridge, the Hajisavvas Opening, is built in 1882 through the Venetian walls, at what is now Eleftheria Square. A concrete one replaces it later. Kitchener's survey calls the place 'Limassol Gate'.",
+   "status": "single-source",
+   "fact_ids": [
+    "eleftheria-square-built"
+   ],
+   "place": {
+    "x": -412.1,
+    "y": -491.7,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1882.508,
+   "view": {
+    "target": [
+     -412.1,
+     -491.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 40
+   },
+   "visual": "Show the wall with a gap and a small wooden bridge at the Eleftheria Square position; label it from the source only.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-1898-gymnasium-rebuilt",
+   "history_id": null,
+   "year_from": 1898,
+   "year_to": 1898,
+   "title": "Pancyprian Gymnasium building rebuilt",
+   "short": "Gymnasium rebuilt, 1898",
+   "text": "The school building of the Pancyprian Gymnasium, founded in 1812 as the Hellenic School, is entirely reconstructed in 1898, according to Jeffery (1918). Wikipedia adds that the original building was destroyed by fire in 1920 and partly rebuilt.",
+   "status": "single-source",
+   "fact_ids": [
+    "pancyprian-gymnasium-altered"
+   ],
+   "place": {
+    "x": 473.2,
+    "y": -154.8,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1898.5,
+   "view": {
+    "target": [
+     473.2,
+     -154.8
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 290
+   },
+   "visual": "Show the school at its landmark position with the date 1898; no drawing of the building is claimed.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1900-law-courts",
+   "history_id": null,
+   "year_from": 1900,
+   "year_to": 1904,
+   "title": "Law Courts built",
+   "short": "Law Courts built",
+   "text": "The Law Courts, designed in 1899 by Charles Bellamy, are built from 14 June 1900 to 1904. The courts, the post office, the land registry and the police move in.",
+   "status": "single-source",
+   "fact_ids": [
+    "law-courts-built"
+   ],
+   "place": {
+    "x": -318.5,
+    "y": 376.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1900.45,
+   "view": {
+    "target": [
+     -318.5,
+     376.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 140
+   },
+   "visual": "Show the building rising at the Saray Square landmark, dated 1900-1904.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1900-english-school",
+   "history_id": null,
+   "year_from": 1900,
+   "year_to": 1900,
+   "title": "The English School founded",
+   "short": "English School founded",
+   "text": "The English School is founded in Nicosia in 1900 by the Anglican clergyman Canon Frank Darvall Newham, as a British-style secondary school. In 1939 it moves to its present buildings.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1900-english-school"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1900.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; the 1900 site is not located in the sources.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-1904-saray-demolished",
+   "history_id": null,
+   "year_from": 1904,
+   "year_to": 1904,
+   "title": "Old Ottoman government house pulled down",
+   "short": "Old saray demolished",
+   "text": "The old government house of the Ottoman period (the konak or saray, on the Venetian Palazzo del Governo), already in ruins and unsafe, is demolished in 1904. The gateway is taken down piece by piece and stored in the Bedestan. Government offices and law courts are built on the site.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1904-saray-demolished"
+   ],
+   "place": {
+    "x": -318.5,
+    "y": 376.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1904.5,
+   "view": {
+    "target": [
+     -318.5,
+     376.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 140
+   },
+   "visual": "Show the ruined building at Saray Square replaced by the Law Courts block; the stored gateway is not drawn.",
+   "fx": "ruin"
+  },
+  {
+   "id": "ev-1905-railway",
+   "history_id": "ev1905",
+   "year_from": 1905,
+   "year_to": 1905,
+   "title": "Railway reaches Nicosia",
+   "short": "Railway reaches Nicosia",
+   "text": "The Famagusta-Nicosia section of the Cyprus Government Railway opens on 21 October 1905; the last train leaves Nicosia on 31 December 1951 (1955 in another source).",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-1905a",
+    "fact-e-1905b",
+    "railway-station-built",
+    "railway-station-closed"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "transport",
+   "show_year": 1905.8,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A narrow-gauge train with a small engine arriving at the station outside the walls (station position not found)."
+  },
+  {
+   "id": "ev-n-1908-cyprus-museum-building",
+   "history_id": null,
+   "year_from": 1908,
+   "year_to": 1924,
+   "title": "Present Cyprus Museum building constructed",
+   "short": "Museum building, 1908-24",
+   "text": "The present building of the Cyprus Museum is begun in 1908 and finished in 1924, paid for by public money and private gifts. It was first dedicated to the memory of Queen Victoria.",
+   "status": "single-source",
+   "fact_ids": [
+    "cyprus-museum-built"
+   ],
+   "place": {
+    "x": -782.5,
+    "y": -309.6,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1908.5,
+   "view": {
+    "target": [
+     -782.5,
+     -309.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 70
+   },
+   "visual": "Show the museum at its landmark with the dates 1908-1924.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1914-annexation",
+   "history_id": null,
+   "year_from": 1914,
+   "year_to": 1914,
+   "title": "Britain annexes Cyprus",
+   "short": "Britain annexes Cyprus",
+   "text": "On 5 November 1914, after the Ottoman Empire enters the First World War against Britain, Britain annexes Cyprus. The island, with Nicosia its main town, becomes part of the British Empire. Turkey accepts the situation in the Treaty of Lausanne in 1923.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1914-annexation"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1914.85,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A dated caption on the map; no place is claimed.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1925-crown-colony",
+   "history_id": null,
+   "year_from": 1925,
+   "year_to": 1925,
+   "title": "Cyprus becomes a Crown colony",
+   "short": "Crown colony, 1925",
+   "text": "Cyprus is proclaimed a British Crown colony on 1 May 1925, with Nicosia as its capital. According to one summary the change brought no immediate reforms.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1925-crown-colony"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1925.33,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A dated caption; no place is claimed.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1924-melkonian",
+   "history_id": null,
+   "year_from": 1924,
+   "year_to": 1926,
+   "title": "Melkonian Institute built and opened",
+   "short": "Melkonian Institute opens",
+   "text": "The Melkonian Institute, begun on 15 February 1924 as a home for Armenian orphans, opens in 1926. It becomes a boarding school for Armenian pupils from many countries.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1926-melkonian"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1926.0,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Dated caption; the site is not stated in the stored text.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-1931-fire",
+   "history_id": "ev1931",
+   "year_from": 1931,
+   "year_to": 1931,
+   "title": "Government House burnt down",
+   "short": "Government House burnt",
+   "text": "Government House in Nicosia is burnt down in the October 1931 disturbances.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-e-1931a",
+    "old-government-house-demolished-2"
+   ],
+   "place": {
+    "x": -1374.0,
+    "y": -1924.0,
+    "certainty": "from text"
+   },
+   "kind": "disaster",
+   "show_year": 1931.8,
+   "view": {
+    "target": [
+     -1374.0,
+     -1924.0
+    ],
+    "distance_m": 250,
+    "height_m": 140,
+    "heading_deg": 35
+   },
+   "visual": "Smoke over the empty site; no figures."
+  },
+  {
+   "id": "ev-n-1937-government-house-1937",
+   "history_id": null,
+   "year_from": 1937,
+   "year_to": 1937,
+   "title": "New Government House completed",
+   "short": "New Government House",
+   "text": "The new Government House, designed by Maurice Webb, is completed in 1937 at a cost of 70,000 pounds. It replaces the wooden house burnt down in October 1931. Today it is the Presidential Palace.",
+   "status": "single-source",
+   "fact_ids": [
+    "presidential-palace-built"
+   ],
+   "place": {
+    "x": -1392.2,
+    "y": -1901.9,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1937.5,
+   "view": {
+    "target": [
+     -1392.2,
+     -1901.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "Show the palace at its landmark dated 1937.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1939-general-hospital",
+   "history_id": null,
+   "year_from": 1939,
+   "year_to": 1939,
+   "title": "Nicosia General Hospital opens",
+   "short": "General Hospital opens",
+   "text": "The Nicosia General Hospital, decided in 1936, is opened on 14 April 1939 by the British governor, Richard Palmer. It was the city's chief hospital until 2006.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1939-hospital"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1939.29,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Dated caption; the site is not given in the stored sources.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-1949-ledra-palace-hotel",
+   "history_id": null,
+   "year_from": 1949,
+   "year_to": 1949,
+   "title": "Ledra Palace Hotel opens",
+   "short": "Ledra Palace Hotel opens",
+   "text": "The Ledra Palace Hotel, designed by Benjamin Gunsberg and built 1947-1949, opens on 8 October 1949 in the presence of the British governor. It was one of the largest hotels in the capital. After 1974 it lay in the buffer zone and served the UN.",
+   "status": "single-source",
+   "fact_ids": [
+    "ledra-palace-built",
+    "ledra-palace-event-2"
+   ],
+   "place": {
+    "x": -864.4,
+    "y": 475.5,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1949.77,
+   "view": {
+    "target": [
+     -864.4,
+     475.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 120
+   },
+   "visual": "Show the hotel at its landmark with the date; the buffer-zone use comes later.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev1955",
+   "history_id": "ev1955",
+   "year_from": 1955,
+   "year_to": 1955,
+   "title": "Armed campaign against British rule begins",
+   "short": "Armed campaign begins",
+   "text": "On the night of 31 March to 1 April 1955 bombs exploded in Nicosia and other towns. EOKA, the Greek Cypriot underground organisation, said it was fighting for an end to British rule and union with Greece. Greek-language sources call this a liberation struggle, British official sources called it terrorism, and Turkish-language sources describe attacks on public buildings. The British governor declared a state of emergency on 26 November 1955.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-c-1955",
+    "fact-e-1955"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1955.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": ""
+  },
+  {
+   "id": "ev-n-1956-archbishops-palace",
+   "history_id": null,
+   "year_from": 1956,
+   "year_to": 1960,
+   "title": "New Archbishop's Palace built",
+   "short": "Archbishop's Palace built",
+   "text": "A new Archbishop's Palace in neo-Byzantine style is built from 1956 to 1960 next to the older 17th-century palace, near St John's Cathedral.",
+   "status": "single-source",
+   "fact_ids": [
+    "archbishops-palace-built"
+   ],
+   "place": {
+    "x": 409.5,
+    "y": -88.5,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1956.5,
+   "view": {
+    "target": [
+     409.5,
+     -88.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 280
+   },
+   "visual": "Show the palace at its landmark, dated 1956-1960.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-1958-turkish-municipality",
+   "history_id": null,
+   "year_from": 1958,
+   "year_to": 1958,
+   "title": "Turkish municipality of Nicosia set up",
+   "short": "Turkish municipality set up",
+   "text": "In 1958 Turkish Cypriots set up their own municipality in Nicosia (Lefkoşa Türk Belediyesi). A Turkish study of 2026 calls it a reaction to the Greek Cypriot and British administrations; we have found no Greek Cypriot account of the reasons. The constitution of 1960 then provided for separate municipalities.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1958-turkish-municipality"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1958.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A caption with the date; no municipal boundary is drawn because none is sourced.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-1960",
+   "history_id": "ev1960",
+   "year_from": 1960,
+   "year_to": 1960,
+   "title": "Independence",
+   "short": "Independence, 1960",
+   "text": "Independence, 16 August 1960. Nicosia becomes the capital of the Republic. The constitution provided for separate Greek Cypriot and Turkish Cypriot municipalities in the largest towns; Turkish Cypriots had already formed a Nicosia municipality in 1958. How this was to be carried out was disputed between the two communities.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-c-1960",
+    "fact-e-1960"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1960.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; no flag."
+  },
+  {
+   "id": "ev-1963",
+   "history_id": "ev1963",
+   "year_from": 1963,
+   "year_to": 1963,
+   "title": "Intercommunal violence; ceasefire line",
+   "short": "Ceasefire line, 1963",
+   "text": "Intercommunal violence broke out in Nicosia on 21 December 1963. On 30 December a committee of Britain, Greece, Turkey and both Cypriot communities agreed a neutral zone along the cease-fire line through the city. The British commander, Major-General Peter Young, drew the line on a map with a green pencil: the 'Green Line'. Greek Cypriot and Turkish Cypriot accounts differ on how the violence began and who was responsible.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-c-1963",
+    "fact-e-1963"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1963.97,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A thin line across the old city and a caption; nothing else."
+  },
+  {
+   "id": "ev-1964",
+   "history_id": null,
+   "year_from": 1964,
+   "year_to": 1964,
+   "title": "UN peacekeeping force, UNFICYP",
+   "short": "UN peacekeepers, 1964",
+   "text": "The UN Security Council (resolution 186, 4 March 1964) set up a peacekeeping force, UNFICYP. It became operational on 27 March 1964.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-c-1964"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1964.25,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; no flag, no figures."
+  },
+  {
+   "id": "ev-n-1967-municipal-theatre",
+   "history_id": null,
+   "year_from": 1967,
+   "year_to": 1967,
+   "title": "Nicosia Municipal Theatre opens",
+   "short": "Municipal Theatre opens",
+   "text": "The Nicosia Municipal Theatre, a neoclassical building owned by the municipality, opens in 1967. A separate Turkish Cypriot municipal theatre company was founded in 1980.",
+   "status": "single-source",
+   "fact_ids": [
+    "municipal-theatre-built"
+   ],
+   "place": {
+    "x": -812.6,
+    "y": -227.8,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1967.5,
+   "view": {
+    "target": [
+     -812.6,
+     -227.8
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 75
+   },
+   "visual": "Show the theatre at its landmark with the year.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev1969",
+   "history_id": "ev1969",
+   "year_from": 1969,
+   "year_to": 1969,
+   "title": "Municipal gardens in the moat",
+   "short": "Moat gardens laid out",
+   "text": "The Nicosia municipal gardens, the largest in the city, are laid out in the filled moat (the Wikipedia timeline gives 1969). Jeffery already found the great ditch around the Venetian walls \"much filled up\" in 1918.",
+   "status": "single-source",
+   "fact_ids": [
+    "moat-gardens-built",
+    "moat-gardens-moat-filled"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1969.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": ""
+  },
+  {
+   "id": "ev-n-1971-sewerage-project",
+   "history_id": null,
+   "year_from": 1971,
+   "year_to": 1974,
+   "title": "Nicosia Sewerage Project begins",
+   "short": "Sewerage project, 1971",
+   "text": "In March 1971 the World Bank approves money for the Nicosia Sewerage Project. By mid-1974 about 86 km of sewers are laid. After 1974 the line cuts through the works, but the system goes on serving both communities.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1971-sewerage"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1971.2,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only; the pipe routes are not in the sources.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-1974",
+   "history_id": "ev1974",
+   "year_from": 1974,
+   "year_to": 1974,
+   "title": "Coup, intervention, buffer zone",
+   "short": "Buffer zone, 1974",
+   "text": "15 July 1974: Greek officers of the National Guard overthrew President Makarios. 20 July: Turkish forces landed in Cyprus. The UN Security Council (resolution 353) demanded 'an immediate end to foreign military intervention'. Greek Cypriot sources call the landing an invasion; Turkish sources call it the 'Cyprus Peace Operation' and say it was carried out under the 1960 Treaty of Guarantee. Ceasefire lines were established on 16 August 1974.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-c-1974",
+    "fact-e-1974"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1974.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "The buffer zone band and a caption; nothing else."
+  },
+  {
+   "id": "ev-n-1979-master-plan",
+   "history_id": null,
+   "year_from": 1979,
+   "year_to": 1979,
+   "title": "Bi-communal Nicosia Master Plan agreed",
+   "short": "Nicosia Master Plan, 1979",
+   "text": "In 1979 representatives of the Greek Cypriot and Turkish Cypriot communities agree to prepare a joint plan for the whole of Nicosia, with UNDP support. The Nicosia Master Plan aims to improve living conditions of all inhabitants of the divided city.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1979-master-plan"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1979.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A caption over the divided walled city; no new geometry is claimed.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1980-famagusta-gate-restored",
+   "history_id": null,
+   "year_from": 1980,
+   "year_to": 1981,
+   "title": "Famagusta Gate restored as cultural centre",
+   "short": "Famagusta Gate restored",
+   "text": "The Nicosia Municipality decides in 1980 to restore the Venetian Famagusta Gate and use it as a cultural centre; work is completed in 1981. The European Heritage Awards call it the first restoration and re-use of a historic monument in Cyprus, paid by donations and volunteers.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1981-famagusta-gate"
+   ],
+   "place": {
+    "x": 627.9,
+    "y": -44.2,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1981.5,
+   "view": {
+    "target": [
+     627.9,
+     -44.2
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 275
+   },
+   "visual": "Show the gate at its landmark with the years 1980-1981.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-1983-declaration-1983",
+   "history_id": null,
+   "year_from": 1983,
+   "year_to": 1983,
+   "title": "Declaration of 15 November 1983",
+   "short": "Declaration of 1983",
+   "text": "On 15 November 1983 the Turkish Cypriot authorities declare the 'Turkish Republic of Northern Cyprus'. UN Security Council resolution 541 calls the declaration legally invalid and asks for its withdrawal. Turkey's foreign ministry calls it a declaration of independence by the Turkish Cypriot people and disputes the resolution.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-1983-declaration"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1983.87,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A dated caption over the divided city with both names, Lefkosa and Lefkosia; no border claim is drawn.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-1989-leventis-museum",
+   "history_id": null,
+   "year_from": 1989,
+   "year_to": 1989,
+   "title": "Leventis Museum of Nicosia opens",
+   "short": "Leventis Museum opens",
+   "text": "The Leventis Municipal Museum, founded in 1984 on the mayor's initiative and the Leventis Foundation's funds, opens to the public on 20 April 1989 in old buildings inside the walls. According to the municipality it won the European Museum of the Year Award in 1991.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-1984-leventis"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1989.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Dated caption; the museum's position is described only as Hippocrates Street, inside the walls.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-1989-university-of-cyprus",
+   "history_id": null,
+   "year_from": 1989,
+   "year_to": 1992,
+   "title": "University of Cyprus founded",
+   "short": "University of Cyprus",
+   "text": "The University of Cyprus, based in Nicosia, is established in 1989 and admits its first students in 1992.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-1989-ucy"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1992.7,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Dated caption; no site is claimed.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-2003",
+   "history_id": "ev2003",
+   "year_from": 2003,
+   "year_to": 2003,
+   "title": "First crossing opens",
+   "short": "First crossing opens, 2003",
+   "text": "The first crossing of the Green Line opens at Ledra Palace in 2003 (23 April in English Wikipedia; another article says 2004).",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-e-2003"
+   ],
+   "place": {
+    "x": -864.4,
+    "y": 475.5,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 2003.3,
+   "view": {
+    "target": [
+     -864.4,
+     475.5
+    ],
+    "distance_m": 250,
+    "height_m": 140,
+    "heading_deg": 120
+   },
+   "visual": "The checkpoint at Ledra Palace and a caption."
+  },
+  {
+   "id": "ev-n-2004-eu-accession",
+   "history_id": null,
+   "year_from": 2004,
+   "year_to": 2004,
+   "title": "Cyprus joins the European Union",
+   "short": "Cyprus joins the EU",
+   "text": "On 1 May 2004 the Republic of Cyprus, with Nicosia as its capital, joins the European Union.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-2004-eu"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 2004.33,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A dated caption; no place claimed.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-n-2007-ledra-street-wall",
+   "history_id": null,
+   "year_from": 2007,
+   "year_to": 2007,
+   "title": "Ledra Street barriers removed in 2007",
+   "short": "Ledra Street wall removed",
+   "text": "In January 2007 the footbridge at the Turkish Cypriot end of Ledra Street is taken down. On the night of 8-9 March 2007 Greek Cypriot authorities demolish the wall at the southern end. The UN envoy welcomed it; the government said the crossing would not open yet. It opens in April 2008.",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-2007-ledra-wall"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 2007.18,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Show a gap in the barrier line at Ledra Street, dated March 2007; the crossing itself is the existing 2008 event.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-2008",
+   "history_id": "ev2008",
+   "year_from": 2008,
+   "year_to": 2008,
+   "title": "Ledra Street crossing opens",
+   "short": "Ledra Street crossing",
+   "text": "The Ledra Street crossing opens on 3 April 2008.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-e-2008"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "opening",
+   "show_year": 2008.25,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "A pedestrian crossing at the end of Ledra Street; position not tied."
+  },
+  {
+   "id": "ev-n-2009-bedestan-restored",
+   "history_id": null,
+   "year_from": 2009,
+   "year_to": 2009,
+   "title": "Bedestan restored with EU and UNDP",
+   "short": "Bedestan restored",
+   "text": "After five years of work, the restored Bedestan, once a Byzantine church and later a covered market, is shown to the public in November 2009. The EU paid about 2 million euros, the Evkaf foundation also contributed, and UNDP ran the project. It won a Europa Nostra award.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-2009-bedestan"
+   ],
+   "place": {
+    "x": 36.4,
+    "y": 143.7,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 2009.85,
+   "view": {
+    "target": [
+     36.4,
+     143.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "Show the Bedestan at its landmark, restored, dated 2009.",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-n-2011-home-for-cooperation",
+   "history_id": null,
+   "year_from": 2011,
+   "year_to": 2011,
+   "title": "Home for Cooperation opens in buffer zone",
+   "short": "Home for Cooperation opens",
+   "text": "On 6 May 2011 the inter-communal centre Home for Cooperation is launched in a restored building in the UN buffer zone in Nicosia. It offers a shared space for researchers, educators and artists from both communities. It later received a European Heritage Award (2014).",
+   "status": "verified",
+   "fact_ids": [
+    "fact-n-2011-h4c"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 2011.35,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Dated caption in the buffer zone; the exact building position is not in the stored sources.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-n-2012-state-theatre",
+   "history_id": null,
+   "year_from": 2012,
+   "year_to": 2013,
+   "title": "State theatre building completed",
+   "short": "State theatre building",
+   "text": "The building of the Cyprus Theatre Organisation (THOC, founded in 1970) is completed in 2013 on the western side of the old GSP stadium, according to the English Wikipedia. The Turkish edition only says 'in the 2000s'.",
+   "status": "disputed",
+   "fact_ids": [
+    "state-theatre-new-built",
+    "state-theatre-new-organisation"
+   ],
+   "place": {
+    "x": -773.4,
+    "y": -723.2,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 2013.0,
+   "view": {
+    "target": [
+     -773.4,
+     -723.2
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 45
+   },
+   "visual": "Show the theatre at its landmark with both date versions.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-n-2018-famagusta-gate-flood",
+   "history_id": null,
+   "year_from": 2018,
+   "year_to": 2018,
+   "title": "Flood closes the Famagusta Gate centre",
+   "short": "Famagusta Gate flooded",
+   "text": "Torrential rain floods the Famagusta Gate in 2018 and the cultural centre inside it has to close. Restoration begins in February 2019.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-n-2018-famagusta-gate-flood"
+   ],
+   "place": {
+    "x": 627.9,
+    "y": -44.2,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 2018.8,
+   "view": {
+    "target": [
+     627.9,
+     -44.2
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 275
+   },
+   "visual": "Show the gate at its landmark marked closed in 2018; no water extent is claimed.",
+   "fx": "flood"
+  },
+  {
+   "id": "ev-n-2020-crossings-closed-2020",
+   "history_id": null,
+   "year_from": 2020,
+   "year_to": 2020,
+   "title": "Crossings closed in 2020, Ledra Street protest",
+   "short": "Crossings closed, 2020",
+   "text": "On 29 February 2020 the Republic of Cyprus closes four crossings for a week, among them Ledra Street, to slow the spread of the coronavirus. There are protests and scuffles at the Ledra Street checkpoint. Wikipedia reports that the north later closed all the checkpoints.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-n-2020-crossings"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 2020.16,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Dated caption on Ledra Street; no closure line drawn.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev2021",
+   "history_id": "ev2021",
+   "year_from": 2021,
+   "year_to": 2021,
+   "title": "Eleftheria Square completed",
+   "short": "Eleftheria Square completed",
+   "text": "The redesigned Eleftheria Square is completed and handed to the public on 11 June 2021.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-e-2021"
+   ],
+   "place": {
+    "x": -412.1,
+    "y": -491.7,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 2021.44,
+   "view": {
+    "target": [
+     -412.1,
+     -491.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 40
+   },
+   "visual": ""
+  }
+ ],
+ "siege1570": {
+  "note": "Positions are in metres east/north of the project centre (city.json convention). 1 Venetian pace = 1.74 m. Every position says how it was obtained; none of the fort or camp positions is surveyed. The texts are Venetian-side accounts (Sozomeno, Calepio, Diedo, Paruta, Lusignan); no Ottoman account is on disk. No bodies, fighting figures, ladders, flags, standards or banners are to be drawn.",
+  "bastions": [
+   {
+    "name": "Caraffa",
+    "x": 787.4,
+    "y": -16.2,
+    "certainty": "from text",
+    "basis": "from text (cyclic order; first bastion north of the Famagusta Gate, Jeffery)",
+    "attacked_1570": false,
+    "outward": [
+     0.997,
+     -0.072
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Flatro",
+    "x": 728.5,
+    "y": 422.0,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": false,
+    "outward": [
+     0.894,
+     0.448
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Loredan",
+    "x": 426.7,
+    "y": 776.7,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": false,
+    "outward": [
+     0.528,
+     0.849
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Barbaro",
+    "x": -2.5,
+    "y": 895.5,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": false,
+    "outward": [
+     0.032,
+     0.999
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Quirini",
+    "x": -429.9,
+    "y": 777.9,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": false,
+    "outward": [
+     -0.478,
+     0.878
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Mula",
+    "x": -736.9,
+    "y": 447.6,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": false,
+    "outward": [
+     -0.868,
+     0.497
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Roccas",
+    "x": -808.9,
+    "y": 0.9,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": false,
+    "outward": [
+     -0.999,
+     -0.053
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Tripoli",
+    "x": -619.4,
+    "y": -412.8,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": true,
+    "outward": [
+     -0.791,
+     -0.611
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "D'Avila",
+    "x": -246.1,
+    "y": -662.0,
+    "certainty": "surveyed",
+    "basis": "surveyed (polygon named D'Avila in OpenStreetMap)",
+    "attacked_1570": true,
+    "outward": [
+     -0.294,
+     -0.956
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Costanza",
+    "x": 205.9,
+    "y": -666.2,
+    "certainty": "from text",
+    "basis": "from text (cyclic order of the bastion list)",
+    "attacked_1570": true,
+    "outward": [
+     0.315,
+     -0.949
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "name": "Podocattaro",
+    "x": 588.8,
+    "y": -432.5,
+    "certainty": "from text",
+    "basis": "from text (cyclic order; Liberty Monument at this bastion, 80 m away)",
+    "attacked_1570": true,
+    "outward": [
+     0.793,
+     -0.609
+    ],
+    "fact_ids": [
+     "q-bastion-order",
+     "q-siege-positions"
+    ]
+   }
+  ],
+  "gates": [
+   {
+    "name": "Famagusta Gate",
+    "x": 627.9,
+    "y": -44.2,
+    "certainty": "surveyed",
+    "basis": "landmark point of history.json"
+   },
+   {
+    "name": "Kyrenia Gate",
+    "x": -200.2,
+    "y": 785.1,
+    "certainty": "surveyed",
+    "basis": "landmark point of history.json"
+   },
+   {
+    "name": "Paphos Gate (St Domenico)",
+    "x": -764.3,
+    "y": -22.1,
+    "certainty": "surveyed",
+    "basis": "landmark point of history.json"
+   }
+  ],
+  "camps": [
+   {
+    "id": "camp-mandia",
+    "name": "Ottoman main camp and pavilion of the commander, hills of Mandia (Mantia)",
+    "x": 1500,
+    "y": -1300,
+    "radius": 600,
+    "shape": "indicative disc",
+    "certainty": "unknown",
+    "year_from": 1570.56,
+    "year_to": 1570.71,
+    "note": "The texts name the hills of Mandia, the band from Santa Marina to Aglangia (Aglantzia) and say the camp faced the four attacked bastions; no distance is given. The disc is a placeholder in the south-east, not a position: label it 'position unknown'. Show tents loosely scattered and one larger pavilion, no precise layout.",
+    "fact_ids": [
+     "q-siege-camp",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "id": "camp-outlying",
+    "name": "Outlying tents at the spring (S. Dimitri / S. Clemente), Aglangia and Athalassa",
+    "x": null,
+    "y": null,
+    "radius": null,
+    "certainty": "unknown",
+    "year_from": 1570.56,
+    "year_to": 1570.71,
+    "note": "Aglangia and Athalassa are about five Italian miles away (Sozomeno, Calepio); Aglantzia lies about 4 km south-east (Wikipedia coordinate (2385, -3183)), outside the walled-city view. Do not draw inside the city model.",
+    "fact_ids": [
+     "q-siege-camp"
+    ]
+   }
+  ],
+  "forts": [
+   {
+    "id": "fort-santa-marina",
+    "name": "Fort on the hill of Santa Marina (first fort)",
+    "x": 1005.4,
+    "y": -649.6,
+    "radius": 150,
+    "certainty": "from text",
+    "year_from": 1570.58,
+    "year_to": 1570.71,
+    "note": "270 paces (470 m) from the Podocattaro bastion (Sozomeno, Sereno via Jeffery); 140 paces (244 m) from the fortress in Calepio. Direction assumed between the Podocattaro outward direction and the Podocattaro-Caraffa curtain (which fired on it). Radius = uncertainty of position, not size of the fort.",
+    "distance_versions_m": [
+     470,
+     244
+    ],
+    "fact_ids": [
+     "q-siege-fort-santa-marina",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "id": "fort-margheriti",
+    "name": "Fort on the little hill Margheriti / Margarita",
+    "x": 572.9,
+    "y": -792.6,
+    "radius": 200,
+    "certainty": "from text",
+    "year_from": 1570.58,
+    "year_to": 1570.71,
+    "note": "Between the Costanza and Podocattaro bastions (all three accounts); the distance (300 m) is assumed.",
+    "fact_ids": [
+     "q-siege-forts-first-four",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "id": "fort-st-george",
+    "name": "Fort at S. Giorgio di Magniana (St George), on an inconsiderable hill",
+    "x": null,
+    "y": null,
+    "radius": null,
+    "certainty": "unknown",
+    "year_from": 1570.58,
+    "year_to": 1570.71,
+    "note": "No distance or direction in the texts. Not the excavated Agios Georgios hill (that is a suggestion about a medieval church, not about the fort).",
+    "fact_ids": [
+     "q-siege-forts-first-four"
+    ]
+   },
+   {
+    "id": "fort-mandia",
+    "name": "Fort half way up the slope of Mandia (Tomandia)",
+    "x": null,
+    "y": null,
+    "radius": null,
+    "certainty": "unknown",
+    "year_from": 1570.58,
+    "year_to": 1570.71,
+    "note": "Fire from it was of little importance (Calepio). Position not stated.",
+    "fact_ids": [
+     "q-siege-forts-first-four"
+    ]
+   },
+   {
+    "id": "fort-adv-podocattaro",
+    "name": "Advanced fort facing the Podocattaro bastion",
+    "x": 726.8,
+    "y": -538.5,
+    "radius": 40,
+    "certainty": "from text",
+    "year_from": 1570.6,
+    "year_to": 1570.71,
+    "note": "80 paces (139 m) from the ditch of the bastion plus the ditch width of 20 paces (35 m), measured radially outward from the bastion tip; Calepio's text reads 'eight paces' (14 m). Radius = position uncertainty.",
+    "distance_versions_m": [
+     174,
+     49
+    ],
+    "fact_ids": [
+     "q-siege-forts-advanced",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "id": "fort-adv-costanza",
+    "name": "Advanced fort facing the Costanza bastion",
+    "x": 260.8,
+    "y": -831.3,
+    "radius": 40,
+    "certainty": "from text",
+    "year_from": 1570.6,
+    "year_to": 1570.71,
+    "note": "80 paces (139 m) from the ditch of the bastion plus the ditch width of 20 paces (35 m), measured radially outward from the bastion tip; Calepio's text reads 'eight paces' (14 m). Radius = position uncertainty.",
+    "distance_versions_m": [
+     174,
+     49
+    ],
+    "fact_ids": [
+     "q-siege-forts-advanced",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "id": "fort-adv-davila",
+    "name": "Advanced fort facing the D'Avila bastion",
+    "x": -297.2,
+    "y": -828.3,
+    "radius": 40,
+    "certainty": "from text",
+    "year_from": 1570.6,
+    "year_to": 1570.71,
+    "note": "80 paces (139 m) from the ditch of the bastion plus the ditch width of 20 paces (35 m), measured radially outward from the bastion tip; Calepio's text reads 'eight paces' (14 m). Radius = position uncertainty.",
+    "distance_versions_m": [
+     174,
+     49
+    ],
+    "fact_ids": [
+     "q-siege-forts-advanced",
+     "q-siege-positions"
+    ]
+   },
+   {
+    "id": "fort-adv-tripoli",
+    "name": "Advanced fort facing the Tripoli bastion",
+    "x": -757.1,
+    "y": -519.1,
+    "radius": 40,
+    "certainty": "from text",
+    "year_from": 1570.6,
+    "year_to": 1570.71,
+    "note": "80 paces (139 m) from the ditch of the bastion plus the ditch width of 20 paces (35 m), measured radially outward from the bastion tip; Calepio's text reads 'eight paces' (14 m). Radius = position uncertainty.",
+    "distance_versions_m": [
+     174,
+     49
+    ],
+    "fact_ids": [
+     "q-siege-forts-advanced",
+     "q-siege-positions"
+    ]
+   }
+  ],
+  "trenches": [
+   {
+    "id": "trench-counterfosse",
+    "name": "Counter-ditch round the counterscarp in front of the four attacked bastions",
+    "polyline": [
+     [
+      -700.7,
+      -393.2
+     ],
+     [
+      -677.0,
+      -427.7
+     ],
+     [
+      -651.5,
+      -460.9
+     ],
+     [
+      -624.3,
+      -492.8
+     ],
+     [
+      -576.5,
+      -504.2
+     ],
+     [
+      -526.8,
+      -509.5
+     ],
+     [
+      -456.3,
+      -484.2
+     ],
+     [
+      -425.6,
+      -502.4
+     ],
+     [
+      -396.6,
+      -522.5
+     ],
+     [
+      -368.9,
+      -545.0
+     ],
+     [
+      -370.4,
+      -626.1
+     ],
+     [
+      -344.1,
+      -663.5
+     ],
+     [
+      -313.5,
+      -696.8
+     ],
+     [
+      -274.4,
+      -710.7
+     ],
+     [
+      -234.7,
+      -722.5
+     ],
+     [
+      -193.3,
+      -727.2
+     ],
+     [
+      -149.0,
+      -710.8
+     ],
+     [
+      -107.1,
+      -693.8
+     ],
+     [
+      -65.1,
+      -633.0
+     ],
+     [
+      -29.7,
+      -633.6
+     ],
+     [
+      5.9,
+      -637.1
+     ],
+     [
+      42.1,
+      -640.4
+     ],
+     [
+      88.6,
+      -704.5
+     ],
+     [
+      133.8,
+      -726.5
+     ],
+     [
+      177.9,
+      -732.0
+     ],
+     [
+      218.1,
+      -720.1
+     ],
+     [
+      257.7,
+      -706.1
+     ],
+     [
+      292.5,
+      -681.2
+     ],
+     [
+      319.5,
+      -642.9
+     ],
+     [
+      344.4,
+      -605.4
+     ],
+     [
+      351.1,
+      -543.8
+     ],
+     [
+      385.3,
+      -528.7
+     ],
+     [
+      418.0,
+      -510.3
+     ],
+     [
+      490.3,
+      -534.9
+     ],
+     [
+      538.2,
+      -525.4
+     ],
+     [
+      590.8,
+      -516.1
+     ],
+     [
+      619.2,
+      -482.9
+     ],
+     [
+      645.8,
+      -448.2
+     ],
+     [
+      670.5,
+      -412.2
+     ]
+    ],
+    "certainty": "from text",
+    "year_from": 1570.62,
+    "year_to": 1570.69,
+    "note": "Sketch: the wall ring pushed 60 m outward between the Podocattaro and Tripoli bastions; the text describes the feature, not its line.",
+    "fact_ids": [
+     "q-siege-trenches"
+    ]
+   },
+   {
+    "id": "trench-approach-podocattaro",
+    "name": "Approach trench from the fort to the ditch, Podocattaro bastion",
+    "polyline": [
+     [
+      726.8,
+      -538.5
+     ],
+     [
+      620.5,
+      -456.9
+     ]
+    ],
+    "certainty": "from text",
+    "year_from": 1570.62,
+    "year_to": 1570.69,
+    "note": "Straight sketch from fort to the edge of the ditch; the real trenches ('very deep', with traverses of fascines and earth) are not described in plan.",
+    "fact_ids": [
+     "q-siege-trenches"
+    ]
+   },
+   {
+    "id": "trench-approach-costanza",
+    "name": "Approach trench from the fort to the ditch, Costanza bastion",
+    "polyline": [
+     [
+      260.8,
+      -831.3
+     ],
+     [
+      218.5,
+      -704.2
+     ]
+    ],
+    "certainty": "from text",
+    "year_from": 1570.62,
+    "year_to": 1570.69,
+    "note": "Straight sketch from fort to the edge of the ditch; the real trenches ('very deep', with traverses of fascines and earth) are not described in plan.",
+    "fact_ids": [
+     "q-siege-trenches"
+    ]
+   },
+   {
+    "id": "trench-approach-davila",
+    "name": "Approach trench from the fort to the ditch, D'Avila bastion",
+    "polyline": [
+     [
+      -297.2,
+      -828.3
+     ],
+     [
+      -257.8,
+      -700.2
+     ]
+    ],
+    "certainty": "from text",
+    "year_from": 1570.62,
+    "year_to": 1570.69,
+    "note": "Straight sketch from fort to the edge of the ditch; the real trenches ('very deep', with traverses of fascines and earth) are not described in plan.",
+    "fact_ids": [
+     "q-siege-trenches"
+    ]
+   },
+   {
+    "id": "trench-approach-tripoli",
+    "name": "Approach trench from the fort to the ditch, Tripoli bastion",
+    "polyline": [
+     [
+      -757.1,
+      -519.1
+     ],
+     [
+      -651.1,
+      -437.2
+     ]
+    ],
+    "certainty": "from text",
+    "year_from": 1570.62,
+    "year_to": 1570.69,
+    "note": "Straight sketch from fort to the edge of the ditch; the real trenches ('very deep', with traverses of fascines and earth) are not described in plan.",
+    "fact_ids": [
+     "q-siege-trenches"
+    ]
+   }
+  ],
+  "breach": {
+   "disputed": true,
+   "year": 1570.69,
+   "versions": [
+    {
+     "bastion": "Podocattaro",
+     "x": 588.8,
+     "y": -432.5,
+     "radius": 70,
+     "certainty": "from text",
+     "accounts": "Sozomeno, Calepio ('most damaged and made easiest of entry'), en and tr Wikipedia",
+     "fact_ids": [
+      "q-siege-breach-point",
+      "q-siege-final-assault"
+     ]
+    },
+    {
+     "bastion": "Costanza",
+     "x": 205.9,
+     "y": -666.2,
+     "radius": 70,
+     "certainty": "from text",
+     "accounts": "Diedo (walls of the Costanzo bastion scaled), Jeffery ('the point of the enceinte entered by the Turks')",
+     "fact_ids": [
+      "q-siege-breach-point"
+     ]
+    }
+   ],
+   "note": "All four bastions were assaulted together; show dust and smoke along the whole south front and do not choose one breach. No ladders, no figures."
+  }
+ },
+ "walls1567_1570": {
+  "note": "State by year of the Venetian fortifications. Years are decimals; where a source gives no date the state carries year_from only and 'date unknown'. No section-by-section survey exists in the sources: all states apply to the whole circuit unless a bastion is named. Decision of Addendum 2: bare earth banks, no stone facing and a shallow, unfinished ditch until 1570; stone facing spreads from 1571 to 1600 as a marked estimate.",
+  "sections": [
+   {
+    "id": "ramparts",
+    "name": "Earth ramparts (curtains) and eleven bastions",
+    "applies_to": "whole circuit",
+    "states": [
+     {
+      "year_from": 1567.0,
+      "year_to": 1570.56,
+      "state": "under construction, unfinished: bare earth and fascines, stone facing intended half way up; builder recalled after about 8-10 months and nobody finished it",
+      "certainty": "from text",
+      "fact_ids": [
+       "q-walls-design-earth",
+       "q-walls-unfinished-1570",
+       "fact-e-1567a"
+      ]
+     },
+     {
+      "year_from": 1570.56,
+      "year_to": 1570.69,
+      "state": "unfinished earthwork under bombardment: bastion angles and parapets shot away in places; reduits built in the Podocattaro, Costanza, D'Avila and Tripoli bastions in August",
+      "certainty": "from text",
+      "fact_ids": [
+       "q-walls-siege-damage",
+       "q-siege-bombardment"
+      ]
+     },
+     {
+      "year_from": 1570.69,
+      "year_to": null,
+      "state": "taken; repaired or completed by the Ottomans (date unknown); by the early 17th century breached or decayed",
+      "certainty": "from text",
+      "date_unknown": true,
+      "fact_ids": [
+       "q-walls-ottoman-after"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "stone_facing",
+    "name": "Stone facing (revetment) of the scarp",
+    "applies_to": "whole circuit",
+    "states": [
+     {
+      "year_from": 1567.0,
+      "year_to": 1571.0,
+      "state": "none: bare earth banks; Lusignan and Sereno say the earth had no proper revetment",
+      "certainty": "from text",
+      "fact_ids": [
+       "q-walls-unfinished-1570"
+      ]
+     },
+     {
+      "year_from": 1571.0,
+      "year_to": 1600.0,
+      "state": "stone facing spreads along the scarp: DISPLAY ESTIMATE, marked as such (Jeffery says the Ottomans added the facing and gives no date)",
+      "certainty": "estimate",
+      "date_unknown": true,
+      "display_ramp": true,
+      "fact_ids": [
+       "q-walls-ottoman-after"
+      ]
+     },
+     {
+      "year_from": 1600.0,
+      "year_to": null,
+      "state": "stone-faced scarp (Ottoman work, date unknown)",
+      "certainty": "from text",
+      "date_unknown": true,
+      "fact_ids": [
+       "q-walls-ottoman-after"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ditch",
+    "name": "Ditch and counterscarp",
+    "applies_to": "whole circuit",
+    "states": [
+     {
+      "year_from": 1567.0,
+      "year_to": 1570.56,
+      "state": "shallow and unfinished: 'not thoroughly dug out' (Diedo), 'not fully emptied' (Paruta), 'the fosses were not made' (Lusignan); dry (no account mentions water)",
+      "certainty": "from text",
+      "fact_ids": [
+       "q-walls-ditch-state-1570",
+       "moat-1570-siege-ditch"
+      ],
+      "versions_differ": true
+     },
+     {
+      "year_from": 1570.56,
+      "year_to": 1570.69,
+      "state": "a ditch twenty paces broad with a counterscarp, entered and filled with earth and fascines by the Ottoman trenches (Calepio, Sozomeno, Diedo)",
+      "certainty": "from text",
+      "fact_ids": [
+       "q-siege-trenches",
+       "q-walls-ditch-state-1570"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "outworks",
+    "name": "Outworks, piazza bassa, cavaliers",
+    "applies_to": "whole circuit",
+    "states": [
+     {
+      "year_from": 1567.0,
+      "year_to": 1570.69,
+      "state": "none (one source); a cavalier of beams and stakes and eleven or twelve timber stockades were improvised on the bastions in August 1570",
+      "certainty": "from text",
+      "fact_ids": [
+       "q-walls-outworks-none"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "gates",
+    "name": "Three gates (Porta Giuliana, Del Proveditore, St Domenico)",
+    "applies_to": "gates",
+    "states": [
+     {
+      "year_from": 1567.0,
+      "year_to": 1570.69,
+      "state": "part of the original plan of 1567; state of the gate buildings in 1570 unknown",
+      "certainty": "unknown",
+      "fact_ids": [
+       "famagusta-gate-built",
+       "kyrenia-gate-built",
+       "paphos-gate-built"
+      ]
+     },
+     {
+      "year_from": 1821.0,
+      "year_to": null,
+      "state": "Kyrenia Gate rebuilt by the Turks in 1821 with a chamber above (Jeffery)",
+      "certainty": "from text",
+      "fact_ids": [
+       "q-walls-ottoman-after"
+      ]
+     },
+     {
+      "year_from": 1879.0,
+      "year_to": null,
+      "state": "first opening cut through the rampart near the Paphos Gate",
+      "certainty": "from text",
+      "fact_ids": [
+       "fact-e-1879"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "medieval_wall",
+    "name": "Remains of the Lusignan wall",
+    "applies_to": "south side",
+    "states": [
+     {
+      "year_from": 1567.0,
+      "year_to": 1570.69,
+      "state": "demolished for the new walls, but remains on the south side were still used by the besiegers",
+      "certainty": "from text",
+      "fact_ids": [
+       "lusignan-walls-demolished-2",
+       "fact-e-1567b"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "ledra": {
+  "note": "Where the evidence stops, the block says so. No source on file describes houses, workshops, a palace, a temple or a city wall of Ledra: no palace, temple or wall may be drawn. The only structures are the plain low houses of `houses`, always marked 'Reconstruction: no source describes the layout'. No basilica outlines: the 4th-century basilicas are text only because no source gives a place.",
+  "place": {
+   "name": "Agios Georgios hill (PA.SY.D.Y. site), Ledra City Archaeological Museum area",
+   "x": -766.3,
+   "y": -1028.4,
+   "certainty": "from text",
+   "polygon_osm_site": [
+    [
+     -704.5,
+     -1139.4
+    ],
+    [
+     -783.9,
+     -1123.4
+    ],
+    [
+     -815.1,
+     -1108.4
+    ],
+    [
+     -861.2,
+     -1100.9
+    ],
+    [
+     -857.6,
+     -1069.1
+    ],
+    [
+     -851.0,
+     -1055.3
+    ],
+    [
+     -849.5,
+     -1046.3
+    ],
+    [
+     -849.0,
+     -1008.0
+    ],
+    [
+     -839.0,
+     -935.5
+    ],
+    [
+     -826.1,
+     -896.7
+    ],
+    [
+     -824.4,
+     -894.8
+    ],
+    [
+     -821.1,
+     -892.8
+    ],
+    [
+     -817.9,
+     -892.1
+    ],
+    [
+     -814.0,
+     -891.7
+    ],
+    [
+     -745.9,
+     -909.8
+    ],
+    [
+     -714.3,
+     -918.4
+    ],
+    [
+     -664.2,
+     -938.5
+    ],
+    [
+     -670.6,
+     -970.9
+    ],
+    [
+     -698.2,
+     -1119.0
+    ],
+    [
+     -704.5,
+     -1139.4
+    ]
+   ],
+   "polygon_osm_ruins": [
+    [
+     -824.3,
+     -909.0
+    ],
+    [
+     -819.8,
+     -909.8
+    ],
+    [
+     -818.6,
+     -903.6
+    ],
+    [
+     -804.5,
+     -906.3
+    ],
+    [
+     -805.6,
+     -911.9
+    ],
+    [
+     -793.0,
+     -914.4
+    ],
+    [
+     -792.4,
+     -911.2
+    ],
+    [
+     -781.2,
+     -913.4
+    ],
+    [
+     -780.4,
+     -909.2
+    ],
+    [
+     -766.7,
+     -911.8
+    ],
+    [
+     -765.8,
+     -907.1
+    ],
+    [
+     -751.8,
+     -909.8
+    ],
+    [
+     -752.4,
+     -912.8
+    ],
+    [
+     -747.4,
+     -913.7
+    ],
+    [
+     -749.4,
+     -924.4
+    ],
+    [
+     -752.4,
+     -923.8
+    ],
+    [
+     -757.4,
+     -949.1
+    ],
+    [
+     -812.0,
+     -938.6
+    ],
+    [
+     -809.4,
+     -925.5
+    ],
+    [
+     -816.1,
+     -924.2
+    ],
+    [
+     -815.3,
+     -919.9
+    ],
+    [
+     -826.0,
+     -917.9
+    ],
+    [
+     -824.3,
+     -909.0
+    ]
+   ],
+   "hill_disc": {
+    "x": -766.3,
+    "y": -1028.4,
+    "radius": 125.5,
+    "area_m2": 49500,
+    "basis": "disc of the stated whole area of 49,500 m2 (en Wikipedia) centred between the OSM site polygon and the Wikipedia coordinate; the real outline is not known"
+   },
+   "excavated_area_m2": 650,
+   "wikipedia_point": [
+    -768.4,
+    -1041.9
+   ],
+   "old_ledra_site_point": [
+    -864.4,
+    -685.6
+   ],
+   "old_point_error_m": 356.6,
+   "located_by": "OpenStreetMap: the Ministry of Finance and the Ministry of Interior buildings and a 'Local Archaeological Museum Ledroi' polygon (archaeological_site=settlement); Wikipedia en coordinate 35.16528 N, 33.35556 E. The chapel of St George is not tagged in OSM.",
+   "outside_walls": true,
+   "fact_ids": [
+    "q-ledra-hill-location",
+    "q-ledra-hill-extent"
+   ]
+  },
+  "houses": {
+   "polygon": "place.polygon_osm_site",
+   "generated_by": "scripts/build_data.py (stable hash; buildings.geojson / city.json, e=2, no k)",
+   "size_m": {
+    "width": [
+     6,
+     9
+    ],
+    "height": [
+     3,
+     3.5
+    ]
+   },
+   "counts": [
+    {
+     "from": -700,
+     "to": -330,
+     "n": 40
+    },
+    {
+     "from": -330,
+     "to": 1,
+     "n": 20
+    },
+    {
+     "from": 1,
+     "to": 400,
+     "n": 10
+    }
+   ],
+   "label": "Reconstruction: no source describes the layout",
+   "note": "About 40 plain houses from about 700 BC, about 20 after 330 BC, about 10 from AD 1 to the 4th century; no palace, temple or wall. The era Before Ledra (to 1050 BC) has no houses, only the hill outline with a label."
+  },
+  "other_place": {
+   "name": "Agia Paraskevi / Leondari Vouno (Bronze Age necropolis, quarries)",
+   "x": null,
+   "y": null,
+   "certainty": "unknown",
+   "note": "About 6 km south-east of the centre (en Wikipedia), on the road to Dali outside the Famagusta Gate (Jeffery): outside the map. No coordinates in any source on file.",
+   "fact_ids": [
+    "q-before-ledra-agia-paraskevi"
+   ]
+  },
+  "era_before_ledra": {
+   "id": "before-ledra",
+   "name": "Before Ledra",
+   "from": -3000,
+   "to": -1050,
+   "status": "disputed",
+   "date_label": "Chalcolithic from 3900 or 3000 BC (the Leventis Museum texts differ); first settlers about 2500 BC; Ledra itself from 1050 BC (tradition) or the 7th century BC",
+   "text": "The Agios Georgios hill south-west of the later walls shows occupation from the Chalcolithic period, which the sources date from 3900 or 3000 BC; others give about 2500 BC for the first settlers, at the start of the Bronze Age. We found no source that says what was built or how large the settlement was; Bronze Age tombs are known on the hill of Agia Paraskevi about 6 km south-east. Ledra itself is dated from 1050 BC by tradition or from the 7th century BC by others.",
+   "fact_ids": [
+    "q-before-ledra-chalcolithic",
+    "q-before-ledra-agia-paraskevi",
+    "q-ledra-founding-versions",
+    "q-ledra-hill-extent"
+   ]
+  },
+  "kingdoms": {
+   "status": "disputed",
+   "versions": [
+    {
+     "claim": "Twelve kingdoms founded by Achaeans after the Trojan War (a tradition)",
+     "sources": "en and el Wikipedia 'Nicosia'/'Λευκωσία'/'Βόρεια Λευκωσία', el 'Λήδρα'"
+    },
+    {
+     "claim": "Ten kingdoms on Esarhaddon's prism, 673-672 BC, Ledra (Lidir) among them",
+     "sources": "en 'Ledra', en 'Ten city-kingdoms of Cyprus', el 'Δέκα πόλεις-βασίλεια'"
+    }
+   ],
+   "on_prism": [
+    {
+     "kingdom": "Idalion",
+     "king": "Akestor"
+    },
+    {
+     "kingdom": "Chytri",
+     "king": "Philagoras"
+    },
+    {
+     "kingdom": "Salamis",
+     "king": "Kisu"
+    },
+    {
+     "kingdom": "Paphos",
+     "king": "Etewandros"
+    },
+    {
+     "kingdom": "Soli",
+     "king": "Eresu"
+    },
+    {
+     "kingdom": "Kourion",
+     "king": "Damasos"
+    },
+    {
+     "kingdom": "Tamassos",
+     "king": "Admetos"
+    },
+    {
+     "kingdom": "Qarti-hadasti (Kition)",
+     "king": "Damysos"
+    },
+    {
+     "kingdom": "Ledra (Lidir)",
+     "king": "Onasagoras"
+    },
+    {
+     "kingdom": "Marion",
+     "king": "Buthytes"
+    }
+   ],
+   "note": "Names from en 'Ten city-kingdoms of Cyprus' (one source). Amathus and Lapathus are not on the list. The el article on the ten kingdoms lists thirteen names.",
+   "fact_ids": [
+    "q-ledra-kingdoms-number",
+    "q-ledra-prism-list"
+   ]
+  },
+  "periods": [
+   {
+    "id": "bronze",
+    "name": "Chalcolithic and Bronze Age settlement",
+    "from": -3000,
+    "to": -1050,
+    "certainty": "unknown",
+    "size_ha": {
+     "plausible": null,
+     "upper_bound": 4.95,
+     "basis": "only the total area of the hill, 49,500 m2, is given; no source gives the extent of any prehistoric settlement"
+    },
+    "found": "Occupation 'from the Chalcolithic' on the hill (en Wikipedia). Not found in any source on file: houses, workshops, pottery, burials of this date on the hill.",
+    "visual": "No structures. A faint hatched outline of the hill with the label 'occupied from the Chalcolithic; layout unknown'; bare, stony ground.",
+    "fact_ids": [
+     "q-before-ledra-chalcolithic",
+     "q-ledra-hill-extent"
+    ]
+   },
+   {
+    "id": "kingdom672",
+    "name": "City-kingdom of Ledra about 672 BC",
+    "from": -700,
+    "to": -600,
+    "certainty": "unknown",
+    "size_ha": {
+     "plausible": 5.0,
+     "upper_bound": 4.95,
+     "basis": "assumes the town lay on the hill and filled it (49,500 m2 = 4.95 ha); nothing in the sources states the size of the 7th-century town or kingdom"
+    },
+    "found": "A king, Onasagoras, named on the Assyrian list as Lidir; no excavated structure of this date is described in any source on file.",
+    "visual": "About 40 plain low houses inside the hill outline, labelled 'Reconstruction: no source describes the layout'. Caption 'Lidir (Ledra) on the tribute list, 673-672 BC'. No palace, temple, wall or figures.",
+    "fact_ids": [
+     "q-ledra-prism-list",
+     "q-ledra-kingdoms-number",
+     "fact-e-672a"
+    ]
+   },
+   {
+    "id": "classical",
+    "name": "Classical period (5th century BC)",
+    "from": -500,
+    "to": -401,
+    "certainty": "from text",
+    "size_ha": {
+     "plausible": null,
+     "upper_bound": 4.95,
+     "basis": "no figure"
+    },
+    "found": "A hoard of silver coins of the 5th century BC (2006), the oldest then found in Cyprus (en Wikipedia).",
+    "visual": "The same reconstructed houses; a single marker on the hill: 'coin hoard found here (2006)'.",
+    "fact_ids": [
+     "agios-georgios-hill-ledra",
+     "q-ledra-hill-finds"
+    ]
+   },
+   {
+    "id": "hellenistic",
+    "name": "Hellenistic town about 300 BC",
+    "from": -330,
+    "to": -100,
+    "certainty": "from text",
+    "size_ha": {
+     "plausible": 1.5,
+     "upper_bound": 4.95,
+     "basis": "ASSUMPTION: 'a small town or village' (en Nicosia, en Ledra), mainly farming; 1-2 ha is an illustrative guess, no source gives it"
+    },
+    "found": "A rich series of Hellenistic finds on the hill (en Wikipedia); a village dependent on Chytri living mainly from farming; an inscription implies a temple of Aphrodite at Ledra, place unknown (tr Wikipedia).",
+    "visual": "About 20 plain low houses in the hill outline, same label; fields around; no temple, no wall.",
+    "fact_ids": [
+     "q-ledra-end-early",
+     "q-ledra-hill-finds",
+     "q-ledra-aphrodite-inscription",
+     "fact-e-300"
+    ]
+   },
+   {
+    "id": "roman",
+    "name": "Small settlement in the Roman period (1st century AD)",
+    "from": 1,
+    "to": 100,
+    "certainty": "from text",
+    "size_ha": {
+     "plausible": 1.0,
+     "upper_bound": 4.95,
+     "basis": "ASSUMPTION: 'small insignificant' (en Nicosia, el Nicosia) so not larger than the Hellenistic village; no figure in any source"
+    },
+    "found": "Only the statement that it was small and insignificant. No excavated Roman-period remains are described in the sources on file.",
+    "visual": "About 10 houses, the fewest of all periods; same label; no new building types.",
+    "fact_ids": [
+     "fact-era-ledra-4",
+     "q-ledra-end-early"
+    ]
+   },
+   {
+    "id": "christian",
+    "name": "Christian town with a bishop, 4th century AD",
+    "from": 300,
+    "to": 399,
+    "certainty": "from text",
+    "size_ha": {
+     "plausible": 3.0,
+     "upper_bound": 4.95,
+     "basis": "ASSUMPTION: 'regained much of its earlier significance' with two or three basilicas (en Nicosia); 3 ha is an illustrative guess within the hill area"
+    },
+    "found": "Bishopric of Ledron/Leuteon/Leucotheon with Saint Triphyllius; two or three basilicas with opus sectile and high-relief marbles (en Nicosia, place not stated); Early Christian burials on the hill (24 adults analysed, en Wikipedia). The name Ledra is in use until AD 392 (Jerome; el Wikipedia).",
+    "visual": "TEXT ONLY for the basilicas and burials: no outline, because no source gives a place. The same small group of about 10 houses until the end of the 4th century.",
+    "fact_ids": [
+     "q-ledra-christian-town",
+     "fact-e-348a",
+     "q-ledra-hill-finds",
+     "q-ledra-name-until-392"
+    ]
+   }
+  ]
+ }
+}

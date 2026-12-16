@@ -1,0 +1,18 @@
+{
+  "note": "All models are CC0 / public domain (licence checked on each model's own Poly Pizza page, which links https://creativecommons.org/publicdomain/zero/1.0/). Used as downloaded; baked at runtime to vertex-animation poses. Clothes are recoloured per person; skin and hair tones are set per person in the shader.",
+  "models": [
+    {"file":"donkey.glb","name":"Donkey","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/qmX6nhnvp7"},
+    {"file":"horse.glb","name":"Horse","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/D3hAeqeDBE"},
+    {"file":"car.glb","name":"Car","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/unqqkULtRU"},
+    {"file":"pickup.glb","name":"Pickup Truck","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/qn4grQgHm8"},
+    {"file":"farmer.glb","name":"Farmer","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/7pn3R6hPvE"},
+    {"file":"wcasual.glb","name":"Woman Casual","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/jpKRgGDxhk"},
+    {"file":"wtank.glb","name":"Woman in Tank Top","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/XqzeZGB7iU"},
+    {"file":"woman.glb","name":"Woman","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/AQsd9ngvKU"},
+    {"file":"wdress.glb","name":"Woman in Dress","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/zMyPlQXBzq"},
+    {"file":"casual.glb","name":"Casual Character","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/kZ3DmIoGip"},
+    {"file":"biz.glb","name":"Business Man","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/JFrLIKqvCH"},
+    {"file":"man.glb","name":"Man","author":"Quaternius","licence":"CC0 1.0","url":"https://poly.pizza/m/HMnuH5geEG"}
+  ],
+  "own_geometry": "camel (no CC0 model found), early car, horse cart and carriage bodies, bus, bicycle, motorcycle, draped robe, head cloth and cap, loads, plus the distant LODs: written in web/city/life.js. The CC-BY bus, van, bicycle and camel models found on Poly Pizza were not used."
+}

@@ -1,0 +1,61 @@
+// Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
+// time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
+import { KIND } from './events.js';
+const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+const SPEEDS = [1, 2, 4];
+export const holdSeconds = (e) => Math.min(12, Math.max(4.5, 2.5 + 0.19 * String(e.text || '').split(/\s+/).length)); // about five words a second, and time for the flight
+
+export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd }) {
+  const colour = (e) => (KIND[e.kind] || KIND.political)[0];
+  // ---- marks under the slider
+  const ticks = el('div'); ticks.id = 'evticks'; ticks.setAttribute('aria-hidden', 'true');
+  for (const e of list) { const i = el('i'); i.style.left = (yearToPos(e.show_year) * 100).toFixed(3) + '%'; i.style.background = colour(e); ticks.appendChild(i); }
+  // ---- the strip
+  const row = el('div'); row.id = 'chron';
+  const strip = el('div', 'ch-strip'); strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'All events in order'); row.appendChild(strip);
+  const cards = []; let era = -1;
+  list.forEach((e) => {
+    let i = eras.findIndex((r) => e.show_year < r.to); if (i < 0) i = eras.length - 1;
+    while (era < i) { era++; const n = list.filter((q) => q.show_year >= eras[era].from && q.show_year < eras[era].to).length, h = el('span', 'ch-era'); h.style.setProperty('--c', eras[era].colour); h.append(el('b', '', eras[era].name), el('small', '', n + (n === 1 ? ' event' : ' events'))); strip.appendChild(h); }
+    const b = el('button', 'ch-c'); b.type = 'button'; b.style.setProperty('--k', colour(e)); b.append(el('b', '', fmtYear(e.show_year)), el('span', '', e.short || e.title)); b.title = e.title + ' (' + (e.date_label || fmtYear(e.year_from)) + ')';
+    b.onclick = () => { state.free = false; select(e.id); }; strip.appendChild(b); cards.push(b);
+  });
+  let touched = -1e9, cur = -2;
+  for (const t of ['pointerdown', 'wheel', 'touchstart']) strip.addEventListener(t, () => { touched = performance.now(); }, { passive: true });
+  strip.addEventListener('wheel', (w) => { if (Math.abs(w.deltaY) > Math.abs(w.deltaX)) { strip.scrollLeft += w.deltaY; w.preventDefault(); } }, { passive: false });
+  strip.addEventListener('keydown', (k) => { const d = k.key === 'ArrowRight' ? 1 : k.key === 'ArrowLeft' ? -1 : 0, i = cards.indexOf(document.activeElement); if (d && i >= 0 && cards[i + d]) { cards[i + d].focus(); k.preventDefault(); } });
+  function sync(year) { // the card of the last event that has happened is marked and kept in the middle
+    let n = -1; while (n + 1 < list.length && list[n + 1].show_year <= year + 1e-3) n++;
+    if (n === cur) return;
+    const from = Math.max(0, Math.min(cur, n)), to = Math.max(cur, n);
+    for (let i = from; i <= to && i < cards.length; i++) { cards[i].classList.toggle('past', i < n); cards[i].classList.toggle('now', i === n); }
+    cur = n;
+    if (performance.now() - touched < 2500 && !state.playing) return;
+    const c = cards[Math.max(0, n)]; if (c) strip.scrollTo({ left: n < 0 ? 0 : c.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2, behavior: state.playing ? 'smooth' : 'auto' });
+  }
+  // ---- Play
+  const speedBtn = el('button', '', 'Speed ×1'); speedBtn.type = 'button'; speedBtn.id = 'speed'; speedBtn.title = 'Speed of Play';
+  const state = { playing: false, free: false, arriving: false, ticks, row, speedBtn, sync };
+  let sp = 0, phase = 'idle', k = 0, dur = 1, p0 = 0, p1 = 0, next = -1, hold = 0;
+  speedBtn.onclick = () => { sp = (sp + 1) % SPEEDS.length; speedBtn.textContent = 'Speed ×' + SPEEDS[sp]; };
+  function goNext() {
+    const y = getYear(); next = list.findIndex((e) => e.show_year > y + 1e-6);
+    p0 = getPos(); p1 = next < 0 ? 1 : yearToPos(list[next].show_year); k = 0; phase = 'run';
+    dur = Math.min(3.2, 1.1 + (p1 - p0) * 60); if (selected()) clear();
+  }
+  state.play = () => { state.playing = true; document.body.classList.add('chron-on'); state.free = false; goNext(); };
+  state.pause = () => { state.playing = false; document.body.classList.remove('chron-on'); phase = 'idle'; };
+  state.update = (dt) => {
+    if (!state.playing) return; dt *= SPEEDS[sp];
+    if (phase === 'hold') { hold -= dt; if (hold <= 0) goNext(); return; }
+    if (phase !== 'run') return;
+    k = Math.min(1, k + dt / dur); setPos(p0 + (p1 - p0) * ease(k));
+    if (k < 1) return;
+    if (next < 0) { state.pause(); onEnd(); return; }
+    state.arriving = true; try { select(list[next].id); } finally { state.arriving = false; }
+    phase = 'hold'; hold = holdSeconds(list[next]);
+  };
+  return state;
+}

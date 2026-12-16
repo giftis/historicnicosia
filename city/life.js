@@ -1,0 +1,825 @@
+// Piece L: movement through the city. Self-contained ES module; three.js is passed in by the caller.
+// World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
+// Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
+// so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
+export const LIFE_NOTE = 'Movement: illustrative in every era.';
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const ramp = (y, a, b) => clamp((y - a) / (b - a), 0, 1);
+
+const WROBE = 0, WMOD = 1, DONKEY = 2, CAMEL = 3, RIDER = 4, HCART = 5, CARRIAGE = 6, BIKE = 7, CAROLD = 8, CAR = 9, VAN = 10, BUS = 11, MOTO = 12;
+const NK = 13;
+const VEHICLE = new Set([HCART, CARRIAGE, CAROLD, CAR, VAN, BUS, MOTO]);
+const ANIMAL = new Set([DONKEY, CAMEL, RIDER]);
+const LANED = new Set([DONKEY, CAMEL, RIDER, HCART, CARRIAGE, BIKE, CAROLD, CAR, VAN, BUS, MOTO]); // keep to a lane, follow the one ahead
+const NAMES = ['walker (robe)', 'walker', 'donkey/mule', 'camel', 'rider', 'horse cart', 'carriage', 'bicycle', 'early car', 'car', 'van', 'bus', 'motorcycle'];
+const LEN = [0.5, 0.5, 1.6, 2.2, 2.0, 4.6, 4.2, 1.8, 3.8, 4.1, 5.2, 10.5, 2.0]; // body length used for following distance
+const WHEELR = [0, 0, 0, 0, 0, 0.5, 0.45, 0.33, 0.35, 0.33, 0.38, 0.5, 0.3];
+const IMP = [[0.5, 1.7, 0.35], [0.5, 1.7, 0.35], [0.5, 1.2, 1.5], [0.7, 2.2, 2.2], [0.7, 2.1, 1.6], [1.4, 1.9, 4.2], [1.3, 2.0, 4.2], [0.4, 1.5, 1.7], [1.6, 1.5, 3.8], [1.8, 1.4, 4.1], [1.9, 1.9, 5.2], [2.5, 3.0, 10.5], [0.5, 1.5, 2.0]];
+
+const BUFFER_LL = [[33.3535, 35.1782], [33.3547, 35.1776], [33.3585, 35.1760], [33.3605, 35.1748], [33.36125, 35.17445], [33.3640, 35.1740], [33.3665, 35.1741], [33.3700, 35.1736], [33.3735, 35.1732], [33.3780, 35.1725]];
+const XING_LEDRA_LL = [33.3613, 35.1744], XING_PALACE_LL = [33.3547, 35.1776];
+const PEDONLY_LL = [[[33.3609, 35.1722], [33.3613, 35.1746]], [[33.3600, 35.1729], [33.3640, 35.1727]]];
+const MARKET_LL = [33.3641, 35.1761]; // Bedesten
+
+export function createLife(opts) {
+  const { THREE, scene, city } = opts;
+  const groundHeight = opts.groundHeight || (() => 0);
+  const q = opts.quality;
+  const MAXN = typeof q === 'number' ? (q > 10 ? Math.floor(q) : q < 0.5 ? 400 : 1500) : (q === 'low' ? 400 : 1500);
+  const R = MAXN <= 400 ? 400 : 500;
+  const CAP0 = MAXN <= 400 ? 70 : 220; // detailed-model instances per kind
+  const lon0 = city.centre[0], lat0 = city.centre[1];
+  const KX = 111320.0 * Math.cos(lat0 * Math.PI / 180), KY = 110574.0;
+  const ll = (p) => [(p[0] - lon0) * KX, -(p[1] - lat0) * KY];
+  const uT = { value: 0 };
+  let enabled = true;
+
+  // ---------------------------------------------------------------- road graph
+  const nodes = [], nodeCells = new Map();
+  const nkey = (cx, cz) => cx * 65536 + cz;
+  function nodeAt(x, z) {
+    const cx = Math.floor(x / 3), cz = Math.floor(z / 3);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const l = nodeCells.get(nkey(cx + i, cz + j));
+      if (l) for (const id of l) { const n = nodes[id]; if ((n.x - x) ** 2 + (n.z - z) ** 2 < 6.25) return id; }
+    }
+    const id = nodes.length; nodes.push({ x, z, adj: [] });
+    const k = nkey(cx, cz); let l = nodeCells.get(k); if (!l) nodeCells.set(k, l = []); l.push(id);
+    return id;
+  }
+  const bufPoly = BUFFER_LL.map(ll), xingL = ll(XING_LEDRA_LL), xingP = ll(XING_PALACE_LL), market = ll(MARKET_LL);
+  const pedSegs = PEDONLY_LL.map((s) => [ll(s[0]), ll(s[1])]);
+  function dSeg(px, pz, ax, az, bx, bz) {
+    const vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz;
+    let t = l2 > 0 ? ((px - ax) * vx + (pz - az) * vz) / l2 : 0; t = clamp(t, 0, 1);
+    return Math.hypot(px - ax - vx * t, pz - az - vz * t);
+  }
+  function dPoly(px, pz, poly) { let d = 1e9; for (let i = 0; i < poly.length - 1; i++) d = Math.min(d, dSeg(px, pz, poly[i][0], poly[i][1], poly[i + 1][0], poly[i + 1][1])); return d; }
+
+  // rampart: segments, an inside-the-walls test by bearing, and the Paphos-Famagusta "Long Market" line
+  const WS = [];
+  for (const ln of city.lines || []) {
+    if (ln.kind !== 'wall') continue;
+    const p = ln.p;
+    for (let i = 0; i + 3 < p.length; i += 2) WS.push({ ax: p[i], az: -p[i + 1], bx: p[i + 2], bz: -p[i + 3], f: ln.f, t: ln.t });
+  }
+  let wcx = 0, wcz = 0; for (const s of WS) { wcx += s.ax; wcz += s.az; } if (WS.length) { wcx /= WS.length; wcz /= WS.length; }
+  const NB_ = 90, wrad = new Float32Array(NB_).fill(0);
+  for (const s of WS) { for (const [x, z] of [[s.ax, s.az], [s.bx, s.bz]]) { const b = Math.floor((Math.atan2(z - wcz, x - wcx) + Math.PI) / (2 * Math.PI) * NB_) % NB_; wrad[b] = Math.max(wrad[b], Math.hypot(x - wcx, z - wcz)); } }
+  for (let pass = 0; pass < 6; pass++) for (let b = 0; b < NB_; b++) if (wrad[b] === 0) { const a = wrad[(b + NB_ - 1) % NB_], c = wrad[(b + 1) % NB_]; if (a && c) wrad[b] = (a + c) / 2; else if (a || c) wrad[b] = a || c; }
+  const insideWalls = (x, z) => { if (!WS.length) return true; const b = Math.floor((Math.atan2(z - wcz, x - wcx) + Math.PI) / (2 * Math.PI) * NB_) % NB_; return Math.hypot(x - wcx, z - wcz) < (wrad[b] || 1e9) * 0.97; };
+  let mkA = [wcx - 500, wcz], mkB = [wcx + 500, wcz];
+  { let w = null, e = null; for (const s of WS) for (const [x, z] of [[s.ax, s.az], [s.bx, s.bz]]) if (Math.abs(z - market[1]) < 350) { if (!w || x < w[0]) w = [x, z]; if (!e || x > e[0]) e = [x, z]; } if (w && e) { mkA = w; mkB = e; } }
+  const distWall = (x, z) => { let d = 1e9; for (const s of WS) d = Math.min(d, dSeg(x, z, s.ax, s.az, s.bx, s.bz)); return d; };
+
+  // UN buffer zone: city.json 'greenline' polylines are its north and south edges; a point is inside when a ray to the north crosses an odd number of edges
+  const GL = []; for (const g of city.greenline || []) for (let i = 0; i + 3 < g.p.length; i += 2) GL.push([g.p[i], g.p[i + 1], g.p[i + 2], g.p[i + 3], g.f]);
+  function zoneF(x, z) { // returns the zone's start year at this point, or 0 when outside
+    if (!GL.length) return dPoly(x, z, bufPoly) < 38 ? 1974 : 0;
+    const north = -z; let n = 0, f = 1e9;
+    for (const s of GL) { const x0 = s[0], x1 = s[2]; if ((x0 > x) === (x1 > x)) continue; const yy = s[1] + (s[3] - s[1]) * (x - x0) / (x1 - x0); if (yy > north) { n++; f = Math.min(f, s[4]); } }
+    return n & 1 ? f : 0;
+  }
+  const E = [], egrid = new Map();
+  const ekey = (x, z) => Math.floor(x / 60) * 4096 + Math.floor(z / 60);
+  const CW = [3, 1.15, 0.7];
+  for (const rd of city.roads) {
+    const p = rd.p, cls = rd.c === 'major' ? 0 : rd.c === 'minor' ? 1 : 2;
+    let prev = -1;
+    for (let i = 0; i < p.length; i += 2) {
+      const id = nodeAt(p[i], -p[i + 1]);
+      if (prev >= 0 && id !== prev) {
+        const a = nodes[prev], b = nodes[id], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
+        if (len > 0.3) {
+          const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+          const e = { a: prev, b: id, x0: a.x, z0: a.z, x1: b.x, z1: b.z, ux: dx / len, uz: dz / len, len, nv: [], np: 0, f: rd.f, cls, buf: false, xing: 0, ped: false, w0: CW[cls], mk: 1, inW: insideWalls(mx, mz), gate: false, th: -1, tc: null, td: 1 };
+          const dm = Math.hypot(mx - market[0], mz - market[1]), dl = dSeg(mx, mz, mkA[0], mkA[1], mkB[0], mkB[1]);
+          e.mk = 1 + 2.2 * Math.exp(-((dm / 260) ** 2)) + 2.0 * Math.exp(-((dl / 45) ** 2));
+          e.gate = distWall(mx, mz) < 90;
+          e.bufF = 0;
+          for (let t = 0; t <= len + 11; t += 12) { const tt = Math.min(t, len); for (const o of [0, 6, -6]) { const f = zoneF(a.x + e.ux * tt - e.uz * o, a.z + e.uz * tt + e.ux * o); if (f) { e.buf = true; e.bufF = e.bufF ? Math.min(e.bufF, f) : f; } } }
+          if (e.buf) { if (Math.hypot(mx - xingL[0], mz - xingL[1]) < 90) e.xing = 1; else if (Math.hypot(mx - xingP[0], mz - xingP[1]) < 90) e.xing = 2; }
+          for (const s of pedSegs) if (dSeg(mx, mz, s[0][0], s[0][1], s[1][0], s[1][1]) < 16) e.ped = true;
+          const ei = E.length; E.push(e); a.adj.push(ei); b.adj.push(ei);
+          for (let t = 0; t <= len + 29; t += 30) {
+            const tt = Math.min(t, len), k = ekey(a.x + e.ux * tt, a.z + e.uz * tt);
+            let l = egrid.get(k); if (!l) egrid.set(k, l = []); if (l[l.length - 1] !== ei) l.push(ei);
+          }
+        }
+      }
+      prev = id;
+    }
+  }
+  let MKMAX = 1; for (const e of E) MKMAX = Math.max(MKMAX, e.w0 * (1 + 2 * (e.mk - 1)));
+  // street half-widths: narrow unpaved lanes (3 to 4.5 m) before 1878, wider streets later
+  const HWO = [2.2, 1.6, 0.8], HWM = [4.5, 3.0, 0.8];
+  const hwOf = (e, Y) => { const k = ramp(Y, 1878, 1930); return HWO[e.cls] + (HWM[e.cls] - HWO[e.cls]) * k; };
+
+  // ---------------------------------------------------------------- obstacles
+  const BC = 16, bkey = (cx, cz) => (cx + 512) * 2048 + (cz + 512);
+  const bgrid = new Map(), B = [];
+  for (const b of city.b) {
+    const r = b.r, n = r.length >> 1; if (n < 3) continue;
+    const poly = new Float32Array(n * 2); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < n; i++) { const x = r[i * 2], z = -r[i * 2 + 1]; poly[i * 2] = x; poly[i * 2 + 1] = z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const bi = B.length; B.push({ poly, f: b.f, t: b.t, x0, x1, z0, z1 });
+    for (let cx = Math.floor(x0 / BC); cx <= Math.floor(x1 / BC); cx++) for (let cz = Math.floor(z0 / BC); cz <= Math.floor(z1 / BC); cz++) {
+      const k = bkey(cx, cz); let l = bgrid.get(k); if (!l) bgrid.set(k, l = []); l.push(bi);
+    }
+  }
+  function inBuilding(x, z, Y) {
+    const l = bgrid.get(bkey(Math.floor(x / BC), Math.floor(z / BC))); if (!l) return false;
+    for (let i = 0; i < l.length; i++) {
+      const b = B[l[i]];
+      if (b.f > Y || Y >= b.t || x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
+      const p = b.poly, n = p.length >> 1; let c = false;
+      for (let a = 0, j = n - 1; a < n; j = a++) {
+        const zi = p[a * 2 + 1], zj = p[j * 2 + 1];
+        if ((zi > z) !== (zj > z) && x < (p[j * 2] - p[a * 2]) * (z - zi) / (zj - zi) + p[a * 2]) c = !c;
+      }
+      if (c) return true;
+    }
+    return false;
+  }
+  const wgrid = new Map();
+  WS.forEach((s, si) => {
+    const L = Math.hypot(s.bx - s.ax, s.bz - s.az);
+    for (let t = 0; t <= L + 8; t += 8) {
+      const u = L > 0 ? Math.min(t, L) / L : 0, x = s.ax + (s.bx - s.ax) * u, z = s.az + (s.bz - s.az) * u;
+      for (let i2 = -1; i2 <= 1; i2++) for (let j = -1; j <= 1; j++) {
+        const k = bkey(Math.floor(x / BC) + i2, Math.floor(z / BC) + j); let l = wgrid.get(k); if (!l) wgrid.set(k, l = []); if (l[l.length - 1] !== si) l.push(si);
+      }
+    }
+  });
+  function nearWall(x, z, Y, d) {
+    const l = wgrid.get(bkey(Math.floor(x / BC), Math.floor(z / BC))); if (!l) return false;
+    for (let i = 0; i < l.length; i++) { const s = WS[l[i]]; if (s.f <= Y && Y < s.t && dSeg(x, z, s.ax, s.az, s.bx, s.bz) < d) return true; }
+    return false;
+  }
+
+  // ---------------------------------------------------------------- traffic cameras (years >= 2020)
+  const cams = [];
+  if (opts.traffic && opts.traffic.cameras) {
+    for (const c of opts.traffic.cameras) {
+      const h = new Array(24).fill(null); let tot = 0;
+      for (const k in c.hours) { const v = c.hours[k]; h[+k] = Float32Array.from(v); tot += v.reduce((a, b) => a + b, 0); }
+      if (tot < 50) continue;
+      for (let i = 0; i < 24; i++) if (!h[i]) h[i] = new Float32Array(6);
+      const [x, z] = ll([c.lon, c.lat]); cams.push({ x, z, h });
+    }
+  }
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+  const medVec = [], medTot = [];
+  for (let h = 0; h < 24; h++) {
+    const v = new Float32Array(6);
+    for (let t = 0; t < 6; t++) v[t] = med(cams.map((c) => c.h[h][t]));
+    medVec.push(v); medTot.push(med(cams.map((c) => c.h[h].reduce((a, b) => a + b, 0))));
+  }
+  const maxMedTot = Math.max(1, ...medTot);
+  let hourCache = { t: 0, h: 12 };
+  function localHour() {
+    if (typeof opts.localHour === 'function') return opts.localHour();
+    if (typeof opts.localHour === 'number') return opts.localHour;
+    const n = Date.now();
+    if (n - hourCache.t > 5000) {
+      let h; try { h = +new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Nicosia' }).format(new Date()) % 24; } catch (e) { h = new Date().getHours(); }
+      hourCache = { t: n, h };
+    }
+    return hourCache.h;
+  }
+  function edgeTraffic(e, h) {
+    if (e.th === h) return e.tc;
+    const mx = (e.x0 + e.x1) / 2, mz = (e.z0 + e.z1) / 2, acc = new Float32Array(6), mv = medVec[h];
+    let ws = 0; const w0 = 1 / (450 * 450);
+    for (const c of cams) { const d2 = (c.x - mx) ** 2 + (c.z - mz) ** 2; if (d2 > 900 * 900) continue; const w = 1 / (d2 + 2500); ws += w; const v = c.h[h]; for (let t = 0; t < 6; t++) acc[t] += v[t] * w; }
+    let tot = 0; for (let t = 0; t < 6; t++) { acc[t] = (acc[t] + mv[t] * w0) / (ws + w0); tot += acc[t]; }
+    e.th = h; e.tc = acc; e.td = clamp((tot + 5) / (medTot[h] + 5), 0.15, 3.5);
+    return acc;
+  }
+
+  // ---------------------------------------------------------------- era mix
+  function eraWeights(Y) {
+    const w = new Float32Array(NK), old = Y < 1878;
+    w[WROBE] = 3.2 * (1 - ramp(Y, 1890, 1950));
+    w[WMOD] = 2.2 * ramp(Y, 1890, 1950);
+    w[DONKEY] = (old ? 0.55 : 1.5) * (1 - ramp(Y, 1930, 1965));
+    w[CAMEL] = Y < 1878 ? 0.18 : Y < 1935 ? 0.5 * (1 - ramp(Y, 1900, 1935)) : 0; // outside the walls only (see edgeOk)
+    w[RIDER] = (old ? 0.12 : 0.3) * (1 - ramp(Y, 1920, 1950));
+    w[HCART] = Y < 1770 || Y > 1955 ? 0 : old ? 0.22 : 0.35 * ramp(Y, 1878, 1890) * (1 - ramp(Y, 1930, 1955)); // before 1878: outside and at the gates only
+    w[CARRIAGE] = Y < 1878 || Y > 1940 ? 0 : 0.25 * ramp(Y, 1878, 1890) * (1 - ramp(Y, 1915, 1940));
+    w[BIKE] = Y < 1895 ? 0 : 0.9 * ramp(Y, 1895, 1925) * (1 - 0.6 * ramp(Y, 1960, 2000));
+    w[CAROLD] = Y < 1910 || Y > 1972 ? 0 : (0.2 + 1.0 * ramp(Y, 1925, 1955)) * (1 - ramp(Y, 1950, 1972));
+    w[CAR] = Y < 1948 ? 0 : 3.2 * ramp(Y, 1948, 1975);
+    w[VAN] = Y < 1955 ? 0 : 0.5 * ramp(Y, 1955, 1975);
+    w[BUS] = Y < 1935 ? 0 : 0.35 * ramp(Y, 1935, 1960);
+    w[MOTO] = Y < 1950 ? 0 : 0.6 * ramp(Y, 1950, 1965);
+    return w;
+  }
+  const popFactor = (Y) => 0.35 + 0.65 * ramp(Y, 1700, 1990);
+
+  // ---------------------------------------------------------------- procedural geometry (own models and distant LODs)
+  function G() { this.p = []; this.n = []; this.c = []; this.w = []; }
+  const FACES = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]];
+  const NOW = [0, 0, 0];
+  G.prototype.tri = function (a, b, c, n, col, wh) {
+    const cx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), cy = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), cz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (cx * n[0] + cy * n[1] + cz * n[2] < 0) { const t = b; b = c; c = t; }
+    for (const v of [a, b, c]) { this.p.push(v[0], v[1], v[2]); this.n.push(n[0], n[1], n[2]); this.c.push(col[0], col[1], col[2]); this.w.push(wh[0], wh[1], wh[2]); } };
+  G.prototype.box = function (cx, y0, cz, w, h, d, col, top, bot) {
+    top = top == null ? 1 : top; bot = bot == null ? 1 : bot;
+    const cs = [];
+    for (let i = 0; i < 8; i++) { const sx = i & 1 ? 1 : -1, sy = i & 2 ? 1 : 0, sz = i & 4 ? 1 : -1, s = sy ? top : bot; cs.push([cx + sx * w / 2 * s, y0 + sy * h, cz + sz * d / 2 * s]); }
+    for (const f of FACES) {
+      let [a, b, c, d2] = f.map((i) => cs[i]);
+      const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const fc = [(a[0] + c[0]) / 2 - cx, (a[1] + c[1]) / 2 - (y0 + h / 2), (a[2] + c[2]) / 2 - cz];
+      if (nx * fc[0] + ny * fc[1] + nz * fc[2] < 0) { [b, d2] = [d2, b]; nx = -nx; ny = -ny; nz = -nz; }
+      const l = Math.hypot(nx, ny, nz) || 1, n = [nx / l, ny / l, nz / l];
+      this.tri(a, b, c, n, col, NOW); this.tri(a, c, d2, n, col, NOW);
+    }
+    return this;
+  };
+  // tapered cylinder: axis 'y' (from cy up), 'z' (from cz forward) or 'x' (wheel, centred, rotates with the wheel angle when wheel=true)
+  G.prototype.cyl = function (axis, cx, cy, cz, r0, r1, len, col, seg, wheel) {
+    seg = seg || 10; const wh = wheel ? [1, cy, cz] : NOW;
+    const pt = (i, t, r) => { const a = i / seg * Math.PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r;
+      return axis === 'y' ? [cx + c, cy + t * len, cz + s] : axis === 'z' ? [cx + c, cy + s, cz + t * len] : [cx + (t - 0.5) * len, cy + c, cz + s]; };
+    const nrm = (i) => { const a = i / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return axis === 'y' ? [c, 0, s] : axis === 'z' ? [c, s, 0] : [0, c, s]; };
+    for (let i = 0; i < seg; i++) {
+      const a0 = pt(i, 0, r0), a1 = pt(i + 1, 0, r0), b0 = pt(i, 1, r1), b1 = pt(i + 1, 1, r1), n = nrm(i + 0.5);
+      this.tri(a0, a1, b1, n, col, wh); this.tri(a0, b1, b0, n, col, wh);
+      const c0 = axis === 'y' ? [cx, cy, cz] : axis === 'z' ? [cx, cy, cz] : [cx - len / 2, cy, cz], c1 = axis === 'y' ? [cx, cy + len, cz] : axis === 'z' ? [cx, cy, cz + len] : [cx + len / 2, cy, cz];
+      const nb = axis === 'y' ? [0, -1, 0] : axis === 'z' ? [0, 0, -1] : [-1, 0, 0], nt = [-nb[0], -nb[1], -nb[2]];
+      this.tri(c0, a1, a0, nb, col, wh); this.tri(c1, b0, b1, nt, col, wh);
+    }
+    return this;
+  };
+  // round 8: lofted shell through elliptical rings [y, rx, rz, cz, foldAmp] (bottom to top), with a few vertical folds; and a tube between two points (sleeves)
+  G.prototype.loft = function (rings, seg, col, folds) {
+    const pt = (i, r) => { const a = i / seg * Math.PI * 2, f = 1 + r[4] * Math.cos(a * (folds || 6) + r[0] * 2.5); return [Math.cos(a) * r[1] * f, r[0], r[3] + Math.sin(a) * r[2] * f]; };
+    for (let k = 0; k + 1 < rings.length; k++) for (let i = 0; i < seg; i++) {
+      const a0 = pt(i, rings[k]), a1 = pt(i + 1, rings[k]), b0 = pt(i, rings[k + 1]), b1 = pt(i + 1, rings[k + 1]), am = (i + 0.5) / seg * Math.PI * 2, nl = Math.hypot(Math.cos(am), 0.25, Math.sin(am));
+      const n = [Math.cos(am) / nl, 0.25 / nl, Math.sin(am) / nl];
+      this.tri(a0, a1, b1, n, col, NOW); this.tri(a0, b1, b0, n, col, NOW);
+    }
+    return this;
+  };
+  G.prototype.tubeAB = function (A, B, r0, r1, col, seg) {
+    seg = seg || 7; const ax = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], l = Math.hypot(ax[0], ax[1], ax[2]) || 1, d = [ax[0] / l, ax[1] / l, ax[2] / l], ref = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    let u = [d[1] * ref[2] - d[2] * ref[1], d[2] * ref[0] - d[0] * ref[2], d[0] * ref[1] - d[1] * ref[0]]; const ul = Math.hypot(u[0], u[1], u[2]); u = [u[0] / ul, u[1] / ul, u[2] / ul];
+    const v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
+    const ring = (P, r, i) => { const a = i / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [P[0] + (u[0] * c + v[0] * s) * r, P[1] + (u[1] * c + v[1] * s) * r, P[2] + (u[2] * c + v[2] * s) * r]; };
+    for (let i = 0; i < seg; i++) { const am = (i + 0.5) / seg * Math.PI * 2, c = Math.cos(am), s = Math.sin(am), n = [u[0] * c + v[0] * s, u[1] * c + v[1] * s, u[2] * c + v[2] * s];
+      const a0 = ring(A, r0, i), a1 = ring(A, r0, i + 1), b0 = ring(B, r1, i), b1 = ring(B, r1, i + 1); this.tri(a0, a1, b1, n, col, NOW); this.tri(a0, b1, b0, n, col, NOW); }
+    return this;
+  };
+  G.prototype.wheel = function (x, r, z, wd, col) { return this.cyl('x', x, r, z, r, r, wd, col, 12, true); };
+  G.prototype.build = function () {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    g.setAttribute('aWh', new THREE.Float32BufferAttribute(this.w, 3));
+    return g;
+  };
+  const W = [1, 1, 1], DK = [0.09, 0.09, 0.1], SK = [0.85, 0.66, 0.52], WOOD = [0.5, 0.36, 0.22], GLASS = [0.12, 0.17, 0.22], LEG = [0.32, 0.32, 0.38];
+  function person(g, y, z, seated) {
+    g.cyl('y', 0, y, z, 0.2, 0.17, 0.55, W, 8).cyl('y', 0, y + 0.55, z, 0.07, 0.07, 0.08, SK, 6).cyl('y', 0, y + 0.62, z, 0.1, 0.09, 0.22, SK, 8);
+    if (seated) for (const s of [-1, 1]) g.cyl('y', s * 0.14, y - 0.5, z, 0.07, 0.06, 0.52, LEG, 6);
+  }
+  function quad(g, bodyCol, len, h, leg, zc) { // rounded four-legged body with neck and head; legs end at y=0
+    const z0 = zc || 0, dk = bodyCol.map((c) => c * 0.8);
+    g.cyl('z', 0, leg + h * 0.28, z0 - len / 2, h * 0.3, h * 0.3, len, bodyCol, 10);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.cyl('y', sx * 0.15, 0, z0 + sz * len * 0.36, 0.045, 0.06, leg + h * 0.15, dk, 6);
+    g.cyl('y', 0, leg + h * 0.35, z0 + len * 0.5, 0.11, 0.08, h * 0.55, bodyCol, 8).cyl('z', 0, leg + h * 0.85, z0 + len * 0.45, 0.09, 0.06, 0.4, bodyCol, 8);
+    g.cyl('y', 0, leg - 0.05, z0 - len * 0.55, 0.03, 0.02, h * 0.55, dk, 5);
+  }
+  function wagon(g, z, l, wid, wcol) { // open cart bed on spoke-less wheels
+    g.box(0, 0.75, z, wid, 0.12, l, wcol).box(-wid / 2, 0.85, z, 0.07, 0.35, l, wcol).box(wid / 2, 0.85, z, 0.07, 0.35, l, wcol).box(0, 0.85, z - l / 2, wid, 0.35, 0.07, wcol);
+    for (const s of [-1, 1]) g.wheel(s * (wid / 2 + 0.08), 0.5, z - 0.1, 0.08, DK);
+  }
+  const builders = {
+    [WMOD]() { const g = new G(); for (const s of [-1, 1]) g.cyl('y', s * 0.1, 0, 0, 0.06, 0.07, 0.85, LEG, 6); g.cyl('y', 0, 0.82, 0, 0.2, 0.17, 0.6, W, 8).cyl('y', 0, 1.42, 0, 0.1, 0.09, 0.24, SK, 8).cyl('y', 0, 1.62, 0, 0.12, 0.1, 0.06, [0.25, 0.2, 0.15], 8); for (const s of [-1, 1]) g.cyl('y', s * 0.27, 0.82, 0, 0.05, 0.045, 0.55, W, 6); return g; },
+    [WROBE]() { const g = new G(); for (const s of [-1, 1]) g.box(s * 0.08, 0, 0.04, 0.11, 0.12, 0.24, [0.3, 0.22, 0.15]); g.cyl('y', 0, 0.1, 0, 0.3, 0.2, 1.35, W, 10).cyl('y', 0, 1.45, 0, 0.1, 0.09, 0.24, SK, 8).cyl('y', 0, 1.64, 0, 0.14, 0.12, 0.13, [0.95, 0.95, 0.9], 8); return g; },
+    [DONKEY]() { const g = new G(); quad(g, [0.55, 0.5, 0.45], 1.0, 0.7, 0.62); g.cyl('y', -0.3, 0.8, 0, 0.17, 0.15, 0.5, [0.85, 0.7, 0.45], 8).cyl('y', 0.3, 0.8, 0, 0.17, 0.15, 0.5, [0.85, 0.7, 0.45], 8).box(0, 1.15, 0, 0.4, 0.2, 0.6, [0.7, 0.55, 0.35]); return g; },
+    [CAMEL]() { const g = new G(), T = [0.78, 0.62, 0.4], D = [0.7, 0.55, 0.36];
+      g.cyl('z', 0, 1.35, -0.85, 0.36, 0.36, 1.7, T, 12).cyl('y', 0, 1.6, -0.15, 0.24, 0.14, 0.5, D, 8).cyl('y', 0, 1.6, 0.35, 0.2, 0.12, 0.4, D, 8);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.cyl('y', sx * 0.2, 0, sz * 0.6, 0.06, 0.09, 1.3, D, 6);
+      g.cyl('y', 0, 1.4, 0.8, 0.13, 0.09, 0.95, T, 8).cyl('z', 0, 2.3, 0.8, 0.1, 0.07, 0.5, T, 8).cyl('y', 0, 1.35, -0.9, 0.035, 0.02, 0.7, D, 5);
+      g.box(0, 1.75, -0.05, 0.75, 0.3, 0.5, [0.6, 0.35, 0.3]).box(0, 1.9, -0.05, 0.45, 0.28, 0.45, [0.8, 0.7, 0.45]); return g; },
+    [RIDER]() { const g = new G(); quad(g, [0.45, 0.32, 0.22], 1.4, 0.65, 0.95); g.box(0, 1.35, -0.05, 0.32, 0.08, 0.5, [0.35, 0.22, 0.14]); person(g, 1.43, -0.05, true); return g; },
+    [HCART]() { const g = new G(); quad(g, [0.4, 0.3, 0.22], 1.3, 0.65, 0.9, 1.5); wagon(g, -1.0, 2.3, 1.3, WOOD); g.box(0, 0.9, -1.4, 0.8, 0.5, 0.9, [0.82, 0.68, 0.45]); for (const s of [-1, 1]) g.box(s * 0.45, 0.95, 0.6, 0.06, 0.06, 1.8, WOOD); person(g, 1.3, -0.1, true); return g; },
+    [CARRIAGE]() { const g = new G(); quad(g, [0.2, 0.15, 0.12], 1.4, 0.7, 0.95, 1.6); g.box(0, 0.7, -0.9, 1.15, 1.2, 1.7, [0.85, 0.85, 0.85]).box(0, 1.9, -0.9, 1.3, 0.1, 1.9, DK).box(0, 1.2, -0.9, 1.17, 0.5, 1.2, GLASS); for (const s of [-1, 1]) { g.wheel(s * 0.68, 0.42, -0.2, 0.07, DK); g.wheel(s * 0.68, 0.5, -1.6, 0.07, DK); } g.box(0, 0.95, 0.35, 0.5, 0.15, 0.4, WOOD); person(g, 1.1, 0.35, true); return g; },
+    [BIKE]() { const g = new G(); g.wheel(0, 0.32, 0.5, 0.04, DK).wheel(0, 0.32, -0.5, 0.04, DK); g.box(0, 0.45, 0, 0.04, 0.05, 1.0, DK).box(0, 0.45, -0.1, 0.04, 0.4, 0.05, DK).box(0, 0.95, 0.42, 0.45, 0.04, 0.04, DK); g.cyl('y', -0.1, 0.45, -0.1, 0.06, 0.05, 0.45, LEG, 6).cyl('y', 0.1, 0.45, 0.05, 0.06, 0.05, 0.45, LEG, 6); person(g, 0.88, -0.12, false); return g; },
+    [CAROLD]() { const g = new G(); g.box(0, 0.28, 0, 1.45, 0.5, 3.4, W).box(0, 0.5, 1.2, 1.2, 0.5, 1.1, W, 0.9, 1).box(0, 0.78, -0.35, 1.3, 0.9, 1.5, GLASS, 0.9, 1).box(0, 1.65, -0.35, 1.38, 0.07, 1.6, W).box(0, 1.05, -0.35, 1.34, 0.7, 1.4, W, 0.93, 1); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { g.wheel(sx * 0.72, 0.35, sz * 1.15, 0.16, DK); g.box(sx * 0.78, 0.5, sz * 1.15, 0.2, 0.08, 0.7, DK); } return g; },
+    [CAR]() { const g = new G(); g.box(0, 0.3, 0, 1.78, 0.52, 4.2, W).box(0, 0.78, -0.2, 1.58, 0.5, 2.3, GLASS, 0.85, 1).box(0, 1.27, -0.2, 1.4, 0.06, 1.8, W); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.wheel(sx * 0.86, 0.31, sz * 1.3, 0.2, DK); return g; },
+    [VAN]() { const g = new G(); g.box(0, 0.4, -0.3, 1.95, 1.7, 4.2, W).box(0, 0.4, 2.0, 1.9, 0.9, 1.1, W, 0.95, 1).box(0, 1.05, 2.1, 1.85, 0.5, 0.8, GLASS, 0.9, 1); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.wheel(sx * 0.92, 0.36, sz * 1.5, 0.22, DK); return g; },
+    [BUS]() { const g = new G(); g.box(0, 0.5, 0, 2.5, 2.4, 10.5, W).box(0, 1.5, 0, 2.54, 0.75, 9.6, GLASS); for (const sx of [-1, 1]) for (const sz of [-3.4, 3.2]) g.wheel(sx * 1.1, 0.5, sz, 0.25, DK); return g; },
+    [MOTO]() { const g = new G(); g.wheel(0, 0.3, 0.6, 0.1, DK).wheel(0, 0.3, -0.6, 0.1, DK); g.box(0, 0.35, 0, 0.22, 0.35, 1.1, DK).box(0, 0.7, 0.4, 0.55, 0.05, 0.05, DK); g.cyl('y', -0.13, 0.45, 0, 0.06, 0.05, 0.4, LEG, 6).cyl('y', 0.13, 0.45, 0, 0.06, 0.05, 0.4, LEG, 6); person(g, 0.75, -0.1, false); return g; },
+  };
+  const gaitDefs = { [WMOD]: [1, 0.82, 0.3, -99, 0], [WROBE]: [1, 0.2, 0.1, -99, 0], [DONKEY]: [2, 0.62, 0.3, -99, 0], [CAMEL]: [2, 1.3, 0.35, -99, 0], [RIDER]: [2, 0.95, 0.4, -99, 0], [HCART]: [2, 0.9, 0.35, 0.3, 1.5], [CARRIAGE]: [2, 0.95, 0.4, 0.4, 1.6] };
+
+  // material: optional baked vertex animation (BAKED), procedural leg swing (GAIT 1/2), turning wheels (aWh), bird wings (3)
+  const poseUni = {};
+  function lifeMat(o) {
+    const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+    m.defines = {}; if (o.baked) m.defines.BAKED = 1; if (o.tint) m.defines.TINT = 1; if (o.gait) m.defines.GAIT = o.gait; m.defines.WHEELS = 1;
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uT = uT; sh.uniforms.uLeg = { value: o.leg || 0 }; sh.uniforms.uAmp = { value: o.amp || 0 }; sh.uniforms.uZmin = { value: o.zmin == null ? -99 : o.zmin }; sh.uniforms.uZmid = { value: o.zmid || 0 };
+      if (o.baked) { sh.uniforms.uPose = { value: o.baked.tex }; sh.uniforms.uP = { value: o.baked.P }; sh.uniforms.uRows = { value: o.baked.rows }; }
+      sh.vertexShader = `attribute vec3 aG; attribute vec3 aWh;
+#ifdef TINT
+attribute float aTint; attribute vec2 aSk;
+#endif
+#ifdef BAKED
+attribute float aVid; uniform sampler2D uPose; uniform float uP; uniform int uRows;
+#endif
+uniform float uT, uLeg, uAmp, uZmin, uZmid;\n` + sh.vertexShader.replace('#include <color_vertex>', `
+#ifdef TINT
+vColor = vec3(color);
+if (aTint > 0.75) { float lu = dot(vColor, vec3(0.3, 0.55, 0.15)); vColor = instanceColor.xyz * clamp(0.5 + 1.2 * lu, 0.0, 1.5); }
+else if (aTint > 0.4) vColor = mix(vec3(0.60, 0.38, 0.27), vec3(0.17, 0.095, 0.06), aSk.x);
+else if (aTint > 0.15) vColor = aSk.y < 0.08 ? vec3(0.30) : mix(vec3(0.012, 0.01, 0.008), vec3(0.17, 0.09, 0.045), (aSk.y - 0.08) / 0.92);
+#else
+#include <color_vertex>
+#endif`).replace('#include <begin_vertex>', `
+vec3 transformed = vec3(position);
+float gp = uT * aG.y + aG.x;
+#ifdef BAKED
+{ float f = fract(gp / 6.2831853) * uP; float i0 = floor(f); float i1 = mod(i0 + 1.0, uP); int vi = int(aVid + 0.5);
+  ivec2 t0 = ivec2(vi % 2048, int(i0) * uRows + vi / 2048), t1 = ivec2(vi % 2048, int(i1) * uRows + vi / 2048);
+  transformed = mix(texelFetch(uPose, t0, 0).xyz, texelFetch(uPose, t1, 0).xyz, f - i0); }
+#endif
+#if defined(GAIT) && GAIT == 1
+if (position.y < uLeg) { float k = (uLeg - position.y) / uLeg; transformed.z += sin(gp) * uAmp * k * (position.x > 0.0 ? 1.0 : -1.0); }
+#elif defined(GAIT) && GAIT == 2
+if (position.y < uLeg && position.z > uZmin) { float k = (uLeg - position.y) / uLeg; float ph = gp + (((position.x > 0.0) == (position.z > uZmid)) ? 0.0 : 3.14159); transformed.z += sin(ph) * uAmp * k; transformed.y += max(0.0, cos(ph)) * 0.05 * k; }
+#elif defined(GAIT) && GAIT == 3
+transformed.y += sin(gp) * abs(position.x) * 0.9;
+#endif
+if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - aWh.y, zz = position.z - aWh.z; transformed.y = aWh.y + yy * c - zz * s; transformed.z = aWh.z + yy * s + zz * c; }
+`);
+    };
+    // round 9: lit like the scene: the same sky and bounce lift the buildings get (Lambert does not see the environment map), stronger in the shade
+    const ob = m.onBeforeCompile;
+    m.onBeforeCompile = (sh) => {
+      ob(sh);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+{ vec3 nWo = inverseTransformDirection(normal, viewMatrix);
+  vec3 skyL = vec3(0.50, 0.62, 0.82) * (0.5 + 0.5 * nWo.y), grdL = vec3(0.70, 0.55, 0.38) * (0.5 - 0.5 * nWo.y);
+  float lit = clamp(dot(reflectedLight.directDiffuse, vec3(0.333)) / max(1e-4, dot(material.diffuseColor, vec3(0.333)) * 0.5), 0.0, 1.0);
+  reflectedLight.indirectDiffuse += material.diffuseColor * (skyL + grdL) * (1.5 * (1.0 - 0.6 * lit) * RECIPROCAL_PI); }`);
+    };
+    m.customProgramCacheKey = () => 'life' + (o.baked ? 'B' : '') + (o.gait || 0) + '_' + (o.leg || 0) + '_' + (o.zmin || 0);
+    return m;
+  }
+
+  const group = new THREE.Group(); group.name = 'life'; scene.add(group);
+  function mkMesh(geo, mat, cap) {
+    const m = new THREE.InstancedMesh(geo, mat, cap);
+    m.frustumCulled = false; m.count = 0; m.visible = false;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('aG', new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    group.add(m); return m;
+  }
+  const triCount = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  // lod[k] = [model mesh (null until loaded), simple mesh, impostor mesh]
+  const lod = [], lists = [], tris = [[], [], []];
+  for (let k = 0; k < NK; k++) {
+    const gd = gaitDefs[k], simple = builders[k]().build();
+    const mat = lifeMat({ gait: gd ? gd[0] : 0, leg: gd && gd[1], amp: gd && gd[2], zmin: gd && gd[3], zmid: gd && gd[4] });
+    const imp = new G().box(0, 0, 0, IMP[k][0], IMP[k][1], IMP[k][2], [0.85, 0.85, 0.85]).build();
+    lod.push([null, mkMesh(simple, mat, MAXN), mkMesh(imp, lifeMat({}), MAXN)]); lists.push([]);
+    tris[1][k] = triCount(simple); tris[2][k] = 12; tris[0][k] = tris[1][k];
+  }
+  // birds
+  const NBIRD = MAXN <= 400 ? 24 : 60;
+  const birdGeo = (() => { const g = new G(); g.box(0, 0, 0, 0.1, 0.1, 0.3, [0.25, 0.25, 0.28]); g.box(-0.3, 0.04, 0, 0.5, 0.012, 0.14, [0.3, 0.3, 0.32]).box(0.3, 0.04, 0, 0.5, 0.012, 0.14, [0.3, 0.3, 0.32]); return g.build(); })();
+  const birdMesh = mkMesh(birdGeo, lifeMat({ gait: 3 }), NBIRD); birdMesh.visible = true; birdMesh.count = NBIRD;
+  const birds = [];
+  { const col = new THREE.Color(), pal = ['#d9d9dc', '#666a72', '#8c8478', '#ececec'];
+    for (let i = 0; i < NBIRD; i++) {
+      const b = B[(Math.random() * B.length) | 0], cx = b ? (b.x0 + b.x1) / 2 : 0, cz = b ? (b.z0 + b.z1) / 2 : 0, r = 40 + Math.random() * 110;
+      birds.push({ cx, cz, r, a: Math.random() * 6.283, w: (7 + Math.random() * 7) / r * (Math.random() < 0.5 ? 1 : -1), y: 45 + Math.random() * 90 });
+      col.set(pal[i % 4]); birdMesh.setColorAt(i, col); birdGeo.attributes.aG.setXYZ(i, Math.random() * 6, 13 + Math.random() * 4, 0);
+    }
+    birdGeo.attributes.aG.needsUpdate = true; birdMesh.instanceColor.needsUpdate = true; }
+
+  // ---------------------------------------------------------------- CC0 models: load, bake poses, build the detailed LOD
+  const ready = new Array(NK).fill(false), animInfo = {}; let modelsLoaded = 0, modelsFailed = 0;
+  const base = opts.assetBase || new URL('../assets/life/', import.meta.url).href;
+  const lin = (r, g, b) => new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+  function imgPixels(map) {
+    try {
+      const im = map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0); return { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, flip: map.flipY };
+    } catch (e) { return null; }
+  }
+  // Collect world-space geometry of a loaded glTF: parts with positions per pose, indices, colours. wheels flagged by node name.
+  function bakeGltf(gltf, o) {
+    const root = gltf.scene, clip = o.clip ? gltf.animations.find((a) => a.name.endsWith(o.clip)) : null, P = clip ? o.poses : 1;
+    root.updateMatrixWorld(true);
+    const meshes = []; root.traverse((n) => { if (n.isMesh) meshes.push(n); });
+    const verts = []; // {pos:[P arrays], col, idx}
+    let mixer = null; if (clip) { mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play(); }
+    const parts = meshes.map((m) => {
+      const pa = m.geometry.attributes.position, n = pa.count, mats = Array.isArray(m.material) ? m.material : [m.material];
+      const col = new Float32Array(n * 3), tint = new Float32Array(n), uv = m.geometry.attributes.uv, tc = new THREE.Color(), vm = new Array(n).fill(mats[0]);
+      if (Array.isArray(m.material)) for (const gr of m.geometry.groups) for (let i = gr.start; i < gr.start + gr.count; i++) vm[m.geometry.index ? m.geometry.index.getX(i) : i] = mats[gr.materialIndex];
+      const pixes = new Map();
+      for (let i = 0; i < n; i++) {
+        const mat = vm[i]; let pix = null; if (mat.map) { if (!pixes.has(mat)) pixes.set(mat, imgPixels(mat.map)); pix = pixes.get(mat); }
+        if (pix && uv) { let u = uv.getX(i) - Math.floor(uv.getX(i)), v = uv.getY(i) - Math.floor(uv.getY(i)); if (pix.flip) v = 1 - v; const px = Math.min(pix.w - 1, Math.floor(u * pix.w)), py = Math.min(pix.h - 1, Math.floor(v * pix.h)), o2 = (py * pix.w + px) * 4; tc.copy(lin(pix.d[o2], pix.d[o2 + 1], pix.d[o2 + 2])); }
+        else tc.copy(mat.color);
+        col[i * 3] = tc.r; col[i * 3 + 1] = tc.g; col[i * 3 + 2] = tc.b;
+        const nm = mat.name || ''; tint[i] = /^skin/i.test(nm) ? 0.5 : /hair|mousta/i.test(nm) ? 0.25 : o.recolor && o.recolor.test(nm) ? 1 : 0;
+      }
+      const idx = m.geometry.index ? Array.from(m.geometry.index.array) : Array.from({ length: n }, (_, i) => i);
+      return { m, n, col, tint, idx, pos: [], wheel: /wheel/i.test(m.name) || (m.parent && /wheel/i.test(m.parent.name)) };
+    });
+    const v = new THREE.Vector3();
+    for (let p = 0; p < P; p++) {
+      if (mixer) { mixer.setTime(p / P * clip.duration); root.updateMatrixWorld(true); }
+      for (const pt of parts) {
+        if (pt.m.isSkinnedMesh) pt.m.skeleton.update();
+        const arr = new Float32Array(pt.n * 3), pa = pt.m.geometry.attributes.position;
+        for (let i = 0; i < pt.n; i++) { v.fromBufferAttribute(pa, i); if (pt.m.isSkinnedMesh) pt.m.applyBoneTransform(i, v); v.applyMatrix4(pt.m.matrixWorld); arr[i * 3] = v.x; arr[i * 3 + 1] = v.y; arr[i * 3 + 2] = v.z; }
+        pt.pos.push(arr);
+      }
+    }
+    // normalise: scale to the requested height or length, stand on y = 0, centred in x/z
+    let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (const pt of parts) for (let i = 0; i < pt.n; i++) for (let a = 0; a < 3; a++) { const val = pt.pos[0][i * 3 + a]; mn[a] = Math.min(mn[a], val); mx[a] = Math.max(mx[a], val); }
+    const sc = o.height ? o.height / (mx[1] - mn[1]) : o.length / (mx[2] - mn[2]), cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2, fl = o.flip ? -1 : 1;
+    for (const pt of parts) for (const arr of pt.pos) for (let i = 0; i < pt.n; i++) { arr[i * 3] = (arr[i * 3] - cx) * sc * fl; arr[i * 3 + 1] = (arr[i * 3 + 1] - mn[1]) * sc; arr[i * 3 + 2] = (arr[i * 3 + 2] - cz) * sc * fl; }
+    return { parts, P, dur: clip ? clip.duration : 1, scale: sc };
+  }
+  // Assemble baked parts plus optional static extras (a G geometry) into one instanced-ready geometry + pose texture.
+  function assemble(bk, extra) {
+    let nv = 0; for (const pt of bk.parts) nv += pt.n; const nx = extra ? extra.p.length / 3 : 0, N = nv + nx, P = bk.P;
+    const rows = Math.ceil(N / 2048), data = new Float32Array(2048 * rows * P * 4);
+    const pos0 = new Float32Array(N * 3), col = new Float32Array(N * 3), vid = new Float32Array(N), wh = new Float32Array(N * 3), tn = new Float32Array(N), idx = [];
+    let o = 0;
+    for (const pt of bk.parts) {
+      for (let i = 0; i < pt.n; i++) {
+        for (let p = 0; p < P; p++) { const t = ((p * rows + ((o + i) >> 11)) * 2048 + ((o + i) & 2047)) * 4; data[t] = pt.pos[p][i * 3]; data[t + 1] = pt.pos[p][i * 3 + 1]; data[t + 2] = pt.pos[p][i * 3 + 2]; }
+        pos0.set(pt.pos[0].subarray(i * 3, i * 3 + 3), (o + i) * 3); col.set(pt.col.subarray(i * 3, i * 3 + 3), (o + i) * 3); vid[o + i] = o + i; tn[o + i] = pt.tint[i];
+        if (pt.wheel) { let cy = 0, cz = 0; /* filled below */ }
+      }
+      if (pt.wheel) { // axle centre from the part's own bounding box
+        let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < pt.n; i++) { y0 = Math.min(y0, pt.pos[0][i * 3 + 1]); y1 = Math.max(y1, pt.pos[0][i * 3 + 1]); z0 = Math.min(z0, pt.pos[0][i * 3 + 2]); z1 = Math.max(z1, pt.pos[0][i * 3 + 2]); }
+        // front wheels (left/right) are separate parts, back wheels one part: split by x sign gives the right centre only for the pair; the pair shares y and z
+        for (let i = 0; i < pt.n; i++) { wh[(o + i) * 3] = 1; wh[(o + i) * 3 + 1] = (y0 + y1) / 2; wh[(o + i) * 3 + 2] = (z0 + z1) / 2; }
+      }
+      for (const ii of pt.idx) idx.push(ii + o);
+      o += pt.n;
+    }
+    for (let i = 0; i < nx; i++) {
+      for (let p = 0; p < P; p++) { const t = ((p * rows + ((o + i) >> 11)) * 2048 + ((o + i) & 2047)) * 4; data[t] = extra.p[i * 3]; data[t + 1] = extra.p[i * 3 + 1]; data[t + 2] = extra.p[i * 3 + 2]; }
+      pos0.set(extra.p.slice(i * 3, i * 3 + 3), (o + i) * 3); col.set(extra.c.slice(i * 3, i * 3 + 3), (o + i) * 3); vid[o + i] = o + i; wh.set(extra.w.slice(i * 3, i * 3 + 3), (o + i) * 3); tn[o + i] = 1; idx.push(o + i);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos0, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aVid', new THREE.BufferAttribute(vid, 1)); g.setAttribute('aWh', new THREE.BufferAttribute(wh, 3)); g.setAttribute('aTint', new THREE.BufferAttribute(tn, 1));
+    g.setIndex(idx); g.computeVertexNormals();
+    // extras are flat shaded triangle soup: give them their own normals
+    if (nx) { const nn = g.attributes.normal.array; for (let i = 0; i < nx; i++) nn.set(extra.n.slice(i * 3, i * 3 + 3), (nv + i) * 3); }
+    const tex = new THREE.DataTexture(data, 2048, rows * P, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
+    return { geo: g, baked: { tex, P, rows } };
+  }
+  function installModel(k, geo, mat, extraTris) {
+    const mesh = mkMesh(geo, mat, CAP0); lod[k][0] = mesh; ready[k] = true; tris[0][k] = triCount(geo);
+  }
+  const GR = [0.36, 0.36, 0.36];
+  // round 8: the long robe. It starts at the collarbone (a sloped shoulder line, not a tube up to the chin), has sleeves down to the wrists, a flared hem with a few folds, and an optional belt.
+  const ROBE = (H, cover) => { const g = new G(), s = H / 1.78, Y = (y) => y * s, k = H < 1.7 ? 0.93 : 1;
+    g.loft([[Y(0.05), 0.31 * k, 0.28 * k, 0, 0.07], [Y(0.30), 0.265 * k, 0.235 * k, 0, 0.045], [Y(0.62), 0.225 * k, 0.185 * k, 0, 0.03], [Y(0.98), 0.20 * k, 0.16 * k, 0, 0.012], [Y(1.22), 0.215 * k, 0.15 * k, 0, 0.004], [Y(1.37), 0.235 * k, 0.135 * k, 0, 0], [Y(1.44), 0.185 * k, 0.11 * k, 0, 0], [Y(1.47), 0.10 * k, 0.085 * k, 0, 0]], 14, GR, 6);
+    for (const sx of [-1, 1]) g.tubeAB([sx * 0.215 * k, Y(1.37), 0], [sx * 0.285 * k, Y(0.84), 0.02], 0.088 * k, 0.062 * k, GR, 7).tubeAB([sx * 0.285 * k, Y(0.86), 0.02], [sx * 0.30 * k, Y(0.78), 0.02], 0.062 * k, 0.078 * k, GR, 7); // sleeves, a flared cuff at the wrist
+    if (cover === 'cap') { g.loft([[Y(0.93), 0.213 * k, 0.172 * k, 0, 0], [Y(1.03), 0.213 * k, 0.172 * k, 0, 0]], 14, [0.2, 0.2, 0.2]); g.cyl('y', 0, H - 0.09, 0, 0.115, 0.105, 0.07, [0.45, 0.45, 0.45], 10); } // belt (sash) and cap
+    else if (cover === 'cloth') { g.cyl('y', 0, H - 0.15, -0.015, 0.118, 0.1, 0.11, [0.55, 0.55, 0.55], 10); g.cyl('y', 0, H * 0.8, -0.1, 0.075, 0.1, H * 0.14, [0.55, 0.55, 0.55], 8); }
+    return g; };  // person variants (Quaternius CC0): each is its own instanced mesh; the era picks which are used
+  const pvar = []; // {kind, key, mesh, dur}
+  const PV = (kind, key) => { pvar.push({ kind, key, mesh: null, dur: 1 }); return pvar.length - 1; };
+  const V = { wcasual: PV(WMOD, 'wcasual'), wtank: PV(WMOD, 'wtank'), woman: PV(WMOD, 'woman'), casual: PV(WMOD, 'casual'), biz: PV(WMOD, 'biz'), man: PV(WMOD, 'man'), wdress: PV(WMOD, 'wdress'), farmer: PV(WMOD, 'farmer'),
+    rman: PV(WROBE, 'man'), rmancap: PV(WROBE, 'man'), rdress: PV(WROBE, 'wdress'), rcasual: PV(WROBE, 'wcasual') };
+  function personJob(file, height, recolor, variants) { return [file, { clip: 'Walk', poses: 12, height, recolor }, (bk) => { for (const [vi, extra] of variants) { const r = assemble(bk, extra); const m = mkMesh(r.geo, lifeMat({ baked: r.baked, tint: true }), CAP0); const pv = pvar[vi]; pv.mesh = m; pv.dur = bk.dur; pv.tris = triCount(r.geo); r.geo.setAttribute('aSk', new THREE.InstancedBufferAttribute(new Float32Array(CAP0 * 2), 2).setUsage(THREE.DynamicDrawUsage)); } }]; }
+  const LOADS = () => { const g = new G(); g.cyl('y', -0.28, 0.85, -0.05, 0.16, 0.13, 0.42, [0.85, 0.7, 0.45], 8).cyl('y', 0.28, 0.85, -0.05, 0.16, 0.13, 0.42, [0.85, 0.7, 0.45], 8).box(0, 1.1, -0.05, 0.5, 0.14, 0.7, [0.7, 0.55, 0.35]); return g; };
+  (async () => {
+    let GLTFLoader; try { GLTFLoader = (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader; } catch (e) { modelsFailed = 99; return; }
+    const loader = new GLTFLoader(), load = (f) => new Promise((res, rej) => loader.load(base + f, res, undefined, rej));
+    const jobs = [
+      personJob('man.glb', 1.78, /^shirt$/i, [[V.man, null], [V.rman, ROBE(1.78, null)], [V.rmancap, ROBE(1.78, 'cap')]]),
+      personJob('wdress.glb', 1.66, /^dress$/i, [[V.wdress, null], [V.rdress, ROBE(1.66, 'cloth')]]),
+      personJob('wcasual.glb', 1.66, /^shirt$/i, [[V.wcasual, null], [V.rcasual, ROBE(1.66, 'cloth')]]),
+      personJob('wtank.glb', 1.66, /^shirt$/i, [[V.wtank, null]]),
+      personJob('woman.glb', 1.68, /^(shirt|lightjacket|jacket)$/i, [[V.woman, null]]),
+      personJob('casual.glb', 1.78, /^(white|red_dark|lightbrown)$/i, [[V.casual, null]]),
+      personJob('biz.glb', 1.8, /^suit$/i, [[V.biz, null]]),
+      personJob('farmer.glb', 1.74, /^(beige|lightblue)$/i, [[V.farmer, null]]),
+      ['donkey.glb', { clip: 'Walk', poses: 12, height: 1.18 }, (bk) => { const r = assemble(bk, LOADS()); installModel(DONKEY, r.geo, lifeMat({ baked: r.baked })); animInfo[DONKEY] = bk.dur; }],
+      ['horse.glb', { clip: 'Walk', poses: 12, height: 1.6 }, (bk) => {
+        const rid = new G(); person(rid, 1.33, -0.05, true); const cart = new G(); wagon(cart, -2.3, 2.3, 1.3, WOOD); cart.box(0, 0.9, -2.5, 0.8, 0.5, 0.9, [0.82, 0.68, 0.45]); person(cart, 1.3, -1.0, true);
+        const car = new G(); car.box(0, 0.7, -2.4, 1.15, 1.2, 1.7, [0.85, 0.85, 0.85]).box(0, 1.9, -2.4, 1.3, 0.1, 1.9, DK).box(0, 1.2, -2.4, 1.17, 0.5, 1.2, GLASS); for (const s of [-1, 1]) { car.wheel(s * 0.68, 0.42, -1.8, 0.07, DK); car.wheel(s * 0.68, 0.5, -3.1, 0.07, DK); } person(car, 1.1, -0.9, true);
+        for (const [k, ex] of [[RIDER, rid], [HCART, cart], [CARRIAGE, car]]) { const r = assemble(bk, ex); installModel(k, r.geo, lifeMat({ baked: r.baked })); animInfo[k] = bk.dur; } }],
+      ['car.glb', { length: 4.1 }, (bk) => { const r = assemble(bk, null); installModel(CAR, r.geo, lifeMat({ baked: r.baked })); }],
+      ['pickup.glb', { length: 5.2 }, (bk) => { const r = assemble(bk, null); installModel(VAN, r.geo, lifeMat({ baked: r.baked })); }],
+    ];
+    for (const [f, o, fin] of jobs) {
+      try { const gl = await load(f); fin(bakeGltf(gl, o)); modelsLoaded++; await new Promise((r) => setTimeout(r, 0)); } catch (e) { modelsFailed++; console.warn('life: model ' + f + ' failed', e); }
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  })();
+
+  // ---------------------------------------------------------------- agents
+  const PAL = {
+    robe: ['#cdbd9e', '#9a7a58', '#ddd5c4', '#7f8f9c', '#b0683f', '#6e8068', '#d2b070', '#9a6a5a', '#efe9dc', '#566a80', '#c0ab78', '#8a7a68'],
+    mod: ['#f0ece4', '#5b79a6', '#d86f5a', '#6fa081', '#efca62', '#a4a6ae', '#d79ab5', '#4e5260', '#8cbcdc', '#e2d4b4', '#b8523e', '#3f6f66', '#f4a45c', '#8a76b0'],
+    donkey: ['#c8c0b4', '#a89478', '#d0c4b0', '#8a8076', '#b3a08a'], camel: ['#d8bc8c', '#c8a878', '#e0c8a0'], horse: ['#e0d0c0', '#b89878', '#8a6a4a', '#c8b08a', '#6a5040'],
+    cart: ['#b89a6a', '#8a6a44', '#6a7a60'], carOld: ['#1c1c1e', '#2c3a30', '#3a3a3c', '#6a2a24', '#c8b898'], car: ['#f0f0f0', '#b9bcc2', '#5a5b60', '#d04a4a', '#4a6aba', '#d8d4c0', '#7a8a7a', '#a8a8ae'],
+    van: ['#f2f2f2', '#c8c8cc', '#4a6aba', '#e0e0e4'], bus: ['#f0f0f0', '#d8b02a', '#2a5a9a', '#3a8a5a'], moto: ['#4a4a4c', '#a02a2a', '#c8c8cc', '#2a4a8a'], bike: ['#e8e4dc', '#3a4a66', '#a84a3a', '#4f7a5a', '#6a6a72'],
+  };
+  const palFor = { [WROBE]: PAL.robe, [WMOD]: PAL.mod, [DONKEY]: PAL.donkey, [CAMEL]: PAL.camel, [RIDER]: PAL.horse, [HCART]: PAL.horse, [CARRIAGE]: PAL.horse, [BIKE]: PAL.bike, [CAROLD]: PAL.carOld, [CAR]: PAL.car, [VAN]: PAL.van, [BUS]: PAL.bus, [MOTO]: PAL.moto };
+  const palC = {}; for (const k in palFor) palC[k] = palFor[k].map((h) => new THREE.Color(h));
+  const SPEED = { [WROBE]: [0.8, 1.6], [WMOD]: [0.9, 1.9], [DONKEY]: [0.9, 1.3], [CAMEL]: [0.9, 1.1], [RIDER]: [2.2, 3.5], [HCART]: [1.8, 2.8], [CARRIAGE]: [2.5, 3.5], [BIKE]: [3.0, 5.0], [CAROLD]: [3.5, 6.0], [CAR]: [5.0, 9.0], [VAN]: [4.5, 8.0], [BUS]: [4.5, 7.0], [MOTO]: [5.5, 9.0] };
+  const REFSPD = { [WROBE]: 1.3, [WMOD]: 1.4, [DONKEY]: 1.1, [CAMEL]: 1.0, [RIDER]: 1.8, [HCART]: 1.8, [CARRIAGE]: 2.0 };
+  const GAITRATE = { [WROBE]: 4.2, [WMOD]: 4.2, [DONKEY]: 3.4, [CAMEL]: 3.0, [RIDER]: 2.6, [HCART]: 2.4, [CARRIAGE]: 2.4 };
+  const BOOST = { [DONKEY]: 1.8, [RIDER]: 2.0, [HCART]: 2.0, [CARRIAGE]: 2.0 };
+  let kw = eraWeights(0), Yc = -9999, popF = 1, vehEra = false;
+  let focusX = 0, focusZ = 0, camX = 0, camZ = 0, camY = 0, frame = 0, nextId = 0, cpuMs = 0, total = 0;
+  const tmpC = new THREE.Color(), _dirV = new THREE.Vector3();
+
+  function edgeOk(e, k, Y) {
+    if (e.f > Y) return false;
+    if (e.buf && Y >= e.bufF) { if (!((e.xing === 1 && Y >= 2008) || (e.xing === 2 && Y >= 2003))) return false; if (k !== WMOD) return false; }
+    if (e.cls === 2 && (VEHICLE.has(k) || ANIMAL.has(k) || k === BIKE)) return false;
+    if (e.ped && Y >= 1995 && k !== WMOD) return false;
+    if (k === BUS && e.cls !== 0) return false;
+    if (Y < 1878) {
+      if (k === CAMEL && (e.inW || e.cls !== 0)) return false; // caravans: Larnaca road and outside the gates only
+      if (k === HCART && e.inW && !e.gate) return false; // occasional carts outside and at the gates
+    } else if (k === CAMEL && (e.inW || e.cls !== 0)) return false;
+    return true;
+  }
+  function pickNext(a) {
+    const ed = E[a.e], node = nodes[a.dir > 0 ? ed.b : ed.a];
+    if (a.leader) { const r = a.grp.route[a.gi]; if (r && edgeOk(E[r.e], a.k, Yc)) return r; return null; }
+    let best = null, tw = 0; const cands = [];
+    for (const ei of node.adj) {
+      if (ei === a.e) continue;
+      const e2 = E[ei]; if (!edgeOk(e2, a.k, Yc)) continue;
+      const dir = e2.a === (a.dir > 0 ? ed.b : ed.a) ? 1 : -1;
+      const cosA = e2.ux * dir * ed.ux * a.dir + e2.uz * dir * ed.uz * a.dir;
+      const w = e2.w0 * (1 + (e2.mk - 1)) * (0.25 + Math.max(0, cosA + 0.3) ** 2);
+      cands.push([ei, dir, w]); tw += w;
+    }
+    if (!cands.length) { if (a.grp) a.grp.route[a.gi] = null; return null; }
+    let r = Math.random() * tw;
+    for (const c of cands) { r -= c[2]; if (r <= 0) { best = c; break; } }
+    if (!best) best = cands[cands.length - 1];
+    const res = { e: best[0], dir: best[1] };
+    if (a.grp) a.grp.route[a.gi] = res;
+    return res;
+  }
+  function occ(e, a, d) {
+    if (LANED.has(a.k)) { if (d > 0) e.nv.push(a); else { const i = e.nv.indexOf(a); if (i >= 0) e.nv.splice(i, 1); } } else e.np += d;
+  }
+  function addAgent(k, ei, dir, s, sp, grp, leader, ph, extra) {
+    const lst = lists[k]; if (lst.length >= MAXN) return null;
+    const pal = palC[k]; tmpC.copy(pal[(Math.random() * pal.length) | 0]); const j = 0.9 + Math.random() * 0.2;
+    const a = { k, e: ei, dir, s, sp, v: sp, grp, leader, gi: 0, side: LANED.has(k) ? -1 : (Math.random() < 0.5 ? 1 : -1), u: Math.random() * 2 - 1, um: 0.85 + Math.random() * 0.3, latU: 1, f: 0, fr: 1.2, dying: false, hide: false, px: 0, pz: 0, hd: 0, hoff: 0,
+      ph: ph == null ? Math.random() * 6.28 : ph, nxt: null, nxtSet: false, id: nextId++, sc: (k <= WMOD ? 0.93 + Math.random() * 0.14 : 0.97 + Math.random() * 0.06), ini: false, dist: Math.random() * 6, stand: false, cr: tmpC.r * j, cg: tmpC.g * j, cb: tmpC.b * j };
+    if (extra) Object.assign(a, extra);
+    if (k <= WMOD) { a.vr = pickVariant(k, E[ei].inW); a.sc = 0.92 + Math.random() * 0.16; a.wx = 0.9 + Math.random() * 0.2; a.sk = Math.pow(Math.random(), 1.5) * 0.85; a.hr = Math.random(); }
+    a.nxt = a.leader ? null : pickNext(a); a.nxtSet = !a.leader;
+    lst.push(a); total++; occ(E[ei], a, 1);
+    return a;
+  }
+  function pickVariant(k, inW) {
+    const Y = Yc, m = ramp(Y, 1945, 1975); let w;
+    if (k === WROBE) w = [[V.rman, 0.25], [V.rmancap, 0.2], [V.rdress, 0.3], [V.rcasual, 0.25]];
+    else w = [[V.wcasual, m], [V.wtank, m * 0.9], [V.woman, m], [V.casual, m], [V.biz, m * 0.6 + (1 - m) * 0.25], [V.man, 1.4 * (1 - m) + m], [V.wdress, 1.5 * (1 - m) + 0.5 * m], [V.farmer, (1 - m) * (inW ? 0.02 : 0.35)]];
+    let t = 0; for (const x of w) t += x[1]; let r = Math.random() * t;
+    for (const x of w) { r -= x[1]; if (r <= 0) return x[0]; }
+    return w[0][0];
+  }
+  function chooseKind(e, Y, h) {
+    const w = new Float32Array(NK);
+    if (Y >= 2020 && cams.length) { const c = edgeTraffic(e, h); w[WMOD] = c[0] + 3; w[BIKE] = c[1]; w[CAR] = c[2] * 0.88; w[VAN] = c[2] * 0.12 + c[5]; w[MOTO] = c[3]; w[BUS] = c[4] * 1.5; }
+    else w.set(kw);
+    let t = 0; for (let k = 0; k < NK; k++) { if (w[k] > 0 && !edgeOk(e, k, Y)) w[k] = 0; t += w[k]; }
+    if (t <= 0) return -1;
+    let r = Math.random() * t; for (let k = 0; k < NK; k++) { r -= w[k]; if (r <= 0) return k; }
+    return -1;
+  }
+  function clearAhead(e, k, dir, s) { // a spawn point must not overlap a vehicle in the same lane
+    for (const o of e.nv) if (o.dir === dir && Math.abs(o.s - s) < (LEN[k] + LEN[o.k]) / 2 + 3) return false;
+    return true;
+  }
+  function trySpawn(Y, h, fr) {
+    const r = R * Math.random(), th = Math.random() * 6.2832, x = focusX + Math.cos(th) * r, z = focusZ + Math.sin(th) * r;
+    const cell = egrid.get(ekey(x, z)); if (!cell) return false;
+    const ei = cell[(Math.random() * cell.length) | 0], e = E[ei];
+    if (e.f > Y) return false;
+    const old = Y < 1878; let acc = e.w0 * ((old ? 0.4 : 1) + (e.mk - 1) * (old ? 1.6 : 1)) / MKMAX;
+    if (old && !e.inW) acc *= 0.5; // thin outside the market and beyond the walls
+    if (Y >= 2020 && cams.length) { edgeTraffic(e, h); acc *= clamp(0.55 * e.td, 0.05, 1.5); }
+    if (Math.random() > Math.min(1, acc * 1.8)) return false;
+    const k = chooseKind(e, Y, h); if (k < 0) return false;
+    const lane = LANED.has(k), dir = Math.random() < 0.5 ? 1 : -1, s = Math.random() * e.len;
+    if (lane ? (e.nv.length >= 1 + e.len / 11 || !clearAhead(e, k, dir, s)) : e.np >= 2 + e.len / 2.2) return false;
+    const sp = SPEED[k][0] + Math.random() * (SPEED[k][1] - SPEED[k][0]);
+    if (k === CAMEL) {
+      const grp = { route: [] }, n = 3 + ((Math.random() * 2) | 0), ph0 = Math.random() * 6;
+      for (let i = 0; i < n; i++) { const a = addAgent(k, ei, dir, s - i * 5.5, sp, grp, i > 0, ph0 + i * 0.7); if (!a) break; a.fr = fr; if (i > 0) a.nxtSet = false; }
+      return true;
+    }
+    if (k === WMOD || k === WROBE) {
+      const mx = (e.x0 + e.x1) / 2, mz = (e.z0 + e.z1) / 2, nearMk = Math.hypot(mx - market[0], mz - market[1]) < 150;
+      if (nearMk && Math.random() < 0.16) { const a = addAgent(k, ei, dir, s, 0, null, false); if (a) { a.fr = fr; a.stand = true; a.hoff = (Math.random() - 0.5) * 2.4; a.v = 0; } return true; } // standing about
+      const r2 = Math.random(), n = r2 < 0.62 ? 1 : r2 < 0.9 ? 2 : 3 + ((Math.random() * 2) | 0);
+      const grp = n > 1 ? { route: [] } : null, lead = addAgent(k, ei, dir, s, sp, grp, false); if (!lead) return true; lead.fr = fr;
+      for (let i = 1; i < n; i++) { const b = addAgent(k, ei, dir, s - i * (0.7 + Math.random() * 0.5), sp * (0.97 + Math.random() * 0.06), grp, true, lead.ph + i * 1.7, { u: clamp(lead.u + (i % 2 ? 1 : -1) * (0.25 + 0.1 * i), -1, 1), side: lead.side, um: clamp(lead.um + i * 0.1, 0.85, 1.3) }); if (b) { b.fr = fr; b.nxtSet = false; } }
+      return true;
+    }
+    const a = addAgent(k, ei, dir, s, sp, null, false); if (a) a.fr = fr;
+    return true;
+  }
+  // round 9: at street level (camera below 9 m) at least 4 people are in view between 10 and 40 m on ordinary streets, 10 near the bazaar; spawned on the street graph in front of the camera
+  function ensureNear(Y, h) {
+    if (camY > 9) return;
+    const need = Math.hypot(camX - market[0], camZ - market[1]) < 190 ? 10 : 4, k = ((Y >= 2020 && cams.length) || kw[WMOD] >= kw[WROBE]) ? WMOD : WROBE;
+    let have = 0, guards = 0;
+    for (const kk of [WROBE, WMOD]) for (const a of lists[kk]) { if (a.guard) guards++; if (a.dying || a.hide || a.wait || !a.ini || a.f < 0.3) continue; const dx = a.px - camX, dz = a.pz - camZ, d2 = dx * dx + dz * dz; if (d2 > 64 && d2 < 2025) have++; }
+    if (have >= need || guards > 70) return;
+    const cand = [], cx = Math.floor(camX / 60), cz = Math.floor(camZ / 60);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = egrid.get((cx + i) * 4096 + (cz + j)); if (l) for (const ei of l) cand.push(ei); }
+    if (!cand.length) return;
+    const fl = Math.hypot(_dirV.x, _dirV.z) || 1, fx = _dirV.x / fl, fz = _dirV.z / fl;
+    let made = 0;
+    for (let t = 0; t < 40 && made < Math.min(3, need - have); t++) {
+      const ei = cand[(Math.random() * cand.length) | 0], e = E[ei]; if (e.f > Y || !edgeOk(e, k, Y)) continue;
+      const s = Math.random() * e.len, px = e.x0 + e.ux * s, pz = e.z0 + e.uz * s, dx = px - camX, dz = pz - camZ, d = Math.hypot(dx, dz);
+      if (d < 10 || d > 38 || (dx * fx + dz * fz) / d < 0.3 || e.np >= 2 + e.len / 2.2) continue;
+      const a = addAgent(k, ei, Math.random() < 0.5 ? 1 : -1, s, SPEED[k][0] + Math.random() * (SPEED[k][1] - SPEED[k][0]), null, false, null, { guard: true });
+      if (a) { a.fr = 1.6; made++; }
+    }
+  }  function removeAgent(k, i) {
+    const lst = lists[k], a = lst[i]; occ(E[a.e], a, -1);
+    lst[i] = lst[lst.length - 1]; lst.pop(); total--;
+  }
+  function writeM(arr, i, x, y, z, hd, S, wx) {
+    wx = wx || 1; const c = Math.cos(hd) * S * wx, s = Math.sin(hd) * S * wx, o = i * 16;
+    arr[o] = c; arr[o + 1] = 0; arr[o + 2] = -s; arr[o + 3] = 0; arr[o + 4] = 0; arr[o + 5] = S; arr[o + 6] = 0; arr[o + 7] = 0;
+    arr[o + 8] = s; arr[o + 9] = 0; arr[o + 10] = c; arr[o + 11] = 0; arr[o + 12] = x; arr[o + 13] = y; arr[o + 14] = z; arr[o + 15] = 1;
+  }
+  function gapAhead(a, e, Y) { // distance (bumper to bumper) to the vehicle ahead in this lane, looking into the next edge near the end
+    let best = 1e9; const half = LEN[a.k] / 2;
+    for (const o of e.nv) if (o !== a && o.dir === a.dir && o.s > a.s) { const g = o.s - a.s - half - LEN[o.k] / 2; if (g < best) { best = g; a.lead = o; } }
+    if (best > 1e8 && a.nxt && e.len - a.s < 30) { const e2 = E[a.nxt.e]; for (const o of e2.nv) if (o.dir === a.nxt.dir) { const g = e.len - a.s + o.s - half - LEN[o.k] / 2; if (g < best) { best = g; a.lead = o; } } }
+    return best;
+  }
+  const _lodN = [0, 0, 0];
+  function update(dt, camera, year) {
+    if (!enabled) return;
+    const t0 = performance.now();
+    dt = Math.min(dt, 0.1); frame++;
+    const Y = year != null ? year : (opts.yearUniform ? opts.yearUniform.value : 2026);
+    const snap = Math.abs(Y - Yc) > 3; // round 11: after a jump in time, people of the wrong era vanish at once instead of fading over a second
+    if (Math.abs(Y - Yc) > 0.2) { Yc = Y; kw = eraWeights(Y); popF = popFactor(Y); vehEra = kw[CAR] + kw[CAROLD] + kw[HCART] + kw[CARRIAGE] + kw[BUS] + kw[VAN] + kw[MOTO] > 0.2; }
+    uT.value += dt;
+    const h = localHour();
+    camera.getWorldDirection(_dirV);
+    const cp = camera.position, ht = Math.max(cp.y, 1);
+    camX = cp.x; camZ = cp.z; camY = cp.y;
+    const dist = _dirV.y < -0.03 ? Math.min(ht / -_dirV.y, 700) : 60;
+    focusX = cp.x + _dirV.x * dist; focusZ = cp.z + _dirV.z * dist;
+    let target = MAXN * popF;
+    if (Y >= 2020 && cams.length) target *= clamp(medTot[h] / maxMedTot, 0.25, 1);
+    target = Math.floor(target);
+    const deficit = target - total;
+    if (deficit > 0) {
+      const tries = deficit > 80 ? 500 : deficit > 20 ? 120 : 30, fr = deficit > 80 ? 5 : 1.2;
+      let made = 0; for (let i = 0; i < tries && made < (deficit > 80 ? 160 : 12); i++) if (trySpawn(Y, h, fr)) made++;
+    }
+    ensureNear(Y, h);
+    const R2 = (R * 1.2) ** 2, c0 = [0, 0, 0];
+    // per-kind LOD write pointers
+    const cnt = []; for (let k = 0; k < NK; k++) cnt.push([0, 0, 0]);
+    const pvCnt = pvar.map(() => 0);
+    for (let k = 0; k < NK; k++) {
+      const lst = lists[k], laned = LANED.has(k), killKind = Y >= 2020 && cams.length ? false : kw[k] === 0, cn = cnt[k];
+      const m0 = lod[k][0], arrs = [m0 && m0.instanceMatrix.array, lod[k][1].instanceMatrix.array, lod[k][2].instanceMatrix.array];
+      const cols = [m0 && m0.instanceColor.array, lod[k][1].instanceColor.array, lod[k][2].instanceColor.array];
+      const gs = [m0 && m0.geometry.attributes.aG.array, lod[k][1].geometry.attributes.aG.array, lod[k][2].geometry.attributes.aG.array];
+      const rate0 = GAITRATE[k] ? (6.2832 / (animInfo[k] || 1)) / REFSPD[k] : 0;
+      for (let i = lst.length - 1; i >= 0; i--) {
+        const a = lst[i], ed = E[a.e];
+        if (!a.dying && (killKind || !edgeOk(ed, k, Y) || ((focusX - a.px) ** 2 + (focusZ - a.pz) ** 2 > R2 && a.ini) || (total > target + 40 && (i & 7) === 0))) { a.dying = true; if (snap && (killKind || !edgeOk(ed, k, Y))) a.f = 0; }
+        if (a.dying) { a.f -= dt * 1.5; if (a.f <= 0) { removeAgent(k, i); continue; } }
+        else if (a.f < 1) a.f = Math.min(1, a.f + dt * a.fr);
+        let e = ed, lod_ = 2;
+        const fdx = a.px - camX, fdz = a.pz - camZ, far = a.ini && fdx * fdx + fdz * fdz > 22500 && ((a.id + frame) % 3) !== 0; // beyond 150 m: simulate every third frame
+        let dtS = dt;
+        if (far) { a.acc = (a.acc || 0) + dt; a.px += Math.sin(a.hd) * a.v * dt; a.pz += Math.cos(a.hd) * a.v * dt; a.dist += a.v * dt; dtS = 0; } else { dtS = dt + (a.acc || 0); a.acc = 0; }
+        if (!far) {
+        // speed: lane followers keep a gap to the vehicle ahead; others walk at their own pace
+        let vt = a.sp;
+        if (laned) {
+          const gap = gapAhead(a, ed, Y), want = 2.2 + a.v * 0.9;
+          if (gap < want + 6) { const lv = a.lead ? a.lead.v : 0; vt = clamp(Math.min(a.sp, lv + (gap - 2.0) * 0.9), 0, a.sp); if (gap < 1.2) vt = 0; }
+          a.v += clamp(vt - a.v, -7 * dtS, 2.5 * dtS);
+        } else a.v = a.stand ? 0 : a.sp;
+        a.s += a.v * dtS; a.dist += a.v * dtS;
+        let guard = 0;
+        while (a.s >= ed.len && guard++ < 4) {
+          const nx = a.nxtSet ? a.nxt : pickNext(a);
+          if (!nx || !edgeOk(E[nx.e], k, Y)) { a.s = Math.min(a.s, ed.len); if (!laned || a.v < 0.2) a.dying = true; else a.s = ed.len; break; }
+          if (laned && !clearEntry(a, nx)) { a.s = Math.min(a.s, ed.len - 0.01); a.v = 0; break; }
+          a.s -= E[a.e].len; occ(E[a.e], a, -1); a.e = nx.e; a.dir = nx.dir; a.gi++; occ(E[a.e], a, 1);
+          a.nxt = pickNext(a); a.nxtSet = true;
+          break;
+        }
+        e = E[a.e];
+        if (!a.nxtSet) { a.nxt = pickNext(a); a.nxtSet = true; }
+        if (a.s < 0) a.hide = true; else {
+          const sx = a.dir > 0 ? e.x0 : e.x1, sz = a.dir > 0 ? e.z0 : e.z1, ux = e.ux * a.dir, uz = e.uz * a.dir, hw = hwOf(e, Y);
+          let off;
+          if (laned) off = hw * (k === BIKE ? 0.62 : k === MOTO ? 0.45 : 0.3);
+          else if (e.cls !== 2 && vehEra && !(e.ped && Y >= 1995)) off = hw * a.um; // keep to the edges of streets that carry vehicles
+          else off = a.u * 0.85 * hw;
+          const sd = laned || (e.cls !== 2 && vehEra && !(e.ped && Y >= 1995)) ? a.side : 1;
+          const lx = -uz * sd, lz = ux * sd; // side -1 = left of travel (they drive on the left)
+          const bx = sx + ux * a.s, bz = sz + uz * a.s;
+          let tx = bx + lx * off, tz = bz + lz * off;
+          if (!a.ini || ((a.id + frame) & 1) === 0) {
+            let lu = 1;
+            if (nearWall(tx, tz, Y, 5) || inBuilding(tx, tz, Y)) {
+              lu = 0; for (const f of laned ? [0.5, 0] : [0.88, 0.78, 0.68, 0.5, 0.25, 0]) { if (!(nearWall(bx + lx * off * f, bz + lz * off * f, Y, 5) || inBuilding(bx + lx * off * f, bz + lz * off * f, Y))) { lu = f; break; } }
+            }
+            a.latU = lu;
+            // a pedestrian squeezed into the carriageway of a street with vehicles waits out of sight rather than overlap them
+            a.wait = !a.guard && !laned && sd === a.side && e.cls !== 2 && vehEra && !(e.ped && Y >= 1995) && off * lu < hw * 0.3 + 1.1;
+          }
+          tx = bx + lx * off * a.latU; tz = bz + lz * off * a.latU;
+          if (!a.ini) { a.px = tx; a.pz = tz; a.hd = Math.atan2(ux, uz) + a.hoff; a.ini = true; }
+          else { const kf = 1 - Math.exp(-(k === BUS ? 9 : 12) * dtS); a.px += (tx - a.px) * kf; a.pz += (tz - a.pz) * kf; }
+          if (!a.stand) { let dh = Math.atan2(ux, uz) - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 7 * dtS); }
+          { const ddx = a.px - camX, ddz = a.pz - camZ; if (ddx * ddx + ddz * ddz < 40000 || ((a.id + frame) & 1) === 1) a.hide = inBuilding(a.px, a.pz, Y); }
+        }
+        }
+        let S = a.hide || a.wait || !a.ini ? 0 : a.sc * a.f;
+        if (S > 0 && !a.dying && !a.nxt && e.len - a.s < 3) S *= Math.max(0, (e.len - a.s) / 3);
+        const py = a.ini ? groundHeight(a.px, a.pz, Y) : 0;
+        const dx = a.px - camX, dz = a.pz - camZ, d2 = dx * dx + dz * dz + (camY * camY) * 0.25;
+        const pc = k <= WMOD; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
+        lod_ = d2 < 2500 && m0 && (pc ? pvCnt[a.vr] : cn[0]) < CAP0 ? 0 : d2 < 40000 ? 1 : 2;
+        let arr, col, g, c;
+        if (lod_ === 0) { arr = m0.instanceMatrix.array; col = m0.instanceColor.array; g = m0.geometry.attributes.aG.array; c = pc ? pvCnt[a.vr]++ : cn[0]++; if (pc) { const sa = m0.geometry.attributes.aSk.array; sa[c * 2] = a.sk; sa[c * 2 + 1] = a.hr; } }
+        else { arr = arrs[lod_]; col = cols[lod_]; g = gs[lod_]; c = cn[lod_]++; }
+        let bob = 0; if (pc && lod_ === 1) bob = Math.abs(Math.sin(uT.value * rate0 * a.v * 0.5 + a.ph)) * 0.03;
+        writeM(arr, c, a.px, py + bob, a.pz, a.hd, S, pc ? a.wx : 1);
+        const bs = lod_ === 0 ? (BOOST[k] || 1) : 1;
+        col[c * 3] = a.cr * bs; col[c * 3 + 1] = a.cg * bs; col[c * 3 + 2] = a.cb * bs;
+        const rt = pc && lod_ === 0 ? 6.2832 / pvar[a.vr].dur / REFSPD[k] : rate0, gi = c * 3; g[gi] = a.ph; g[gi + 1] = rt ? rt * a.v : (GAITRATE[k] || 0) * a.v / ((SPEED[k][0] + SPEED[k][1]) / 2); g[gi + 2] = (a.dist / (WHEELR[k] || 1)) % 6.2832;
+        if (lod_ === 2) { /* impostor stands on the ground: half height offset is built into the box base */ }
+      }
+    }
+    for (let k = 0; k < NK; k++) for (let l = 0; l < 3; l++) {
+      const m = lod[k][l]; if (!m) continue; const n = cnt[k][l];
+      m.count = n; m.visible = n > 0;
+      if (n > 0) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; const ga = m.geometry.attributes.aG; ga.clearUpdateRanges(); ga.addUpdateRange(0, n * 3); ga.needsUpdate = true; }
+    }
+    pvar.forEach((pv, i) => { const m = pv.mesh; if (!m) return; const n = pvCnt[i]; m.count = n; m.visible = n > 0; if (n > 0) { for (const at of [m.instanceMatrix, m.instanceColor, m.geometry.attributes.aG, m.geometry.attributes.aSk]) { const w = at === m.instanceMatrix ? 16 : at === m.geometry.attributes.aSk ? 2 : 3; at.clearUpdateRanges(); at.addUpdateRange(0, n * w); at.needsUpdate = true; } } });
+    lastPv = pvCnt.reduce((s, n, i) => s + n * (pvar[i].tris || 0), 0);
+    const ba = birdMesh.instanceMatrix.array;
+    for (let i = 0; i < NBIRD; i++) {
+      const b = birds[i]; b.a += b.w * dt;
+      const x = b.cx + Math.cos(b.a) * b.r, z = b.cz + Math.sin(b.a) * b.r, hd = Math.atan2(-Math.sin(b.a) * b.w, Math.cos(b.a) * b.w);
+      writeM(ba, i, x, b.y + Math.sin(b.a * 3 + i) * 3, z, hd, 1.3);
+    }
+    birdMesh.instanceMatrix.needsUpdate = true;
+    cpuMs += (performance.now() - t0 - cpuMs) * 0.05;
+    lastCnt = cnt;
+  }
+  let lastCnt = null, lastPv = 0;
+  function clearEntry(a, nx) { // do not drive into a junction onto a vehicle that has barely entered the next edge in the same lane
+    for (const o of E[nx.e].nv) if (o !== a && o.dir === nx.dir && o.s < (LEN[a.k] + LEN[o.k]) / 2 + 2.5) return false;
+    return true;
+  }
+  return {
+    update,
+    setEnabled(b) { enabled = !!b; group.visible = enabled; },
+    stats() {
+      const by = {}; for (let k = 0; k < NK; k++) if (lists[k].length) by[NAMES[k]] = lists[k].length;
+      let tr = 0, d = [0, 0, 0]; if (lastCnt) for (let k = 0; k < NK; k++) for (let l = 0; l < 3; l++) { tr += lastCnt[k][l] * tris[l][k]; d[l] += lastCnt[k][l]; } tr += lastPv;
+      return { enabled, agents: total, max: MAXN, byKind: by, lodCounts: d, trianglesDrawn: Math.round(tr), cpuMs: +cpuMs.toFixed(2), edges: E.length, nodes: nodes.length, cameras: cams.length, hour: localHour(), year: Yc, birds: NBIRD, modelsLoaded, modelsFailed };
+    },
+    _debug: {
+      band: bufPoly, inZone: (x, z) => zoneF(x, z) > 0, zoneEdges: () => E.filter((e) => e.buf).length,
+      agents() { const o = []; for (let k = 0; k < NK; k++) for (const a of lists[k]) if (a.ini && !a.hide && !a.wait && !a.dying && a.f > 0.5 && a.s >= 0) o.push({ id: a.id, k, x: a.px, z: a.pz, v: a.v, e: a.e, dir: a.dir, s: a.s }); return o; },
+      edge: (i) => E[i], kindName: (k) => NAMES[k],
+    },
+  };
+}
