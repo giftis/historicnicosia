@@ -50,7 +50,7 @@ export const GREEN_WALL = `
 `;
 export const GREEN_ROOF = `
 #ifdef AGE
-{ if (vRen > 0.0) { vec4 zq_ = gzAt(vWP); float dq_ = gzZone(zq_) * step(0.1, zq_.g); float ru_ = max(zq_.a, 0.6 * step(0.5, fract(vRen * 91.7))); if (dq_ > 0.004) { /* round 12: about a third of the houses in the zone have lost part of the roof, the marked ruins most */
+{ if (vRen > 0.0) { vec4 zq_ = gzAt(vWP); float dq_ = gzZone(zq_) * step(0.1, zq_.g) * step(0.35, zq_.a); float ru_ = zq_.a; /* round 20: only the houses marked as ruins: the photo of 2014 shows whole roofs on the others */ if (dq_ > 0.004) { /* round 12: about a third of the houses in the zone have lost part of the roof, the marked ruins most */
     float hole_ = smoothstep(0.46, 0.56, vn(vWP.xz * 0.28 + vRen * 13.0) + 0.25 * vn(vWP.xz * 1.1)); // roofs partly gone on the houses marked as ruins
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.06, 0.05), hole_ * ru_ * dq_ * 0.9);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.82, 0.7), dq_ * 0.5); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.3, 0.1) * (0.7 + 0.6 * vn(vWP.xz * 1.7)), dq_ * 0.7 * smoothstep(0.5, 0.7, vn(vWP.xz * 0.45 + vRen * 5.0))); /* plants on the roofs */ } } }

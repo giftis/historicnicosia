@@ -11,7 +11,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const SCALE_MIN = 0.5, SCALE_LOW = 0.6, SCALE_START = 0.8, TARGET_MS = 33, SETTLE_MS = 300, IDLE_MS = 200, EV_MS = 90, CALIB_MS = 2500, FADE_MS = 150;
 
-export function createPerf({ THREE, renderer, scene, camera, composer, grade, bloomOn, direct, busy, evActive, uYear, uWash, lod, groundMeshes, groundFast, mode = 'auto' }) {
+export function createPerf({ THREE, renderer, scene, camera, composer, grade, aoPass = null, bloomOn, direct, busy, evActive, uYear, uWash, lod, groundMeshes, groundFast, mode = 'auto' }) {
   const P = { lod, mode, minScale: SCALE_MIN, lowScale: SCALE_LOW, scale: SCALE_START, moving: true, rendered: 0, skipped: 0, fullFrames: 0, fastFrames: 0, avgMs: 0, fastGround: true };
   let fast = null, fastScale = 0, t0 = 0, lastMotion = 0, lastRender = 0, lastBegin = 0, acc = 0, lastShadow = -1e9, lastLab = -1e9;
   let forced = false, prevMoving = false, win = [], cap = 1, lastStep = 0, lastCap = 0, lastFast = false, groundIsFast = false;
@@ -24,7 +24,7 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, bl
     const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 0 });
     rt.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight); rt.depthTexture.type = THREE.UnsignedIntType;
     fast = new EffectComposer(renderer, rt);
-    fast.addPass(new RenderPass(scene, camera));
+    fast.addPass(new RenderPass(scene, camera)); if (aoPass) fast.addPass(aoPass()); // round 20: contact shadows also while moving, with fewer samples
     fast.addPass(new OutputPass());
     // round 12: a cheap FXAA pass at the reduced resolution (the moving picture has no antialiasing: black lines and smoke edges showed stair steps)
     const VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';

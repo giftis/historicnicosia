@@ -7,7 +7,7 @@
 const FAR_EDGE = 1.5, SKIP = /FIBRE|SIM_ROAD|SIM_AO|SIM_GHOST|K_GROUND|EARTHROAD/;
 
 export function chunkScene(THREE, scene, { cell = 400, minTris = 15000, margin = 14, ground = null, grid = null, block = 64 } = {}) {
-  let made = 0, src = 0; const recs = [], groundMeshes = [], stats = { blocks: 0, ok: [0, 0, 0, 0], fail: {} };
+  let made = 0, src = 0; const spans = [], recs = [], groundMeshes = [], stats = { blocks: 0, ok: [0, 0, 0, 0], fail: {} };
   const mkGeom = (g, index, bb) => {
     const cg = new THREE.BufferGeometry();
     for (const k of Object.keys(g.attributes)) cg.setAttribute(k, g.attributes[k]);
@@ -22,14 +22,16 @@ export function chunkScene(THREE, scene, { cell = 400, minTris = 15000, margin =
     const ia = idx.array, n = ia.length / 3, p = pos.array;
     const defs = m.material.defines ? Object.keys(m.material.defines).join('|') : '';
     const thin = !m.material.transparent && !SKIP.test(defs);
+    const tm = g.attributes.aTime ? g.attributes.aTime.array : null; // round 20: also split by period, so that what stands in another century is not drawn at all
+    const era = (v) => { if (!tm) return 0; const f = tm[v * 3], t = tm[v * 3 + 1]; return (t <= 1567 ? 1 : t <= 1961 ? 2 : 3) + (f >= 1878 ? 4 : 0); };
     const buckets = new Map();
     for (let t = 0; t < n; t++) {
       const a = ia[3 * t] * 3, b = ia[3 * t + 1] * 3, c = ia[3 * t + 2] * 3;
-      const key = Math.floor((p[a] + p[b] + p[c]) / 3 / cell) * 4096 + Math.floor((p[a + 2] + p[b + 2] + p[c + 2]) / 3 / cell);
+      const key = Math.floor((p[a] + p[b] + p[c]) / 3 / cell) * 4096 + Math.floor((p[a + 2] + p[b + 2] + p[c + 2]) / 3 / cell) + era(ia[3 * t]) * 1e8;
       let l = buckets.get(key); if (!l) buckets.set(key, l = []); l.push(t);
     }
     if (buckets.size < 2) continue;
-    src++; let first = true;
+    src++;  let first = true;
     for (const list of buckets.values()) {
       const arr = new ia.constructor(list.length * 3), far = thin ? new ia.constructor(list.length * 3) : null; let nf = 0;
       let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -45,6 +47,7 @@ export function chunkScene(THREE, scene, { cell = 400, minTris = 15000, margin =
       const bb = new THREE.Box3(new THREE.Vector3(x0 - margin, y0 - 10, z0 - margin), new THREE.Vector3(x1 + margin, y1 + margin, z1 + margin));
       const full = mkGeom(g, arr, bb);
       const o = first ? m : clone(m, full); if (first) { m.geometry = full; m.frustumCulled = true; first = false; }
+      if (tm) { let f0 = 1e9, t1 = -1e9; for (let k = 0; k < arr.length; k += 3) { const v = arr[k] * 3; if (tm[v] < f0) f0 = tm[v]; if (tm[v + 1] > t1) t1 = tm[v + 1]; } spans.push({ o, f: f0, t: t1 }); }
       if (far && nf < list.length * 0.85) {
         const sp = bb.getBoundingSphere(new THREE.Sphere());
         recs.push({ mesh: o, geos: [full, mkGeom(g, far.slice(0, nf * 3), bb)], c: sp.center, r: sp.radius, lvl: 0, th: [1] });
@@ -114,5 +117,6 @@ export function chunkScene(THREE, scene, { cell = 400, minTris = 15000, margin =
     setStill(still, camera) { if (still) { this.enabled = false; this.reset(); } else if (!this.enabled) { this.enabled = true; this.force(camera); } },
   };  let groundFast = null;
   if (ground) { groundFast = ground.material.clone(); groundFast.onBeforeCompile = ground.material.onBeforeCompile; groundFast.defines = Object.assign({}, ground.material.defines, { TERR_FAST: 1 }); groundFast.needsUpdate = true; }
-  return { sources: src, extra: made, lod, groundMeshes, groundFast, lodChunks: recs.length, stats };
+  const years = (y, gs) => { for (const q of spans) q.o.visible = q.f <= y + 0.01 && q.t + gs >= y - 0.01; };
+  return { years, sources: src, extra: made, lod, groundMeshes, groundFast, lodChunks: recs.length, stats };
 }

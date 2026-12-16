@@ -58,25 +58,34 @@ vec3 ageAlbedo(vec3 st, float R, vec2 m){
   }
   return ageLin(c);
 }
-// concrete-frame facade: floor slabs, large glazing, balcony bands. wallC = render colour (linear). Returns the colour; a = 1 for the whole building
+// concrete-frame facade: floor slabs, glazing, balcony bands. wallC = render colour (linear).
+// round 20: every edge is softened by the size of a pixel on the wall (gFP, metres), and what is smaller than a pixel becomes its average tone:
+// no black grids, no flicker. The idea of the filtered facade is from Living Boston (MIT, (c) 2026 Living Boston contributors).
 vec3 frameBlock(vec3 wallC, vec2 m, float topY, float R, float camD){
-  float stH = 3.0, fiM = floor(m.y / stH), yM = m.y - fiM * stH;
+  float w = max(gFP, 0.012), stH = 3.0, fiM = floor(m.y / stH), yM = m.y - fiM * stH;
   float bayW = 3.2 + 0.8 * floor(ageH(R, 5.0) * 3.0), ciM = floor(m.x / bayW), uM = (fract(m.x / bayW) - 0.5) * bayW;
-  float balOn = step(ageH(R, 6.0), 0.62) * step(0.5, fiM);
-  float gw = 0.5 * bayW - 0.38, ground = step(fiM, 0.5);
-  vec3 col = wallC;
-  bool inGl = abs(uM) < gw + 0.2 * ground && yM > mix(0.85, 0.25, ground) && yM < 2.55 + 0.1 * ground && m.y < topY - 0.3;
-  if (yM < 0.30 || m.y > topY - 0.32) col = mix(wallC * 1.08, vec3(0.30, 0.29, 0.27), 0.45); // concrete slab band
-  if (inGl) {
-    float sheen = smoothstep(0.85, 2.55, yM) * 0.7 + 0.2 * vn(vec2(ciM * 3.1, fiM * 1.7));
-    col = mix(vec3(0.014, 0.020, 0.028), vec3(0.11, 0.16, 0.22), sheen);
-    float blind = step(0.78, ageH(ciM + R * 30.0, fiM + 2.0));
-    col = mix(col, vec3(0.30, 0.26, 0.20), blind * 0.7);
-    col = mix(col, vec3(0.20, 0.20, 0.20), step(abs(uM), 0.035) + step(gw - 0.06, abs(uM)));
-  }
-  if (balOn > 0.5) {
-    if (yM < 0.34) col = wallC * 1.12;
-    else if (yM < 1.12 && abs(uM) < 0.5 * bayW - 0.05) { float bars = step(abs(fract(uM / 0.11) - 0.5), 0.14); col = mix(col, vec3(0.04, 0.04, 0.04), bars * 0.75 * (1.0 - smoothstep(30.0, 90.0, camD)) + 0.12); }
+  float ground = step(fiM, 0.5), kind = ageH(R, 6.0), gw = 0.5 * bayW - mix(0.55, 0.95, step(0.55, ageH(R, 12.0))) + 0.35 * ground;
+  float cy = mix(1.72, 1.45, ground), hy = mix(0.80, 1.15, ground);
+  float lx = smoothstep(0.62, 0.22, w / bayW), ly = smoothstep(0.85, 0.35, w / stH);
+  float gx = mix(2.0 * gw / bayW, 1.0 - smoothstep(gw - w * 0.5, gw + w * 0.5, abs(uM)), lx);
+  float gy = mix(2.0 * hy / stH, 1.0 - smoothstep(hy - w * 0.5, hy + w * 0.5, abs(yM - cy)), ly);
+  float g = gx * gy * (1.0 - smoothstep(topY - 0.45 - w * 0.5, topY - 0.45 + w * 0.5, m.y));
+  vec3 col = wallC, slab = wallC * 1.07;
+  col = mix(col, slab, (1.0 - smoothstep(0.26 - w * 0.5, 0.26 + w * 0.5, yM)) * ly);                     // floor slab
+  col = mix(col, wallC * 0.86, (1.0 - smoothstep(0.05, 0.05 + w, abs(yM - 0.30))) * ly * 0.6);           // its shadow line
+  float id = ageH(ciM + R * 30.0, fiM + 2.0), sheen = smoothstep(cy - hy, cy + hy, yM) * 0.6 + 0.25 * ageH(ciM * 0.37 + R, fiM + 5.0);
+  vec3 gl = mix(vec3(0.045, 0.060, 0.075), vec3(0.22, 0.30, 0.38), sheen);
+  gl = mix(gl, vec3(0.50, 0.46, 0.38), step(0.70, id) * 0.85);                                            // a blind drawn down
+  gl = mix(gl, vec3(0.30, 0.20, 0.10), step(id, 0.10) * ground * 0.6);                                    // a lit or wooden shop front
+  gl = mix(gl, vec3(0.42, 0.42, 0.41), (1.0 - smoothstep(0.025, 0.025 + w, abs(uM))) * smoothstep(0.10, 0.04, w)); // the middle bar of the frame
+  col = mix(col, mix(mix(wallC, vec3(0.15, 0.18, 0.21), 0.72), gl, lx * ly), g * 0.92);
+  if (kind < 0.66 && fiM > 0.5) { // balconies: a parapet in render, or bars, in front of the lower part of the opening
+    float half_ = 0.5 * bayW - 0.12, bx = mix(2.0 * half_ / bayW, 1.0 - smoothstep(half_ - w * 0.5, half_ + w * 0.5, abs(uM)), lx);
+    float on = step(0.22, ageH(ciM * 1.7 + R * 9.0, 3.0)), by = mix(0.34, 1.0 - smoothstep(0.50 - w * 0.5, 0.50 + w * 0.5, abs(yM - 0.52)), ly);
+    float bars = kind < 0.30 ? mix(0.28, 1.0 - smoothstep(0.012, 0.012 + w, abs(fract(uM / 0.12) - 0.5) * 0.12), smoothstep(0.09, 0.03, w)) : 1.0;
+    vec3 pc = kind < 0.30 ? vec3(0.10, 0.10, 0.10) : wallC * 1.10;
+    col = mix(col, pc, bx * by * on * bars * mix(0.75, 1.0, lx));
+    col *= 1.0 - 0.25 * bx * on * ly * smoothstep(0.55, 0.0, abs(yM - 2.75)) ; // shade under the slab above
   }
   return col;
 }
@@ -155,7 +164,8 @@ export const MODERN_WALL = `
     vec3 white = ageLin(vec3(0.70, 0.70, 0.68)) * (0.94 + 0.1 * vn(vMet * vec2(0.8, 0.6)));
     outc = white;
     float bw = 1.7, cu2 = (fract((vMet.x + 0.85 * mod(fiM, 2.0)) / bw) - 0.5) * bw;
-    if (abs(cu2) < 0.32 && abs(yM - 1.7) < 0.32) outc = mix(vec3(0.012, 0.016, 0.02), vec3(0.09, 0.12, 0.14), smoothstep(1.38, 2.02, yM));
+    { float w = max(gFP, 0.01), wm = (1.0 - smoothstep(0.32 - w * 0.5, 0.32 + w * 0.5, abs(cu2))) * (1.0 - smoothstep(0.32 - w * 0.5, 0.32 + w * 0.5, abs(yM - 1.7)));
+      outc = mix(outc, mix(vec3(0.03, 0.04, 0.05), vec3(0.14, 0.18, 0.21), smoothstep(1.38, 2.02, yM)), mix(0.075, wm, smoothstep(1.1, 0.4, w))); }
     float terrace = step(0.5, fiM) * step(abs(mod(fiM, 4.0)), 0.5);
     if (terrace > 0.5) {
       if (yM < 0.36) outc = white * 1.06;
@@ -168,8 +178,8 @@ export const MODERN_WALL = `
     vec3 gl = mix(vec3(0.05, 0.09, 0.13), vec3(0.34, 0.47, 0.60), smoothstep(0.0, 1.0, hf) * 0.85 + 0.15 * vn(vec2(vMet.x * 0.07, vMet.y * 0.03)));
     gl *= 0.85 + 0.3 * vn(vec2(floor(vMet.x / bay) * 1.3, fiM * 2.7));
     outc = gl;
-    if (yM < 0.85) outc = mix(vec3(0.07, 0.10, 0.13), vec3(0.16, 0.19, 0.22), 0.4);
-    if (abs(cu) > bay * 0.5 - 0.03) outc = vec3(0.48, 0.50, 0.52);
+    { float w = max(gFP, 0.01); outc = mix(outc, vec3(0.11, 0.14, 0.17), mix(0.24, 1.0 - smoothstep(0.85 - w * 0.5, 0.85 + w * 0.5, yM), smoothstep(1.6, 0.6, w)));
+      outc = mix(outc, vec3(0.42, 0.45, 0.48), mix(0.05, smoothstep(bay * 0.5 - 0.04 - w * 0.5, bay * 0.5 - 0.04 + w * 0.5, abs(cu)), smoothstep(0.7, 0.2, w))); }
     if (vMet.y > topY - 0.5) outc = vec3(0.30, 0.31, 0.32);
   } else if (style < 2.5) {
     outc = frameBlock(ageLin(vec3(0.86, 0.80, 0.67)) * (0.94 + 0.1 * vn(vMet * vec2(0.6, 0.5))), vMet, topY, 0.31, camD);

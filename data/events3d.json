@@ -534,6 +534,102 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1225-henry1-crowned",
+   "history_id": null,
+   "year_from": 1225,
+   "year_to": 1225,
+   "title": "Henry I is crowned in Nicosia",
+   "short": "Henry I crowned",
+   "text": "The archbishop of Nicosia, Eustorge of Montaigu, crowns the young king Henry I at St Sophia. The Ibelin family hurries the ceremony, because they fear that the emperor Frederick II will claim the regency.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1225-henry1-crowned"
+   ],
+   "place": {
+    "x": 51.1,
+    "y": 199.9,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1225.9,
+   "view": {
+    "target": [
+     51.1,
+     199.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 195
+   },
+   "visual": "",
+   "date_label": "1225",
+   "fx": "gathering"
+  },
+  {
+   "id": "ev-e-1229-ibelins-nicosia",
+   "history_id": null,
+   "year_from": 1229,
+   "year_to": 1229,
+   "title": "The Ibelins defeat the emperor's bailiffs at Nicosia",
+   "short": "Ibelins win at Nicosia",
+   "text": "Bailiffs set over the kingdom in the name of the emperor Frederick II are defeated by the Ibelins at Nicosia in July. They retire to the castles of Dieudamour (St Hilarion), Kyrenia and Kantara.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1229-ibelins-nicosia"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1229.54,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "July 1229",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1232-agridi",
+   "history_id": null,
+   "year_from": 1232,
+   "year_to": 1232,
+   "title": "Battle of Agridi",
+   "short": "Battle of Agridi",
+   "text": "King Henry I and the Ibelins defeat the army of the emperor Frederick II at Agridi, in the hills north of Nicosia. The war over who rules Cyprus turns in the king's favour.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1232-agridi"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1232.45,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "15 June 1232",
+   "fx": "caption"
+  },
+  {
    "id": "ev-1267",
    "history_id": null,
    "year_from": 1267,
@@ -595,6 +691,70 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1285-henry2-crowned",
+   "history_id": null,
+   "year_from": 1285,
+   "year_to": 1285,
+   "title": "Henry II is crowned at St Sophia",
+   "short": "Henry II crowned",
+   "text": "Henry II is crowned king at the Cathedral of St Sophia on 24 June 1285. In his reign the last crusader towns on the mainland fall, and many of their people come to Cyprus.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1285-henry2-crowned"
+   ],
+   "place": {
+    "x": 51.1,
+    "y": 199.9,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1285.48,
+   "view": {
+    "target": [
+     51.1,
+     199.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 195
+   },
+   "visual": "",
+   "date_label": "24 June 1285",
+   "fx": "gathering"
+  },
+  {
+   "id": "ev-e-1300-dyers",
+   "history_id": null,
+   "year_from": 1270,
+   "year_to": 1320,
+   "title": "Dyers and weavers of Nicosia",
+   "short": "Dyers and weavers",
+   "text": "New workshops for dyeing cloth open in Nicosia in the late 13th and early 14th century. Cypriot samites (heavy silks) and camlets are in growing demand in the West and the East.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1300-dyers"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "trade",
+   "show_year": 1300.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "About 1300",
+   "fx": "trade"
+  },
+  {
    "id": "ev-1303",
    "history_id": null,
    "year_from": 1303,
@@ -623,6 +783,70 @@
     "heading_deg": 195
    },
    "visual": "Cracked walls and rubble at the cathedral; dust; later scaffolding at the abbey."
+  },
+  {
+   "id": "ev-e-1306-amalric-power",
+   "history_id": null,
+   "year_from": 1306,
+   "year_to": 1306,
+   "title": "Amalric takes power from his brother",
+   "short": "Amalric takes power",
+   "text": "Amalric, lord of Tyre, takes the government from his brother Henry II on 26 April 1306, with the help of the Templars and some of the barons. There is no fighting. The king is confined at Strovolos.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1306-amalric-power"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1306.32,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "26 April 1306",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1308-templars-arrested",
+   "history_id": null,
+   "year_from": 1307,
+   "year_to": 1308,
+   "title": "The Templars of Cyprus are arrested",
+   "short": "Templars arrested",
+   "text": "The pope orders the arrest of the Knights Templar. Amalric, who had ruled with their help, has to obey. A small rising for King Henry follows in January 1308 and quickly collapses.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1308-templars-arrested"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1308.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1307-1308",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1308-tyre-rebuilt",
@@ -688,6 +912,70 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1310-henry2-returns",
+   "history_id": null,
+   "year_from": 1310,
+   "year_to": 1310,
+   "title": "King Henry II returns",
+   "short": "Henry II returns",
+   "text": "After the murder of Amalric, Henry II comes back from exile in Armenia and resumes his throne on 26 August 1310, with the help of the Hospitallers. Many of the conspirators are imprisoned.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1310-henry2-returns"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1310.65,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "26 August 1310",
+   "fx": "arrival"
+  },
+  {
+   "id": "ev-e-1313-templars-dissolved",
+   "history_id": null,
+   "year_from": 1313,
+   "year_to": 1313,
+   "title": "The Templars' property goes to the Hospitallers",
+   "short": "Templars dissolved",
+   "text": "Henry II oversees the end of the Knights Templar in Cyprus. Their property passes to the Knights Hospitaller.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1313-templars-dissolved"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1313.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1313",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1324-henry2-death",
    "history_id": null,
    "year_from": 1324,
@@ -719,6 +1007,38 @@
    "fx": "procession"
   },
   {
+   "id": "ev-e-1324-hugh4-crowned",
+   "history_id": null,
+   "year_from": 1324,
+   "year_to": 1324,
+   "title": "Hugh IV is crowned",
+   "short": "Hugh IV crowned",
+   "text": "Two weeks after the death of Henry II, his nephew Hugh IV is crowned king of Cyprus at St Sophia in Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1324-hugh4-crowned"
+   ],
+   "place": {
+    "x": 51.1,
+    "y": 199.9,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1324.29,
+   "view": {
+    "target": [
+     51.1,
+     199.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 195
+   },
+   "visual": "",
+   "date_label": "15 April 1324",
+   "fx": "gathering"
+  },
+  {
    "id": "ev-1326",
    "history_id": "ev1326",
    "year_from": 1326,
@@ -747,6 +1067,38 @@
     "heading_deg": 195
    },
    "visual": "The finished cathedral and a small crowd before the west front; no banners."
+  },
+  {
+   "id": "ev-e-1329-archbishops-palace",
+   "history_id": null,
+   "year_from": 1329,
+   "year_to": 1329,
+   "title": "The Latin archbishop's palace",
+   "short": "Latin archbishop's palace",
+   "text": "The earliest parts of the palace of the Latin archbishop are built in 1329. Rebuilt in the 16th century, it later became an Ottoman residence, known today as the Kadi Mentes mansion.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1329-archbishops-palace"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1329.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1329",
+   "fx": "caption"
   },
   {
    "id": "ev-1330",
@@ -967,6 +1319,38 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1372-peter2-crowned",
+   "history_id": null,
+   "year_from": 1372,
+   "year_to": 1372,
+   "title": "Peter II is crowned in Nicosia",
+   "short": "Peter II crowned",
+   "text": "Peter II is crowned king of Cyprus at St Sophia on 6 January 1372. In October he is crowned king of Jerusalem at Famagusta, where the quarrel with the Genoese begins.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1372-peter2-crowned"
+   ],
+   "place": {
+    "x": 51.1,
+    "y": 199.9,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1372.02,
+   "view": {
+    "target": [
+     51.1,
+     199.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 195
+   },
+   "visual": "",
+   "date_label": "6 January 1372",
+   "fx": "gathering"
+  },
+  {
    "id": "ev-1373",
    "history_id": "ev1373",
    "year_from": 1373,
@@ -1026,6 +1410,70 @@
     "heading_deg": 20
    },
    "visual": "Ghost line of the medieval wall (reconstruction) appearing."
+  },
+  {
+   "id": "ev-e-1382-peter2-dies",
+   "history_id": null,
+   "year_from": 1382,
+   "year_to": 1382,
+   "title": "Peter II dies at La Cava",
+   "short": "Peter II dies",
+   "text": "Peter II dies at the palace of La Cava in Nicosia and is buried at St Dominic's. He had improved the fortifications of the city.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1382-peter2-dies"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1382.78,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "13 October 1382",
+   "fx": "procession"
+  },
+  {
+   "id": "ev-e-1385-james1-crowned",
+   "history_id": null,
+   "year_from": 1385,
+   "year_to": 1385,
+   "title": "James I comes home from Genoa",
+   "short": "James I crowned",
+   "text": "James I, held for years in Genoa, returns to Nicosia in April 1385 and is welcomed with great enthusiasm. In May he is crowned at St Sophia. His son Janus stays behind in Genoa as a hostage.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1385-james1-crowned"
+   ],
+   "place": {
+    "x": 51.1,
+    "y": 199.9,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1385.37,
+   "view": {
+    "target": [
+     51.1,
+     199.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 195
+   },
+   "visual": "",
+   "date_label": "April-May 1385",
+   "fx": "arrival"
   },
   {
    "id": "ev-n-1394-martoni",
@@ -1121,6 +1569,38 @@
    "fx": "gathering"
   },
   {
+   "id": "ev-e-1419-epidemic",
+   "history_id": null,
+   "year_from": 1419,
+   "year_to": 1420,
+   "title": "Epidemic and locusts",
+   "short": "Epidemic, 1419-20",
+   "text": "A new epidemic strikes the island in 1419-1420, after years of disease and raids of locusts that destroy the crops. No figures for Nicosia are known to us.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1419-epidemic"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "disaster",
+   "show_year": 1419.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1419-1420",
+   "fx": "epidemic"
+  },
+  {
    "id": "ev-1426",
    "history_id": "ev1426",
    "year_from": 1426,
@@ -1183,6 +1663,38 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1442-helena-wedding",
+   "history_id": null,
+   "year_from": 1442,
+   "year_to": 1442,
+   "title": "Helena Palaiologina marries John II",
+   "short": "Royal wedding, 1442",
+   "text": "Helena Palaiologina, a Byzantine princess born at Mistras, marries King John II at St Sophia in Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1442-helena-wedding"
+   ],
+   "place": {
+    "x": 51.1,
+    "y": 199.9,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1442.1,
+   "view": {
+    "target": [
+     51.1,
+     199.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 195
+   },
+   "visual": "",
+   "date_label": "3 February 1442",
+   "fx": "gathering"
+  },
+  {
    "id": "ev-n-1453-mangana",
    "history_id": null,
    "year_from": 1453,
@@ -1214,6 +1726,70 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1457-james-chamberlain",
+   "history_id": null,
+   "year_from": 1456,
+   "year_to": 1457,
+   "title": "An archbishop of sixteen",
+   "short": "Archbishop aged 16",
+   "text": "King John II gives the archbishopric of Nicosia to his son James, aged 16. On 1 April 1457 James kills the royal chamberlain Iacopo Urri, loses the office and flees to Rhodes. His father later pardons him.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1457-james-chamberlain"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1457.25,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1456-1457",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1458-helena-dies",
+   "history_id": null,
+   "year_from": 1458,
+   "year_to": 1458,
+   "title": "Queen Helena dies in the fortress",
+   "short": "Queen Helena dies",
+   "text": "Helena dies on 11 April 1458 in the fortress of Nicosia. She and the king had shut themselves in during a rising led by James. John II dies in the same year and his daughter Charlotte becomes queen.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1458-helena-dies"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1458.28,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "11 April 1458",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1460-otto-walls",
    "history_id": null,
    "year_from": 1460,
@@ -1243,6 +1819,38 @@
    },
    "visual": "Wall drawn as a damaged ghost on the reconstructed line, labelled uncertain.",
    "fx": "ruin"
+  },
+  {
+   "id": "ev-e-1460-james2-claims",
+   "history_id": null,
+   "year_from": 1460,
+   "year_to": 1464,
+   "title": "James II takes the kingdom",
+   "short": "James II takes power",
+   "text": "James, backed by the Mamluk sultan of Egypt, challenges Queen Charlotte and shuts her up in the castle of Kyrenia. She leaves for Rome in 1463, and James is crowned king.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1460-james2-claims"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1460.72,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1460",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1480-quake",
@@ -1972,6 +2580,70 @@
    "fx": "convert"
   },
   {
+   "id": "ev-e-1571-sarayonu",
+   "history_id": null,
+   "year_from": 1571,
+   "year_to": 1571,
+   "title": "A soldiers' mosque at Sarayonu",
+   "short": "Sarayonu mosque",
+   "text": "The Ottoman army camps at the square in front of the palace. The Carmelite church there becomes a mosque for the soldiers.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1571-sarayonu"
+   ],
+   "place": {
+    "x": -312.5,
+    "y": 334.8,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1571.2,
+   "view": {
+    "target": [
+     -312.5,
+     334.8
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 135
+   },
+   "visual": "",
+   "date_label": "1571",
+   "fx": "convert"
+  },
+  {
+   "id": "ev-e-1571-yeni-cami",
+   "history_id": null,
+   "year_from": 1571,
+   "year_to": 1571,
+   "title": "Yeni Cami, the New Mosque",
+   "short": "Yeni Cami",
+   "text": "A Gothic church of the 14th century is turned into a mosque, later called Yeni Cami, the New Mosque.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1571-yeni-cami"
+   ],
+   "place": {
+    "x": 206.0,
+    "y": 432.0,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1571.3,
+   "view": {
+    "target": [
+     206.0,
+     432.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 205
+   },
+   "visual": "",
+   "date_label": "1571",
+   "fx": "caption"
+  },
+  {
    "id": "ev-1572-han",
    "history_id": "ev1572",
    "year_from": 1572,
@@ -2188,6 +2860,71 @@
    },
    "visual": "Horsemen in the square beside the column on a Friday; the column is dated by this source to before 1631.",
    "fx": "gathering"
+  },
+  {
+   "id": "ev-e-1641-famine",
+   "history_id": null,
+   "year_from": 1641,
+   "year_to": 1641,
+   "title": "Famine, plague and a smaller government",
+   "short": "Famine and plague, 1641",
+   "text": "Famine and plague leave the island so poor that its government is cut down. The pasha in Nicosia keeps his post with a smaller household; the pashas of Paphos and Famagusta are withdrawn.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1641-famine"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "disaster",
+   "show_year": 1641.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "About 1641",
+   "fx": "epidemic"
+  },
+  {
+   "id": "ev-e-1642-holy-cross",
+   "history_id": null,
+   "year_from": 1642,
+   "year_to": 1642,
+   "title": "First church of the Holy Cross",
+   "short": "Holy Cross church",
+   "text": "A church of the Holy Cross is built for the Roman Catholics of Nicosia. It stays in use until the late 19th century.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1642-holy-cross"
+   ],
+   "place": {
+    "x": -598.0,
+    "y": -37.0,
+    "certainty": "uncertain",
+    "note": "where the church of 1902 stands today"
+   },
+   "kind": "religion",
+   "show_year": 1642.5,
+   "view": {
+    "target": [
+     -598.0,
+     -37.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 85
+   },
+   "visual": "",
+   "date_label": "1642",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1662-st-john",
@@ -2603,6 +3340,38 @@
    "visual": "One minaret missing or fallen on the mosque for a short time.",
    "date_label": "about 1741",
    "fx": "quake"
+  },
+  {
+   "id": "ev-e-1748-medrese",
+   "history_id": null,
+   "year_from": 1748,
+   "year_to": 1748,
+   "title": "A school beside the Sarayonu mosque",
+   "short": "Sarayonu Medrese",
+   "text": "The governor Ebubekir Pasha founds a medrese, a school of religion and law, in the grounds of the Sarayonu mosque.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1748-medrese"
+   ],
+   "place": {
+    "x": -312.5,
+    "y": 334.8,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1748.5,
+   "view": {
+    "target": [
+     -312.5,
+     334.8
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 135
+   },
+   "visual": "",
+   "date_label": "1748",
+   "fx": "opening"
   },
   {
    "id": "ev-n-1750-drummond-gardens",
@@ -3146,6 +3915,38 @@
    "fx": "rebuild"
   },
   {
+   "id": "ev-e-1825-turunclu",
+   "history_id": null,
+   "year_from": 1825,
+   "year_to": 1825,
+   "title": "Turunclu mosque",
+   "short": "Turunclu mosque",
+   "text": "The governor Seyyit Mehmed Agha has the Turunclu mosque built in the place of a small prayer house.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1825-turunclu"
+   ],
+   "place": {
+    "x": -268.9,
+    "y": 131.4,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1825.5,
+   "view": {
+    "target": [
+     -268.9,
+     131.4
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 115
+   },
+   "visual": "",
+   "date_label": "1825",
+   "fx": "build"
+  },
+  {
    "id": "ev-n-1826-iplik-pazari",
    "history_id": null,
    "year_from": 1826,
@@ -3300,6 +4101,38 @@
    },
    "visual": "Domed mosque with a three-domed porch.",
    "fx": "rebuild"
+  },
+  {
+   "id": "ev-e-1852-quake",
+   "history_id": null,
+   "year_from": 1852,
+   "year_to": 1852,
+   "title": "Earthquake of 1852",
+   "short": "Earthquake, 1852",
+   "text": "An earthquake shakes Nicosia in 1852. Ludwig Salvator, who visits in 1873, calls it the last considerable one and says that it did no great damage.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1852-quake"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "disaster",
+   "show_year": 1852.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1852",
+   "fx": "quake"
   },
   {
    "id": "ev-n-1854-ay-kassianos",
@@ -3491,6 +4324,70 @@
    "fx": "rebuild"
   },
   {
+   "id": "ev-e-1872-cable",
+   "history_id": null,
+   "year_from": 1872,
+   "year_to": 1872,
+   "title": "The telegraph reaches the mainland",
+   "short": "Telegraph cable",
+   "text": "The telegraph office stands near the Serai. About 1872 an English company lays a new cable for the government from the Karpas to the Asiatic mainland.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1872-cable"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "transport",
+   "show_year": 1872.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "About 1872",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-e-1873-salvator",
+   "history_id": null,
+   "year_from": 1873,
+   "year_to": 1873,
+   "title": "Ludwig Salvator describes Levkosia",
+   "short": "A prince draws the town",
+   "text": "The Austrian archduke Ludwig Salvator describes the town street by street. He counts about 20,000 people: a majority of Turks, nearly as many Greeks, and a few Armenians. The gates close at sunset and open at sunrise.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1873-salvator"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1873.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1873",
+   "fx": "arrival"
+  },
+  {
    "id": "ev-n-1874-aziziye",
    "history_id": null,
    "year_from": 1874,
@@ -3581,6 +4478,38 @@
     "heading_deg": 35
    },
    "visual": "A timber house on a low hill outside the walls."
+  },
+  {
+   "id": "ev-e-1879-census",
+   "history_id": null,
+   "year_from": 1879,
+   "year_to": 1879,
+   "title": "The first British census",
+   "short": "Census of 1879",
+   "text": "Half a year after their arrival the British count the town: 11,197 people in 2,463 houses.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1879-census"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1879.08,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "31 January 1879",
+   "fx": "caption"
   },
   {
    "id": "ev-1879-cutting",
@@ -3737,6 +4666,103 @@
    "fx": "opening"
   },
   {
+   "id": "ev-e-1892-sourp-boghos",
+   "history_id": null,
+   "year_from": 1892,
+   "year_to": 1892,
+   "title": "Sourp Boghos chapel",
+   "short": "Sourp Boghos chapel",
+   "text": "The Armenian chapel of Sourp Boghos (St Paul) is built in the old Armenian cemetery, outside the Paphos Gate.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1892-sourp-boghos"
+   ],
+   "place": {
+    "x": -891.0,
+    "y": 145.0,
+    "certainty": "surveyed",
+    "note": "the chapel in the old Armenian cemetery"
+   },
+   "kind": "religion",
+   "show_year": 1892.5,
+   "view": {
+    "target": [
+     -891.0,
+     145.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 100
+   },
+   "visual": "",
+   "date_label": "1892",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1893-st-paul",
+   "history_id": null,
+   "year_from": 1893,
+   "year_to": 1893,
+   "title": "St Paul's Anglican church",
+   "short": "St Paul's church",
+   "text": "The Anglican church of St Paul is built in the manner of an English parish church.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1893-st-paul"
+   ],
+   "place": {
+    "x": -846.0,
+    "y": -557.0,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1893.5,
+   "view": {
+    "target": [
+     -846.0,
+     -557.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 55
+   },
+   "visual": "",
+   "date_label": "1893",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1894-prison",
+   "history_id": null,
+   "year_from": 1894,
+   "year_to": 1894,
+   "title": "The Central Prison is built",
+   "short": "Central Prison",
+   "text": "The British build the Central Prison west of the walls. Until then prisoners were kept in the Serai, the old palace.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1894-prison"
+   ],
+   "place": {
+    "x": -1778.0,
+    "y": 588.9,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1894.5,
+   "view": {
+    "target": [
+     -1778.0,
+     588.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 110
+   },
+   "visual": "",
+   "date_label": "1894",
+   "fx": "build"
+  },
+  {
    "id": "ev-n-1898-gymnasium-rebuilt",
    "history_id": null,
    "year_from": 1898,
@@ -3828,6 +4854,103 @@
    },
    "visual": "Caption only; the 1900 site is not located in the sources.",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-1902-holy-cross-new",
+   "history_id": null,
+   "year_from": 1900,
+   "year_to": 1902,
+   "title": "A new church of the Holy Cross",
+   "short": "New Holy Cross church",
+   "text": "A new Catholic church of the Holy Cross, paid for by the Spanish royal family and the Franciscans, is begun in April 1900 and inaugurated in 1902.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1902-holy-cross-new"
+   ],
+   "place": {
+    "x": -598.0,
+    "y": -37.0,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1902.3,
+   "view": {
+    "target": [
+     -598.0,
+     -37.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 85
+   },
+   "visual": "",
+   "date_label": "1900-1902",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1902-gsp",
+   "history_id": null,
+   "year_from": 1902,
+   "year_to": 1902,
+   "title": "The GSP stadium",
+   "short": "GSP stadium",
+   "text": "A stadium for 12,000 people is built outside the walls with gifts from Greek Cypriots of Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1902-gsp"
+   ],
+   "place": {
+    "x": -742.0,
+    "y": -751.0,
+    "certainty": "from text",
+    "note": "read off the aerial photo of 1963"
+   },
+   "kind": "culture",
+   "show_year": 1902.5,
+   "view": {
+    "target": [
+     -742.0,
+     -751.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 45
+   },
+   "visual": "",
+   "date_label": "1902",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-e-1902-akkavuk",
+   "history_id": null,
+   "year_from": 1902,
+   "year_to": 1902,
+   "title": "Akkavuk mosque",
+   "short": "Akkavuk mosque",
+   "text": "The Akkavuk mosque is built where a small medieval chapel seems to have stood.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1902-akkavuk"
+   ],
+   "place": {
+    "x": 45.0,
+    "y": 572.0,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1902.7,
+   "view": {
+    "target": [
+     45.0,
+     572.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 185
+   },
+   "visual": "",
+   "date_label": "1902",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1904-saray-demolished",
@@ -3957,6 +5080,102 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1915-column",
+   "history_id": null,
+   "year_from": 1915,
+   "year_to": 1915,
+   "title": "The Venetian column stands again",
+   "short": "Venetian column moved",
+   "text": "The granite column from Venetian times, until then in a fenced courtyard near the Serai, is restored and set up in the middle of Saray Square.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1915-column"
+   ],
+   "place": {
+    "x": -282.1,
+    "y": 378.7,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1915.55,
+   "view": {
+    "target": [
+     -282.1,
+     378.7
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 145
+   },
+   "visual": "",
+   "date_label": "Summer 1915",
+   "fx": "rebuild"
+  },
+  {
+   "id": "ev-e-1922-american-academy",
+   "history_id": null,
+   "year_from": 1922,
+   "year_to": 1922,
+   "title": "The American Academy opens",
+   "short": "American Academy",
+   "text": "The American Academy opens its doors on 16 October 1922. By 1927 it has 89 students.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1922-american-academy"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1922.79,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "16 October 1922",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-e-1923-boundaries",
+   "history_id": null,
+   "year_from": 1923,
+   "year_to": 1938,
+   "title": "The town limits grow",
+   "short": "Town limits grow",
+   "text": "The municipal boundaries are pushed outwards in 1923 and again in 1938: the town now officially includes the new districts outside the walls.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1923-boundaries"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1923.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1923",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1925-crown-colony",
    "history_id": null,
    "year_from": 1925,
@@ -4050,6 +5269,38 @@
    "visual": "Smoke over the empty site; no figures."
   },
   {
+   "id": "ev-e-1935-football",
+   "history_id": null,
+   "year_from": 1934,
+   "year_to": 1935,
+   "title": "The first football championship",
+   "short": "First football champions",
+   "text": "The first championship and the first cup of Cyprus are played in 1934-35. A Nicosia club, Trust, wins both.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1935-football"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1935.2,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1934-1935",
+   "fx": "gathering"
+  },
+  {
    "id": "ev-n-1937-government-house-1937",
    "history_id": null,
    "year_from": 1937,
@@ -4081,6 +5332,38 @@
    "fx": "rebuild"
   },
   {
+   "id": "ev-e-1937-rustem",
+   "history_id": null,
+   "year_from": 1937,
+   "year_to": 1937,
+   "title": "Rustem's bookshop",
+   "short": "Rustem's bookshop",
+   "text": "Kemal Rustem opens a bookshop. It is the oldest one on the island that is still open.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1937-rustem"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1937.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1937",
+   "fx": "opening"
+  },
+  {
    "id": "ev-n-1939-general-hospital",
    "history_id": null,
    "year_from": 1939,
@@ -4109,6 +5392,103 @@
     "heading_deg": 55
    },
    "visual": "Dated caption; the site is not given in the stored sources.",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-e-1941-war",
+   "history_id": null,
+   "year_from": 1941,
+   "year_to": 1942,
+   "title": "The Second World War comes near",
+   "short": "War comes near, 1941",
+   "text": "In May 1941 a British armoured regiment moves to Athalassa, beside Nicosia. The American Academy leaves for Kyrenia for a school year, for fear of attack.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1941-war"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1941.4,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1941",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1944-municipal-offices",
+   "history_id": null,
+   "year_from": 1944,
+   "year_to": 1944,
+   "title": "The municipality moves to the bastion",
+   "short": "Town hall on the bastion",
+   "text": "The municipal offices move to the D'Avila bastion, above the moat. In 1952 the move becomes permanent.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1944-municipal-offices"
+   ],
+   "place": {
+    "x": -227.0,
+    "y": -581.0,
+    "certainty": "surveyed",
+    "note": "the D'Avila bastion"
+   },
+   "kind": "political",
+   "show_year": 1944.5,
+   "view": {
+    "target": [
+     -227.0,
+     -581.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1944",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1947-airport",
+   "history_id": null,
+   "year_from": 1947,
+   "year_to": 1947,
+   "title": "Nicosia International Airport opens",
+   "short": "Airport opens",
+   "text": "Nicosia International Airport opens west of the town. It serves the city until it is abandoned in 1974.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1947-airport"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "transport",
+   "show_year": 1947.4,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1947",
    "fx": "opening"
   },
   {
@@ -4453,6 +5833,38 @@
    "visual": "The buffer zone band and a caption; nothing else."
   },
   {
+   "id": "ev-e-1978-archive",
+   "history_id": null,
+   "year_from": 1978,
+   "year_to": 1978,
+   "title": "State archive and research institute",
+   "short": "State archive, 1978",
+   "text": "The public archive, today the State Archives, starts its work. In the same year American archaeologists found their research institute (CAARI) in Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1978-archive"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1978.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1978",
+   "fx": "opening"
+  },
+  {
    "id": "ev-n-1979-master-plan",
    "history_id": null,
    "year_from": 1979,
@@ -4546,6 +5958,38 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1987-library",
+   "history_id": null,
+   "year_from": 1987,
+   "year_to": 1987,
+   "title": "The Cyprus Library",
+   "short": "Cyprus Library",
+   "text": "A law of 1987 founds the Cyprus Library. Its home is on the D'Avila bastion of the Venetian walls.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1987-library"
+   ],
+   "place": {
+    "x": -172.0,
+    "y": -611.0,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1987.5,
+   "view": {
+    "target": [
+     -172.0,
+     -611.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 15
+   },
+   "visual": "",
+   "date_label": "1987",
+   "fx": "opening"
+  },
+  {
    "id": "ev-n-1989-leventis-museum",
    "history_id": null,
    "year_from": 1989,
@@ -4606,6 +6050,103 @@
    },
    "visual": "Dated caption; no site is claimed.",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-1996-ledra-dig",
+   "history_id": null,
+   "year_from": 1996,
+   "year_to": 1996,
+   "title": "Ancient Ledra comes to light",
+   "short": "Ancient Ledra found",
+   "text": "Builders clear a plot for a new parliament on the hill of Ayios Georgios, and archaeologists find the ancient town under it. They have dug there ever since.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1996-ledra-dig"
+   ],
+   "place": {
+    "x": -766.0,
+    "y": -1028.0,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1996.4,
+   "view": {
+    "target": [
+     -766.0,
+     -1028.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "1996",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1996-eaved-house",
+   "history_id": null,
+   "year_from": 1996,
+   "year_to": 1996,
+   "title": "The Eaved House opens",
+   "short": "Eaved House opens",
+   "text": "The Eaved House near Selimiye, restored from 1994, opens as a centre of culture and arts.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1996-eaved-house"
+   ],
+   "place": {
+    "x": 124.0,
+    "y": 171.0,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1996.98,
+   "view": {
+    "target": [
+     124.0,
+     171.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 215
+   },
+   "visual": "",
+   "date_label": "23 December 1996",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-e-1999-gsp-gone",
+   "history_id": null,
+   "year_from": 1999,
+   "year_to": 1999,
+   "title": "The old GSP stadium goes",
+   "short": "Old stadium demolished",
+   "text": "Most of the old GSP stadium is pulled down, after almost a hundred years of sport in the town. The state theatre now stands on its western side.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1999-gsp-gone"
+   ],
+   "place": {
+    "x": -742.0,
+    "y": -751.0,
+    "certainty": "from text",
+    "note": "read off the aerial photo of 1963"
+   },
+   "kind": "construction",
+   "show_year": 1999.5,
+   "view": {
+    "target": [
+     -742.0,
+     -751.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 45
+   },
+   "visual": "",
+   "date_label": "1999",
+   "fx": "caption"
   },
   {
    "id": "ev-2003",
@@ -4761,6 +6302,70 @@
    "fx": "rebuild"
   },
   {
+   "id": "ev-e-2010-pope",
+   "history_id": null,
+   "year_from": 2010,
+   "year_to": 2010,
+   "title": "Pope Benedict XVI in Nicosia",
+   "short": "Pope Benedict visits",
+   "text": "Benedict XVI, the first pope to visit Cyprus, comes to the Catholic cathedral of Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2010-pope"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 2010.43,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "6 June 2010",
+   "fx": "gathering"
+  },
+  {
+   "id": "ev-e-2010-old-hospital",
+   "history_id": null,
+   "year_from": 2006,
+   "year_to": 2010,
+   "title": "The Old General Hospital goes",
+   "short": "Old hospital demolished",
+   "text": "The General Hospital of 1939 moves to a new building in 2006. The old one is demolished in 2010, amid a dispute over whether it should be preserved.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2010-old-hospital"
+   ],
+   "place": {
+    "x": -655.0,
+    "y": -464.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 2010.6,
+   "view": {
+    "target": [
+     -655.0,
+     -464.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 55
+   },
+   "visual": "",
+   "date_label": "2006-2010",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-2011-home-for-cooperation",
    "history_id": null,
    "year_from": 2011,
@@ -4822,6 +6427,38 @@
    },
    "visual": "Show the theatre at its landmark with both date versions.",
    "fx": "build"
+  },
+  {
+   "id": "ev-e-2014-leventis-gallery",
+   "history_id": null,
+   "year_from": 2014,
+   "year_to": 2014,
+   "title": "The Leventis Gallery opens",
+   "short": "Leventis Gallery",
+   "text": "An art museum with more than 800 paintings by Cypriot, Greek and other European artists opens.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2014-leventis-gallery"
+   ],
+   "place": {
+    "x": -503.0,
+    "y": -588.0,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 2014.2,
+   "view": {
+    "target": [
+     -503.0,
+     -588.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 40
+   },
+   "visual": "",
+   "date_label": "2014",
+   "fx": "opening"
   },
   {
    "id": "ev-n-2018-famagusta-gate-flood",
