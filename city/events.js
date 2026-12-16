@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612161900';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612161900';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612161944';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612161944';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -93,7 +93,7 @@ function injectetyle() {
   document.head.appendChild(s);
 }
 
-export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra, director }) { // director (round 16): plays an event as a sequence and then moves the camera itself
+export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra, frag, director }) { // director (round 16): plays an event as a sequence and then moves the camera itself
   injectetyle(); windows = windows || {};
   const evs = events.slice().sort((a, b) => a.show_year - b.show_year), el = (tag, cls, attrs) => { const e = document.createElement(tag); if (cls) e.className = cls; if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const bar = el('div', 'ev-bar', { role: 'group', 'aria-label': 'Events on the timeline' }), card = el('div', 'ev-card', { role: 'region', 'aria-label': 'Event' }), nav = el('div', 'ev-nav');
@@ -140,8 +140,9 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
     card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-kind">' + esc((KIND[e.kind] || KIND.political)[1]) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span></div><p>' + esc(e.text) + '</p>'
       + (e.id === 'ev-siege-fall' && !/Venetian/.test(e.text || '') ? '<p class="ev-line">' + esc(SIEGE_LINE) + '</p>' : '')
       + (scrub ? '<label>Move through the event<input type="range" aria-label="Move through the event" min="0" max="1000" value="' + Math.round(Math.min(1, Math.max(0, (held - w[0]) / (w[1] - w[0]))) * 1000) + '"></label>' : '')
-      + '<div class="ev-row"><button type="button" class="ev-src">Sources</button><span class="ev-count">' + (idx + 1) + ' of ' + evs.length + '</span></div><div class="ev-srcs" hidden></div>';
+      + '<div class="ev-row"><button type="button" class="ev-src">Sources</button><span class="ev-count">Memory ' + (idx + 1) + ' of ' + evs.length + '</span></div><div class="ev-srcs" hidden></div>';
     if (extra) { try { const n = extra(e); if (n) { card.querySelector('.ev-row').before(n); card.querySelector('.ev-src').textContent = 'Sources and pictures'; } } catch (err) { console.error('event pictures', err); } } // round 12: pictures for the siege events
+    if (frag) { try { const n = frag(e); if (n) card.appendChild(n); } catch (err) { console.error('event fragments', err); } } // round 25: old pictures of the place, of about that time, beside the text
     card.querySelector('.ev-x').onclick = () => clear(); card.querySelector('.ev-src').onclick = () => { const r = onSelect ? onSelect(e) : null; const box = card.querySelector('.ev-srcs'); if (typeof r === 'string') { box.innerHTML = r; box.hidden = !box.hidden; } };
     const r = card.querySelector('input[type=range]');
     if (r) r.oninput = () => { held = w[0] + (w[1] - w[0]) * r.value / 1000; setYear(held); };

@@ -3,25 +3,30 @@
 // positions ['world', x, height above ground, z] (z = minus north). Captions are never written here: they come word for word from the events, eras or voices by id.
 // year: [[seconds, year], ...]; without it the year of the event. The city follows the year as a short time-lapse (moveYear in city.js).
 const Wd = (x, h, z) => ['world', x, h, z];
-import { blendPose, glide, tripTime } from './flight.js?v=2612161900';
+import { blendPose, glide, tripTime } from './flight.js?v=2612161944';
 export const SHOTS = [
   { id: 'ledra', title: 'Before Nicosia: the hill of Ledra', ev: 'ev-ledra-prism', dur: 15, year: [[0, -2500], [5, -2500], [10, -672]], captions: [{ at: 0, dur: 6.8, ev3: 'ev-before-ledra', sent: [0] }, { at: 7, dur: 7.8, ev3: 'ev-ledra-prism', sent: [0] }] },
   { id: 'capital', title: 'A town by the river becomes the capital', dur: 12, year: [[0, 330], [10, 1050]],
     path: [{ p: Wd(-260, 300, 560), t: Wd(-40, 0, -20) }, { p: Wd(60, 190, 360), t: Wd(-30, 0, -60) }], captions: [{ at: 0.2, dur: 11.4, event: 'ev965' }] },
+  { id: 'lusignan', title: '1192: the Lusignan kings', ev: 'ev1192' }, // round 25: five more chapters, so that no period is left out
   { id: 'cathedral', title: '1209 to 1326: St Sophia', ev: 'ev-1326', dur: 17, year: [[0, 1208], [2, 1210], [4.5, 1262], [8, 1270], [9.5, 1320], [13, 1326.9]], captions: [{ at: 0, dur: 7.4, event: 'ev1209' }, { at: 7.6, dur: 9.2, event: 'ev1326' }] },
   { id: 'flood1330', title: '1330: the river floods the town', ev: 'ev-1330' },
   { id: 'wall1375', title: 'About 1375: a wall round the city', ev: 'ev-1375', dur: 13 },
+  { id: 'venice1489', title: '1489: Venice takes over', ev: 'ev1489' },
   { id: 'walls1567', title: '1567: Venice builds new walls', ev: 'ev-1567-works', dur: 14 },
   { id: 'siege', title: '1570: the siege', ev: 'ev-siege-trenches' },
   { id: 'fall', title: '9 September 1570', ev: 'ev-siege-fall' },
+  { id: 'mosque1570', title: '1570: the cathedral becomes a mosque', ev: 'ev-n-1570-selimiye-friday' },
   { id: 'han', title: '1572: the B\u00fcy\u00fck Han', ev: 'ev-1572-han', dur: 14.5 },
   { id: 'square1631', title: '1631: the square before the palace', ev: 'ev-n-1631-stochove', dur: 11 },
   { id: 'bazaar1769', title: '1769: the bazaar', ev: 'ev-n-1769-mariti-bazaar', dur: 11 },
   { id: 'flood1859', title: '1859: the river comes in through the gate', ev: 'ev-1859' },
+  { id: 'british1878', title: '1878: the British arrive', ev: 'ev-1878-british' },
   { id: 'cutting', title: '1879: a way through the walls', ev: 'ev-1879-cutting', dur: 13 },
   { id: 'railway', title: '1905: the railway from Famagusta', ev: 'ev-1905-railway', dur: 14 },
   { id: 'suburbs', title: '1905 to 1955: the city grows beyond its walls', dur: 12, year: [[0, 1906], [10.5, 1955]],
     path: [{ p: Wd(-900, 640, 1150), t: Wd(-250, 0, 150) }, { p: Wd(-250, 560, 1250), t: Wd(-150, 0, 150) }], captions: [{ at: 0.2, dur: 11.4, era: 'British rule', sent: [1, 3] }] },
+  { id: 'independence', title: '1960: independence', ev: 'ev-1960' },
   { id: 'line1963', title: '1963: a line across the city', ev: 'ev-1963' },
   { id: 'zone1974', title: '1974', ev: 'ev-1974' },
   { id: 'crossing2003', title: '2003: the first crossing', ev: 'ev-2003', dur: 10 },
