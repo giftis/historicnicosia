@@ -1,6 +1,6 @@
 ﻿// Round 20: soft contact shadows (ambient occlusion) from the depth of the picture: corners, lanes and wall feet get darker, so the town has weight.
 // The method (half-size hemisphere samples with a golden-angle spiral, then a depth-aware blur) follows Living Boston's post.ts,
-// MIT licence, (c) 2026 Living Boston contributors, https://github.com/RealMithrandir/living-boston
+// MIT licence, (c) 2026 Living Boston contributors, https://github.com/RealMithrandir/living-boston (licence text: licences/living-boston-MIT.txt)
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
