@@ -1,7 +1,7 @@
 // Round 18: people act the events out. For every event that is not a flood, a siege scene or a building site there is a short act: travellers at a gate, a procession, a market,
 // riders on the square, smoke over the roofs, a line drawn across the city, a train. What the sources say is in the card; who walks where is an illustration and the label says so.
 // Never shown: fighting, killing, weapons, flags, portraits of real people. Contested events get no people at all.
-import { SUK } from './suk.js?v=2612162242';
+import { SUK } from './suk.js?v=2612162256';
 const ILL = 'the people are an illustration';
 
 export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates, medGates, landmarks, greenline, puffs, guns, groundAt, battle }) {
