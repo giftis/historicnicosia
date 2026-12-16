@@ -109,6 +109,8 @@ details.srcs summary { cursor: pointer; color: var(--accent); }
 #pictools input:disabled { opacity: .45; }
 #plan-note { font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 3px; }
 #plan-note a { color: var(--accent); }
+#air-row { margin-top: 2px; } #air-row select { font: inherit; padding: 1px 4px; border: 1px solid var(--line); border-radius: 4px; background: #fffdf6; }
+#air-note { font-size: 11px; line-height: 1.35; color: var(--muted); margin-top: 3px; } #air-note a { color: var(--accent); }
 .picpin { padding: 2px; width: 50px; height: 42px; border: 2px solid #fff; border-radius: 4px; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.5); cursor: pointer; position: relative; }
 .picpin img { display: block; width: 100%; height: 100%; object-fit: cover; background: #d9ccae; }
 .picpin.off { display: none; }

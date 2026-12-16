@@ -6,8 +6,8 @@
 <title>Nicosia through time</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="style.css?v=2612161603">
-<link rel="stylesheet" href="city/photos.css?v=2612161603" data-pv="1">
+<link rel="stylesheet" href="style.css?v=2612161623">
+<link rel="stylesheet" href="city/photos.css?v=2612161623" data-pv="1">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -23,6 +23,8 @@
         <input type="range" id="plan-op" min="0" max="100" value="65" aria-label="Opacity of the 1882 plan" title="Opacity of the 1882 plan">
       </div>
       <div id="plan-note" hidden></div>
+      <div id="air-row"><label for="air">Real photo from the air</label> <select id="air"><option value="">off</option><option value="1963">1963</option><option value="1993">1993</option><option value="2014">2014</option></select></div>
+      <div id="air-note" hidden></div>
     </div>
     <div id="timeline">
       <div id="controls">
@@ -68,6 +70,6 @@
   </aside>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="app.js?v=2612161603"></script>
+<script src="app.js?v=2612161623"></script>
 </body>
 </html>

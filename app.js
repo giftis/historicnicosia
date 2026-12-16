@@ -23,7 +23,7 @@ function showError(msg) {
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 function load(name, empty) {
-  return fetch(BASE + name + '?v=2612161603').then(function (r) {
+  return fetch(BASE + name + '?v=2612161623').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).catch(function (e) {
@@ -570,7 +570,7 @@ function start(hist, data) {
   photos.forEach(function (p) { pById[p.id] = p; });
   var pvMod = null;
   function pvLoad() {
-    return pvMod || (pvMod = import('./city/photos.js?v=2612161603').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
+    return pvMod || (pvMod = import('./city/photos.js?v=2612161623').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
   }
   function picDate(p) {
     var d = String(p.date_label || p.year_from);
@@ -689,6 +689,27 @@ function start(hist, data) {
       esc(OV.title) + '. ' + esc(OV.author) + '. <a href="' + esc(OV.licence_url) + '" target="_blank" rel="noopener">' + esc(OV.licence) + '</a>, <a href="' + esc(OV.source_url) +
       '" target="_blank" rel="noopener">Wikimedia Commons</a>. Photograph of a wall copy, fitted to the map; features can be 10 to 20 m off.'; note.title = OV.note;
   }
+  // the real town from the air: photos of 1963, 1993 and 2014 (Department of Lands and Surveys, CC BY 4.0), nine sheets a year, loaded only when asked for
+  var airYear = '', airHas = {};
+  function setAir(y) {
+    var KX = 111320 * Math.cos(35.1747 * Math.PI / 180), KY = 110574, i, j, id;
+    Object.keys(airHas).forEach(function (k) { airHas[k].forEach(function (q) { map.setLayoutProperty(q, 'visibility', k === y ? 'visible' : 'none'); }); });
+    if (y && !airHas[y]) {
+      airHas[y] = [];
+      for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
+        id = 'air' + y + i + j; var w = 33.364 + (-1500 + i * 1000) / KX, e = 33.364 + (-500 + i * 1000) / KX, s = 35.1747 + (-1500 + j * 1000) / KY, n = 35.1747 + (-500 + j * 1000) / KY;
+        map.addSource(id, { type: 'image', url: 'assets/air/' + y + '_' + i + '_' + j + '.jpg', coordinates: [[w, n], [e, n], [e, s], [w, s]] });
+        map.addLayer({ id: id, type: 'raster', source: id, paint: { 'raster-fade-duration': 0, 'raster-brightness-min': y === '1963' ? 0.1 : 0, 'raster-contrast': y === '1963' ? 0.35 : 0 } }, 'roads'); airHas[y].push(id);
+      }
+    }
+    airYear = y;
+    map.setPaintProperty('bld', 'fill-extrusion-opacity', y ? 0.18 : planShown ? 0.2 : 0.95);
+    map.setPaintProperty('roads', 'line-opacity', y ? 0.25 : 1);
+    $('air-note').hidden = !y;
+    $('air-note').innerHTML = 'Photo taken from a plane in ' + (y === '1963' ? 'September 1963' : y) + '. Department of Lands and Surveys, Republic of Cyprus, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Our own buildings of that year are drawn over it, see-through, so you can compare.';
+    if (y) { stop(); setPos(yearToPos(+y)); }
+  }
+  $('air').addEventListener('change', function () { if (ready) setAir(this.value); else this.value = ''; });
   $('plan-toggle').addEventListener('change', function () { planOn = this.checked; updatePlan(); });
   $('plan-op').addEventListener('input', function () { if (planAdded) map.setPaintProperty('plan1882', 'raster-opacity', this.value / 100); });
   (function () {
