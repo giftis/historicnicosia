@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612162219';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162219';
+import { nameAt } from './names.js?v=2612162242';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162242';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -117,7 +117,7 @@ export function addBuildingScenes({ bestView, heart, director, events, landmarks
       if (A && A.dist > 200) return parts.map((_, i) => ({ x, n, up: 3, dist: A.dist * (1 + i * 0.08), height: A.height * (1 + i * 0.05), heading: (A.heading || 0) + [0, 20, 38][i] })); // a view of the whole town, on purpose
       if (grow) return parts.map((_, i) => ({ x, n, up: 3, dist: grow[4] * (1 + i * 0.1), height: grow[5] * (1 + i * 0.06), heading: grow[6] + [0, 22, 42][i] })); // works over a large area keep their wide view
       // round 22: first the whole thing from its best side, then closer from a little to the left or right, then a step back with the town round it
-      const want = A && A.heading != null ? A.heading : null, d0 = A && A.full ? A.dist : A && A.dist ? Math.min(92, Math.max(38, A.dist * (A.dist <= 60 ? 0.94 : 0.68))) : Math.min(128, Math.max(42, size * 1.22 + 24)), out = []; let h = want;
+      const want = A && A.heading != null ? A.heading : ({ 'ev-e-2018-town-hall': 196 })[e.id] != null ? 196 : null, d0 = A && A.full ? A.dist : A && A.dist ? Math.min(92, Math.max(38, A.dist * (A.dist <= 60 ? 0.94 : 0.68))) : Math.min(128, Math.max(42, size * 1.22 + 24)), out = []; let h = want;
       parts.forEach((_, i) => { const v = bestView({ x, n, yr, w: l ? l.box.w : 10, d: l ? l.box.d : 10, h: l ? (e.id === 'ev1209' ? 4 : l.h) : 4, rot: l ? l.box.rot : 0, dist: d0 * [1, 0.8, 1.3][i], want: h, hold: i ? 1 : 0 }); out.push({ x, n, up: l ? Math.min(l.h * 0.42, 9) : 2.2, dist: v.dist, height: v.height, heading: v.heading }); h = v.heading + (i % 2 ? -32 : 28); });
       return out; };
     const label = () => { const l = A && A.l ? A.l : A && A.at ? null : L, name = l ? (l.id ? nameAt(l.id, e.show_year, l.info && l.info.name) : String(l.info && l.info.name || e.short)) : e.short, sub = P && P.note ? P.note : e.id === 'ev1209' ? 'first the foundations; the east end stood by 1267, the whole church by 1326' : mode === 'build' ? 'how the site looked is an illustration' : mode === 'restore' ? 'the scaffolding is an illustration' : mode === 'quake' ? 'how much fell is our estimate' : mode === 'ruin' ? 'taken down' : '';

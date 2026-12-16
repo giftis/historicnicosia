@@ -1,4 +1,4 @@
-﻿// horizon.js (piece S): sky, the real mountain horizon of Nicosia, the plain of the Mesaoria and the outer town for the three.js city view.
+// horizon.js (piece S): sky, the real mountain horizon of Nicosia, the plain of the Mesaoria and the outer town for the three.js city view.
 // Round 20: the land runs on past the detailed city. Round 21: the fog of war is back (owner's wish), further out (FAR_R): fields and outer town break up into squares of light and cloud.
 //
 // World axes (same as city.js): x = east, y = up, z = -north, origin = city centre (lon 33.364, lat 35.1747), y = 0 at city ground.
@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612162219';
+//   import { createHorizon } from './city/horizon.js?v=2612162242';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -72,7 +72,11 @@ vec3 plainLit(vec2 p, float px){
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
-  float e = hzEdge(xz); if (uHzRadius > 1600.0) { e = 0.0; if (length(xz) > uHzRadius - 2.0) discard; } else if (e > 0.999) discard;
+  float e = hzEdge(xz); if (uHzRadius > 1600.0) { e = 0.0;
+  #if defined(GROUND) || defined(SIM_ROAD)
+  if (length(xz) > uHzRadius - 2.0) discard;
+  #endif
+  } else if (e > 0.999) discard;
   #ifdef GROUND
   if (uHzRadius > 1600.0) { float k_ = smoothstep(uHzRadius - 700.0, uHzRadius - 260.0, length(xz)); if (k_ > 0.0) rgb = mix(rgb, plainLit(xz, gPX) * mix(0.73, 1.0, (hzCloud(xz, uTime) - 0.70) / 0.30), k_); } // the fields run on without a seam
   #endif
@@ -451,7 +455,7 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
     uTime: { value: 0 }, uCover: { value: 0 }, uRad: { value: radius }, uThin: { value: 1 }, uBill: { value: 0 },
   };
   const edgeUniforms = { uHzRadius: { value: radius }, uHzFocus: { value: 900 } };
-  const FAR_R = 2650, fogR = (R) => { const k = Math.min(1, Math.max(0, (R - 1500) / 250)); return R + (FAR_R - 1750) * k * k * (3 - 2 * k); }; // where the known land ends; grows with the city in the opening
+  const FAR_R = 3050, fogR = (R) => { const k = Math.min(1, Math.max(0, (R - 1500) / 250)); return R + (FAR_R - 1750) * k * k * (3 - 2 * k); }; // where the known land ends; grows with the city in the opening
   const fog = { value: fogR(radius) }, farU = { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus };
   const group = new THREE.Group(); group.name = 'horizon'; scene.add(group);
   const objs = []; const add = (o, ro) => { o.renderOrder = ro; o.frustumCulled = false; group.add(o); objs.push(o); return o; };
@@ -477,14 +481,14 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   // 3. the plain, and the outer town on it
   const townTex = (() => { const n = 128, d = new Uint8Array(n * n * 4); const t = new THREE.DataTexture(d, n, n); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
   const floorGeo = (() => { // round 22: rings at chosen distances: the plain begins where the detailed ground ends and never lies under it
-    const R = [1640, 1700, 1742, 1790, 2000, 2250, 2500, 2750, 3000], N = 128, pos = [], idx = []; for (const r of R) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } for (let k = 0; k < R.length - 1; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const R = [1640, 1700, 1742, 1790, 2000, 2250, 2500, 2750, 3000, 3250, 3400], N = 128, pos = [], idx = []; for (const r of R) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } for (let k = 0; k < R.length - 1; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); return q; })();
   const floorMat = mat({ vertexShader: FLOOR_VS, fragmentShader: FLOOR_FS, uniforms: { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus, uTime: shared.uTime, uCover: shared.uCover, uYear, uRad: shared.uRad, uTown: { value: townTex } }, extensions: { derivatives: true } });
   add(new THREE.Mesh(floorGeo, floorMat), -50);
   { const v = add(new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), mat({ vertexShader: VOID_VS, fragmentShader: VOID_FS, uniforms: { uHaze: { value: HAZE }, uTime: shared.uTime, uGrid: { value: 40 } }, extensions: { derivatives: true } })), -55); v.position.y = -14; }
   let outer = null, outerAll = 0;
   fetch(new URL('../data/outskirts.bin', import.meta.url).href).then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
-    if (!buf) return; const a = new Int16Array(buf), n = Math.floor(a.length / 7), A = new Float32Array(n * 4), Bb = new Float32Array(n * 3), G = 128, dens = new Float32Array(G * G), yr = new Float32Array(G * G);
+    if (!buf) return; let a = new Int16Array(buf); { const KEEP = [[-1518, -2120, 62], [289, -2532, 12], [300, -2435, 12], [-1932, 671, 72]], o = []; for (let i = 0; i + 6 < a.length; i += 7) if (!KEEP.some((q) => Math.hypot(a[i] - q[0], a[i + 1] - q[1]) < q[2])) for (let j = 0; j < 7; j++) o.push(a[i + j]); a = new Int16Array(o); } /* round 32: no plain boxes where city/plans.js draws the real institution */ const n = Math.floor(a.length / 7), A = new Float32Array(n * 4), Bb = new Float32Array(n * 3), G = 128, dens = new Float32Array(G * G), yr = new Float32Array(G * G);
     for (let i = 0; i < n; i++) {
       const x = a[i * 7], y = a[i * 7 + 1], L = a[i * 7 + 2] / 10, W = a[i * 7 + 3] / 10; A[i * 4] = x; A[i * 4 + 1] = -y; A[i * 4 + 2] = L; A[i * 4 + 3] = W; Bb[i * 3] = a[i * 7 + 4] / 10000; Bb[i * 3 + 1] = a[i * 7 + 5] / 10; Bb[i * 3 + 2] = a[i * 7 + 6];
       const gx = Math.floor((x / 11000 + 0.5) * G), gy = Math.floor((y / 11000 + 0.5) * G); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const q = (gy + dy) * G + gx + dx; if (gx + dx < 0 || gy + dy < 0 || gx + dx >= G || gy + dy >= G) continue; const w = L * W * (dx || dy ? 0.35 : 1); dens[q] += w; yr[q] += w * Bb[i * 3 + 2]; }

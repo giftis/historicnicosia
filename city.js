@@ -7,51 +7,52 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { AOPass } from './city/ao.js?v=2612162219';
-import { buildStadium, STADIUM_GROUND } from './city/stadium.js?v=2612162219';
-import { buildAqueduct } from './city/aqueduct.js?v=2612162219';
-import { planBuilder, PLANS } from './city/plans.js?v=2612162219'; // round 31: the large monuments from their own plans
-import { buildSuk, SUK_GROUND } from './city/suk.js?v=2612162219';
-import { buildDemarcheion } from './city/demarcheion.js?v=2612162219';
+import { AOPass } from './city/ao.js?v=2612162242';
+import { buildStadium, STADIUM_GROUND } from './city/stadium.js?v=2612162242';
+import { buildAqueduct } from './city/aqueduct.js?v=2612162242';
+import { planBuilder, PLANS } from './city/plans.js?v=2612162242'; // round 31: the large monuments from their own plans
+import { buildSuk, SUK_GROUND } from './city/suk.js?v=2612162242';
+import { buildTownHall } from './city/townhall.js?v=2612162242';
+import { buildDemarcheion } from './city/demarcheion.js?v=2612162242';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { makeWorld } from './city/fields.js?v=2612162219';
-import { buildTerrain, patchTerrain } from './city/terrain.js?v=2612162219';
-import { nameAt } from './city/names.js?v=2612162219'; // round 19: names by period
-import { GATE_FRAMES, earthBank } from './city/gates.js?v=2612162219';
-import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './city/ramparts.js?v=2612162219';
-import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './city/period.js?v=2612162219';
-import { earthRibbon, splitRuns } from './city/streets.js?v=2612162219';
-import { buildPlots, buildRuin, wallBox } from './city/gardens.js?v=2612162219';
-import { buildBazaar } from './city/bazaar.js?v=2612162219';
-import { buildMonument, MONUMENT_MIN } from './city/monuments.js?v=2612162219';
-import { worshipBuilder, WORSHIP } from './city/worship.js?v=2612162219'; // round 23: churches and mosques one by one, from the air photo of 2014 and the survey
-import { buildMoatFill } from './city/moatfill.js?v=2612162219';
-import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './city/evidence.js?v=2612162219';
-import { buildWater } from './city/water.js?v=2612162219';
-import { buildScatter, F as SCAT_F } from './city/scatter.js?v=2612162219';
-import { createHorizon } from './city/horizon.js?v=2612162219';
-import { createTrees } from './city/trees.js?v=2612162219';
-import { createLife, LIFE_NOTE } from './city/life.js?v=2612162219';
-import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './city/modern.js?v=2612162219';
-import { createStory, SHOTS } from './city/story.js?v=2612162219';
-import { createEvents, createEventScenes } from './city/events.js?v=2612162219'; // round 11
-import { blendPose, glide, tripTime } from './city/flight.js?v=2612162219';
-import { createActs } from './city/acts.js?v=2612162219';
-import { createBattle } from './city/battle.js?v=2612162219'; // round 29: arrows and rings for the fights // round 18: people act the events out
-import { createDirector } from './city/director.js?v=2612162219'; // round 16: events as sequences
-import { addFloodScenes, addBuildingScenes, addSiegeScenes, BUILD as SCENE_BUILD, FORCE as SCENE_FORCE, DOWN as SCENE_DOWN } from './city/scenes.js?v=2612162219';
-import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './city/sites.js?v=2612162219';
-import { createChronicle, holdSeconds } from './city/chronicle.js?v=2612162219'; // round 14: the event strip and Play from event to event
-import { createPerf } from './city/perf.js?v=2612162219'; // piece P
-import { initPanels, drawer, drawerMode, onDrawer } from './city/panels.js?v=2612162219'; // piece P
-import { chunkScene } from './city/chunks.js?v=2612162219'; // piece P
-import { createPhotos, loadJson, yearGap, dateText } from './city/photos.js?v=2612162219'; // round 12
-import { createCredits } from './city/credits.js?v=2612162219'; // round 12
-import { drawToday, SURF_GLSL } from './city/today.js?v=2612162219'; // streets of today: pavements, crossings, car parks
-import { buildMedieval, gateRoads, MED_LABELS } from './city/medieval.js?v=2612162219'; // round 10a: medieval walls, citadel, gate roads
-import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './city/greenery.js?v=2612162219'; // round 10a: measured vegetation, buffer zone
-import { buildRiverFx } from './city/river.js?v=2612162219'; // round 10a: embankments, bank vegetation
-import { T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './city/paving.js?v=2612162219';
+import { makeWorld } from './city/fields.js?v=2612162242';
+import { buildTerrain, patchTerrain } from './city/terrain.js?v=2612162242';
+import { nameAt } from './city/names.js?v=2612162242'; // round 19: names by period
+import { GATE_FRAMES, earthBank } from './city/gates.js?v=2612162242';
+import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './city/ramparts.js?v=2612162242';
+import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './city/period.js?v=2612162242';
+import { earthRibbon, splitRuns } from './city/streets.js?v=2612162242';
+import { buildPlots, buildRuin, wallBox } from './city/gardens.js?v=2612162242';
+import { buildBazaar } from './city/bazaar.js?v=2612162242';
+import { buildMonument, MONUMENT_MIN } from './city/monuments.js?v=2612162242';
+import { worshipBuilder, WORSHIP } from './city/worship.js?v=2612162242'; // round 23: churches and mosques one by one, from the air photo of 2014 and the survey
+import { buildMoatFill } from './city/moatfill.js?v=2612162242';
+import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './city/evidence.js?v=2612162242';
+import { buildWater } from './city/water.js?v=2612162242';
+import { buildScatter, F as SCAT_F } from './city/scatter.js?v=2612162242';
+import { createHorizon } from './city/horizon.js?v=2612162242';
+import { createTrees } from './city/trees.js?v=2612162242';
+import { createLife, LIFE_NOTE } from './city/life.js?v=2612162242';
+import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './city/modern.js?v=2612162242';
+import { createStory, SHOTS } from './city/story.js?v=2612162242';
+import { createEvents, createEventScenes } from './city/events.js?v=2612162242'; // round 11
+import { blendPose, glide, tripTime } from './city/flight.js?v=2612162242';
+import { createActs } from './city/acts.js?v=2612162242';
+import { createBattle } from './city/battle.js?v=2612162242'; // round 29: arrows and rings for the fights // round 18: people act the events out
+import { createDirector } from './city/director.js?v=2612162242'; // round 16: events as sequences
+import { addFloodScenes, addBuildingScenes, addSiegeScenes, BUILD as SCENE_BUILD, FORCE as SCENE_FORCE, DOWN as SCENE_DOWN } from './city/scenes.js?v=2612162242';
+import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './city/sites.js?v=2612162242';
+import { createChronicle, holdSeconds } from './city/chronicle.js?v=2612162242'; // round 14: the event strip and Play from event to event
+import { createPerf } from './city/perf.js?v=2612162242'; // piece P
+import { initPanels, drawer, drawerMode, onDrawer } from './city/panels.js?v=2612162242'; // piece P
+import { chunkScene } from './city/chunks.js?v=2612162242'; // piece P
+import { createPhotos, loadJson, yearGap, dateText } from './city/photos.js?v=2612162242'; // round 12
+import { createCredits } from './city/credits.js?v=2612162242'; // round 12
+import { drawToday, SURF_GLSL } from './city/today.js?v=2612162242'; // streets of today: pavements, crossings, car parks
+import { buildMedieval, gateRoads, MED_LABELS } from './city/medieval.js?v=2612162242'; // round 10a: medieval walls, citadel, gate roads
+import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './city/greenery.js?v=2612162242'; // round 10a: measured vegetation, buffer zone
+import { buildRiverFx } from './city/river.js?v=2612162242'; // round 10a: embankments, bank vegetation
+import { T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './city/paving.js?v=2612162242';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -729,11 +730,11 @@ function depthFor(kind, instant) {
   if (!renderer.getContext()) { showError('WebGL could not start on this device.'); return; }
 
   let city, hist;
-  try { [city, hist] = await Promise.all([getJSON('data/city.json?v=2612162219', 'city'), getJSON('data/history.json?v=2612162219', 'hist')]); }
+  try { [city, hist] = await Promise.all([getJSON('data/city.json?v=2612162242', 'city'), getJSON('data/history.json?v=2612162242', 'hist')]); }
   catch (e) { showError(e.message); return; }
   if (!hist.eras || !hist.eras.length) { showError('history.json has no eras.'); return; }
   const opt = async (u) => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } }; // optional evidence / garden data: cope when missing
-  const [SRC, VOICES, GARD, MED, GREEN, EV3, NOWST] = await Promise.all([opt('data/sources.json?v=2612162219'), opt('data/voices.json?v=2612162219'), opt('data/gardens_1882.json?v=2612162219'), opt('data/medieval.json?v=2612162219'), opt('data/greenery_today.json?v=2612162219'), opt('data/events3d.json?v=2612162219'), opt('data/today.json?v=2612162219')]); // round 10a: medieval plan, measured greenery
+  const [SRC, VOICES, GARD, MED, GREEN, EV3, NOWST] = await Promise.all([opt('data/sources.json?v=2612162242'), opt('data/voices.json?v=2612162242'), opt('data/gardens_1882.json?v=2612162242'), opt('data/medieval.json?v=2612162242'), opt('data/greenery_today.json?v=2612162242'), opt('data/events3d.json?v=2612162242'), opt('data/today.json?v=2612162242')]); // round 10a: medieval plan, measured greenery
 
   renderer.debug.onShaderError = (gl2, program, vs, fs) => { const lg = gl2.getShaderInfoLog(fs) || gl2.getShaderInfoLog(vs) || ''; const fl = (gl2.getShaderSource(fs) || '').split('\n'); const m = /ERROR: \d+:(\d+)/.exec(lg); const msg = 'SHADER ERROR ' + lg.slice(0, 400) + (m ? ' >> ' + fl[+m[1] - 1] : ''); console.error(msg); ping(msg); };
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1470,7 +1471,7 @@ function depthFor(kind, instant) {
     }
     if (!b.k) occl.push([ce[0], -ce[1], Math.sqrt(area / Math.PI) * 0.85, h, f, t]);
     if (PLANS[b.k] && b.t > 1990) { CUR_REN = 0; plans(b.k, f, t); return; }
-    if (b.w === 'town-hall') { CUR_REN = 0.62; CUR_H = h * 1.15 + 1; addWalls(B.wallN, ring, h, new THREE.Color(1, 1, 1), f, t, k, false); CUR_REN = 0; addAO(ring, f, t); addCap(B.roofC, ring, h, C('#d5d4cf'), f, t); return; }
+    if (b.w === 'town-hall') { minor.push({ box: { x: 173.7, n: -147.8, w: 84, d: 52, rot: -0.269 }, id: b.w, x: 173.7, z: 147.8, h: 15, r: 42, f, t, e: 0, info: { name: b.n || '' } }); addAO(ring, f, t); if (!window.__thDone) { window.__thDone = 1; CUR_H = 18; CUR_REN = 0; buildTownHall(B, C, { addBox, hash2, frame }, f, t); } return; } /* round 32 */
     if (b.k === 'aqueduct') { CUR_H = 6; CUR_REN = 0; buildAqueduct(B, C, f, t); return; }
     if (b.k === 'old-hospital') { for (const [x0, x1, y0, y1] of [[-1073, -1044, -318, -306], [-1044, -1021, -335, -291], [-1021, -992, -317, -304.5]]) { const r = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; addWalls(B.wallW, r, 8.6, C('#f1ead9'), f, t, k, false); addHip(B.roofT, r, obb(r), 8.6, 2.8, C('#f2dcc9'), f, t); } return; } // round 23: from the aerial photo of 1963
     if (b.w) minor.push({ box: orientedBox(ring), id: b.w, x: ce[0], z: -ce[1], h, r: Math.max(14, Math.sqrt(area) * 0.8), f, t, e: 0, info: { name: b.n || '' } });
@@ -1889,7 +1890,7 @@ function depthFor(kind, instant) {
       const hit = (x, y, r) => { let c = false, d = 1e9; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j], dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); d = Math.min(d, Math.hypot(x - a[0] - dx * u, y - a[1] - dy * u)); if ((a[1] > y) !== (b[1] > y) && x < dx * (y - a[1]) / (dy || 1e-9) + a[0]) c = !c; } return c || d < 1.4; };
       let cut = 0, gone = 0; for (let i = items.length - 1; i >= 0; i--) { const q = items[i]; for (const k of G.get(Math.floor(q.x / C20) * 4096 + Math.floor(-q.z / C20)) || []) { const o = polys[k]; if (o.f >= q.to || o.t <= q.a || !hit(q.x, -q.z, o.r)) continue; if (q.a < o.f) q.to = o.f; else q.a = o.t; cut++; if (q.to <= q.a) break; } if (q.to <= q.a) { items.splice(i, 1); gone++; } } ping('trees taken off buildings and the field: ' + cut + ' shortened, ' + gone + ' removed'); }
     for (const y of yardTrees) items.push({ x: y.x, z: y.z, type: 0, a: y.a, to: y.to, s: y.s, r: y.r, sp: y.sp, yard: true });
-    treeStats.n = items.length; treeStats.palms = items.filter((q) => q.type === 2).length;
+    treeStats.n = items.length; treeStats.palms = items.filter((q) => q.type === 2).length; treeStats.items = items;
     const sps = { broad: [], olive: [], citrus: [], cypress: [], palm: [], shrub: [], reed: [], mulberry: [] };
     for (let i = 0; i < 5200; i++) { const an = rnd() * 6.283, d = 560 + Math.sqrt(rnd()) * (RAD - 640); add(wcx + Math.cos(an) * d, wcy + Math.sin(an) * d, 3, -1050, 9999, 0.55 + rnd() * 0.6); } // dry scrub on the glacis and field edges
     for (const q of items) { // species: orchard-sized round trees are olives and citrus; big round ones broadleaf (carob, plane, fig), olive, citrus
@@ -1976,7 +1977,7 @@ function depthFor(kind, instant) {
     treeStats.v2 = true; mark('trees-created'); await reveal(before); mark('trees-shown');
     for (let w = 0; !introDone && w < 200; w++) await new Promise((r) => setTimeout(r, 100)); // L2: people (GLB models, skinned programs) wait until the opening has ended, so they cannot hitch it
     before = new Set(scene.children);
-    let trafficJ = null; try { const r = await fetch('data/traffic.json?v=2612162219'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
+    let trafficJ = null; try { const r = await fetch('data/traffic.json?v=2612162242'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
     life = createLife({ THREE, scene, city, yearUniform: U.uYear, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), quality: LOWQ ? 'low' : 'high', traffic: trafficJ });
     mark('life-created'); await reveal(before); mark('late-done');
     if (window.__city) { window.__city.trees = trees_; window.__city.life = life; }
@@ -2063,6 +2064,9 @@ function depthFor(kind, instant) {
   function lineBlocked(cx, cy, cz, tx, ty, tz, yr) { // does a house, a monument or the rampart stand between the camera and the place? Also when the camera itself would be inside a house
     if (roofAt(cx, cz, 3, yr) > cy - 2) return true; const l = Math.hypot(tx - cx, tz - cz), n = Math.ceil(l / 5); for (let i = 1; i < n; i++) { const u = i / n; if ((1 - u) * l < 9) break; const x = cx + (tx - cx) * u, z = cz + (tz - cz) * u, y = cy + (ty - cy) * u; if (roofAt(x, z, 0.5, yr) > y || (yr >= 1567 && y < 11 && Math.abs(world.sd(x, -z)) < 5) || (MED && yr >= 1375 && yr < 1567 && y < 13 && Math.abs(world.medSd(x, -z)) < 5)) return true; } return false; }
   // round 22: where to stand to see a thing well. Tries 24 sides at four heights and scores: is it visible, is it sunlit, is the foreground free, is the town behind it, is the wished side respected.
+  let treeGrid = null; function treesBetween(cx, cy, cz, tx, ty, tz, yr) { // how many crowns stand in the line of sight (0 to 3)
+    const CT = 20; if (!treeGrid) { treeGrid = new Map(); for (const q of treeStats.items || []) { const k = Math.floor(q.x / CT) * 4096 + Math.floor(q.z / CT); (treeGrid.get(k) || treeGrid.set(k, []).get(k)).push(q); } }
+    const l = Math.hypot(tx - cx, tz - cz) || 1, seen = new Set(); let k = 0; for (let i = 0; i * 8 < l - 7; i++) { const u = i * 8 / l, x = cx + (tx - cx) * u, z = cz + (tz - cz) * u, y = cy + (ty - cy) * u; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const q of treeGrid.get((Math.floor(x / CT) + a) * 4096 + Math.floor(z / CT) + b) || []) { if (seen.has(q) || yr < q.a || yr >= q.to || Math.hypot(q.x - x, q.z - z) > 5.5 || y > (q.y || 0) + 9.5) continue; seen.add(q); if (++k > 2) return 3; } } return k; }
   function bestView(q) { // q: { x, n, w, d, h, rot, dist, want (heading), hold (0..1 how much), yr }
     const yr = q.yr, g = scat.heightAt(q.x, q.n, yr), sl = Math.hypot(sunDir.x, sunDir.z) || 1, sx = sunDir.x / sl, sz = sunDir.z / sl, rot = q.rot || 0, c0 = Math.cos(rot), s0 = Math.sin(rot), hh = Math.max(3, q.h || 5); let best = null;
     const pts = []; for (const a of [-0.42, 0, 0.42]) for (const b of [-0.42, 0.42]) pts.push([q.x + c0 * a * (q.w || 8) - s0 * b * (q.d || 8), q.n + s0 * a * (q.w || 8) + c0 * b * (q.d || 8)]);
@@ -2070,6 +2074,7 @@ function depthFor(kind, instant) {
     for (let k = 0; k < 24; k++) { const a = k * 15, r = a * Math.PI / 180, ox = -Math.sin(r), oz = Math.cos(r); let back = 0; for (const d of [70, 130, 210]) back += Math.min(3, houses(q.x - ox * d, q.n + oz * d, 34)); // the town behind it
       [0.30, 0.42, 0.58, 0.82].forEach((t, e) => { const D = q.dist, cx = q.x + ox * D, cz = -q.n + oz * D, cy = g + hh * 0.4 + D * t; let vis = 0, all = 0; for (const p of pts) for (const u of [0.35, 0.85]) { all++; const nx = p[0] + ox * 1.5, nz = -p[1] + oz * 1.5; if (!lineBlocked(cx, cy, cz, nx, g + hh * u, nz, yr)) vis++; }
         let s = 5 * vis / all + 1.1 * Math.max(-0.4, ox * sx + oz * sz) + 0.09 * back - 0.42 * e; if (q.want != null) s += (1.1 + 1.6 * (q.hold || 0)) * Math.cos((a - q.want) * Math.PI / 180);
+        s -= 0.8 * treesBetween(cx, cy, cz, q.x, g + hh * 0.4, -q.n, yr); /* round 32: no tree in front of what is shown */
         for (const u of [0.12, 0.28, 0.45]) { const x = cx + (q.x - cx) * u, z = cz + (-q.n - cz) * u, y = cy + (g + hh * 0.2 - cy) * u; if (roofAt(x, z, 4, yr) > y - D * 0.10) s -= 0.55; } if (roofAt(cx, cz, 6, yr) > cy - 4) s -= 3; // roofs in the lower part of the picture, or right at the camera
         if (yr >= 1567) { const sd = world.sd(cx, -cz); if (Math.abs(sd) < 6 && cy < 14) s -= 2; } else if (MED && yr >= 1375) { for (const u of [0, 0.15, 0.3]) if (Math.abs(world.medSd(cx + (q.x - cx) * u, -(cz + (-q.n - cz) * u))) < 9 && cy * (1 - u) < 24) s -= 1.4; } /* round 23: not right behind the medieval wall or one of its towers */ if (!best || s > best.s) best = { s, heading: a, height: hh * 0.4 + D * t, dist: D, vis: vis / all }; }); }
     return best; }
@@ -2346,7 +2351,7 @@ function depthFor(kind, instant) {
 
   // ---- round 12: period pictures (city/photos.js, docs/PHOTOS.md): cards near their year, viewer, Compare. Off by default; the Pictures button turns them on.
   try {
-    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json?v=2612162219'), loadJson('data/photo-views.json?v=2612162219'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
+    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json?v=2612162242'), loadJson('data/photo-views.json?v=2612162242'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
     photos = createPhotos({ THREE, photos: PH, views: PV, camera, controls, uYear: U.uYear, container: document.body, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), enabled: false,
       flyTo: (p, t, ms) => flyTo(p, t, ms), setYear: (y) => { stop(); flight = null; setPos(yearToPos(y), true); }, onOpen: () => { if (story.active) story.stop(); },
       occluded: (cx, cy, cz, tx, ty, tz) => sightBlocked(cx, cy, cz, tx, ty, tz), onNotice: (m) => { try { showError(m); } catch (e) { /* notice only */ } } });
@@ -2378,7 +2383,7 @@ function depthFor(kind, instant) {
       if (floods.places.bridge) anchors.bridge = mkAnc(floods.places.bridge[0], -floods.places.bridge[1], -0.97, 0.24); if (floods.places.gate) anchors.paphosGate = mkAnc(floods.places.gate[0], -floods.places.gate[1], -0.95, 0.3);
       { const gr = (x, z, yr) => scat.heightAt(x, -z, yr == null ? year : yr), puffs = createPuffs(THREE, scene); fx16 = { puffs, sites: createSites({ THREE, scene, U, groundAt: gr, puffs }), guns: createGuns({ THREE, scene, groundAt: gr, puffs }) };
         const battle = createBattle({ THREE, scene, groundAt: (x, n) => scat.heightAt(x, n, year) });
-    const acts = window.__acts = createActs({ battle, THREE, scene, sites: fx16.sites, gardenAt: (() => { let best = null; const G = plotList.filter((p) => Math.hypot((p[0] + p[2]) / 2, (p[1] + p[3]) / 2) < 620); for (let i = 0; i < G.length; i += 3) { const x = (G[i][0] + G[i][2]) / 2, n = (G[i][1] + G[i][3]) / 2; let s = 0; for (const q of G) if (Math.hypot((q[0] + q[2]) / 2 - x, (q[1] + q[3]) / 2 - n) < 30) s += (q[2] - q[0]) * (q[3] - q[1]); if (!best || s > best.s) best = { s, p: [x, n] }; } return best && best.p; })(), wet: (x, n, Y) => { const st = Y >= 1567 ? 1 : 0, o = world.sample(x, n, st, null, Y); return o.carve > 0.3 || o.h < -0.8 || (st === 1 && Y < 1881 && world.inOldBed(x, n, -1)); }, getLife: () => life, gates: world.gates || [], medGates: (world.medGates || []).map((g) => ({ x: g.x, n: g.n, nx: g.nx, ny: g.ny })), landmarks: landmarks.concat(minor), greenline: city.greenline || [], puffs, guns: fx16.guns, groundAt: gr });
+    const acts = window.__acts = createActs({ battle, THREE, scene, sites: fx16.sites, gardenAt: (() => { let best = null; const G = plotList.filter((p) => Math.hypot((p[0] + p[2]) / 2, (p[1] + p[3]) / 2) < 620); for (let i = 0; i < G.length; i += 3) { const x = (G[i][0] + G[i][2]) / 2, n = (G[i][1] + G[i][3]) / 2; let s = 0; for (const q of G) if (Math.hypot((q[0] + q[2]) / 2 - x, (q[1] + q[3]) / 2 - n) < 30) s += (q[2] - q[0]) * (q[3] - q[1]); if (!best || s > best.s) best = { s, p: [x, n] }; } return best && best.p; })(), wet: (x, n, Y) => { if (x * x + n * n > 3010000) return false; const st = Y >= 1567 ? 1 : 0, o = world.sample(x, n, st, null, Y); return o.carve > 0.3 || o.h < -0.8 || (st === 1 && Y < 1881 && world.inOldBed(x, n, -1)); }, getLife: () => life, gates: world.gates || [], medGates: (world.medGates || []).map((g) => ({ x: g.x, n: g.n, nx: g.nx, ny: g.ny })), landmarks: landmarks.concat(minor), greenline: city.greenline || [], puffs, guns: fx16.guns, groundAt: gr });
         addSiegeScenes({ battle, director, data: EV3, guns: fx16.guns, campPos: { x: 1050, y: -1100 }, getLife: () => life, acts });
         addBuildingScenes({ bestView, heart: (id, yr) => { const L = landmarks.filter((l) => l.box && l.e === 0 && l.f < yr - 1 && l.t > yr + 1 && Math.hypot(l.box.x, l.box.n) < 760 && !/column|monument|square|aqueduct|tower|360/.test(l.id) && Math.max(l.box.w, l.box.d) < 90); if (!L.length) return null; let h = 5; for (const c of id) h = (h * 33 + c.charCodeAt(0)) % 9973; return L[h % L.length]; }, acts, getLife: () => life, over: (o) => { if (o || Tm.over) { if (!o && Tm.over) { Tm.p = NaN; } Tm.over = o; } }, director, events: EV3.events, landmarks: landmarks.concat(minor), sites: fx16.sites, sightBlocked: (a, b, c, d, e, f, yr) => lineBlocked(a, b, c, d, e, f, yr), groundAt: gr, reduced: RM, shake: (s) => { shakeT = performance.now(); shakeA = s; } }); }
       const evFrag = (e) => { // round 25: pictures of the same place (or, where no place is known, of the town) made within forty years of the event; each one carries its own date
