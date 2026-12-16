@@ -3714,20 +3714,20 @@
     "eleftheria-square-built"
    ],
    "place": {
-    "x": -412.1,
-    "y": -491.7,
+    "x": -465.0,
+    "y": -404.6,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1882.508,
    "view": {
     "target": [
-     -412.1,
-     -491.7
+     -465.0,
+     -404.6
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 40
+    "heading_deg": 50
    },
    "visual": "Show the wall with a gap and a small wooden bridge at the Eleftheria Square position; label it from the source only.",
    "fx": "opening"
@@ -4893,20 +4893,20 @@
     "fact-e-2021"
    ],
    "place": {
-    "x": -412.1,
-    "y": -491.7,
+    "x": -465.0,
+    "y": -404.6,
     "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 2021.44,
    "view": {
     "target": [
-     -412.1,
-     -491.7
+     -465.0,
+     -404.6
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 40
+    "heading_deg": 50
    },
    "visual": ""
   }

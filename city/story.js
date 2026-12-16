@@ -5,7 +5,7 @@
 //   + h metres ABOVE THE GROUND (for the camera and for the point it looks at), or ['world', x, h, z]. Anchors are resolved by city.js (ctx.anchors).
 // year: [[seconds, year], ...] smooth between points. form: the city assembles out of the void (like the intro) over the shot.
 const A = (a, r, s, h) => [a, r, s, h], Wd = (x, h, z) => ['world', x, h, z];
-import { blendPose, glide, tripTime } from './flight.js?v=2612161205';
+import { blendPose, glide, tripTime } from './flight.js?v=2612161211';
 export const SHOTS = [
   { id: 'before-ledra', title: 'Before Ledra: the hill', dur: 5, year: [[0, -2500]],
     path: [{ p: Wd(-1010, 80, 1290), t: Wd(-766, 4, 1028) }, { p: Wd(-930, 55, 1215), t: Wd(-766, 4, 1028) }],
