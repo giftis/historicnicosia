@@ -2,12 +2,12 @@
 // Overlay patches on the ditch floor: from 1700 a low silt fill in patches, from 1800 a higher fill with crop strips. The terrain itself stays 6 m deep
 // (1570 to 1700 the ditch is deep and clear). Built into four Builders (grass-coloured and earth-coloured, early and late) that use instant materials.
 import * as THREE from 'three';
-import { hash } from './period.js?v=2612161211';
+import { hash } from './period.js?v=2612161407';
 
 const vn1 = (t, seed) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return hash(i, seed) * (1 - u) + hash(i + 1, seed) * u; };
 const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export const T_SILT = 1700, T_SHALLOW = 1800, T_PARK = 1960; // the crop strips end about 1960 (estimate): today the ditch holds lawns, sports grounds and car parks (OpenStreetMap)
+export const T_SILT = 1700, T_SHALLOW = 1800, T_PARK = 1969; // the crop strips end in 1969, when the municipal gardens are laid out in the ditch (the year of the event; for the rest of the ditch an estimate): today it holds lawns, sports grounds and car parks (OpenStreetMap)
 
 export function buildMoatFill(W, bd, pieces, opts = {}) {
   const o = W.res(), up = [0, 1, 0], NB = 4, ST = []; let nq = 0;

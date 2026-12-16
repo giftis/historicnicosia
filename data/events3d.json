@@ -292,7 +292,7 @@
    "year_to": 965,
    "title": "Becomes capital of Cyprus",
    "short": "Becomes capital (disputed)",
-   "text": "Becomes capital: 7th century or about 965, sources disagree",
+   "text": "Nicosia becomes the capital of the island: in the 7th century, after the Arab raids ruined Salamis on the coast (Greek and Turkish Wikipedia), or about 965, when the Byzantine fleet won Cyprus back (English Wikipedia).",
    "status": "disputed",
    "fact_ids": [
     "fact-e-965"
@@ -384,7 +384,7 @@
    "year_to": 1192,
    "title": "Revolt in Nicosia against the Templars",
    "short": "Revolt against Templars",
-   "text": "Richard I sells Cyprus to the Templars. The people of Nicosia rise against them: at Easter 1192 in Wikipedia, about 1194 in Stephen Lusignan (1573), who says that the townsfolk destroyed a castle. The Templars give the island back. We found only accounts from the Latin side.",
+   "text": "Richard I sells Cyprus to the Templars. The people of Nicosia rise against them: at Easter 1192 in Wikipedia, about 1194 in Stephen Lusignan (1573), who says that the townsfolk destroyed a castle. Jeffery writes of a massacre of the inhabitants by the Knights. The Templars give the island back. We found only accounts from the Latin side.",
    "status": "disputed",
    "fact_ids": [
     "fact-n-1192-templar-revolt"
@@ -514,20 +514,21 @@
     "fact-n-1211-castle"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -879.0,
+    "y": -99.5,
+    "certainty": "uncertain",
+    "note": "where the castle stood is not known"
    },
    "kind": "construction",
    "show_year": 1211.7,
    "view": {
     "target": [
-     0,
-     0
+     -879.0,
+     -99.5
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 85
    },
    "visual": "A small castle shape as a ghost, position not fixed; the city is open (no wall).",
    "fx": "build"
@@ -636,20 +637,21 @@
     "fact-n-1308-tyre-rebuilt"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -531.0,
+    "y": 36.0,
+    "certainty": "uncertain",
+    "note": "the Armenian church of today; Jeffery doubts that it is the same building"
    },
    "kind": "construction",
    "show_year": 1308.5,
    "view": {
     "target": [
-     0,
-     0
+     -531.0,
+     36.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 95
    },
    "visual": "Caption only; the building's position is uncertain.",
    "fx": "rebuild"
@@ -820,20 +822,21 @@
     "fact-n-1324-hugh4-dominican"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -931.0,
+    "y": -181.0,
+    "certainty": "uncertain",
+    "note": "beside the royal palace, near the Paphos Gate (Jeffery); place and look are our reconstruction"
    },
    "kind": "religion",
    "show_year": 1340,
    "view": {
     "target": [
-     0,
-     0
+     -931.0,
+     -181.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 80
    },
    "visual": "Convent drawn as a ghost beside the palace area outside the present Paphos Gate (Jeffery's guess), clearly marked as uncertain.",
    "date_label": "between 1324 and 1359",
@@ -1564,20 +1567,21 @@
     "fact-n-1567-dominic-demolished"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -931.0,
+    "y": -181.0,
+    "certainty": "uncertain",
+    "note": "beside the royal palace, near the Paphos Gate (Jeffery); place and look are our reconstruction"
    },
    "kind": "construction",
    "show_year": 1567.5,
    "view": {
     "target": [
-     0,
-     0
+     -931.0,
+     -181.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 80
    },
    "visual": "Ghost monastery, then removed; position marked uncertain.",
    "fx": "ruin"
@@ -1855,20 +1859,20 @@
     "fact-n-1570-dandolo"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -337.0,
+    "y": 398.0,
+    "certainty": "from text"
    },
    "kind": "siege",
    "show_year": 1570.696,
    "view": {
     "target": [
-     0,
-     0
+     -337.0,
+     398.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 140
    },
    "visual": "Caption of the palace on the square, no scene.",
    "fx": "caption"
@@ -2676,20 +2680,20 @@
     "fact-n-1764-tdv"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -337.0,
+    "y": 398.0,
+    "certainty": "from text"
    },
    "kind": "political",
    "show_year": 1764.85,
    "view": {
     "target": [
-     0,
-     0
+     -337.0,
+     398.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 140
    },
    "visual": "Caption only; no scene of violence shown.",
    "date_label": "October or 5 November 1764",
@@ -3089,20 +3093,20 @@
     "fact-n-1804-1821-tdv"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -292.0,
+    "y": 383.0,
+    "certainty": "from text"
    },
    "kind": "political",
    "show_year": 1821.52,
    "view": {
     "target": [
-     0,
-     0
+     -292.0,
+     383.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 145
    },
    "visual": "Caption only, no scene. The Faneromeni church holds the burials (Jeffery).",
    "date_label": "9 July 1821",
@@ -3247,20 +3251,20 @@
     "fact-n-1840-council"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -337.0,
+    "y": 398.0,
+    "certainty": "from text"
    },
    "kind": "political",
    "show_year": 1840.0,
    "view": {
     "target": [
-     0,
-     0
+     -337.0,
+     398.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 140
    },
    "visual": "Caption only.",
    "date_label": "after 1839",
@@ -3585,7 +3589,7 @@
    "year_to": 1879,
    "title": "First opening through the walls",
    "short": "First opening in the walls",
-   "text": "The first opening through the walls is cut near the Paphos Gate in 1879.",
+   "text": "The British close the old Paphos Gate and cut a way through the rampart beside it. The cutting bears the royal badge and the date 1879; elsewhere Jeffery gives 1878.",
    "status": "verified",
    "fact_ids": [
     "fact-e-1879"
@@ -3872,20 +3876,21 @@
     "railway-station-closed"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -140.0,
+    "y": 1157.0,
+    "certainty": "from text",
+    "note": "placed where Railway Street (Σιδηροδρόμου) is today"
    },
    "kind": "transport",
    "show_year": 1905.8,
    "view": {
     "target": [
-     0,
-     0
+     -140.0,
+     1157.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 175
    },
    "visual": "A narrow-gauge train with a small engine arriving at the station outside the walls (station position not found)."
   },
@@ -4088,20 +4093,20 @@
     "fact-n-1939-hospital"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -655.0,
+    "y": -464.0,
+    "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1939.29,
    "view": {
     "target": [
-     0,
-     0
+     -655.0,
+     -464.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 55
    },
    "visual": "Dated caption; the site is not given in the stored sources.",
    "fx": "opening"
@@ -4553,20 +4558,20 @@
     "fact-n-1984-leventis"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -200.0,
+    "y": -448.0,
+    "certainty": "surveyed"
    },
    "kind": "culture",
    "show_year": 1989.3,
    "view": {
     "target": [
-     0,
-     0
+     -200.0,
+     -448.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
    },
    "visual": "Dated caption; the museum's position is described only as Hippocrates Street, inside the walls.",
    "fx": "opening"
@@ -4615,20 +4620,20 @@
     "fact-e-2003"
    ],
    "place": {
-    "x": -837.6,
-    "y": 368.0,
+    "x": -770.0,
+    "y": 440.0,
     "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 2003.3,
    "view": {
     "target": [
-     -837.6,
-     368.0
+     -770.0,
+     440.0
     ],
-    "distance_m": 250,
-    "height_m": 140,
-    "heading_deg": 115
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 120
    },
    "visual": "The checkpoint at Ledra Palace and a caption."
   },
@@ -4676,20 +4681,20 @@
     "fact-n-2007-ledra-wall"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -224.0,
+    "y": 50.0,
+    "certainty": "surveyed"
    },
    "kind": "political",
    "show_year": 2007.18,
    "view": {
     "target": [
-     0,
-     0
+     -224.0,
+     50.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 105
    },
    "visual": "Show a gap in the barrier line at Ledra Street, dated March 2007; the crossing itself is the existing 2008 event.",
    "fx": "opening"
@@ -4707,20 +4712,20 @@
     "fact-e-2008"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -220.0,
+    "y": 80.0,
+    "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 2008.25,
    "view": {
     "target": [
-     0,
-     0
+     -220.0,
+     80.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 110
    },
    "visual": "A pedestrian crossing at the end of Ledra Street; position not tied."
   },
@@ -4768,20 +4773,20 @@
     "fact-n-2011-h4c"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -777.0,
+    "y": 377.0,
+    "certainty": "surveyed"
    },
    "kind": "culture",
    "show_year": 2011.35,
    "view": {
     "target": [
-     0,
-     0
+     -777.0,
+     377.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 115
    },
    "visual": "Dated caption in the buffer zone; the exact building position is not in the stored sources.",
    "fx": "opening"
@@ -4862,20 +4867,20 @@
     "fact-n-2020-crossings"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -224.0,
+    "y": 50.0,
+    "certainty": "surveyed"
    },
    "kind": "political",
    "show_year": 2020.16,
    "view": {
     "target": [
-     0,
-     0
+     -224.0,
+     50.0
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 105
    },
    "visual": "Dated caption on Ledra Street; no closure line drawn.",
    "fx": "caption"

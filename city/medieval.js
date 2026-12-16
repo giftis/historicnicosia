@@ -187,7 +187,7 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
   // court buildings (from 1375): palace range, the church of the Dominican abbey (st-dominic, clickable), cloister, hall, keep, stores
   {
     const A = [1, 0], Bv = [0, 1], hc = (x, y) => gy(x, y), cc = (k) => stone(k, k * 2, 20 + k);
-    const bx = (cx, cn, ha, hb, h, k, ang) => { const ax = ang ? axes(ang) : [A, Bv]; box(cx, cn, ax[0], ax[1], ha, hb, hc(cx, cn) - 0.5, hc(cx, cn) + h, cc(k), F, T); };
+    const bx = (cx, cn, ha, hb, h, k, ang) => { const ax = ang ? axes(ang) : [A, Bv]; box(cx, cn, ax[0], ax[1], ha, hb, hc(cx, cn) - 0.5, hc(cx, cn) + h, cc(k), k >= 4 && k <= 6 ? 1340 : F, T); }; // the abbey (k 4 to 6) was founded by Hugh IV, 1324 to 1359; the citadel round it is of 1375
     bx(-960, -52, 52, 8, 10.5, 1);              // palace range along the north side
     bx(-1010, -92, 8, 24, 9, 2); bx(-930, -92, 8, 18, 9, 3);
     bx(-910, -210, 22, 7.5, 13, 4);             // church nave (the abbey of St Dominic)

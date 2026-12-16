@@ -1,8 +1,8 @@
 // Heightfield ground (round 6): ~5 m cells over the island, coarser beyond. Two height sets (before / from 1567) are mixed on the GPU by uYear,
 // so the diverted river channel and the dry moat grow in at the 1567 era change with the same effect timing as the buildings.
 import * as THREE from 'three';
-import { T_VENICE } from './fields.js?v=2612161211';
-import { GREEN_GROUND } from './greenery.js?v=2612161211'; // round 10a
+import { T_VENICE } from './fields.js?v=2612161407';
+import { GREEN_GROUND } from './greenery.js?v=2612161407'; // round 10a
 
 function axis(fmin, fmax, h, hm, far) {
   const a = []; for (let v = fmin; v <= fmax + 1e-6; v += h) a.push(v);
@@ -103,14 +103,14 @@ export function patchTerrain(mat) {
     const V = 'varying vec2 vMet; varying vec3 vWP;';
     sh.vertexShader = sh.vertexShader
       .replace(V, V + '\nattribute float aHB; attribute vec3 aNB; attribute vec4 aMA; attribute vec4 aMB; attribute float aRp; attribute float aDt; attribute float aDo; attribute vec2 aOp; varying vec4 vMA; varying vec4 vMB; varying float vRp; varying float vTt; uniform sampler2D tCrack; uniform vec3 uGainC;')
-      .replace('#include <beginnormal_vertex>', `float tT = uSim > 0.5 ? smoothstep(0.0, 1.0, clamp((uYear - ${T_VENICE}.0) / max(uGs, 1.0), 0.0, 1.0)) : step(${T_VENICE}.0, uYear);
+      .replace('#include <beginnormal_vertex>', `float tT = uSim > 0.5 && uYa < ${T_VENICE}.0 ? smoothstep(0.0, 1.0, clamp((uYear - ${T_VENICE}.0) / max(uGs, 1.0), 0.0, 1.0)) : step(${T_VENICE}.0, uYear);
 vTt = tT;
 float opn = step(aOp.y, uYear);
 vec3 objectNormal = normalize(mix(mix(normal, aNB, tT), vec3(0.0, 1.0, 0.0), opn * 0.85));
 #ifdef USE_TANGENT
   vec3 objectTangent = vec3( tangent.xyz );
 #endif`)
-      .replace('#include <begin_vertex>\nvMet = uv;', '#include <begin_vertex>\nfloat medOn = uSim > 0.5 ? smoothstep(0.0, 1.0, clamp((uYear - 1375.0) / max(uGs, 1.0), 0.0, 1.0)) : step(1375.0, uYear);\ntransformed.y = mix(position.y, aHB, tT) - aDt * medOn * (1.0 - tT) - aDo * tT * (1.0 - smoothstep(1881.0, 1883.0, uYear)); vMA = vec4(aMA.xyz, aMA.w * medOn); vMB = aMB; vRp = aRp * (1.0 - opn); if (opn > 0.5) { transformed.y = aOp.x; vMB = vec4(aMB.xyz, 0.0); }\nvMet = uv;')
+      .replace('#include <begin_vertex>\nvMet = uv;', '#include <begin_vertex>\nfloat medOn = uSim > 0.5 && uYa < 1375.0 ? smoothstep(0.0, 1.0, clamp((uYear - 1375.0) / max(uGs, 1.0), 0.0, 1.0)) : step(1375.0, uYear);\ntransformed.y = mix(position.y, aHB, tT) - aDt * medOn * (1.0 - tT) - aDo * tT * (1.0 - smoothstep(1881.0, 1883.0, uYear)); vMA = vec4(aMA.xyz, aMA.w * medOn); vMB = aMB; vRp = aRp * (1.0 - opn); if (opn > 0.5) { transformed.y = aOp.x; vMB = vec4(aMB.xyz, 0.0); }\nvMet = uv;')
       .replace('abs(wn0.y) > 0.985 ? vec3(1.0, 0.0, 0.0) : normalize(cross(vec3(0.0, 1.0, 0.0), wn0))', 'vec3(1.0, 0.0, 0.0)');
     sh.fragmentShader = sh.fragmentShader
       .replace(V, V + '\nvarying vec4 vMA; varying vec4 vMB; varying float vRp; varying float vTt; uniform sampler2D tCrack; uniform vec3 uGainC;')

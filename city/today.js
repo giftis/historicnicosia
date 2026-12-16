@@ -34,10 +34,10 @@ export function drawToday({ T, city, B, C, addCap, heightAt, pavementFrom }) {
     }
   }
   for (const [ri, a] of T.ped) { // pedestrian streets: pale stone slabs from 1990
-    const f = Math.max(1990, city.roads[ri].f); let s = 0;
+    const f = Math.max(1990, city.roads[ri].f), bd = city.roads[ri].u ? B.paveU : B.pave; let s = 0;
     for (let i = 0; i + 7 < a.length; i += 4) {
       const l = Math.hypot(a[i + 4] - a[i], a[i + 5] - a[i + 1]), w0 = Math.hypot(a[i + 2] - a[i], a[i + 3] - a[i + 1]), w1 = Math.hypot(a[i + 6] - a[i + 4], a[i + 7] - a[i + 5]);
-      B.pave.face([[a[i], 0.16, -a[i + 1]], [a[i + 4], 0.16, -a[i + 5]], [a[i + 6], 0.16, -a[i + 7]], [a[i + 2], 0.16, -a[i + 3]]], up, [[s, 0], [s + l, 0], [s + l, w1], [s, w0]], cPed, f, END); s += l;
+      bd.face([[a[i], 0.16, -a[i + 1]], [a[i + 4], 0.16, -a[i + 5]], [a[i + 6], 0.16, -a[i + 7]], [a[i + 2], 0.16, -a[i + 3]]], up, [[s, 0], [s + l, 0], [s + l, w1], [s, w0]], cPed, f, END); s += l;
     }
   }
   // a flat strip: centre (x, n), direction a, length along a, width across
