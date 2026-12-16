@@ -161,6 +161,39 @@
    "visual": "About 20 plain low houses inside the hill outline (labelled reconstruction), fields around; no walls or temples."
   },
   {
+   "id": "ev-e-bc310-ledra-grid",
+   "history_id": null,
+   "year_from": -310,
+   "year_to": -30,
+   "title": "Ledra is laid out on a grid",
+   "short": "A town on a grid",
+   "text": "Early in the Hellenistic period the town on the hill of Ayios Georgios is rebuilt on a grid: parallel streets from east to west and one wide street from north to south. Its people work clay, stone and metal, and weave.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc310-ledra-grid"
+   ],
+   "place": {
+    "x": -766.0,
+    "y": -1028.0,
+    "certainty": "surveyed",
+    "note": "houses are an illustration; the grid of streets was excavated"
+   },
+   "kind": "construction",
+   "show_year": -309.5,
+   "view": {
+    "target": [
+     -766.0,
+     -1028.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "late 4th to 1st century BC",
+   "fx": "build"
+  },
+  {
    "id": "ev-ledra-leucos",
    "history_id": "ev-300",
    "year_from": -280,
@@ -317,6 +350,39 @@
    "date_label": "7th century or about 965"
   },
   {
+   "id": "ev-e-1100-demarcheion",
+   "history_id": null,
+   "year_from": 1080,
+   "year_to": 1120,
+   "title": "A church under today’s town hall",
+   "short": "The quarter found in 2002",
+   "text": "Where the town hall stands today lies a quarter of workshops, streets and wells. About 1100 a small church is built there, with graves round it. Its name is lost; archaeologists call it Church B.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1100-demarcheion"
+   ],
+   "place": {
+    "x": 201.5,
+    "y": -103.5,
+    "certainty": "from text",
+    "note": "placed under a protective roof seen on the photo of 2014; only foundations were found"
+   },
+   "kind": "construction",
+   "show_year": 1100.5,
+   "view": {
+    "target": [
+     201.5,
+     -103.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 295
+   },
+   "visual": "",
+   "date_label": "about 1100",
+   "fx": "build"
+  },
+  {
    "id": "ev-n-1183-isaac-last-governor",
    "history_id": null,
    "year_from": 1183,
@@ -471,6 +537,39 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1200-demarcheion-a",
+   "history_id": null,
+   "year_from": 1150,
+   "year_to": 1210,
+   "title": "Two small churches side by side",
+   "short": "Church A",
+   "text": "A few steps to the west two small churches with one aisle each grow together into one building: the northern one in the 12th century, the southern one around 1200. Archaeologists call them Church A.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1200-demarcheion-a"
+   ],
+   "place": {
+    "x": 166.0,
+    "y": -103.5,
+    "certainty": "from text",
+    "note": "placed under a protective roof seen on the photo of 2014; only foundations were found"
+   },
+   "kind": "construction",
+   "show_year": 1200.5,
+   "view": {
+    "target": [
+     166.0,
+     -103.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 300
+   },
+   "visual": "",
+   "date_label": "12th century to about 1200",
+   "fx": "build"
+  },
+  {
    "id": "ev1209",
    "history_id": "ev1209",
    "year_from": 1209,
@@ -532,6 +631,39 @@
    },
    "visual": "A small castle shape as a ghost, position not fixed; the city is open (no wall).",
    "fx": "build"
+  },
+  {
+   "id": "ev-e-1220-demarcheion-fire",
+   "history_id": null,
+   "year_from": 1200,
+   "year_to": 1240,
+   "title": "Fire in the quarter",
+   "short": "Church B burns",
+   "text": "Church B is destroyed by fire, rebuilt, and destroyed again. People go on burying their dead there until the 15th century. The remains of more than 400 people were found in the two graveyards.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1220-demarcheion-fire"
+   ],
+   "place": {
+    "x": 201.5,
+    "y": -103.5,
+    "certainty": "from text",
+    "note": "the fire itself is an illustration"
+   },
+   "kind": "disaster",
+   "show_year": 1220.5,
+   "view": {
+    "target": [
+     201.5,
+     -103.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 295
+   },
+   "visual": "",
+   "date_label": "early 13th century",
+   "fx": "ruin"
   },
   {
    "id": "ev-e-1225-henry1-crowned",
@@ -4582,6 +4714,39 @@
    "fx": "arrival"
   },
   {
+   "id": "ev-e-1873-bazaars",
+   "history_id": null,
+   "year_from": 1873,
+   "year_to": 1873,
+   "title": "The twenty-three bazaars",
+   "short": "Twenty-three bazaars",
+   "text": "Ludwig Salvator counts twenty-three bazaars, from silversmiths and shoemakers to sweets and mules: a crosswork of little streets in which it is hard to find the way. Most are covered only with mats and linen; four and a half have a regular roof.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1873-bazaars"
+   ],
+   "place": {
+    "x": 49.0,
+    "y": 88.0,
+    "certainty": "from text",
+    "note": "the lanes are our reconstruction after Salvator"
+   },
+   "kind": "trade",
+   "show_year": 1873.6,
+   "view": {
+    "target": [
+     49.0,
+     88.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "",
+   "date_label": "1873",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1874-aziziye",
    "history_id": null,
    "year_from": 1874,
@@ -5461,6 +5626,38 @@
     "heading_deg": 35
    },
    "visual": "Smoke over the empty site; no figures."
+  },
+  {
+   "id": "ev-e-1932-market",
+   "history_id": null,
+   "year_from": 1932,
+   "year_to": 1932,
+   "title": "The covered municipal market",
+   "short": "Municipal market",
+   "text": "The new municipal market, the Bandabulya, opens beside the Bedesten, on the ground of the old bazaars. Its long tiled halls still stand.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1932-market"
+   ],
+   "place": {
+    "x": 41.0,
+    "y": 81.4,
+    "certainty": "surveyed"
+   },
+   "kind": "trade",
+   "show_year": 1932.5,
+   "view": {
+    "target": [
+     41.0,
+     81.4
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "",
+   "date_label": "1932",
+   "fx": "build"
   },
   {
    "id": "ev-e-1935-football",
@@ -6599,6 +6796,39 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-2002-town-hall-dig",
+   "history_id": null,
+   "year_from": 2002,
+   "year_to": 2008,
+   "title": "Builders find the medieval town",
+   "short": "The town hall excavation",
+   "text": "Work on a new town hall begins in 2002 and soon uncovers antiquities. The Department of Antiquities digs until 2008: two churches, workshops, streets and wells, and traces of people from the Middle Bronze Age. The building is redesigned eighteen times.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2002-town-hall-dig"
+   ],
+   "place": {
+    "x": 188.0,
+    "y": -125.0,
+    "certainty": "surveyed",
+    "note": "walls read off the photo of 2014"
+   },
+   "kind": "culture",
+   "show_year": 2002.5,
+   "view": {
+    "target": [
+     188.0,
+     -125.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 305
+   },
+   "visual": "",
+   "date_label": "2002-2008",
+   "fx": "caption"
+  },
+  {
    "id": "ev-2003",
    "history_id": "ev2003",
    "year_from": 2003,
@@ -6942,6 +7172,38 @@
    "visual": "",
    "date_label": "2014",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-2018-town-hall",
+   "history_id": null,
+   "year_from": 2018,
+   "year_to": 2018,
+   "title": "The town hall among the ruins",
+   "short": "The new town hall",
+   "text": "After sixteen years the new town hall is nearly ready, built in separate blocks round the excavated quarter, with glass walls towards the ruins.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2018-town-hall"
+   ],
+   "place": {
+    "x": 180.0,
+    "y": -150.0,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 2018.6,
+   "view": {
+    "target": [
+     180.0,
+     -150.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 310
+   },
+   "visual": "",
+   "date_label": "2018",
+   "fx": "build"
   },
   {
    "id": "ev-n-2018-famagusta-gate-flood",

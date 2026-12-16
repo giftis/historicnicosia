@@ -29,6 +29,10 @@ export const WORSHIP = {
   'akkavuk': { h: 5, roof: 'gable', rise: 1.8, col: OLD, win: 3 },
   'yeni-cami-church': { trim: [0, 2], h: 11, roof: 'flat', col: '#cfc6b4', ap: 4, win: 5, butt: 5 },
   'fountain': { kiosk: 8 },
+  // round 31: the two churches found under the new town hall (rescue excavation 2002 to 2008): Church B, one aisle, about 1100; Church A, two small single-aisled churches side by side, 12th century and about 1200. Only foundations were found: what stands above them is an illustration
+  'dem-church-b': { box: [201.5, -103.5, 12, 6.4, -7], h: 4.6, roof: 'gable', rise: 1.7, col: OLD, ap: 2, win: 2 },
+  'dem-church-a': { parts: [{ box: [166.2, -101.3, 9, 4.2, -9], h: 3.8, roof: 'gable', rise: 1.3, col: OLD, ap: 1.4, win: 2 }, { box: [165.6, -105.6, 10, 4.2, -9], f: 1200, h: 4, roof: 'gable', rise: 1.3, col: OLD, ap: 1.4, win: 2 }] },
+  'ledra-church': { trim: [0, 1.8], h: 4.6, roof: 'gable', rise: 1.8, col: OLD, ap: 2.6, win: 3 },
   'panagia-east': { trim: [0, 2.6], h: 6, roof: 'cross', rows: 2, bays: 4, rise: 2.2, col: OLD, ap: 3.3, win: 4 },
   'ay-spyridon': { parts: [{ box: [-41.6, -1251.3, 13.4, 13.2, 0], h: 5.2, roof: 'gable', rise: 2.4, col: OLD, win: 3 }, { box: [-28.2, -1250.9, 13.4, 9.4, 0], h: 5.2, roof: 'gable', rise: 2.2, col: OLD, ap: 2.4, win: 2, dome: [[-27.7, -1250.7, 3.2, 11.2, DOLD, 12]] }] },
   'panagia-tinou': { parts: [{ box: [982.1, 371.3, 17.6, 7.6, 11], h: 5, roof: 'barrel', rows: 1, rise: 3.5, col: WHITE, ap: 2.6, win: 3 }, { box: [983.4, 371.5, 12.4, 5.6, 101], h: 4.6, roof: 'barrel', rows: 1, rise: 2.6, col: WHITE }] },

@@ -2,7 +2,7 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612162146';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612162205';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -841,7 +841,9 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     if (!list) { stage = null; return; } const Y = Yc, tC = new THREE.Color();
     stage = { t: 0, crowd: crowd == null ? 1 : crowd, L: list.slice(0, 260).map((q, i) => {
       const k = KINDS[q.k] === -1 || q.k == null ? (Math.random() < ramp(Y, 1890, 1950) ? WMOD : WROBE) : KINDS[q.k], pal = palC[k]; tC.copy(q.col ? new THREE.Color(q.col) : pal[(Math.random() * pal.length) | 0]); const j = 0.9 + Math.random() * 0.2, P = (q.path || [q.stand]).map((p) => [p[0], -p[1]]), S = [0]; for (let m = 1; m < P.length; m++) S.push(S[m - 1] + Math.hypot(P[m][0] - P[m - 1][0], P[m][1] - P[m - 1][1]));
-      return { k, P, S, len: S[S.length - 1], v0: q.v == null ? (k <= WMOD ? 1.15 + Math.random() * 0.2 : 1.1) : q.v, at: q.at || 0, side: q.side || 0, wait: q.wait || 0, loop: q.loop, back: q.back, hold: q.hold !== false, face: q.face ? [q.face[0], -q.face[1]] : null, cr: tC.r * j, cg: tC.g * j, cb: tC.b * j, ph: Math.random() * 6.28, sc: k <= WMOD ? 0.93 + Math.random() * 0.14 : 1, wx: 0.9 + Math.random() * 0.2, sk: Math.pow(Math.random(), 1.5) * 0.85, hr: Math.random(), vr: k <= WMOD ? pickVariant(k, true) : 0, hd: Math.random() * 6.28, dist: 0, f: 0, ini: false }; }) };
+      // round 31: from 1950 the people of a scene keep to the pavement too; before, they walked down the middle of streets with cars
+      let offs = null; if (k <= WMOD && Y >= T_PAVE && P.length > 1) offs = P.slice(1).map((b, m) => { const a = P[m], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; let best = null, bd = 25; for (const ei of egrid.get(ekey(x, z)) || []) { const e = E[ei], u = Math.max(0, Math.min(e.len, (x - e.x0) * e.ux + (z - e.z0) * e.uz)), d = (x - e.x0 - e.ux * u) ** 2 + (z - e.z0 - e.uz * u) ** 2; if (e.f <= Y && d < bd) { bd = d; best = e; } } return best && best.cls !== 2 && !(best.ped && Y >= 1990) && !best.shut ? best.w / 2 + 0.7 + ((i * 37) % 10) / 12 : null; });
+      return { offs, k, P, S, len: S[S.length - 1], v0: q.v == null ? (k <= WMOD ? 1.15 + Math.random() * 0.2 : 1.1) : q.v, at: q.at || 0, side: q.side || 0, wait: q.wait || 0, loop: q.loop, back: q.back, hold: q.hold !== false, face: q.face ? [q.face[0], -q.face[1]] : null, cr: tC.r * j, cg: tC.g * j, cb: tC.b * j, ph: Math.random() * 6.28, sc: k <= WMOD ? 0.93 + Math.random() * 0.14 : 1, wx: 0.9 + Math.random() * 0.2, sk: Math.pow(Math.random(), 1.5) * 0.85, hr: Math.random(), vr: k <= WMOD ? pickVariant(k, true) : 0, hd: Math.random() * 6.28, dist: 0, f: 0, ini: false }; }) };
   }
   function playStage(dt, Y, cnt, pvCnt) {
     stage.t += dt; const T = stage.t;
@@ -850,7 +852,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       if (a.len < 0.5) { x = a.P[0][0]; z = a.P[0][1]; v = 0; if (a.face) hd = Math.atan2(a.face[0] - x, a.face[1] - z) + Math.sin(a.ph * 9 + T * 0.25) * 0.35; }
       else { let dir = 1; if (a.back) { const c = ((s % (2 * a.len)) + 2 * a.len) % (2 * a.len); if (c > a.len) { s = 2 * a.len - c; dir = -1; } else s = c; } else if (a.loop) s = ((s % a.len) + a.len) % a.len; else if (s >= a.len) { if (a.hold) { s = a.len; v = 0; } else continue; } if (s < 0) continue;
         if (!a.hold && !a.loop && !a.back) S = Math.min(1, s / 3, (a.len - s) / 3);
-        let m = 1; while (m < a.S.length - 1 && a.S[m] < s) m++; const p = a.P[m - 1], q = a.P[m], l = a.S[m] - a.S[m - 1] || 1, u = (s - a.S[m - 1]) / l, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; x = p[0] + (q[0] - p[0]) * u + uz * a.side * dir; z = p[1] + (q[1] - p[1]) * u - ux * a.side * dir; hd = v ? Math.atan2(ux * dir, uz * dir) : a.face ? Math.atan2(a.face[0] - x, a.face[1] - z) : a.hd; }
+        let m = 1; while (m < a.S.length - 1 && a.S[m] < s) m++; const p = a.P[m - 1], q = a.P[m], l = a.S[m] - a.S[m - 1] || 1, u = (s - a.S[m - 1]) / l, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; const sd = a.offs && a.offs[m - 1] != null ? (a.side < 0 ? -1 : 1) * a.offs[m - 1] : a.side; x = p[0] + (q[0] - p[0]) * u + uz * sd * dir; z = p[1] + (q[1] - p[1]) * u - ux * sd * dir; hd = v ? Math.atan2(ux * dir, uz * dir) : a.face ? Math.atan2(a.face[0] - x, a.face[1] - z) : a.hd; }
       if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; } const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; a.f = Math.min(1, a.f + dt * 1.2); S *= a.f * a.sc; if (S <= 0.01) continue;
       const k = a.k, pc = k <= WMOD, dx = a.x - camX, dz = a.z - camZ, d2 = dx * dx + dz * dz + camY * camY * 0.25; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
       const l0 = d2 < 6400 && m0 && (pc ? pvCnt[a.vr] : cnt[k][0]) < CAP0 ? 0 : 1, M = l0 === 0 ? m0 : lod[k][1], c = l0 === 0 ? (pc ? pvCnt[a.vr]++ : cnt[k][0]++) : cnt[k][1]++; if (c >= M.instanceMatrix.count) continue;
