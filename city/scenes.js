@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612162343';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162343';
+import { nameAt } from './names.js?v=2612162351';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162351';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -60,9 +60,14 @@ export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks,
   if (gate) { // ---- 7 November 1789: one handwritten line. Which bridge the river took is not said; shown where the road to Paphos crosses it, west of the walls
     const r = nearestRun(1, gate.x - 260, gate.n, 500); if (r) { const P = r.R.pts, s = r.R.s, C = [r.q.fx, r.q.fy], i0 = P.findIndex((p) => p[0] === C[0] && p[1] === C[1]), q = P[Math.min(P.length - 1, i0 + 6)], dir = Math.atan2(q[0] - C[0], q[1] - C[1]) * 180 / Math.PI;
       const fx = wire('ev-1789', [1789.83, 1789.87], () => { const seeds = []; P.forEach((p, i) => { const d = s[i] - r.q.s; if (Math.abs(d) < 420) seeds.push({ x: p[0], n: p[1], a: (d + 420) * 0.02, s: bank(P, i, 1) + 0.15 }); }); const sol = solveFlood(Object.assign({}, base, { year: 1789.85, st: 1, box: [C[0] - 420, C[1] - 420, C[0] + 420, C[1] + 420], oldBed: () => false, seeds, max: 60, spread: () => 1.4 })); return { sol, debris: { jam: { n: 0 }, drift: [P.filter((_, i) => Math.abs(s[i] - r.q.s) < 400)] } }; });
-      director.add('ev-1789', { dur: 16, storm: 1, keys: [[0, 0.1], [11, 1]], play: (p, t) => fx.show(p, t), start: () => { fx.playing = true; }, stop: () => { fx.playing = false; }, steps: [
-        { at: 0, text: '7 November 1789. ‘A great river came down and took the bridge of the city.’', cam: { x: C[0], n: C[1], dist: 130, height: 54, heading: dir + 40 }, labels: [{ x: C[0], n: C[1], h: 5, title: 'The Pedieos in flood', sub: 'shown west of the walls: an illustration' }] },
-        { at: 8, text: 'One handwritten line by an unknown hand is all we have. It does not say which bridge.', cam: { x: C[0], n: C[1], dist: 330, height: 170, heading: dir + 70 }, labels: [] }] }); } }
+      // round 33: the bridge itself, which the water takes away piece by piece from the seventh second on. Its form and its place are an illustration
+      let br = null; const bridge = (t) => { const d = dir * Math.PI / 180, dx = Math.sin(d), dn = Math.cos(d), ax = dn, an = -dx; if (!br) { const y0 = bank(P, i0, 1), G = new THREE.Group(), M = ['#d9c7a0', '#cdb98f', '#bfa97e'].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 })), B1 = new THREE.BoxGeometry(1, 1, 1); br = { G, L: [] };
+          const put = (u, w, y, h, wd, k, deck) => { const m = new THREE.Mesh(B1, M[k % 3]); m.scale.set(w, h, wd); m.castShadow = true; G.add(m); br.L.push({ m, u, y: y0 + y + h / 2, k, deck, at: 6.6 + Math.abs(u) * 0.09 + (k % 3) * 0.25 + (deck ? 0 : 0.9) }); };
+          for (let i = 0; i < 9; i++) { const u = -20 + i * 5, top = 1.5 + 0.9 * (1 - (u / 20) * (u / 20)); put(u, 5.05, top, 0.7, 4.6, i, true); for (const s of [-1, 1]) { const m0 = br.L.length; put(u, 5.05, top + 0.7, 0.75, 0.4, i + 1, true); br.L[m0].v = s * 2.1; } } for (const u of [-10, 0, 10]) put(u, 2.2, -4.2, 5.9, 5.4, 1, false); scene.add(G); }
+        br.G.visible = t != null; if (t == null) return; for (const q of br.L) { const g = Math.max(0, t - q.at), go = g * g * 1.1 + g * 1.5, far = Math.min(1, g / 5), v = (q.v || 0) + go; q.m.visible = far < 1; q.m.position.set(C[0] + ax * q.u + dx * v, q.y - (q.deck ? 1.6 * Math.min(1, g * 0.9) + far * 2.5 : far * 6), -(C[1] + an * q.u + dn * v)); q.m.rotation.set(g * 0.25 * (q.k % 2 ? 1 : -1), -d + (q.k - 4) * 0.12 * Math.min(2, g), g * 0.18 * ((q.k % 3) - 1)); } };
+      director.add('ev-1789', { dur: 16, storm: 1, keys: [[0, 0.1], [11, 1]], play: (p, t) => { fx.show(p, t); bridge(t); }, start: () => { fx.playing = true; }, stop: () => { fx.playing = false; bridge(null); }, steps: [
+        { at: 0, text: '7 November 1789. ‘A great river came down and took the bridge of the city.’', cam: { x: C[0], n: C[1], dist: 58, height: 21, heading: dir + 10 }, labels: [{ x: C[0], n: C[1], h: 5, title: 'The Pedieos in flood', sub: 'shown west of the walls; place and form of the bridge are an illustration' }] },
+        { at: 8, text: 'One handwritten line by an unknown hand is all we have. It does not say which bridge.', cam: { x: C[0], n: C[1], dist: 88, height: 40, heading: dir + 22 }, labels: [] }] }); } }
   const fam = gates.find((g) => g.id === 'famagusta-gate');
   if (fam) { // ---- 2018: rain water at the Famagusta Gate
     const at = (v, u) => [fam.x + fam.nx * v + fam.tx * u, fam.n + fam.ny * v + fam.ty * u], hd = Math.atan2(-fam.nx, -fam.ny) * 180 / Math.PI;
