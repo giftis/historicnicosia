@@ -4815,25 +4815,26 @@
    "year_to": 1878,
    "title": "Prefabricated Government House",
    "short": "Government House (wooden)",
-   "text": "A prefabricated wooden Government House is erected in November 1878 on Snake Hill.",
+   "text": "A prefabricated wooden Government House is erected in November 1878 on Snake Hill. It had been shipped from England for Ceylon; from Larnaca it travels to Nicosia in boxes on the backs of camels.",
    "status": "single-source",
    "fact_ids": [
     "old-government-house-built"
    ],
    "place": {
-    "x": -1374.0,
-    "y": -1924.0,
-    "certainty": "from text"
+    "x": -1518.0,
+    "y": -2112.0,
+    "certainty": "from text",
+    "note": "placed where the Government House of 1937 stands; that it was the same spot is our reading"
    },
    "kind": "construction",
    "show_year": 1878.9,
    "view": {
     "target": [
-     -1374.0,
-     -1924.0
+     -1518.0,
+     -2112.0
     ],
-    "distance_m": 250,
-    "height_m": 140,
+    "distance_m": 180,
+    "height_m": 100,
     "heading_deg": 35
    },
    "visual": "A timber house on a low hill outside the walls."
@@ -5610,19 +5611,20 @@
     "old-government-house-demolished-2"
    ],
    "place": {
-    "x": -1374.0,
-    "y": -1924.0,
-    "certainty": "from text"
+    "x": -1518.0,
+    "y": -2112.0,
+    "certainty": "from text",
+    "note": "placed where the Government House of 1937 stands; that it was the same spot is our reading"
    },
    "kind": "disaster",
    "show_year": 1931.8,
    "view": {
     "target": [
-     -1374.0,
-     -1924.0
+     -1518.0,
+     -2112.0
     ],
-    "distance_m": 250,
-    "height_m": 140,
+    "distance_m": 180,
+    "height_m": 100,
     "heading_deg": 35
    },
    "visual": "Smoke over the empty site; no figures."
