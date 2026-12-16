@@ -28,6 +28,15 @@ export const PLANS = {
     { b: [-817, 401, 46, 26, -14], h: 8.2, roof: 'flat', col: PALE, para: 0.8, win: [2, 9, 1.3, 1.8] }, { b: [-851, 388, 22, 14, -14], h: 6, roof: 'flat', col: PALE, para: 0.7, win: [1, 4, 1.4, 1.9] }, { b: [-869, 328.6, 17, 13, -14], h: 7.6, roof: 'flat', col: PALE, para: 0.8, win: [2, 3, 1.3, 1.8] }],
 };
 
+// Institutions outside the modelled town, at their true places on the plain, so that their events can be shown where they happened. Plans as they stand on the photo of 2014; what stood there at the start may have been smaller.
+const R = TILE;
+export const FAR = {
+  'prison': { f: 1894.45, parts: [{ b: [-1936, 717, 112, 0.8, -3], h: 5, roof: 'flat', col: PALE }, { b: [-1936, 625, 112, 0.8, -3], h: 5, roof: 'flat', col: PALE }, { b: [-1991, 673, 92, 0.8, 88], h: 5, roof: 'flat', col: PALE }, { b: [-1880, 669, 92, 0.8, 88], h: 5, roof: 'flat', col: PALE }, { b: [-1930.7, 700, 22, 9, 88], h: 6.4, roof: 'gable', rise: 2.2, col: R, win: [2, 6, 0.7, 0.8] }, { b: [-1975.6, 692, 26, 8, 82], h: 6.4, roof: 'gable', rise: 2, col: R, win: [2, 7, 0.7, 0.8] }, { b: [-1964, 682, 20, 8, -6], h: 6.4, roof: 'gable', rise: 2, col: R, win: [2, 5, 0.7, 0.8] }, { b: [-1931, 652, 37, 11, 88], h: 5, roof: 'flat', col: PALE, para: 0.5, win: [1, 9, 0.8, 0.9] }, { b: [-1889, 646, 32, 11, 88], h: 6.4, roof: 'gable', rise: 2.6, col: R, win: [2, 8, 0.7, 0.8] }, { b: [-1907, 674, 14, 12, 0], h: 8.6, roof: 'hip', rise: 3, col: R, win: [2, 3, 1, 1.6] }, { b: [-1957, 642, 18, 14, 0], h: 5, roof: 'hip', rise: 2.6, col: R, win: [1, 4, 1, 1.5] }] },
+  'government-house': { f: 1937.45, parts: [{ b: [-1518, -2106.6, 64, 11, -2], h: 9, roof: 'hip', rise: 3.2, col: R, win: [2, 15, 1.2, 1.9], arc: [-1, 15, 3.6] }, { b: [-1542, -2126, 32, 9.4, 88], h: 8, roof: 'gable', rise: 2.4, col: R, win: [2, 7, 1.1, 1.8], arc: [-1, 7, 3.4] }, { b: [-1495, -2127, 32, 9.4, 88], h: 8, roof: 'gable', rise: 2.4, col: R, win: [2, 7, 1.1, 1.8], arc: [1, 7, 3.4] }, { b: [-1517.5, -2111, 9, 9, -2], h: 11.4, roof: 'flat', col: PALE, para: 0.5, dome: [3.8, 3.4], win: [2, 2, 1.1, 2] }, { b: [-1517.5, -2098.6, 12, 5, -2], h: 5.4, roof: 'flat', col: PALE, para: 0.7, arc: [1, 3, 3.8] }, ...[[-1546.4, -2142.5], [-1538.2, -2142.5], [-1499.6, -2143.5], [-1491, -2143.5]].map(([x, n]) => ({ b: [x, n, 4, 4, 0], h: 5.4, roof: 'flat', col: PALE, dome: [1.8, 1.6] }))] },
+  'nareg': { f: 1972.8, parts: [{ b: [302, -2497, 58, 14, -3], h: 7.2, roof: 'flat', col: PALE, para: 0.6, win: [2, 14, 1.8, 1.6] }, { b: [278, -2513, 18, 12, 87], h: 7.2, roof: 'flat', col: PALE, para: 0.6, win: [2, 5, 1.8, 1.6] }, { b: [327, -2513, 20, 12, 87], h: 7.2, roof: 'flat', col: PALE, para: 0.6, win: [2, 5, 1.8, 1.6] }, { b: [289, -2538, 22, 20, -15], h: 8.4, roof: 'flat', col: GREY, para: 0.4, win: [1, 5, 1.6, 1.2] }] },
+  'armenian-monument': { f: 1992.28, parts: [{ b: [300, -2435, 8, 8, 20], h: 0.5, roof: 'flat', col: PALE }, { b: [298.6, -2434.4, 1.6, 3.2, 35], h: 6.2, roof: 'flat', col: PALE }, { b: [301.3, -2435.4, 1.6, 3.4, -25], h: 7.4, roof: 'flat', col: PALE }, { b: [300.2, -2433, 1.4, 2.6, 80], h: 4.6, roof: 'flat', col: PALE }] },
+};
+
 export function planBuilder({ B, C, addBox, openings, revolve, domeProfile, tint, hash2, setHeight }) {
   const FUV = [0.1, 0.07], UP = [0, 1, 0], stone = C('#f3e7c9'), trim = C('#fbf6ea'), dark = C('#1d1a18'), glass = C('#31383f');
   const frameOf = (b) => { const a = b[4] * Math.PI / 180, ux = Math.cos(a), un = Math.sin(a); return { p: (q, v, y) => [b[0] + ux * q - un * v, y, -(b[1] + un * q + ux * v)], nrm: (q, v) => [ux * q - un * v, 0, -(un * q + ux * v)] }; };
@@ -55,5 +64,7 @@ export function planBuilder({ B, C, addBox, openings, revolve, domeProfile, tint
     if (S.dome) { const q = P(0, 0, 0); revolve(B.roofC, q[0], q[2], domeProfile(S.dome[0], S.dome[1], h, 0.5), 18, C(PALE), f, t); }
     void dark;
   }
-  return (id, f, t) => { const L = PLANS[id]; if (!L) return false; for (const S of L) part(S, Math.max(f, S.f || f), Math.min(t, S.t || t)); return true; };
+  const draw = (id, f, t) => { const L = PLANS[id]; if (!L) return false; for (const S of L) part(S, Math.max(f, S.f || f), Math.min(t, S.t || t)); return true; };
+  draw.far = () => { for (const q of Object.values(FAR)) for (const S of q.parts) part(S, q.f, 9999); };
+  return draw;
 }

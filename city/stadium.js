@@ -2,7 +2,7 @@
 // pitch, running track, the long stand on the north side and the curved terraces at the west end. Heights are estimates; before about 1934 only the ground is shown.
 const O = [-1000, -550], S = 500 / 1200; // crop of the photo: west / north edge, metres per pixel
 const P = (x, y) => [O[0] + x * S, O[1] - y * S];
-const F = 1902, T = 1999, STANDS = 1934;
+const F = 1902.4, T = 1999, STANDS = 1934;
 
 export function buildStadium(B, C, P3) {
   const c0 = P(497, 492), c1 = P(717, 378), c2 = P(783, 517), c3 = P(563, 628); // corners of the pitch

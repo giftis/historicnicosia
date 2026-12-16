@@ -7186,16 +7186,16 @@
     "enc-2018-town-hall"
    ],
    "place": {
-    "x": 180.0,
-    "y": -150.0,
+    "x": 204.0,
+    "y": -163.0,
     "certainty": "surveyed"
    },
    "kind": "opening",
    "show_year": 2018.6,
    "view": {
     "target": [
-     180.0,
-     -150.0
+     204.0,
+     -163.0
     ],
     "distance_m": 180,
     "height_m": 100,
