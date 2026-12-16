@@ -1,13 +1,13 @@
 // Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
 // time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
-import { KIND } from './events.js?v=2612161707';
+import { KIND } from './events.js?v=2612161736';
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 const SPEEDS = [1, 2, 4];
 export const holdSeconds = (e) => Math.min(12, Math.max(4.5, 2.5 + 0.19 * String(e.text || '').split(/\s+/).length)); // about five words a second, and time for the flight
 
-export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor }) {
+export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor, prepare }) {
   const colour = (e) => (KIND[e.kind] || KIND.political)[0];
   // ---- marks under the slider
   const ticks = el('div'); ticks.id = 'evticks'; ticks.setAttribute('aria-hidden', 'true');
@@ -43,7 +43,8 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   function goNext() {
     const y = getYear(); next = list.findIndex((e) => e.show_year > y + 1e-6);
     p0 = getPos(); p1 = next < 0 ? 1 : yearToPos(list[next].show_year); k = 0; phase = 'run';
-    dur = Math.min(3.2, 1.1 + (p1 - p0) * 60); if (selected()) clear();
+    dur = Math.min(3.2, 1.5 + (p1 - p0) * 60); if (selected()) clear();
+    if (next >= 0 && prepare && !state.free) { dur = Math.max(dur, 2.1); prepare(list[next], (dur + 0.5) * 1000); } // round 22: the camera travels while the years pass and arrives with the event
   }
   state.play = () => { state.playing = true; document.body.classList.add('chron-on'); state.free = false; goNext(); };
   state.pause = () => { state.playing = false; document.body.classList.remove('chron-on'); phase = 'idle'; };

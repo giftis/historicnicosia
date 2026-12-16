@@ -5648,6 +5648,38 @@
    "visual": "Caption only; no flag."
   },
   {
+   "id": "ev-e-1961-cyprus-college",
+   "history_id": null,
+   "year_from": 1961,
+   "year_to": 1961,
+   "title": "Cyprus College is founded",
+   "short": "Cyprus College",
+   "text": "Ioannis Gregoriou founds Cyprus College in Nicosia as a business school. The European University Cyprus later grows out of it and begins in 2007.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1961-cyprus-college"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1961.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1961",
+   "fx": "opening"
+  },
+  {
    "id": "ev-1963",
    "history_id": "ev1963",
    "year_from": 1963,
@@ -5740,6 +5772,102 @@
    "fx": "opening"
   },
   {
+   "id": "ev-e-1968-hti",
+   "history_id": null,
+   "year_from": 1968,
+   "year_to": 1968,
+   "title": "Higher Technical Institute",
+   "short": "Technical institute",
+   "text": "The government of Cyprus and the United Nations Development Programme set up the Higher Technical Institute in Nicosia, a public college for engineers.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1968-hti"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1968.4,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1968",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-e-1968-suburbs",
+   "history_id": null,
+   "year_from": 1968,
+   "year_to": 1968,
+   "title": "Three suburbs join the municipality",
+   "short": "Suburbs join, 1968",
+   "text": "Pallouriotissa, Kaimakli and Omorfita, north-east of the walls, are added to the municipality of Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1968-suburbs"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1968.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1968",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1968-library",
+   "history_id": null,
+   "year_from": 1968,
+   "year_to": 1968,
+   "title": "The public library becomes a state library",
+   "short": "Public library, 1968",
+   "text": "A law moves the public library from the municipality to the Ministry of Education, which joins it with its own collection.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1968-library"
+   ],
+   "place": {
+    "x": -172.0,
+    "y": -611.0,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1968.8,
+   "view": {
+    "target": [
+     -172.0,
+     -611.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 15
+   },
+   "visual": "",
+   "date_label": "1968",
+   "fx": "opening"
+  },
+  {
    "id": "ev1969",
    "history_id": "ev1969",
    "year_from": 1969,
@@ -5771,6 +5899,38 @@
    "visual": ""
   },
   {
+   "id": "ev-e-1970-thoc",
+   "history_id": null,
+   "year_from": 1970,
+   "year_to": 1970,
+   "title": "The Theatre Organisation of Cyprus",
+   "short": "Theatre organisation",
+   "text": "The Cyprus Theatre Organisation (THOC), the state theatre, is established. It plays on two stages at first and gets a building of its own some forty years later.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1970-thoc"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1970.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1970",
+   "fx": "opening"
+  },
+  {
    "id": "ev-n-1971-sewerage-project",
    "history_id": null,
    "year_from": 1971,
@@ -5799,6 +5959,70 @@
     "heading_deg": 20
    },
    "visual": "Caption only; the pipe routes are not in the sources.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-e-1972-nareg",
+   "history_id": null,
+   "year_from": 1971,
+   "year_to": 1972,
+   "title": "A new Armenian school",
+   "short": "Armenian school, 1972",
+   "text": "The new building of the Armenian elementary school, named Nareg after a medieval saint, is inaugurated by Archbishop Makarios III and Catholicos Khoren I of Cilicia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1972-nareg"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1972.87,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "12 November 1972",
+   "fx": "opening"
+  },
+  {
+   "id": "ev-e-1973-liberty",
+   "history_id": null,
+   "year_from": 1973,
+   "year_to": 1973,
+   "title": "The Liberty Monument",
+   "short": "Liberty Monument",
+   "text": "The Liberty Monument is put up on the Podocataro bastion. It honours the EOKA fighters of 1955-1959, as Wikipedia describes it.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1973-liberty"
+   ],
+   "place": {
+    "x": 573.5,
+    "y": -348.8,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1973.5,
+   "view": {
+    "target": [
+     573.5,
+     -348.8
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 300
+   },
+   "visual": "",
+   "date_label": "1973",
    "fx": "build"
   },
   {
@@ -6019,6 +6243,38 @@
    },
    "visual": "Dated caption; the museum's position is described only as Hippocrates Street, inside the walls.",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-1992-armenian-monument",
+   "history_id": null,
+   "year_from": 1990,
+   "year_to": 1992,
+   "title": "The Armenian Genocide Monument",
+   "short": "Armenian monument, 1992",
+   "text": "A monument to the martyrs and survivors of the Armenian genocide of 1915-1923 is unveiled in Nicosia on 24 April 1992.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1992-armenian-monument"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1992.31,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "24 April 1992",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1989-university-of-cyprus",
@@ -6395,6 +6651,38 @@
    },
    "visual": "Dated caption in the buffer zone; the exact building position is not in the stored sources.",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-2012-denktas",
+   "history_id": null,
+   "year_from": 2012,
+   "year_to": 2012,
+   "title": "Rauf Denktas is buried in Cumhuriyet Park",
+   "short": "Rauf Denktas buried",
+   "text": "The Turkish Cypriot politician Rauf Denktas is buried in Cumhuriyet Park, in the north of the city, on 17 January 2012.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2012-denktas"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 2012.05,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "17 January 2012",
+   "fx": "caption"
   },
   {
    "id": "ev-n-2012-state-theatre",

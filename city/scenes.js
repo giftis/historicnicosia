@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612161707';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612161707';
+import { nameAt } from './names.js?v=2612161736';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612161736';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -91,7 +91,7 @@ const GROW = { 'ev-1375': [1374.6, 1377.2, 1.6, [-330, 0], 1150, 560, 25, 'The m
 // events that happened outside the model: the city from above, looking towards the place
 const OUT = { 'ev-1878-govhouse': [212, [-900, -1130], 'Government House', 'about 2.4 km from the centre, outside this model'], 'ev-1931-fire': [212, [-900, -1130], 'Government House', 'about 2.4 km from the centre, outside this model'], 'ev-n-1937-government-house-1937': [212, [-900, -1130], 'Government House', 'about 2.6 km from the centre, outside this model'], 'ev-n-1989-university-of-cyprus': [140, [880, -1120], 'University of Cyprus', 'about 2 km from the centre, outside this model'] };
 
-export function addBuildingScenes({ director, events, landmarks, sites, sightBlocked, groundAt, shake, reduced, acts, getLife, over }) {
+export function addBuildingScenes({ bestView, heart, director, events, landmarks, sites, sightBlocked, groundAt, shake, reduced, acts, getLife, over }) {
   for (const e of events) {
     if (director.has(e.id)) continue; const P = e.place, known = P && P.x != null && P.certainty !== 'unknown' && Math.hypot(P.x, P.y) < 1300, parts = inParts(e.text, 3), at = []; let T = 0; for (const s of parts) { at.push(T); T += readTime(s); }
     const quake = e.fx === 'quake' || ['ev-1267', 'ev-1303', 'ev-1491'].includes(e.id), grow = GROW[e.id]; let L = null, mode = null, from = 0;
@@ -102,11 +102,14 @@ export function addBuildingScenes({ director, events, landmarks, sites, sightBlo
     const dur = Math.max(T, mode === 'build' ? 15 : grow ? 13 : 9); let A = null, t0 = 0;
     const act = () => (A = !grow && !mode && acts && acts.has(e.id) ? acts.get(e.id, e.show_year) : null);
     const cams = () => { // the side from which the thing is seen best
-      const yr = e.show_year, l = A && A.l && !A.lab ? A.l : A ? null : L, Q = A && A.at ? A.at : grow ? grow[3] : l ? [l.box.x, l.box.n] : known ? [P.x, P.y] : null; if (!Q && OUT[e.id]) return parts.map((_, i) => (i ? null : { x: -60, n: 0, up: 2, dist: 900, height: 400, heading: OUT[e.id][0] })); if (!Q) return parts.map((_, i) => (i ? null : { overview: true })); // no known place: the whole city, one slow turn that goes on from event to event
-      const x = Q[0], n = Q[1], size = e.id === 'ev1209' ? 36 : l ? Math.max(l.box.w, l.box.d, l.h * 1.6) : 40, dist = (A && A.dist) || (grow && grow[4]) || Math.min(178, Math.max(64, size * 1.7 + 26)), height = (A && A.height) || (grow && grow[5]) || dist * 0.56, g = groundAt(x, -n, yr), H = A && A.heading != null ? A.heading : grow ? grow[6] : null; let best = null, up = 1;
-      for (const u of [1, 1.6, 2.3]) { up = u; best = null; const order = H != null ? [0, 18, -18, 36, -36, 54, -54, 75, -75, 100, -100, 130, -130, 180].map((q) => H + q) : Array.from({ length: 16 }, (_, k) => k * 22.5);
-      for (const a of order) { const r = a * Math.PI / 180, cx = x - Math.sin(r) * dist, cz = -(n - Math.cos(r) * dist); let s = 0; for (const hh of [2, (l ? l.h : 8) * 0.6]) for (const o of [0, 1, -1]) { const w = (l ? l.box.w : 10) * 0.35 * o, ox = Math.cos(r) * w, oz = Math.sin(r) * w; if (!sightBlocked(cx, g + height * up, cz, x + ox - Math.sin(r) * size * 0.45, g + hh, -n + oz + Math.cos(r) * size * 0.45, yr)) s += 1; } if (H != null && s >= 5) { best = { s, a }; break; } s += 0.35 * Math.cos((a - (H != null ? H : 20)) * Math.PI / 180); if (!best || s > best.s) best = { s, a }; } if (best.s > 4.5) break; } // nothing but roofs in the way: look from higher up
-      return parts.map((_, i) => ({ x, n, up: l ? l.h * 0.4 : 3, dist: dist * (1 + i * 0.12), height: height * up * (1 + i * 0.08), heading: best.a + [0, 26, 50][i] })); };
+      const yr = e.show_year, l = A && A.l && !A.lab ? A.l : A ? null : L, Q = A && A.at ? A.at : grow ? grow[3] : l ? [l.box.x, l.box.n] : known ? [P.x, P.y] : null; if (!Q && OUT[e.id]) return parts.map((_, i) => (i ? null : { x: -60, n: 0, up: 2, dist: 900, height: 400, heading: OUT[e.id][0] })); if (!Q) { const H2 = parts.length > 1 && heart ? heart(e.id, yr) : null; return parts.map((_, i) => { if (!i) return { overview: true }; if (i > 1 || !H2) return null; const v = bestView({ x: H2.box.x, n: H2.box.n, yr, w: H2.box.w, d: H2.box.d, h: H2.h, rot: H2.box.rot, dist: Math.min(120, Math.max(70, Math.max(H2.box.w, H2.box.d) * 1.2 + 44)) }); return { x: H2.box.x, n: H2.box.n, up: 5, dist: v.dist, height: v.height, heading: v.heading }; }); } // round 22: first the town, then down into one of its quarters, beside a building that stood at the time // no known place: the whole city, one slow turn that goes on from event to event
+      const x = Q[0], n = Q[1], size = e.id === 'ev1209' ? 36 : l ? Math.max(l.box.w, l.box.d, l.h * 1.5) : 24, g = groundAt(x, -n, yr);
+      if (A && A.dist > 200) return parts.map((_, i) => ({ x, n, up: 3, dist: A.dist * (1 + i * 0.08), height: A.height * (1 + i * 0.05), heading: (A.heading || 0) + [0, 20, 38][i] })); // a view of the whole town, on purpose
+      if (grow) return parts.map((_, i) => ({ x, n, up: 3, dist: grow[4] * (1 + i * 0.1), height: grow[5] * (1 + i * 0.06), heading: grow[6] + [0, 22, 42][i] })); // works over a large area keep their wide view
+      // round 22: first the whole thing from its best side, then closer from a little to the left or right, then a step back with the town round it
+      const want = A && A.heading != null ? A.heading : null, d0 = A && A.dist ? Math.min(92, Math.max(38, A.dist * (A.dist <= 60 ? 0.94 : 0.68))) : Math.min(128, Math.max(42, size * 1.22 + 24)), out = []; let h = want;
+      parts.forEach((_, i) => { const v = bestView({ x, n, yr, w: l ? l.box.w : 10, d: l ? l.box.d : 10, h: l ? (e.id === 'ev1209' ? 4 : l.h) : 4, rot: l ? l.box.rot : 0, dist: d0 * [1, 0.8, 1.3][i], want: h, hold: i ? 1 : 0 }); out.push({ x, n, up: l ? Math.min(l.h * 0.42, 9) : 2.2, dist: v.dist, height: v.height, heading: v.heading }); h = v.heading + (i % 2 ? -32 : 28); });
+      return out; };
     const label = () => { const l = A && A.l ? A.l : A && A.at ? null : L, name = l ? (l.id ? nameAt(l.id, e.show_year, l.info && l.info.name) : String(l.info && l.info.name || e.short)) : e.short, sub = P && P.note ? P.note : e.id === 'ev1209' ? 'first the foundations; the east end stood by 1267, the whole church by 1326' : mode === 'build' ? 'how the site looked is an illustration' : mode === 'restore' ? 'the scaffolding is an illustration' : mode === 'quake' ? 'how much fell is our estimate' : mode === 'ruin' ? 'taken down' : '';
       if (A && (A.at || A.l)) return [{ x: A.lab ? A.lab[0] : A.at ? A.at[0] : l.box.x, n: A.lab ? A.lab[1] : A.at ? A.at[1] : l.box.n, h: A.l ? A.l.h : 9, r: A.l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: A.label || name, sub: A.sub, off: 7.5 }]; if (grow) return [{ x: grow[3][0], n: grow[3][1], h: 10, title: grow[7], sub: grow[8], off: 7.5 }];
       if (OUT[e.id]) return [{ x: OUT[e.id][1][0], n: OUT[e.id][1][1], h: 8, title: OUT[e.id][2], sub: OUT[e.id][3], off: 9 }];
