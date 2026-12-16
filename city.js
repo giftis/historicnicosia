@@ -7,53 +7,53 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { AOPass } from './city/ao.js?v=2612162256';
-import { buildStadium, STADIUM_GROUND } from './city/stadium.js?v=2612162256';
-import { buildAqueduct } from './city/aqueduct.js?v=2612162256';
-import { planBuilder, PLANS } from './city/plans.js?v=2612162256'; // round 31: the large monuments from their own plans
-import { buildSuk, SUK_GROUND } from './city/suk.js?v=2612162256';
-import { buildTownHall } from './city/townhall.js?v=2612162256';
-import { OTTOMAN, ottomanBuilder } from './city/ottoman.js?v=2612162256';
-import { buildDemarcheion } from './city/demarcheion.js?v=2612162256';
+import { AOPass } from './city/ao.js?v=2612162312';
+import { buildStadium, STADIUM_GROUND } from './city/stadium.js?v=2612162312';
+import { buildAqueduct } from './city/aqueduct.js?v=2612162312';
+import { planBuilder, PLANS } from './city/plans.js?v=2612162312'; // round 31: the large monuments from their own plans
+import { buildSuk, SUK_GROUND } from './city/suk.js?v=2612162312';
+import { buildTownHall } from './city/townhall.js?v=2612162312';
+import { OTTOMAN, ottomanBuilder } from './city/ottoman.js?v=2612162312';
+import { buildDemarcheion } from './city/demarcheion.js?v=2612162312';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { makeWorld } from './city/fields.js?v=2612162256';
-import { buildTerrain, patchTerrain } from './city/terrain.js?v=2612162256';
-import { nameAt } from './city/names.js?v=2612162256'; // round 19: names by period
-import { GATE_FRAMES, earthBank } from './city/gates.js?v=2612162256';
-import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './city/ramparts.js?v=2612162256';
-import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './city/period.js?v=2612162256';
-import { earthRibbon, splitRuns } from './city/streets.js?v=2612162256';
-import { buildPlots, buildRuin, wallBox } from './city/gardens.js?v=2612162256';
-import { buildBazaar } from './city/bazaar.js?v=2612162256';
-import { buildMonument, MONUMENT_MIN } from './city/monuments.js?v=2612162256';
-import { worshipBuilder, WORSHIP } from './city/worship.js?v=2612162256'; // round 23: churches and mosques one by one, from the air photo of 2014 and the survey
-import { buildMoatFill } from './city/moatfill.js?v=2612162256';
-import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './city/evidence.js?v=2612162256';
-import { buildWater } from './city/water.js?v=2612162256';
-import { buildScatter, F as SCAT_F } from './city/scatter.js?v=2612162256';
-import { createHorizon } from './city/horizon.js?v=2612162256';
-import { createTrees } from './city/trees.js?v=2612162256';
-import { createLife, LIFE_NOTE } from './city/life.js?v=2612162256';
-import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './city/modern.js?v=2612162256';
-import { createStory, SHOTS } from './city/story.js?v=2612162256';
-import { createEvents, createEventScenes } from './city/events.js?v=2612162256'; // round 11
-import { blendPose, glide, tripTime } from './city/flight.js?v=2612162256';
-import { createActs } from './city/acts.js?v=2612162256';
-import { createBattle } from './city/battle.js?v=2612162256'; // round 29: arrows and rings for the fights // round 18: people act the events out
-import { createDirector } from './city/director.js?v=2612162256'; // round 16: events as sequences
-import { addFloodScenes, addBuildingScenes, addSiegeScenes, BUILD as SCENE_BUILD, FORCE as SCENE_FORCE, DOWN as SCENE_DOWN } from './city/scenes.js?v=2612162256';
-import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './city/sites.js?v=2612162256';
-import { createChronicle, holdSeconds } from './city/chronicle.js?v=2612162256'; // round 14: the event strip and Play from event to event
-import { createPerf } from './city/perf.js?v=2612162256'; // piece P
-import { initPanels, drawer, drawerMode, onDrawer } from './city/panels.js?v=2612162256'; // piece P
-import { chunkScene } from './city/chunks.js?v=2612162256'; // piece P
-import { createPhotos, loadJson, yearGap, dateText } from './city/photos.js?v=2612162256'; // round 12
-import { createCredits } from './city/credits.js?v=2612162256'; // round 12
-import { drawToday, SURF_GLSL } from './city/today.js?v=2612162256'; // streets of today: pavements, crossings, car parks
-import { buildMedieval, gateRoads, MED_LABELS } from './city/medieval.js?v=2612162256'; // round 10a: medieval walls, citadel, gate roads
-import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './city/greenery.js?v=2612162256'; // round 10a: measured vegetation, buffer zone
-import { buildRiverFx } from './city/river.js?v=2612162256'; // round 10a: embankments, bank vegetation
-import { T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './city/paving.js?v=2612162256';
+import { makeWorld } from './city/fields.js?v=2612162312';
+import { buildTerrain, patchTerrain } from './city/terrain.js?v=2612162312';
+import { nameAt } from './city/names.js?v=2612162312'; // round 19: names by period
+import { GATE_FRAMES, earthBank } from './city/gates.js?v=2612162312';
+import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './city/ramparts.js?v=2612162312';
+import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './city/period.js?v=2612162312';
+import { earthRibbon, splitRuns } from './city/streets.js?v=2612162312';
+import { buildPlots, buildRuin, wallBox } from './city/gardens.js?v=2612162312';
+import { buildBazaar } from './city/bazaar.js?v=2612162312';
+import { buildMonument, MONUMENT_MIN } from './city/monuments.js?v=2612162312';
+import { worshipBuilder, WORSHIP } from './city/worship.js?v=2612162312'; // round 23: churches and mosques one by one, from the air photo of 2014 and the survey
+import { buildMoatFill } from './city/moatfill.js?v=2612162312';
+import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './city/evidence.js?v=2612162312';
+import { buildWater } from './city/water.js?v=2612162312';
+import { buildScatter, F as SCAT_F } from './city/scatter.js?v=2612162312';
+import { createHorizon } from './city/horizon.js?v=2612162312';
+import { createTrees } from './city/trees.js?v=2612162312';
+import { createLife, LIFE_NOTE } from './city/life.js?v=2612162312';
+import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './city/modern.js?v=2612162312';
+import { createStory, SHOTS } from './city/story.js?v=2612162312';
+import { createEvents, createEventScenes } from './city/events.js?v=2612162312'; // round 11
+import { blendPose, glide, tripTime } from './city/flight.js?v=2612162312';
+import { createActs } from './city/acts.js?v=2612162312';
+import { createBattle } from './city/battle.js?v=2612162312'; // round 29: arrows and rings for the fights // round 18: people act the events out
+import { createDirector } from './city/director.js?v=2612162312'; // round 16: events as sequences
+import { addFloodScenes, addBuildingScenes, addSiegeScenes, BUILD as SCENE_BUILD, FORCE as SCENE_FORCE, DOWN as SCENE_DOWN } from './city/scenes.js?v=2612162312';
+import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './city/sites.js?v=2612162312';
+import { createChronicle, holdSeconds } from './city/chronicle.js?v=2612162312'; // round 14: the event strip and Play from event to event
+import { createPerf } from './city/perf.js?v=2612162312'; // piece P
+import { initPanels, drawer, drawerMode, onDrawer } from './city/panels.js?v=2612162312'; // piece P
+import { chunkScene } from './city/chunks.js?v=2612162312'; // piece P
+import { createPhotos, loadJson, yearGap, dateText } from './city/photos.js?v=2612162312'; // round 12
+import { createCredits } from './city/credits.js?v=2612162312'; // round 12
+import { drawToday, SURF_GLSL } from './city/today.js?v=2612162312'; // streets of today: pavements, crossings, car parks
+import { buildMedieval, gateRoads, MED_LABELS } from './city/medieval.js?v=2612162312'; // round 10a: medieval walls, citadel, gate roads
+import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './city/greenery.js?v=2612162312'; // round 10a: measured vegetation, buffer zone
+import { buildRiverFx } from './city/river.js?v=2612162312'; // round 10a: embankments, bank vegetation
+import { T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './city/paving.js?v=2612162312';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -731,11 +731,11 @@ function depthFor(kind, instant) {
   if (!renderer.getContext()) { showError('WebGL could not start on this device.'); return; }
 
   let city, hist;
-  try { [city, hist] = await Promise.all([getJSON('data/city.json?v=2612162256', 'city'), getJSON('data/history.json?v=2612162256', 'hist')]); }
+  try { [city, hist] = await Promise.all([getJSON('data/city.json?v=2612162312', 'city'), getJSON('data/history.json?v=2612162312', 'hist')]); }
   catch (e) { showError(e.message); return; }
   if (!hist.eras || !hist.eras.length) { showError('history.json has no eras.'); return; }
   const opt = async (u) => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } }; // optional evidence / garden data: cope when missing
-  const [SRC, VOICES, GARD, MED, GREEN, EV3, NOWST] = await Promise.all([opt('data/sources.json?v=2612162256'), opt('data/voices.json?v=2612162256'), opt('data/gardens_1882.json?v=2612162256'), opt('data/medieval.json?v=2612162256'), opt('data/greenery_today.json?v=2612162256'), opt('data/events3d.json?v=2612162256'), opt('data/today.json?v=2612162256')]); // round 10a: medieval plan, measured greenery
+  const [SRC, VOICES, GARD, MED, GREEN, EV3, NOWST] = await Promise.all([opt('data/sources.json?v=2612162312'), opt('data/voices.json?v=2612162312'), opt('data/gardens_1882.json?v=2612162312'), opt('data/medieval.json?v=2612162312'), opt('data/greenery_today.json?v=2612162312'), opt('data/events3d.json?v=2612162312'), opt('data/today.json?v=2612162312')]); // round 10a: medieval plan, measured greenery
 
   renderer.debug.onShaderError = (gl2, program, vs, fs) => { const lg = gl2.getShaderInfoLog(fs) || gl2.getShaderInfoLog(vs) || ''; const fl = (gl2.getShaderSource(fs) || '').split('\n'); const m = /ERROR: \d+:(\d+)/.exec(lg); const msg = 'SHADER ERROR ' + lg.slice(0, 400) + (m ? ' >> ' + fl[+m[1] - 1] : ''); console.error(msg); ping(msg); };
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1132,7 +1132,13 @@ function depthFor(kind, instant) {
     // round 11, St Sophia in stages, as far as the facts go: foundation 1209; "cathedral (incomplete)" with the nave delayed by the 1267 earthquake; nave and west end done for the consecration of 1326;
     // flat terrace roofs (1878 photographs); the two minarets on the unfinished west towers from the conquest of 1570. Nothing else is shown.
     const staged = grand && f < 1267, fE = staged ? 1267 : f, fW = staged ? 1326 : f, xs = grand ? -L / 2 + (aE + L / 2) * 0.5 : 0, tc = grand ? C('#dcd5c4') : null;
-    if (staged) { const cp = C('#8c8068'); boxG(bd, fr, -L / 2 - 0.6, xs, -W / 2 - 0.6, W / 2 + 0.6, 0, 1.1, cp, f, fW, { flat: true, top: cRoofSt }); boxG(bd, fr, xs, aE, -W / 2 - 0.6, W / 2 + 0.6, 0, 1.1, cp, f, fE, { flat: true, top: cRoofSt }); }
+    if (staged) { /* round 33: the unfinished church as rising walls and pier bases, no longer a solid slab: the choir half up (a king is crowned here in 1225), the nave hardly above its foundations. How high each part stood in which year is not recorded */
+      const opt = { flat: true, top: tc || cRoofSt }, rise_ = (a0, a1, h0, h1, t1, ends) => { const n = Math.max(1, Math.round((a1 - a0) / 3.1)), w = (a1 - a0) / n;
+        for (const s of [-1, 1]) for (let i = 0; i < n; i++) boxG(bd, fr, a0 + i * w, a0 + (i + 1) * w + 0.01, s > 0 ? W / 2 - 1.1 : -W / 2, s > 0 ? W / 2 : -W / 2 + 1.1, 0, h0 + (h1 - h0) * hash2(i * 3.7 + s, a0 + 9.1), wc, f, t1, opt);
+        for (const s of [-1, 1]) for (let i = 0; i <= n; i += 2) boxG(bd, fr, a0 + i * w - 0.6, a0 + i * w + 0.6, s * Wn / 2 - 0.6, s * Wn / 2 + 0.6, 0, h0 * 0.8 + (h1 - h0) * hash2(i * 5.1 + s, a0 + 2.3), wc, f, t1, opt);
+        if (ends) { const m = Math.max(1, Math.round(W / 3)); for (let i = 0; i < m; i++) if (Math.abs(i - (m - 1) / 2) > 0.8) boxG(bd, fr, ends - 0.55, ends + 0.55, -W / 2 + i * W / m, -W / 2 + (i + 1) * W / m + 0.01, 0, h0 + (h1 - h0) * hash2(i * 2.9, a0 + 4.4), wc, f, t1, opt); } };
+      rise_(-L / 2, xs, 0.7, 1.7, fW, -L / 2 + 0.55); rise_(xs, aE, 5.2, 7.8, fE, 0); for (let i = 0; i < 7; i++) { const g = (i + 0.5) / 7 * Math.PI - Math.PI / 2, q = fr.p(aE + Math.cos(g) * (ra - 0.5), Math.sin(g) * (ra - 0.5), 0), c9 = Math.cos(g), s9 = Math.sin(g), w9 = ra * Math.PI / 14 + 0.12, F9 = { p: (a, b2, y) => { const u = aE + c9 * (ra - 0.5 + a) - s9 * b2, v = s9 * (ra - 0.5 + a) + c9 * b2; return fr.p(u, v, y); }, nrm: (a, b2) => fr.nrm(c9 * a - s9 * b2, s9 * a + c9 * b2) }; void q; boxG(bd, F9, -0.5, 0.5, -w9, w9, 0, 5 + 2.4 * hash2(i, 6.1), wc, f, fE, opt); }
+      boxG(bd, fr, -L / 2, aE, -W / 2, W / 2, 0, 0.2, C('#cdbf9f'), f, fW, opt); }
     if (grand) {
       boxG(bd, fr, -L / 2, xs, -Wn / 2, Wn / 2, yC, H, wc, fW, t, { skip: ['a+'], u0: -L / 2, top: tc, topB: RB });
       boxG(bd, fr, xs, aE, -Wn / 2, Wn / 2, yC, H, wc, fE, t, { skip: ['a-'], u0: -L / 2, top: tc, topB: RB }); // round 12: east wall closed behind the apse
@@ -1980,7 +1986,7 @@ function depthFor(kind, instant) {
     treeStats.v2 = true; mark('trees-created'); await reveal(before); mark('trees-shown');
     for (let w = 0; !introDone && w < 200; w++) await new Promise((r) => setTimeout(r, 100)); // L2: people (GLB models, skinned programs) wait until the opening has ended, so they cannot hitch it
     before = new Set(scene.children);
-    let trafficJ = null; try { const r = await fetch('data/traffic.json?v=2612162256'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
+    let trafficJ = null; try { const r = await fetch('data/traffic.json?v=2612162312'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
     life = createLife({ THREE, scene, city, yearUniform: U.uYear, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), quality: LOWQ ? 'low' : 'high', traffic: trafficJ });
     mark('life-created'); await reveal(before); mark('late-done');
     if (window.__city) { window.__city.trees = trees_; window.__city.life = life; }
@@ -2354,7 +2360,7 @@ function depthFor(kind, instant) {
 
   // ---- round 12: period pictures (city/photos.js, docs/PHOTOS.md): cards near their year, viewer, Compare. Off by default; the Pictures button turns them on.
   try {
-    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json?v=2612162256'), loadJson('data/photo-views.json?v=2612162256'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
+    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json?v=2612162312'), loadJson('data/photo-views.json?v=2612162312'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
     photos = createPhotos({ THREE, photos: PH, views: PV, camera, controls, uYear: U.uYear, container: document.body, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), enabled: false,
       flyTo: (p, t, ms) => flyTo(p, t, ms), setYear: (y) => { stop(); flight = null; setPos(yearToPos(y), true); }, onOpen: () => { if (story.active) story.stop(); },
       occluded: (cx, cy, cz, tx, ty, tz) => sightBlocked(cx, cy, cz, tx, ty, tz), onNotice: (m) => { try { showError(m); } catch (e) { /* notice only */ } } });
