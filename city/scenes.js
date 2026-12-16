@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612170021';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612170021';
+import { nameAt } from './names.js?v=2612170039';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612170039';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -98,13 +98,13 @@ export const DOWN = { 'ev-n-1904-saray-demolished': 'lusignan-palace', 'ev-n-156
 // works that are part of the city model itself: their own years pass while the scene is open: [from, to, how many years one part takes, where, distance, height, heading, label, note]
 const GROW = { 'ev-e-bc310-ledra-grid': [-313.5, -300.5, 5, [-766, -1030], 190, 120, 12, 'Ledra, rebuilt on a grid', 'the streets were excavated; the houses are an illustration'], 'ev-e-1902-gsp': [1902.36, 1902.68, 0.3, [-742, -751], 230, 100, 20, 'The GSP stadium', 'its form is read off the aerial photo of 1963'], 'ev-e-1999-gsp-gone': [1998.3, 2000.6, 1, [-742, -751], 230, 100, 20, 'The old GSP stadium', 'pulled down in 1999'],
   'ev-1375': [1374.6, 1377.2, 1.6, [-330, 0], 1150, 560, 25, 'The medieval wall', 'its line is our reconstruction'], 'ev-1567-works': [1566.95, 1570.1, 0.9, [130, -470], 560, 250, 340, 'Banks of earth, one bastion after another', 'the order of the work is an illustration'], 'ev-1879-cutting': [1879.12, 1880, 0.8, [-676, -92], 120, 54, 62, 'The cutting beside the Paphos Gate', 'the old gate stands on the right'],
-  'ev-n-1882-hajisavvas-opening': [1882.505, 1883.2, 0.6, [-465, -410], 150, 70, 20, 'Hajisavvas Opening', 'today Eleftheria Square'], 'ev-1881-riverbed': [1880.7, 1884.2, 1.2, [-120, -20], 210, 105, 75, 'The old riverbed', 'filled in: Hermes Street'], 'ev1969': [1968.85, 1970.4, 1.1, [-560, -345], 170, 84, 20, 'The municipal gardens', 'in the old ditch; their exact extent is an illustration'], 'ev-n-1769-bastion-garden': [1768.6, 1770.4, 1, [130, -624], 150, 70, 10, 'Costanza bastion', 'the garden is an illustration'] };
+  'ev-n-1882-hajisavvas-opening': [1882.505, 1883.2, 0.6, [-304, -536], 140, 64, 62, 'Hajisavvas Opening', 'today Eleftheria Square'], 'ev-1881-riverbed': [1880.7, 1882.45, 0.6, [-120, -20], 210, 105, 75, 'The old riverbed', 'filled in: Hermes Street'], 'ev1969': [1968.85, 1970.4, 1.1, [-560, -345], 170, 84, 20, 'The municipal gardens', 'in the old ditch; their exact extent is an illustration'], 'ev-n-1769-bastion-garden': [1768.6, 1770.4, 1, [130, -624], 150, 70, 10, 'Costanza bastion', 'the garden is an illustration'] };
 
 // events that happened outside the model: the city from above, looking towards the place
 const OUT = { 'ev-e-2012-denktas': [350, [-330, 1230], 'Cumhuriyet Park', 'in the north of the city; not located in this model'],
   'ev-1878-govhouse': [212, [-900, -1130], 'Government House', 'about 2.4 km from the centre, outside this model'], 'ev-1931-fire': [212, [-900, -1130], 'Government House', 'about 2.4 km from the centre, outside this model'] };
 
-export function addBuildingScenes({ bestView, heart, director, events, landmarks, sites, sightBlocked, groundAt, shake, reduced, acts, getLife, over }) {
+export function addBuildingScenes({ bestView, heart, director, events, landmarks, sites, sightBlocked, groundAt, shake, reduced, acts, getLife, over, settle }) {
   for (const e of events) {
     if (director.has(e.id)) continue; const P = e.place, known = P && P.x != null && P.certainty !== 'unknown' && Math.hypot(P.x, P.y) < 1300, parts = inParts(e.text, 3), at = []; let T = 0; for (const s of parts) { at.push(T); T += readTime(s); }
     const quake = e.fx === 'quake' || ['ev-1267', 'ev-1303', 'ev-1491', 'ev-e-1852-quake'].includes(e.id), grow = GROW[e.id]; let L = null, mode = null, from = 0;
@@ -132,7 +132,7 @@ export function addBuildingScenes({ bestView, heart, director, events, landmarks
       return known || l ? [{ x: l ? l.box.x : P.x, n: l ? l.box.n : P.y, h: l ? l.h : 9, r: l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: name, sub, off: 6.5 }] : []; };
     director.add(e.id, { arrive: () => (grow ? grow[0] : mode === 'build' && !from && L.f <= e.show_year + 0.02 ? L.f - 0.03 : mode === 'ruin' ? L.t - 0.06 : null), done: grow ? [e.show_year, grow[1]] : null, dur, kind: mode || (grow ? 'grow' : acts && acts.has(e.id) ? 'act' : known ? 'view' : 'overview'), steps: () => { act(); const C = cams(), lb = label(); return parts.map((s, i) => ({ at: at[i], text: s, cam: C[i], labels: i === 0 ? lb : null })); },
       start: () => { t0 = 0; const Lf = getLife(); if (mode) { sites.open({ x: L.box.x, n: L.box.n, w: L.box.w, d: L.box.d, rot: L.box.rot, h: L.h * (L.box.k || 1) }, { mode, from, pad: /trypiotis|faneromeni$/.test(e.id) ? 6 : 0, since: L.f, until: mode === 'ruin' ? L.t : null }); if (mode === 'quake' && !reduced) shake(1.1); if (Lf && mode !== 'quake' && !NO_PEOPLE.has(e.id)) Lf.stage(acts.workers({ x: L.box.x, n: L.box.n, w: L.box.w, d: L.box.d, rot: L.box.rot }, e.show_year)); } else if (Lf && A) Lf.stage(A.actors(), A.crowd); if (A && A.start) A.start(); if (quake && !mode && !reduced) shake(0.4); },
-      stop: () => { if (mode) sites.close(); if (grow) over(null); if (A && A.stop) A.stop(); const Lf = getLife(); if (Lf) Lf.stage(null); },
+      stop: () => { if (mode) sites.close(); if (mode === 'ruin' && settle && L.t <= e.show_year + 0.02) settle(Math.max(e.show_year, L.t + 0.01)); /* round 33: what was pulled down stays down, it stood again for a moment */ if (grow) over(null); if (A && A.stop) A.stop(); const Lf = getLife(); if (Lf) Lf.stage(null); },
       play: (p, t, dt) => { t0 = t; if (mode) sites.update(Math.min(1, t / Math.min(dur, mode === 'quake' ? 9 : 14)), performance.now() / 1000, dt); if (grow) { const k = Math.min(1, Math.max(0, (t - 1) / 10.5)), gs = grow[2] * (1 - Math.pow(k, 6)) + 0.004; over({ y: grow[0] + (grow[1] - grow[0]) * k, gs, ya: grow[0] }); } if (A && A.play) A.play(t, dt); } }); }
 }
 

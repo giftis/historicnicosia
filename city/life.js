@@ -2,7 +2,7 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612170021';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612170039';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -96,7 +96,7 @@ export function createLife(opts) {
         if (len > 0.3) {
           const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
           const e = { a: prev, b: id, x0: a.x, z0: a.z, x1: b.x, z1: b.z, ux: dx / len, uz: dz / len, len, nv: [], np: 0, f: rd.f, cls, buf: false, xing: 0, ped: false, w0: CW[cls], mk: 1, inW: insideWalls(mx, mz), gate: false, th: -1, tc: null, td: 1,
-            w: rw, ow: rd.o || 0, nar: cls !== 2 && !rd.o && rw < 4.2 ? (ri & 1 ? 1 : -1) : 0, ln: rd.l || 0, shut: !!rd.x, use: !!rd.u }; // width, one-way direction, lanes: OpenStreetMap; nar: too narrow for two cars to pass, so cars take it in one direction
+            w: rw, ow: rd.o || 0, nar: cls !== 2 && !rd.o && rw < 4.2 ? (ri & 1 ? 1 : -1) : 0, ln: rd.l || 0, shut: !!rd.x, use: !!rd.u, pz: rd.pz || 0 }; // width, one-way direction, lanes: OpenStreetMap; nar: too narrow for two cars to pass, so cars take it in one direction
           const dm = Math.hypot(mx - market[0], mz - market[1]), dl = dSeg(mx, mz, mkA[0], mkA[1], mkB[0], mkB[1]);
           e.mk = 1 + 2.2 * Math.exp(-((dm / 260) ** 2)) + 2.0 * Math.exp(-((dl / 45) ** 2));
           e.gate = distWall(mx, mz) < 90;
@@ -572,6 +572,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   function edgeOk(e, k, Y) {
     if (e.f > Y) return false;
     if (VEHICLE.has(k) && tight(e, Y)) return false;
+    if (e.pz && Y >= e.pz && k !== WMOD) return false; // round 33: Eleftheria Square, no cars since the works of 2012
     if (e.shut && Y >= 1974 && (VEHICLE.has(k) || k === BIKE)) return false;
     if (e.buf && !e.use && Y >= e.bufF) { if (!((e.xing === 1 && Y >= 2008) || (e.xing === 2 && Y >= 2003))) return false; if (k !== WMOD) return false; }
     if (e.cls === 2 && (VEHICLE.has(k) || ANIMAL.has(k) || k === BIKE)) return false;
