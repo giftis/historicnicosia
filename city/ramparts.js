@@ -2,7 +2,7 @@
 // The earth terreplein (grass/earth top, sloping down to the city) and the ditch are in the terrain heightfield (fields.js); this file adds the
 // masonry on top of that, plus the three gatehouses (arched passage) and the causeway bridge across the dry ditch.
 import * as THREE from 'three';
-import { hash } from './fields.js?v=2612161115';
+import { hash } from './fields.js?v=2612161205';
 
 const C = (h) => new THREE.Color(h);
 function stations(pts, outward) { // mitred outward offset vectors per point
@@ -30,24 +30,47 @@ export function cutPiece(pts, c, R) { // the parts of a polyline outside the dis
   return res;
 }
 
-export function buildRamparts(W, bd, f, t, earth, bare) {
+function splitAt(pts, c, R) { // the parts of a polyline inside the disc (c, R), as straight pieces
+  const res = []; for (let i = 0; i < pts.length - 1; i++) {
+    const p = pts[i], q = pts[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], a = dx * dx + dy * dy, b = 2 * (dx * (p[0] - c[0]) + dy * (p[1] - c[1])), cc = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 - R * R, disc = b * b - 4 * a * cc;
+    if (a < 1e-9 || disc <= 0) continue; const sq = Math.sqrt(disc), t0 = Math.max(0, (-b - sq) / (2 * a)), t1 = Math.min(1, (-b + sq) / (2 * a)); if (t1 <= t0) continue;
+    const A = [p[0] + dx * t0, p[1] + dy * t0], B = [p[0] + dx * t1, p[1] + dy * t1], l = res[res.length - 1];
+    if (l && Math.hypot(l[l.length - 1][0] - A[0], l[l.length - 1][1] - A[1]) < 0.01) l.push(B); else res.push([A, B]);
+  } return res;
+}
+
+export function buildRamparts(W, bd, f, tAll, earth, bare) { const t = tAll;
   const TOP = W.TOP, DM = W.D_MOAT, BT = W.BATTER, sf = (y) => (TOP - y) * BT;
   const cStone = C('#d9cdb4'), cBase = C('#a09578'), cCord = C('#e4d8bd'), cDark = C('#4f463a'); // warm mid-tones: the texture carries the courses, the sun must not burn them out
   const tint = (c, k) => c.clone().multiplyScalar(k);
-  const GR = 7.4;
+  const GR = (g) => (g.hw || 8.2) - 0.8;
   let pieces = W.wallRuns.slice();
-  for (const g of W.gates) pieces = pieces.flatMap((p) => cutPiece(p, [g.x, g.n], GR));
+  for (const g of W.gates) pieces = pieces.flatMap((p) => cutPiece(p, [g.x, g.n], GR(g)));
+  pieces = pieces.map((pts) => ({ pts, t: tAll }));
+  for (const g of W.openings) pieces = pieces.flatMap((o) => cutPiece(o.pts, [g.x, g.n], g.r).map((pts) => ({ pts, t: o.t })).concat(splitAt(o.pts, [g.x, g.n], g.r).map((pts) => ({ pts, t: Math.min(o.t, g.f), open: 1 })))); // this stretch of wall stands until the opening is cut
   const inside = (x, y) => W.inWall(x, y);
   let nFaces = 0; const tops = [];
-  for (const pc of pieces) {
+  const bankFace = (A, B, f0, f1) => { if (!earth) return; const y = (p) => [p[0], TOP + 0.02, -p[1]], g = (p) => [p[0], -0.25, -p[1]]; earth.face([g(A.p), g(B.p), y(B.p), y(A.p)], [-A.a[0], 0, A.a[1]], null, C('#b49d74'), f0, f1); nFaces++; };
+  const low = (S) => { const o = W.sample(S.p[0] - S.a[0] * 1.5, S.p[1] - S.a[1] * 1.5, 1, null, null, true); return o.h < TOP - 0.4; };
+  for (const { pts: pc, t, open } of pieces) {
     if (pc.length < 2) continue;
     const st = stations(pc, inside);
+    if (open && t < tAll) for (const e of [0, pc.length - 1]) { // the two cut faces of the wall, seen from the year of the opening
+      const p = pc[e], a = st[e], o = pc[e ? e - 1 : 1], dir = [o[0] - p[0], 0, -(o[1] - p[1])], bk = W.bank(p, a), V = (s, y) => [p[0] + a[0] * s, y, -(p[1] + a[1] * s)];
+      bd.face([V(sf(-DM), -DM), V(sf(0), 0), V(0.05, TOP + 1.2), V(-1.1, TOP + 1.2), V(-1.1, -DM)], dir, null, tint(cStone, 0.86), t, tAll);
+      bd.face([V(-1.1, -0.4), V(-1.1, TOP), V(-bk, TOP), V(-bk, -0.4)], dir, null, tint(cStone, 0.78), t, tAll);
+    }
     for (let i = 0; i < pc.length - 1; i++) {
       const p = pc[i], q = pc[i + 1], a = st[i], b = st[i + 1], len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < 0.05) continue;
       const jit = hash(p[0] * 0.31, p[1] * 0.17);
       const fS = 1571 + 29 * ((Math.atan2(p[1], p[0]) / Math.PI + 1) / 2); // round 11: the Venetians left bare earth (1567-1570); the stone facing is an Ottoman addition of unknown date, shown spreading round the ring from 1571 to 1600 (an estimate)
       const fE = f + 1.6 * Math.pow(hash(Math.floor(p[0] / 30), Math.floor(p[1] / 30)), 0.8); // the earth banks are raised section by section, some still unfinished in 1570
-      tops.push([[p[0] - a[0] * 1.1, p[1] - a[1] * 1.1], [q[0] - b[0] * 1.1, q[1] - b[1] * 1.1], [q[0] - b[0] * 14, q[1] - b[1] * 14], [p[0] - a[0] * 14, p[1] - a[1] * 14]]); // earth top behind the parapet (drawn by the terrain material)
+      { const n = Math.max(1, Math.ceil(len / 6)); let P0 = null; // earth top behind the parapet (drawn by the terrain material), as broad as the street behind it allows
+        for (let k = 0; k <= n; k++) {
+          const u = k / n, pp = [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u], aa = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], bk = W.bank(pp, aa), S = { p: [pp[0] - aa[0] * bk, pp[1] - aa[1] * bk], a: aa, o: [pp[0] - aa[0] * 1.1, pp[1] - aa[1] * 1.1] };
+          if (P0) { const qd = [P0.o, S.o, S.p, P0.p]; if (t < tAll) qd.t = t; tops.push(qd); if (low(P0) || low(S)) bankFace(P0, S, f + 0.5, t); }
+          P0 = S;
+        } }
       const Wv = (pp, aa, s, y) => [pp[0] + aa[0] * s, y, -(pp[1] + aa[1] * s)];
       const face = (s0, y0, s1, y1, col) => { // profile segment from (s0,y0) to (s1,y1), normal = left of travel in (s, y)
         const ds = s1 - s0, dy = y1 - y0, nl = Math.hypot(ds, dy) || 1, ns = -dy / nl, ny = ds / nl;
@@ -80,7 +103,7 @@ export function buildRamparts(W, bd, f, t, earth, bare) {
     const P = (u, v, y) => [g.x + g.tx * u + g.nx * v, y, -(g.n + g.ty * u + g.ny * v)];
     const D = (du, dv, dy) => [g.tx * du + g.nx * dv, dy, -(g.ty * du + g.ny * dv)];
     const quad = (pts, hint, col) => bd.face(pts, hint, null, col, f, t);
-    const HW = 8.2, V0 = -13, V1 = 6.5, TY = 9.0, AW = 2.3, SP = 2.4, cs = tint(cStone, 0.98), cd = cDark;
+    const HW = g.hw || 8.2, V0 = -13, V1 = 6.5, TY = 9.0, AW = 2.3, SP = 2.4, cs = tint(cStone, 0.98), cd = cDark;
     const Hn = D(0, 1, 0), Hb = D(0, -1, 0);
     for (const [v, hint] of [[V1, Hn], [V0, Hb]]) { // front (outside) and back faces, each with an arched opening
       quad([P(-HW, v, -DM), P(-AW, v, -DM), P(-AW, v, TY), P(-HW, v, TY)], hint, cs);
@@ -101,7 +124,7 @@ export function buildRamparts(W, bd, f, t, earth, bare) {
     for (const [u0, v0, u1, v1, h] of [[-HW + I, V1 - I, HW - I, V1 - I, Hn], [-HW + I, V0 + I, HW - I, V0 + I, Hb]]) quad([P(u0, v0, TY), P(u1, v1, TY), P(u1, v1, T2), P(u0, v0, T2)], h, cs);
     for (const s of [-1, 1]) quad([P(s * (HW - I), V0 + I, TY), P(s * (HW - I), V1 - I, TY), P(s * (HW - I), V1 - I, T2), P(s * (HW - I), V0 + I, T2)], D(s, 0, 0), cs);
     quad([P(-HW + I, V0 + I, T2), P(HW - I, V0 + I, T2), P(HW - I, V1 - I, T2), P(-HW + I, V1 - I, T2)], D(0, 0, 1), tint(cStone, 0.9));
-    for (const v of [V1 + 0.02]) for (const s of [-1, 1]) quad([P(s * (AW + 0.9), v, 5.2), P(s * (AW + 2.6), v, 5.2), P(s * (AW + 2.6), v, 7.6), P(s * (AW + 0.9), v, 7.6)], Hn, tint(cDark, 0.8)); // slit windows
+    for (const v of [V1 + 0.02]) if (HW > 7) for (const s of [-1, 1]) quad([P(s * (AW + 0.9), v, 5.2), P(s * (AW + 2.6), v, 5.2), P(s * (AW + 2.6), v, 7.6), P(s * (AW + 0.9), v, 7.6)], Hn, tint(cDark, 0.8)); // slit windows
     // tunnel: floor, side walls, barrel vault (dark)
     quad([P(-AW, V0, 0.06), P(AW, V0, 0.06), P(AW, V1, 0.06), P(-AW, V1, 0.06)], D(0, 0, 1), tint(cBase, 0.7));
     for (const s of [-1, 1]) quad([P(s * AW, V0, 0.06), P(s * AW, V1, 0.06), P(s * AW, V1, SP), P(s * AW, V0, SP)], D(-s, 0, 0), tint(cd, 0.9));
@@ -120,7 +143,7 @@ export function buildRamparts(W, bd, f, t, earth, bare) {
       bd.face([P(s * w0, V1, yt), P(s * w1, V1, yt), P(s * w1, vEnd, yt), P(s * w0, vEnd, yt)], D(0, 0, 1), null, tint(cCord, 0.95), kf, kt);
     }    info.push({ id: g.id, x: Math.round(g.x), n: Math.round(g.n), nx: +g.nx.toFixed(2), ny: +g.ny.toFixed(2), vEnd: Math.round(vEnd) });
   }
-  return { faces: nFaces, gates: info, tops };
+  return { faces: nFaces, gates: info, tops, openings: W.openings.map((g) => [Math.round(g.x), Math.round(g.n), g.r, g.f]) };
 }
 
 // simple stone bridge for a road span over a river bed or the ditch: deck, parapets, piers

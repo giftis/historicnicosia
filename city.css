@@ -224,6 +224,7 @@ body.storying #recentre { display: none; } body:has(#side:not(.pnl-off)) #recent
 #evticks i { position: absolute; top: 0; width: 2px; height: 7px; margin-left: -1px; opacity: .85; }
 #chron { display: flex; align-items: stretch; gap: 6px; margin: 2px 0 2px; }
 #chron > button { flex: none; white-space: nowrap; font-size: 10px; padding: 0 9px; }
+#chron > #today { background: var(--cy); border-color: var(--cy); color: #fff; font-weight: 600; text-shadow: none; } #chron > #today:hover { filter: brightness(1.12); }
 .ch-strip { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; position: relative; touch-action: pan-x; }
 .ch-strip::-webkit-scrollbar { display: none; }
 .ch-c { flex: none; width: 158px; height: 38px; text-align: left; padding: 3px 7px 3px 8px; border: 1px solid var(--line); border-left: 4px solid var(--k, #888); border-radius: 2px; background: rgba(255,255,255,.5); color: var(--ink); cursor: pointer; letter-spacing: 0; text-transform: none; box-shadow: none; overflow: hidden; }

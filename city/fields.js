@@ -152,6 +152,14 @@ export function makeWorld(city, opts = {}) {
     const gt = { id, x: q.fx, n: q.fy, tx, ty, nx, ny }; W.gates.push(gt); return gt;
   };
 
+  // openings cut through the rampart from 1879 on (city.json `openings`, made by scripts/build_today.py): { x, n, r (half width along the wall), f (year) }
+  W.openings = [];
+  W.addOpening = (op) => { const g = W.addGate('opening', op.x, op.n); if (!g) return; W.gates.pop(); W.openings.push(Object.assign(g, { r: op.r, f: op.f })); };
+  // streets near the wall: the earth bank behind the parapet ends before them
+  W.setStreets = (list) => { W.stIdx = new SegIndex(list.flatMap(([pts, w]) => soup(pts, w / 2)), 32); };
+  W.streetD = (x, y) => { const q = W.stIdx && W.stIdx.nearest(x, y, 30); return q ? q.d - q.g.run : 30; };
+  W.bank = (p, a) => { let s = 1.5; for (; s < 14; s += 0.5) if (W.streetD(p[0] - a[0] * (s + 0.5), p[1] - a[1] * (s + 0.5)) < 1.6) break; return Math.max(2, s); }; // p on the wall line, a outward
+
   // ---- profile numbers
   const D_MOAT = 6.0, TOP = 4.5, SCARP_H = TOP + D_MOAT, BATTER = Math.tan(15 * Math.PI / 180), TOE = SCARP_H * BATTER;
   W.D_MOAT = D_MOAT; W.TOP = TOP; W.TOE = TOE; W.BATTER = BATTER;
@@ -159,7 +167,7 @@ export function makeWorld(city, opts = {}) {
   const terrW = (x, y) => 15 + 9 * vn2(x * 0.01 + 9, y * 0.01);
 
   // ---- calm grids (0 near buildings / roads: no undulation; river carve suppressed only near buildings)
-  W.setCalm = (circles, roadList) => {
+  W.setCalm = (circles, roadList, extra) => {
     const c = W.calmCell, N = Math.ceil(2 * 2000 / c); W.calmN = N; W.calmO = -2000;
     const mk = () => new Float32Array(N * N).fill(1e3);
     const dB = mk(), dR = mk(), dB0 = mk(); // round 17: dB0 = only buildings that stood before 1567; today's houses must not fill the old river
@@ -171,8 +179,10 @@ export function makeWorld(city, opts = {}) {
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let v = g[j * N + i]; if (i > 0) v = Math.min(v, g[j * N + i - 1] + c); if (j > 0) { v = Math.min(v, g[(j - 1) * N + i] + c); if (i > 0) v = Math.min(v, g[(j - 1) * N + i - 1] + c * 1.41); if (i < N - 1) v = Math.min(v, g[(j - 1) * N + i + 1] + c * 1.41); } g[j * N + i] = v; }
       for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) { let v = g[j * N + i]; if (i < N - 1) v = Math.min(v, g[j * N + i + 1] + c); if (j < N - 1) { v = Math.min(v, g[(j + 1) * N + i] + c); if (i < N - 1) v = Math.min(v, g[(j + 1) * N + i + 1] + c * 1.41); if (i > 0) v = Math.min(v, g[(j + 1) * N + i - 1] + c * 1.41); } g[j * N + i] = v; }
     };
-    chamfer(dB); chamfer(dR); chamfer(dB0);
-    W.calmB = dB; W.calmR = dR; W.calmOld = dB0;
+    const dX = dR.slice(); // streets, houses and the paths, car parks and pitches of today: level ground
+    for (const [pts, w] of extra || []) for (let i = 0; i < pts.length - 1; i++) { const l = dist(pts[i], pts[i + 1]), k = Math.max(1, Math.ceil(l / 5)); for (let s = 0; s <= k; s++) stamp(dX, pts[i][0] + (pts[i + 1][0] - pts[i][0]) * s / k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * s / k, w / 2); }
+    chamfer(dB); chamfer(dR); chamfer(dB0); chamfer(dX);
+    W.calmB = dB; W.calmR = dX; W.calmS = dR; W.calmOld = dB0;
   };
   const gridAt = (g, x, y) => { if (!g) return 1e3; const c = W.calmCell, fi = (x + 2000) / c - 0.5, fj = (y + 2000) / c - 0.5, i = Math.floor(fi), j = Math.floor(fj), N = W.calmN; if (i < 0 || j < 0 || i >= N - 1 || j >= N - 1) return 1e3; const u = fi - i, v = fj - j;
     return (g[j * N + i] * (1 - u) + g[j * N + i + 1] * u) * (1 - v) + (g[(j + 1) * N + i] * (1 - u) + g[(j + 1) * N + i + 1] * u) * v; };
@@ -181,8 +191,9 @@ export function makeWorld(city, opts = {}) {
   W.res = RES;
 
   // sample the ground at (x, y) for state st: height h and the masks (all 0..1)
-  W.sample = (x, y, st, o) => {
-    o = o || RES(); o.bed = o.bank = o.wet = o.moat = o.ramp = o.carve = o.ditch = 0; o.sd = 99;
+  // yr: the year, for the openings (none when left out); mesh: the coarse ground mesh, where the bank near a street is drawn by ramparts.js instead
+  W.sample = (x, y, st, o, yr, mesh) => {
+    o = o || RES(); o.cutK = 0; o.bed = o.bank = o.wet = o.moat = o.ramp = o.carve = o.ditch = 0; o.sd = 99;
     const calm = sstep(14, 60, gridAt(W.calmR, x, y)), calmB0 = sstep(2, 26, gridAt(st === 0 ? W.calmOld : W.calmB, x, y));
     const base = W.undul(x, y) * calm; let h = base; o.base = base;
     for (const R of W.riverIdx[st]) {
@@ -212,13 +223,19 @@ export function makeWorld(city, opts = {}) {
         };
         let off = prof(sd); const o2 = prof(sd + 7); if (off !== null && o2 !== null && o2 < off) off = o2;
         if (sd >= TOE) { const u = sd - TOE; if (u < wf) o.moat = 1; else if (u < wf + bw) { const t = (u - wf) / bw; o.moat = 1 - sstep(0.7, 1.0, t) * 0.6; } else if (u < wf + bw + 3) o.moat = 0.4 * (1 - sstep(0, 3, u - wf - bw)); }
-        else if (sd >= 0) o.ramp = 1; else if (sd > -tw) o.ramp = 1; else if (sd > -tw - 12) o.ramp = 1 - sstep(0.75, 1, (-sd - tw) / 12);        if (off !== null) { h = base + off; }
+        else if (sd >= 0) o.ramp = 1; else if (sd > -tw) o.ramp = 1; else if (sd > -tw - 12) o.ramp = 1 - sstep(0.75, 1, (-sd - tw) / 12);        if (off !== null && sd < -1) { const dS = W.streetD(x, y); if (mesh || sd < -14 || dS < 1.2) { const cut = 1 - sstep(3, 9, Math.min(dS, gridAt(W.calmB, x, y) + 2)); off *= 1 - cut; if (sd < -14) o.ramp *= 1 - cut; } } // the earth bank ends before the streets and houses behind the wall
+        if (off !== null) { h = base + off; }
         // gate cuttings: an open passage through the earth behind each gatehouse (the gatehouse masonry hides the first stretch)
         for (const g of W.gates) {
           const dx = x - g.x, dy = y - g.n; if (dx * dx + dy * dy > 3000) continue;
           const u = dx * g.tx + dy * g.ty, v = dx * g.nx + dy * g.ny;
           const k = (1 - sstep(5.5, 9.5, Math.abs(u))) * sstep(-56, -44, v) * (1 - sstep(2, 5, v));
-          if (k > 0 && h > 0) { h = h * (1 - k); o.ramp *= 1 - k * 0.7; }
+          if (k > 0 && h > 0) { h = h * (1 - k); o.ramp *= 1 - k * 0.7; o.cutK = Math.max(o.cutK, k); }
+        }
+        if (yr != null) for (const g of W.openings) { // level ground through an opening, from the year it was cut
+          const dx = x - g.x, dy = y - g.n; if (yr < g.f || dx * dx + dy * dy > 3000) continue;
+          const u = dx * g.tx + dy * g.ty, v = dx * g.nx + dy * g.ny, k = (1 - sstep(g.r + 1, g.r + 5, Math.abs(u))) * sstep(-52, -40, v) * (1 - sstep(4, 9, v));
+          if (k > 0) { h *= 1 - k; o.ramp *= 1 - k; o.moat *= 1 - k; o.cutK = Math.max(o.cutK, k); o.openF = g.f; }
         }
       }
     }

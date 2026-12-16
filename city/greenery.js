@@ -30,7 +30,7 @@ export const GREEN_GROUND = `
 
 // street materials: weeds first break the surface up; the ground below is already weedy
 export const GREEN_ROAD = `
-#ifdef SIM_ROAD
+#if defined(SIM_ROAD) && !defined(INUSE)
 { vec4 zr_ = gzAt(vWP); float za_ = gzZone(zr_); if (za_ > 0.001) { float nz_ = 0.25 + 0.75 * vn(vWP.xz * 0.6 + 4.0) * (0.7 + 0.5 * vn(vWP.xz * 2.3)); if (za_ * 0.8 > nz_) discard; /* round 12: more of the cracked asphalt is covered */ } }
 #endif
 `;

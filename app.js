@@ -23,7 +23,7 @@ function showError(msg) {
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 function load(name, empty) {
-  return fetch(BASE + name + '?v=2612161115').then(function (r) {
+  return fetch(BASE + name + '?v=2612161205').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).catch(function (e) {
@@ -181,6 +181,8 @@ function start(hist, data) {
     ticks.appendChild(b);
   });
   var tickBtns = ticks.children;
+  $('today').textContent = 'Today ' + eras[N - 1].to;
+  $('today').addEventListener('click', function () { stop(); setPos(1); });
 
   var map = new maplibregl.Map({
     container: 'map',
@@ -568,7 +570,7 @@ function start(hist, data) {
   photos.forEach(function (p) { pById[p.id] = p; });
   var pvMod = null;
   function pvLoad() {
-    return pvMod || (pvMod = import('./city/photos.js?v=2612161115').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
+    return pvMod || (pvMod = import('./city/photos.js?v=2612161205').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
   }
   function picDate(p) {
     var d = String(p.date_label || p.year_from);

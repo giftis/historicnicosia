@@ -2,6 +2,8 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612161205';
+const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -84,8 +86,8 @@ export function createLife(opts) {
   const E = [], egrid = new Map();
   const ekey = (x, z) => Math.floor(x / 60) * 4096 + Math.floor(z / 60);
   const CW = [3, 1.15, 0.7];
-  for (const rd of city.roads) {
-    const p = rd.p, cls = rd.c === 'major' ? 0 : rd.c === 'minor' ? 1 : 2;
+  city.roads.forEach((rd, ri) => {
+    const p = rd.p, cls = rd.c === 'major' ? 0 : rd.c === 'minor' ? 1 : 2, rw = rd.w || [6.4, 5, 5][cls];
     let prev = -1;
     for (let i = 0; i < p.length; i += 2) {
       const id = nodeAt(p[i], -p[i + 1]);
@@ -93,7 +95,8 @@ export function createLife(opts) {
         const a = nodes[prev], b = nodes[id], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
         if (len > 0.3) {
           const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
-          const e = { a: prev, b: id, x0: a.x, z0: a.z, x1: b.x, z1: b.z, ux: dx / len, uz: dz / len, len, nv: [], np: 0, f: rd.f, cls, buf: false, xing: 0, ped: false, w0: CW[cls], mk: 1, inW: insideWalls(mx, mz), gate: false, th: -1, tc: null, td: 1 };
+          const e = { a: prev, b: id, x0: a.x, z0: a.z, x1: b.x, z1: b.z, ux: dx / len, uz: dz / len, len, nv: [], np: 0, f: rd.f, cls, buf: false, xing: 0, ped: false, w0: CW[cls], mk: 1, inW: insideWalls(mx, mz), gate: false, th: -1, tc: null, td: 1,
+            w: rw, ow: rd.o || 0, nar: cls !== 2 && !rd.o && rw < 4.2 ? (ri & 1 ? 1 : -1) : 0, ln: rd.l || 0, shut: !!rd.x, use: !!rd.u }; // width, one-way direction, lanes: OpenStreetMap; nar: too narrow for two cars to pass, so cars take it in one direction
           const dm = Math.hypot(mx - market[0], mz - market[1]), dl = dSeg(mx, mz, mkA[0], mkA[1], mkB[0], mkB[1]);
           e.mk = 1 + 2.2 * Math.exp(-((dm / 260) ** 2)) + 2.0 * Math.exp(-((dl / 45) ** 2));
           e.gate = distWall(mx, mz) < 90;
@@ -110,11 +113,23 @@ export function createLife(opts) {
       }
       prev = id;
     }
-  }
+  });
   let MKMAX = 1; for (const e of E) MKMAX = Math.max(MKMAX, e.w0 * (1 + 2 * (e.mk - 1)));
-  // street half-widths: narrow unpaved lanes (3 to 4.5 m) before 1878, wider streets later
-  const HWO = [2.2, 1.6, 0.8], HWM = [4.5, 3.0, 0.8];
-  const hwOf = (e, Y) => { const k = ramp(Y, 1878, 1930); return HWO[e.cls] + (HWM[e.cls] - HWO[e.cls]) * k; };
+  // ---- where on the street: lateral place in metres left of the centre line (seen in the direction of travel)
+  const T_ONEWAY = 1970, T_PAVE = 1950; // one-way streets are those of today, shown from about 1970 (estimate); pavements from 1950
+  const widthAt = (e, Y) => (Y < 1878 ? (e.inW ? STREET_WIDTH_EARTH : STREET_WIDTH_OUT)[CLS[e.cls]] : e.w);
+  const dirOf = (e, Y) => (e.ow && Y >= T_ONEWAY ? e.ow : Y >= 1878 ? e.nar : 0); // the only direction vehicles may take, or 0
+  const lanesOf = (e, Y) => (e.ow && Y >= T_ONEWAY ? Math.max(1, e.ln || (e.w > 6 ? 2 : 1)) : dirOf(e, Y) ? 1 : Math.max(1, Math.floor(e.ln / 2)));
+  const dirOk = (e, dir, k, Y) => { if (!VEHICLE.has(k)) return true; const d = dirOf(e, Y); return !d || d === dir; };
+  function placeOn(a, e, Y) {
+    const W = widthAt(e, Y), k = a.k;
+    if (VEHICLE.has(k)) { const n = lanesOf(e, Y), lw = dirOf(e, Y) ? W / n : W / 2 / n; return W / 2 - ((a.id % n) + 0.5) * lw; } // the middle of a lane; they drive on the left
+    if (k === BIKE) return W / 2 - 0.55;
+    if (LANED.has(k)) return W * 0.25;
+    const sg = a.side === -1 ? 1 : -1;
+    if (e.cls === 2 || Y < 1878 || !vehEra || (e.ped && Y >= 1990)) return a.u * 0.42 * W; // streets without vehicles: anywhere
+    return sg * (Y >= T_PAVE ? W / 2 + 0.35 + (a.um - 0.85) * 1.6 : W / 2 * (0.5 + 0.4 * a.um)); // on the pavement; before 1950 along the edge of the street
+  }
 
   // ---------------------------------------------------------------- obstacles
   const BC = 16, bkey = (cx, cz) => (cx + 512) * 2048 + (cz + 512);
@@ -154,6 +169,7 @@ export function createLife(opts) {
   });
   function nearWall(x, z, Y, d) {
     const l = wgrid.get(bkey(Math.floor(x / BC), Math.floor(z / BC))); if (!l) return false;
+    for (const o of city.openings || []) if (Y >= o.f && Math.hypot(x - o.x, z + o.n) < o.r + 6) return false; // through an opening in the wall
     for (let i = 0; i < l.length; i++) { const s = WS[l[i]]; if (s.f <= Y && Y < s.t && dSeg(x, z, s.ax, s.az, s.bx, s.bz) < d) return true; }
     return false;
   }
@@ -552,7 +568,8 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
 
   function edgeOk(e, k, Y) {
     if (e.f > Y) return false;
-    if (e.buf && Y >= e.bufF) { if (!((e.xing === 1 && Y >= 2008) || (e.xing === 2 && Y >= 2003))) return false; if (k !== WMOD) return false; }
+    if (e.shut && Y >= 1974 && (VEHICLE.has(k) || k === BIKE)) return false;
+    if (e.buf && !e.use && Y >= e.bufF) { if (!((e.xing === 1 && Y >= 2008) || (e.xing === 2 && Y >= 2003))) return false; if (k !== WMOD) return false; }
     if (e.cls === 2 && (VEHICLE.has(k) || ANIMAL.has(k) || k === BIKE)) return false;
     if (e.ped && Y >= 1995 && k !== WMOD) return false;
     if (k === BUS && e.cls !== 0) return false;
@@ -569,7 +586,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     for (const ei of node.adj) {
       if (ei === a.e) continue;
       const e2 = E[ei]; if (!edgeOk(e2, a.k, Yc)) continue;
-      const dir = e2.a === (a.dir > 0 ? ed.b : ed.a) ? 1 : -1;
+      const dir = e2.a === (a.dir > 0 ? ed.b : ed.a) ? 1 : -1; if (!dirOk(e2, dir, a.k, Yc)) continue;
       const cosA = e2.ux * dir * ed.ux * a.dir + e2.uz * dir * ed.uz * a.dir;
       const w = e2.w0 * (1 + (e2.mk - 1)) * (0.25 + Math.max(0, cosA + 0.3) ** 2);
       cands.push([ei, dir, w]); tw += w;
@@ -627,7 +644,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     if (Y >= 2020 && cams.length) { edgeTraffic(e, h); acc *= clamp(0.55 * e.td, 0.05, 1.5); }
     if (Math.random() > Math.min(1, acc * 1.8)) return false;
     const k = chooseKind(e, Y, h); if (k < 0) return false;
-    const lane = LANED.has(k), dir = Math.random() < 0.5 ? 1 : -1, s = Math.random() * e.len;
+    const lane = LANED.has(k), dir = (VEHICLE.has(k) && dirOf(e, Y)) || (Math.random() < 0.5 ? 1 : -1), s = Math.random() * e.len;
     if (lane ? (e.nv.length >= 1 + e.len / 11 || !clearAhead(e, k, dir, s)) : e.np >= 2 + e.len / 2.2) return false;
     const sp = SPEED[k][0] + Math.random() * (SPEED[k][1] - SPEED[k][0]);
     if (k === CAMEL) {
@@ -676,11 +693,28 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   }
   function gapAhead(a, e, Y) { // distance (bumper to bumper) to the vehicle ahead in this lane, looking into the next edge near the end
     let best = 1e9; const half = LEN[a.k] / 2;
-    for (const o of e.nv) if (o !== a && o.dir === a.dir && o.s > a.s) { const g = o.s - a.s - half - LEN[o.k] / 2; if (g < best) { best = g; a.lead = o; } }
+    const nl = lanesOf(e, Y); for (const o of e.nv) if (o !== a && o.dir === a.dir && o.s > a.s && (nl === 1 || (o.id - a.id) % nl === 0)) { const g = o.s - a.s - half - LEN[o.k] / 2; if (g < best) { best = g; a.lead = o; } }
     if (best > 1e8 && a.nxt && e.len - a.s < 30) { const e2 = E[a.nxt.e]; for (const o of e2.nv) if (o.dir === a.nxt.dir) { const g = e.len - a.s + o.s - half - LEN[o.k] / 2; if (g < best) { best = g; a.lead = o; } } }
     return best;
   }
   const _lodN = [0, 0, 0];
+  // position and heading on the street, with round corners: near a junction the path follows a curve between the two lanes (or pavements) it joins
+  const _tp = [0, 0, 0, 1];
+  function corner(e1, d1, l1, e2, d2, l2, c, t) {
+    const ax = e1.ux * d1, az = e1.uz * d1, bx = e2.ux * d2, bz = e2.uz * d2, nx = d1 > 0 ? e1.x1 : e1.x0, nz = d1 > 0 ? e1.z1 : e1.z0, mx = d2 > 0 ? e2.x0 : e2.x1, mz = d2 > 0 ? e2.z0 : e2.z1;
+    const p0x = nx - ax * c + az * l1, p0z = nz - az * c - ax * l1, p2x = mx + bx * c + bz * l2, p2z = mz + bz * c - bx * l2, den = ax * bz - az * bx;
+    let p1x = (p0x + p2x) / 2, p1z = (p0z + p2z) / 2;
+    if (Math.abs(den) > 0.17) { const r = ((p2x - p0x) * bz - (p2z - p0z) * bx) / den, qx = p0x + ax * r, qz = p0z + az * r; if (r > 0 && Math.hypot(qx - nx, qz - nz) < 12) { p1x = qx; p1z = qz; } }
+    const u = 1 - t; _tp[0] = u * u * p0x + 2 * u * t * p1x + t * t * p2x; _tp[1] = u * u * p0z + 2 * u * t * p1z + t * t * p2z;
+    let hx = u * (p1x - p0x) + t * (p2x - p1x), hz = u * (p1z - p0z) + t * (p2z - p1z); const l = Math.hypot(hx, hz); if (l < 0.05 || hx * (ax + bx) + hz * (az + bz) < 0) { hx = ax + bx; hz = az + bz; }
+    const m = Math.hypot(hx, hz) || 1; _tp[2] = hx / m; _tp[3] = hz / m; return _tp;
+  }
+  function place(a, e, Y, laned) {
+    const rad = laned ? 6 : 4.5;
+    if (a.nxt && a.nxtSet) { const e2 = E[a.nxt.e], l2 = placeOn(a, e2, Y), c = Math.min(Math.max(rad, Math.abs(a.lat) + 1.5, Math.abs(l2) + 1.5), e.len / 2, e2.len / 2); if (e.len - a.s < c) return corner(e, a.dir, a.lat, e2, a.nxt.dir, l2, c, (c - (e.len - a.s)) / (2 * c)); }
+    if (a.pe != null) { const e1 = E[a.pe], c = Math.min(Math.max(rad, Math.abs(a.lat) + 1.5, Math.abs(a.plat) + 1.5), e1.len / 2, e.len / 2); if (a.s < c) return corner(e1, a.pdir, a.plat, e, a.dir, a.lat, c, 0.5 + a.s / (2 * c)); a.pe = null; }
+    const ux = e.ux * a.dir, uz = e.uz * a.dir; _tp[0] = (a.dir > 0 ? e.x0 : e.x1) + ux * a.s + uz * a.lat; _tp[1] = (a.dir > 0 ? e.z0 : e.z1) + uz * a.s - ux * a.lat; _tp[2] = ux; _tp[3] = uz; return _tp;
+  }
   function update(dt, camera, year) {
     if (!enabled) return;
     const t0 = performance.now();
@@ -737,41 +771,35 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
           const nx = a.nxtSet ? a.nxt : pickNext(a);
           if (!nx || !edgeOk(E[nx.e], k, Y)) { a.s = Math.min(a.s, ed.len); if (!laned || a.v < 0.2) a.dying = true; else a.s = ed.len; break; }
           if (laned && !clearEntry(a, nx)) { a.s = Math.min(a.s, ed.len - 0.01); a.v = 0; break; }
-          a.s -= E[a.e].len; occ(E[a.e], a, -1); a.e = nx.e; a.dir = nx.dir; a.gi++; occ(E[a.e], a, 1);
+          a.pe = a.e; a.pdir = a.dir; a.plat = a.lat; a.lat = null; a.s -= E[a.e].len; occ(E[a.e], a, -1); a.e = nx.e; a.dir = nx.dir; a.gi++; occ(E[a.e], a, 1);
           a.nxt = pickNext(a); a.nxtSet = true;
           break;
         }
         e = E[a.e];
         if (!a.nxtSet) { a.nxt = pickNext(a); a.nxtSet = true; }
         if (a.s < 0) a.hide = true; else {
-          const sx = a.dir > 0 ? e.x0 : e.x1, sz = a.dir > 0 ? e.z0 : e.z1, ux = e.ux * a.dir, uz = e.uz * a.dir, hw = hwOf(e, Y);
-          let off;
-          if (laned) off = hw * (k === BIKE ? 0.62 : k === MOTO ? 0.45 : 0.3);
-          else if (e.cls !== 2 && vehEra && !(e.ped && Y >= 1995)) off = hw * a.um; // keep to the edges of streets that carry vehicles
-          else off = a.u * 0.85 * hw;
-          const sd = laned || (e.cls !== 2 && vehEra && !(e.ped && Y >= 1995)) ? a.side : 1;
-          const lx = -uz * sd, lz = ux * sd; // side -1 = left of travel (they drive on the left)
-          const bx = sx + ux * a.s, bz = sz + uz * a.s;
-          let tx = bx + lx * off, tz = bz + lz * off;
-          if (!a.ini || ((a.id + frame) & 1) === 0) {
-            let lu = 1;
-            if (nearWall(tx, tz, Y, 5) || inBuilding(tx, tz, Y)) {
-              lu = 0; for (const f of laned ? [0.5, 0] : [0.88, 0.78, 0.68, 0.5, 0.25, 0]) { if (!(nearWall(bx + lx * off * f, bz + lz * off * f, Y, 5) || inBuilding(bx + lx * off * f, bz + lz * off * f, Y))) { lu = f; break; } }
-            }
-            a.latU = lu;
-            // a pedestrian squeezed into the carriageway of a street with vehicles waits out of sight rather than overlap them
-            a.wait = !a.guard && !laned && sd === a.side && e.cls !== 2 && vehEra && !(e.ped && Y >= 1995) && off * lu < hw * 0.3 + 1.1;
+          // the place on the street, checked every other frame: free ground, not a wall or a house
+          const want = placeOn(a, e, Y);
+          if (a.lat == null) a.lat = want;
+          if (a.goal == null || a.gE !== a.e || ((a.id + frame) & 1) === 0) {
+            a.gE = a.e; const sx = a.dir > 0 ? e.x0 : e.x1, sz = a.dir > 0 ? e.z0 : e.z1, ux = e.ux * a.dir, uz = e.uz * a.dir, bx = sx + ux * a.s, bz = sz + uz * a.s, W2 = widthAt(e, Y) / 2;
+            const ok = (l) => !(nearWall(bx + uz * l, bz - ux * l, Y, 2.5) || inBuilding(bx + uz * l, bz - ux * l, Y)), walks = !laned && e.cls !== 2 && vehEra && !(e.ped && Y >= 1990);
+            const side = Math.sign(want) || 1; let g = null;
+            for (const l of laned ? [want, want * 0.5, 0] : walks ? [want, side * (W2 + 0.3), side * (W2 - 0.2), -side * (W2 + 0.45), -side * (W2 - 0.2)] : [want, want * 0.6, want * 0.25, 0]) if (ok(l)) { g = l; break; }
+            a.wait = g == null && !a.guard && walks; a.goal = g == null ? 0 : g;
+            if (walks && g != null && g * want < 0 && !a.grp) a.side = -a.side; // no room on this side: cross over
           }
-          tx = bx + lx * off * a.latU; tz = bz + lz * off * a.latU;
+          { const d = a.goal - a.lat, m = (laned ? 1.2 : 0.8) * dtS; a.lat = a.ini ? a.lat + clamp(d, -m, m) : a.goal; }
+          const tp = place(a, e, Y, laned), ux = tp[2], uz = tp[3], tx = tp[0], tz = tp[1];
           if (!a.ini) { a.px = tx; a.pz = tz; a.hd = Math.atan2(ux, uz) + a.hoff; a.ini = true; }
           else { const kf = 1 - Math.exp(-(k === BUS ? 9 : 12) * dtS); a.px += (tx - a.px) * kf; a.pz += (tz - a.pz) * kf; }
           if (!a.stand) { let dh = Math.atan2(ux, uz) - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 7 * dtS); }
-          { const ddx = a.px - camX, ddz = a.pz - camZ; if (ddx * ddx + ddz * ddz < 40000 || ((a.id + frame) & 1) === 1) a.hide = inBuilding(a.px, a.pz, Y); }
+          { const ddx = a.px - camX, ddz = a.pz - camZ; a.up = Math.abs(a.lat) > widthAt(e, Y) / 2 && Y >= T_PAVE; if (ddx * ddx + ddz * ddz < 40000 || ((a.id + frame) & 1) === 1) a.hide = inBuilding(a.px, a.pz, Y); }
         }
         }
         let S = a.hide || a.wait || !a.ini ? 0 : a.sc * a.f;
         if (S > 0 && !a.dying && !a.nxt && e.len - a.s < 3) S *= Math.max(0, (e.len - a.s) / 3);
-        const py = a.ini ? groundHeight(a.px, a.pz, Y) : 0;
+        const py = a.ini ? Math.max(a.up ? 0.27 : 0.14, groundHeight(a.px, a.pz, Y)) : 0; // the street surface, or the pavement
         const dx = a.px - camX, dz = a.pz - camZ, d2 = dx * dx + dz * dz + (camY * camY) * 0.25;
         const pc = k <= WMOD; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
         lod_ = d2 < 2500 && m0 && (pc ? pvCnt[a.vr] : cn[0]) < CAP0 ? 0 : d2 < 40000 ? 1 : 2;
@@ -818,7 +846,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     },
     _debug: {
       band: bufPoly, inZone: (x, z) => zoneF(x, z) > 0, zoneEdges: () => E.filter((e) => e.buf).length,
-      agents() { const o = []; for (let k = 0; k < NK; k++) for (const a of lists[k]) if (a.ini && !a.hide && !a.wait && !a.dying && a.f > 0.5 && a.s >= 0) o.push({ id: a.id, k, x: a.px, z: a.pz, v: a.v, e: a.e, dir: a.dir, s: a.s }); return o; },
+      agents() { const o = []; for (let k = 0; k < NK; k++) for (const a of lists[k]) if (a.ini && !a.hide && !a.wait && !a.dying && a.f > 0.5 && a.s >= 0) o.push({ id: a.id, k, x: a.px, z: a.pz, v: a.v, e: a.e, dir: a.dir, s: a.s, lat: a.lat, hd: a.hd }); return o; },
       edge: (i) => E[i], kindName: (k) => NAMES[k],
     },
   };
