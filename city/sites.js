@@ -9,11 +9,11 @@ export const SITE_GLSL = `
 if (uBoxOn > 0.5) {
   vec2 bq = vWP.xz - uBox.xy; bq = vec2(bq.x * uBoxR.x + bq.y * uBoxR.y, -bq.x * uBoxR.y + bq.y * uBoxR.x);
   if (abs(bq.x) < uBox.z && abs(bq.y) < uBox.w) {
-    float bh = vWP.y - uBoxP.x, course = floor(bh / 0.42), along = bq.x + bq.y * 1.37;
-    float ahead = (vn(vec2(along * 0.09, 3.0)) - 0.5) * 3.4 * uBoxP.z, stoneN = h21(vec2(floor(along / 0.85 + 0.5 * mod(course, 2.0)), course)) * 0.9 * uBoxP.z; // some parts of a wall are always further on than others; the edge follows single stones
+    float bh = vWP.y - uBoxP.x, course = floor(bh / 0.42);
+    vec2 cell = floor(bq / 0.85 + 0.5 * mod(course, 2.0)); float ahead = (vn(bq * 0.09 + 3.0) - 0.5) * 3.4 * uBoxP.z, stoneN = h21(cell + course * 17.0) * 0.9 * uBoxP.z; // some parts of a wall are always further on than others; the edge follows single stones
     float top = uBoxP.y + ahead - stoneN;
     if (bh > max(0.25, top)) discard;
-    float fresh = exp(-max(top - bh, 0.0) * 0.7); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.70, 0.52) * (0.86 + 0.28 * h21(vec2(floor(along / 0.85), course))), fresh * 0.55); // newly cut stone is paler
+    float fresh = exp(-max(top - bh, 0.0) * 0.7); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.70, 0.52) * (0.86 + 0.28 * h21(cell + course * 5.0)), fresh * 0.55); // newly cut stone is paler
   }
 }`;
 

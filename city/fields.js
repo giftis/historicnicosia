@@ -158,11 +158,11 @@ export function makeWorld(city, opts = {}) {
   // streets near the wall: the earth bank behind the parapet ends before them
   W.setStreets = (list) => { W.stIdx = new SegIndex(list.flatMap(([pts, w]) => soup(pts, w / 2)), 32); };
   W.streetD = (x, y) => { const q = W.stIdx && W.stIdx.nearest(x, y, 30); return q ? q.d - q.g.run : 30; };
-  W.bank = (p, a) => { let s = 1.5; for (; s < 14; s += 0.5) if (W.streetD(p[0] - a[0] * (s + 0.5), p[1] - a[1] * (s + 0.5)) < 1.6) break; return Math.max(2, s); }; // p on the wall line, a outward
+  W.bank = (p, a) => { let s = 1.5; for (; s < 14; s += 0.5) if (W.streetD(p[0] - a[0] * (s + 0.5), p[1] - a[1] * (s + 0.5)) < 1.6) break; return Math.max(4.4, s); }; // p on the wall line, a outward
 
   // ---- profile numbers
-  const D_MOAT = 6.0, TOP = 4.5, SCARP_H = TOP + D_MOAT, BATTER = Math.tan(15 * Math.PI / 180), TOE = SCARP_H * BATTER;
-  W.D_MOAT = D_MOAT; W.TOP = TOP; W.TOE = TOE; W.BATTER = BATTER;
+  const D_MOAT = 6.0, TOP = 4.5, SCARP_H = TOP + D_MOAT, BATTER = Math.tan(15 * Math.PI / 180), TOE = 4.0, MID_S = 2.6, MID_Y = -0.8, CREST = -1.6; // round 19: foot of the wall, top of the steep stone wall (about half way up), edge of the top
+  W.D_MOAT = D_MOAT; W.TOP = TOP; W.TOE = TOE; W.BATTER = BATTER; W.MID_S = MID_S; W.MID_Y = MID_Y; W.CREST = CREST; void SCARP_H;
   const moatW = (x, y) => ({ wf: 22 + 5 * vn2(x * 0.012 + 3, y * 0.012), bw: 9.5 });
   const terrW = (x, y) => 15 + 9 * vn2(x * 0.01 + 9, y * 0.01);
 
@@ -216,12 +216,13 @@ export function makeWorld(city, opts = {}) {
         // (min over a window) so that linear interpolation between grid vertices never pokes through the masonry scarp
         const prof = (d) => {
           if (d >= TOE) { const u = d - TOE; if (u < wf) return -D_MOAT + 0.35 * vn2(x * 0.08, y * 0.08); if (u < wf + bw) { const t = (u - wf) / bw; return -D_MOAT * (1 - (t * t * (3 - 2 * t) * 0.55 + t * 0.45)); } return null; }
-          if (d >= 0) return -D_MOAT + (TOE - d) / TOE * (D_MOAT + TOP);
+          if (d >= MID_S) return -D_MOAT + (TOE - d) / (TOE - MID_S) * (D_MOAT + MID_Y);
+          if (d >= CREST) return MID_Y + (MID_S - d) / (MID_S - CREST) * (TOP - MID_Y);
           if (d > -tw) return TOP;
           if (d > -tw - 12) { const t = (-d - tw) / 12; return TOP * (1 - (t * t * (3 - 2 * t) * 0.7 + t * 0.3)); }
           return null;
         };
-        let off = prof(sd); const o2 = prof(sd + 7); if (off !== null && o2 !== null && o2 < off) off = o2;
+        let off = prof(sd); const o2 = prof(sd + 8); if (off !== null && o2 !== null && o2 < off) off = o2;
         if (sd >= TOE) { const u = sd - TOE; if (u < wf) o.moat = 1; else if (u < wf + bw) { const t = (u - wf) / bw; o.moat = 1 - sstep(0.7, 1.0, t) * 0.6; } else if (u < wf + bw + 3) o.moat = 0.4 * (1 - sstep(0, 3, u - wf - bw)); }
         else if (sd >= 0) o.ramp = 1; else if (sd > -tw) o.ramp = 1; else if (sd > -tw - 12) o.ramp = 1 - sstep(0.75, 1, (-sd - tw) / 12);        if (off !== null && sd < -1) { const dS = W.streetD(x, y); if (mesh || sd < -14 || dS < 1.2) { const cut = 1 - sstep(3, 9, Math.min(dS, gridAt(W.calmB, x, y) + 2)); off *= 1 - cut; if (sd < -14) o.ramp *= 1 - cut; } } // the earth bank ends before the streets and houses behind the wall
         if (off !== null) { h = base + off; }
@@ -229,7 +230,7 @@ export function makeWorld(city, opts = {}) {
         for (const g of W.gates) {
           const dx = x - g.x, dy = y - g.n; if (dx * dx + dy * dy > 3000) continue;
           const u = dx * g.tx + dy * g.ty, v = dx * g.nx + dy * g.ny;
-          const k = (1 - sstep(5.5, 9.5, Math.abs(u))) * sstep(-56, -44, v) * (1 - sstep(2, 5, v));
+          const k = (1 - sstep(5.5, 9.5, Math.abs(u - (g.fu && v < -6 ? g.fu * Math.min(1, (-6 - v) / 20) : 0)))) * sstep(-56 - (g.depth || 0) * 0.3, -44 - (g.depth || 0) * 0.3, v) * (1 - sstep(2, 5, v));
           if (k > 0 && h > 0) { h = h * (1 - k); o.ramp *= 1 - k * 0.7; o.cutK = Math.max(o.cutK, k); }
         }
         if (yr != null) for (const g of W.openings) { // level ground through an opening, from the year it was cut

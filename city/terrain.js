@@ -1,8 +1,8 @@
 // Heightfield ground (round 6): ~5 m cells over the island, coarser beyond. Two height sets (before / from 1567) are mixed on the GPU by uYear,
 // so the diverted river channel and the dry moat grow in at the 1567 era change with the same effect timing as the buildings.
 import * as THREE from 'three';
-import { T_VENICE } from './fields.js?v=2612161407';
-import { GREEN_GROUND } from './greenery.js?v=2612161407'; // round 10a
+import { T_VENICE } from './fields.js?v=2612161436';
+import { GREEN_GROUND } from './greenery.js?v=2612161436'; // round 10a
 
 function axis(fmin, fmax, h, hm, far) {
   const a = []; for (let v = fmin; v <= fmax + 1e-6; v += h) a.push(v);
@@ -65,6 +65,10 @@ const FRAG = `
 #ifdef TERR_FAST
 #define fbm(q) vn(q)
 #endif
+{ // round 19: between the houses of today the ground is paved (yards, car parks, squares), not bare earth: from about 1935 inside the walls, later outside (how much: an illustration)
+  float tr = length(p - vec2(-10.0, -60.0)), inT = smoothstep(1935.0, 1990.0, uYear) * (1.0 - smoothstep(640.0, 730.0, tr)), outT = smoothstep(1955.0, 2005.0, uYear) * smoothstep(640.0, 730.0, tr) * (1.0 - smoothstep(1050.0, 1500.0, tr)) * 0.6;
+  float patch_ = smoothstep(0.30, 0.52, fbm(p * 0.035 + 11.0)); vec3 paved = vec3(0.43, 0.39, 0.33) * (0.86 + 0.28 * vn(p * 0.7)) * (0.94 + 0.12 * vn(p * 5.0));
+  g = mix(g, paved, (inT + outT) * mix(0.35, 0.82, patch_)); }
 { // ---- terrain blend (round 6): river gravel, bank grass, dry moat floor, rampart earth; masks come per vertex and are mixed by era
   vec4 mk = mix(vMA, vMB, vTt); float bed = mk.x, bank = mk.y, wet = mk.z, moat = mk.w, rp = vRp * vTt;
   bed = max(bed, vMA.x * vTt * (1.0 - smoothstep(1881.0, 1883.0, uYear)) * 0.85); // round 15: the old bed stays an open, dry, dirty channel until it is covered in 1881

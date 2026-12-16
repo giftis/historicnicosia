@@ -1,6 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612161407';
+import { nameAt } from './names.js?v=2612161436';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612161436';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -106,7 +107,7 @@ export function addBuildingScenes({ director, events, landmarks, sites, sightBlo
       for (const u of [1, 1.6, 2.3]) { up = u; best = null; const order = H != null ? [0, 18, -18, 36, -36, 54, -54, 75, -75, 100, -100, 130, -130, 180].map((q) => H + q) : Array.from({ length: 16 }, (_, k) => k * 22.5);
       for (const a of order) { const r = a * Math.PI / 180, cx = x - Math.sin(r) * dist, cz = -(n - Math.cos(r) * dist); let s = 0; for (const hh of [2, (l ? l.h : 8) * 0.6]) for (const o of [0, 1, -1]) { const w = (l ? l.box.w : 10) * 0.35 * o, ox = Math.cos(r) * w, oz = Math.sin(r) * w; if (!sightBlocked(cx, g + height * up, cz, x + ox - Math.sin(r) * size * 0.45, g + hh, -n + oz + Math.cos(r) * size * 0.45, yr)) s += 1; } if (H != null && s >= 5) { best = { s, a }; break; } s += 0.35 * Math.cos((a - (H != null ? H : 20)) * Math.PI / 180); if (!best || s > best.s) best = { s, a }; } if (best.s > 4.5) break; } // nothing but roofs in the way: look from higher up
       return parts.map((_, i) => ({ x, n, up: l ? l.h * 0.4 : 3, dist: dist * (1 + i * 0.12), height: height * up * (1 + i * 0.08), heading: best.a + [0, 26, 50][i] })); };
-    const label = () => { const l = A && A.l ? A.l : A && A.at ? null : L, name = l ? String(l.info && l.info.name || e.short).split(/ \(| \/ /)[0] : e.short, sub = P && P.note ? P.note : e.id === 'ev1209' ? 'first the foundations; the east end stood by 1267, the whole church by 1326' : mode === 'build' ? 'how the site looked is an illustration' : mode === 'restore' ? 'the scaffolding is an illustration' : mode === 'quake' ? 'how much fell is our estimate' : mode === 'ruin' ? 'taken down' : '';
+    const label = () => { const l = A && A.l ? A.l : A && A.at ? null : L, name = l ? (l.id ? nameAt(l.id, e.show_year, l.info && l.info.name) : String(l.info && l.info.name || e.short)) : e.short, sub = P && P.note ? P.note : e.id === 'ev1209' ? 'first the foundations; the east end stood by 1267, the whole church by 1326' : mode === 'build' ? 'how the site looked is an illustration' : mode === 'restore' ? 'the scaffolding is an illustration' : mode === 'quake' ? 'how much fell is our estimate' : mode === 'ruin' ? 'taken down' : '';
       if (A && (A.at || A.l)) return [{ x: A.lab ? A.lab[0] : A.at ? A.at[0] : l.box.x, n: A.lab ? A.lab[1] : A.at ? A.at[1] : l.box.n, h: A.l ? A.l.h : 9, r: A.l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: A.label || name, sub: A.sub, off: 7.5 }]; if (grow) return [{ x: grow[3][0], n: grow[3][1], h: 10, title: grow[7], sub: grow[8], off: 7.5 }];
       if (OUT[e.id]) return [{ x: OUT[e.id][1][0], n: OUT[e.id][1][1], h: 8, title: OUT[e.id][2], sub: OUT[e.id][3], off: 9 }];
       return known || l ? [{ x: l ? l.box.x : P.x, n: l ? l.box.n : P.y, h: l ? l.h : 9, r: l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: name, sub, off: 6.5 }] : []; };
