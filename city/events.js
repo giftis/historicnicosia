@@ -38,11 +38,7 @@ export function createEventScenes({ THREE, scene, data, groundHeight, uYear, pat
     const e = ev(id), y = e ? e.show_year : y0, pts = []; for (let i = 0; i < 9; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * 520; pts.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, size: 0.8 }); }
     add(createSmoke(ctx, { points: pts, from: y - 0.02, to: y + 0.5, fadeIn: 0.02, fadeOut: 0.3, n: 7, alpha: 0.13, rise: 2, life: 16, height: 6, seed, color: 0x9a948a, dark: 0.15, decay: true })); windows[id] = [y - 0.02, y + 0.5];
   }
-  if (oldRiver && oldRiver.length) { // round 15: the flood of 10 November 1330: a wide muddy sheet over the low ground each side of the old course; it rises, holds and falls within the window
-    const y = (ev('ev-1330') || {}).show_year || 1330.86, f0 = Math.min(1330.80, y - 0.04);
-    oldRiver.forEach((pl) => { if (pl.length > 1) add(createFloodWater(ctx, pl, 230, { from: f0, to: 1331.02, fadeIn: 0.05, fadeOut: 0.08, rise: 1.6 })); }); windows['ev-1330'] = [f0, 1331.10];
-    const e59 = ev('ev-1859'); // 29 October 1859: a flood of Nicosia (where is not known: shown along the old riverbed, about half as wide); skipped while the event is not in the data
-    if (e59) { oldRiver.forEach((pl) => { if (pl.length > 1) add(createFloodWater(ctx, pl, 115, { from: 1859.78, to: 1859.97, fadeIn: 0.04, fadeOut: 0.08, rise: 1.1 })); }); windows['ev-1859'] = [1859.78, 1860.05]; } }
+  // the floods of 1330 and 1859: city/flood.js and city/scenes.js (round 16)
   { const e = ev('ev-1931-fire'), y = e ? e.show_year : 1931.8, p = e && e.place && e.place.x != null ? e.place : { x: -1374, y: -1924 };
     add(createSmoke(ctx, { points: [{ x: p.x, y: p.y, size: 1.8 }, { x: p.x + 12, y: p.y - 6, size: 1.4 }, { x: p.x - 9, y: p.y + 8, size: 1.2 }], from: y - 0.005, to: y + 0.06, fadeIn: 0.006, fadeOut: 0.05, n: 20, alpha: 0.42, rise: 5, life: 16, dark: 0.55, height: 3, seed: 31, decay: true })); windows['ev-1931-fire'] = [y - 0.005, y + 0.11]; }
   const bs = data.siege1570 && data.siege1570.bastions;
@@ -96,7 +92,7 @@ function injectetyle() {
   document.head.appendChild(s);
 }
 
-export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra }) {
+export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra, director }) { // director (round 16): plays an event as a sequence and then moves the camera itself
   injectetyle(); windows = windows || {};
   const evs = events.slice().sort((a, b) => a.show_year - b.show_year), el = (tag, cls, attrs) => { const e = document.createElement(tag); if (cls) e.className = cls; if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const bar = el('div', 'ev-bar', { role: 'group', 'aria-label': 'Events on the timeline' }), card = el('div', 'ev-card', { role: 'region', 'aria-label': 'Event' }), nav = el('div', 'ev-nav');
@@ -151,9 +147,9 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
   }
   function select(id) {
     const e = typeof id === 'string' ? evs.find((q) => q.id === id) : id; if (!e) return;
-    sel = e; held = e.show_year; closePop(); setYear(held); fly(e); renderCard(e); sig = ''; layout();
+    sel = e; held = e.show_year; closePop(); setYear(held); if (!(director && director.has(e.id))) fly(e); renderCard(e); if (director) director.start(e, card); sig = ''; layout();
   }
-  function clear() { sel = null; held = NaN; card.hidden = true; document.body.classList.remove('ev-open'); closePop(); sig = ''; layout(); }
+  function clear() { sel = null; held = NaN; card.hidden = true; document.body.classList.remove('ev-open'); if (director) director.stop(); closePop(); sig = ''; layout(); }
   function step(dir) {
     let i; if (sel) i = evs.indexOf(sel) + dir; else { const y = getYear(); i = dir > 0 ? evs.findIndex((q) => q.show_year > y + 1e-6) : evs.length - 1 - [...evs].reverse().findIndex((q) => q.show_year < y - 1e-6); if (dir > 0 && i < 0) i = 0; if (dir < 0 && i >= evs.length) i = evs.length - 1; }
     select(evs[(i + evs.length) % evs.length]);
@@ -164,5 +160,5 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
   document.addEventListener('keydown', (k) => { if (k.key === 'Escape' && sel && !pop) { /* Escape closes the pop-up first, the card on a second press */ } });
   document.addEventListener('pointerdown', (k) => { if (pop && !bar.contains(k.target)) closePop(); });
   layout();
-  return { bar, card, nav, layout, select, next: () => step(1), prev: () => step(-1), clear, tick, selected: () => sel, list: evs };
+  return { look: fly, bar, card, nav, layout, select, next: () => step(1), prev: () => step(-1), clear, tick, selected: () => sel, list: evs };
 }

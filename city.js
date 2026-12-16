@@ -19,13 +19,16 @@ import { buildMonument, MONUMENT_MIN } from './city/monuments.js';
 import { buildMoatFill } from './city/moatfill.js';
 import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './city/evidence.js';
 import { buildWater } from './city/water.js';
-import { buildScatter } from './city/scatter.js';
+import { buildScatter, F as SCAT_F } from './city/scatter.js';
 import { createHorizon } from './city/horizon.js';
 import { createTrees } from './city/trees.js';
 import { createLife, LIFE_NOTE } from './city/life.js';
 import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './city/modern.js';
 import { createStory } from './city/story.js';
 import { createEvents, createEventScenes } from './city/events.js'; // round 11
+import { blendPose, glide, tripTime } from './city/flight.js';
+import { createDirector } from './city/director.js'; // round 16: events as sequences
+import { addFloodScenes } from './city/scenes.js';
 import { createChronicle } from './city/chronicle.js'; // round 14: the event strip and Play from event to event
 import { createPerf } from './city/perf.js'; // piece P
 import { initPanels } from './city/panels.js'; // piece P
@@ -741,7 +744,9 @@ function depthFor(kind, instant) {
   // round 10a: shifted west and back a little so the medieval ring and the present river (1.1 km west) are in frame; was (90, 330, 980)
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(-110, 10, -30); controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = 1.52; controls.minDistance = 8; controls.maxDistance = 3200; controls.zoomSpeed = 1.2;
+  controls.maxPolarAngle = 1.5; controls.minDistance = 8; controls.maxDistance = 2600; controls.zoomSpeed = 1.2;
+  controls.screenSpacePanning = false; controls.zoomToCursor = true; // round 16: pan along the ground, zoom towards the pointer
+  const HOME = { p: new THREE.Vector3(-80, 440, 1040), t: new THREE.Vector3(-110, 10, -30) }, REACH = 1250; // the point we turn around never leaves the city
   if (Q.get('cam')) { const a = Q.get('cam').split(',').map(Number); if (a.length === 6) { camera.position.set(a[0], a[1], a[2]); controls.target.set(a[3], a[4], a[5]); } }
   controls.update();
 
@@ -1860,8 +1865,20 @@ function depthFor(kind, instant) {
   }
   // camera flights
   let flight = null;
-  function flyTo(pos, target, dur) {
-    flight = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: target, s: performance.now(), d: dur || 1800 };
+  // round 16: the pivot (the point the camera turns around) is kept on the city. A pivot that has drifted away comes back gently, the camera goes with it.
+  const dPiv = new THREE.Vector3();
+  function keepInCity(now) {
+    const T = controls.target, r = Math.hypot(T.x, T.z), y = Math.min(60, Math.max(0, T.y)); dPiv.set(0, y - T.y, 0);
+    if (r > REACH) { dPiv.x = T.x * (REACH / r - 1); dPiv.z = T.z * (REACH / r - 1); }
+    if (dPiv.lengthSq() < 1e-4) return; const k = now ? 1 : 0.18; T.addScaledVector(dPiv, k); if (!flight) camera.position.addScaledVector(dPiv, k);
+  }
+  function recentre() { // the open event (or landmark) in the middle, otherwise the whole city
+    if (story.active) return; if (walking) { document.exitPointerLock(); endWalk(); } flight = null;
+    const ev = evUI && evUI.selected(); if (ev) { if (director && director.recentre()) return; evUI.look(ev); return; }
+    if (selected) { flyToLandmark(selected); return; } flyTo(HOME.p, HOME.t, 1400);
+  }
+  function flyTo(pos, target, dur) { // round 16: the time follows the distance (city/flight.js); `dur` is only a lower limit
+    const p0 = camera.position.clone(), t0 = controls.target.clone(); flight = { p0, t0, p1: pos.clone(), t1: target.clone(), s: performance.now(), d: Math.max(dur || 0, tripTime(p0, t0, pos, target) * 1000) };
   }
   function flyToLandmark(l) {
     if (year < l.f || year >= l.t) setPos(yearToPos(Math.max(l.f + 5, Math.min(l.t - 5, year < l.f ? l.f + 5 : l.t - 5))), true);
@@ -1880,7 +1897,7 @@ function depthFor(kind, instant) {
   $('lm-toggle').onclick = () => { const p = $('lm-panel'); p.hidden = !p.hidden; };
 
   // ---- time UI
-  let evScenes = null, evUI = null, evAct = false, photos = null;
+  let director = null, floods = null, evScenes = null, evUI = null, evAct = false, photos = null;
   let pos = 0, year = eras[0].from, eraI = -1, evKey = '', lastFlash = -1e9, introDone = NOINTRO;
   const tickBtns = [];
   eras.forEach((e, i) => {
@@ -2021,7 +2038,7 @@ function depthFor(kind, instant) {
   if (med10) { addLab10(MED_LABELS.wall, med10.labelPts.wall.x, med10.labelPts.wall.h + 4, -med10.labelPts.wall.n, MED.from, MED.to, 'recon'); addLab10(MED_LABELS.citadel, med10.labelPts.citadel.x, med10.labelPts.citadel.h + 4, -med10.labelPts.citadel.n, MED.from, MED.to, 'recon'); }
   { const mid = (st, townWant) => { let best = null; for (const R of world.riverIdx[st]) { if (!R.big) continue; for (let i = 0; i < R.pts.length; i += 4) { const tw = R.town(R.s[i]); if ((townWant ? tw > 0.9 : tw < 0.1) && Math.hypot(R.pts[i][0], R.pts[i][1]) < 1250) { const sc = townWant ? -Math.abs(R.pts[i][0] + 150) : -Math.abs(R.pts[i][1] + 400) - Math.abs(R.pts[i][0] + 1000) * 0.2; if (!best || sc > best.sc) best = { sc, p: R.pts[i] }; } } } return best && best.p; };
     const po = mid(0, true), pn = mid(1, false);
-    if (po) addLab10('Pedieos, old course (shown in the rainy season)', po[0], 12, -po[1], -1050, 1567, 'river'); addLab10('Old riverbed: an open sewer until covered in 1881', po[0], 12, -po[1], 1567, 1881, 'river');
+    if (po) addLab10('Pedieos, old course (shown in the rainy season)', po[0], 12, -po[1], -1050, 1567, 'river'); addLab10('Old riverbed (open until the 1880s)', po[0], 12, -po[1], 1567, 1881, 'river');
     if (pn) { addLab10('Pedieos, led outside the walls (shown in the rainy season)', pn[0], 14, -pn[1], 1567, 1700, 'river'); addLab10('Pedieos', pn[0], 14, -pn[1], 1700, 9999, 'river'); } }
   // a label is hidden when a standing building lies between the camera and the landmark (coarse circle grid, sampled along the sight line)
   const occGrid = new Map(), OC = 20; occl.forEach((q, i) => { for (let gx = Math.floor((q[0] - q[2]) / OC); gx <= Math.floor((q[0] + q[2]) / OC); gx++) for (let gz = Math.floor((q[1] - q[2]) / OC); gz <= Math.floor((q[1] + q[2]) / OC); gz++) { const kk = gx * 4096 + gz; (occGrid.get(kk) || occGrid.set(kk, []).get(kk)).push(i); } });
@@ -2092,7 +2109,7 @@ function depthFor(kind, instant) {
   { let best = null, bd = 1e9; for (const rd of city.roads) { if (rd.c !== 'major' || rd.f > 1960 || rd.p.length < 8) continue; for (let i = 2; i + 3 < rd.p.length; i += 2) { const d = Math.hypot(rd.p[i], rd.p[i + 1] + 40); if (d < bd) { bd = d; best = [rd.p, i]; } } }
     if (best) { const p = best[0], i = best[1], dx = p[i + 2] - p[i - 2], dz = -(p[i + 3] - p[i - 1]), l = Math.hypot(dx, dz) || 1; anchors.mainroad = mkAnc(p[i], -p[i + 1], dx / l, dz / l); } else anchors.mainroad = anchors.centre; }
   const story = createStory({ THREE, camera, controls, hist, ev3: EV3 && EV3.events, voices: VOICES, srcs: SRC, anchors, groundAt: (x, z, yr) => scat.heightAt(x, -z, yr), setYear: (y) => setPos(yearToPos(y), true), setForm, reduced: RM,
-    wash: () => { washStart = performance.now(); }, onStart: () => { stop(); select(null); if (evUI) evUI.clear(); flight = null; introStart = 0; controls.enabled = false; $('story-btn').textContent = 'Leave story'; }, onEnd: () => { controls.enabled = true; controls.update(); $('story-btn').textContent = 'Story'; } });
+    wash: () => { washStart = performance.now(); }, onStart: () => { stop(); select(null); if (evUI) evUI.clear(); flight = null; introStart = 0; controls.enabled = false; $('story-btn').textContent = 'Leave story'; }, onEnd: () => { controls.enabled = true; director && director.fx(null); $('story-btn').textContent = 'Story'; keepInCity(true); flyTo(HOME.p, HOME.t, 2600); }, sceneFx: (id, sec) => { if (director) director.fx(id, sec); } });
   $('story-btn').onclick = () => { if (story.active) story.stop(); else { if (walking) { document.exitPointerLock(); endWalk(); } story.start(0, 0); } };
 
   // ---- round 12: period pictures (city/photos.js, docs/PHOTOS.md): cards near their year, viewer, Compare. Off by default; the Pictures button turns them on.
@@ -2116,15 +2133,23 @@ function depthFor(kind, instant) {
       const oldRiverPl = city.lines.filter((l) => l.kind === 'river' && l.e === 2).map((l) => pathPts(l.p));
       evScenes = createEventScenes({ THREE, scene, data: EV3, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), uYear: U.uYear, patchMaterial: (shader, info) => hzInst(shader, info), quality: LOWQ ? 'low' : 'high',
         oldRiver: oldRiverPl, stSophia: SOPHIA, campPos: { x: 1050, y: -1100 }, domElement: renderer.domElement });
-      evUI = createEvents({ extra: evPictures, events: EV3.events, yearToPos, getYear: () => year, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), windows: evScenes.windows,
+      director = createDirector({ THREE, camera, flyTo: (p, t, ms) => flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms), groundAt: (x, z, yr) => scat.heightAt(x, -z, yr), sun, hemi });
+      floods = addFloodScenes({ THREE, scene, director, world, scat, F: SCAT_F, blocks: occl, hdrTex, sunDir, uTime: U.uTime, oldRiver: oldRiverPl, gates: world.gates || [] });
+      (window.requestIdleCallback || ((f) => setTimeout(f, 6000)))(() => setTimeout(() => { try { floods.prepare(); } catch (e) { console.error('floods', e); } }, 4000)); // solved while the visitor looks at the first picture
+      if (floods.places.bridge) anchors.bridge = mkAnc(floods.places.bridge[0], -floods.places.bridge[1], -0.97, 0.24); if (floods.places.gate) anchors.paphosGate = mkAnc(floods.places.gate[0], -floods.places.gate[1], -0.95, 0.3);
+      evUI = createEvents({ director, extra: evPictures, events: EV3.events, yearToPos, getYear: () => year, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), windows: evScenes.windows,
         setYear: (y) => { if (!chron || !chron.arriving) stop(); flight = null; setPos(yearToPos(y), true); },
         flyTo: (p, t, ms) => (chron && chron.playing && chron.free) || flyTo(new THREE.Vector3(p[0], p[1], p[2]), new THREE.Vector3(t[0], t[1], t[2]), ms),
         onSelect: (e) => { const ids = (e.fact_ids || []).filter((i) => SRC && SRC[i]); return ids.length ? sourcesHtml(ids, SRC).replace('<details class="srcs">', '<details class="srcs" open>') : '<div class="nosrc">No source listed for this event yet.</div>'; } });
-      chron = createChronicle({ list: evUI.list, eras, yearToPos, getPos: () => pos, getYear: () => year, setPos, select: (id) => evUI.select(id), clear: () => evUI.clear(), selected: () => evUI.selected(), onEnd: () => stop() });
-      controls.addEventListener('start', () => { chron.free = true; }); // the visitor took the camera: Play goes on without moving it
+      chron = createChronicle({ holdFor: (e) => director.holdFor(e), list: evUI.list, eras, yearToPos, getPos: () => pos, getYear: () => year, setPos, select: (id) => evUI.select(id), clear: () => evUI.clear(), selected: () => evUI.selected(), onEnd: () => stop() });
+      controls.addEventListener('start', () => { chron.free = true; director.release(); }); // the visitor took the camera: Play goes on without moving it
       $('timeline').insertBefore(chron.ticks, $('ticks')); $('timeline').insertBefore(chron.row, $('credit')); chron.row.prepend(evUI.nav.firstChild); chron.row.append(evUI.nav.lastChild); $('controls').appendChild(chron.speedBtn); chron.sync(year); evUI.card.id = 'evcard'; document.body.appendChild(evUI.card);
+      { const b = document.createElement('button'); b.id = 'recentre'; b.type = 'button'; b.title = 'Back to the middle: the open event, or the whole city (key C or Home)'; b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="6"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg><span>Centre</span>'; b.onclick = recentre; document.body.appendChild(b);
+        addEventListener('keydown', (e) => { if ((e.code === 'KeyC' || e.code === 'Home') && !walking && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); recentre(); } });
+        renderer.domElement.addEventListener('dblclick', (e) => { if (walking || story.active) return; const r = new THREE.Raycaster(), m = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); r.setFromCamera(m, camera); const o = r.ray.origin, d = r.ray.direction; if (d.y > -0.02) return; const s = -o.y / d.y, x = o.x + d.x * s, z = o.z + d.z * s; if (Math.hypot(x, z) > REACH) return; // a double click on the ground goes there
+          const T = new THREE.Vector3(x, 2, z), q = camera.position.clone().sub(controls.target).multiplyScalar(0.55); flyTo(T.clone().add(q), T, 900); }); }
       const tlh = () => document.documentElement.style.setProperty('--tlh', $('timeline').offsetHeight + 'px'); tlh(); if (typeof ResizeObserver !== 'undefined') new ResizeObserver(tlh).observe($('timeline'));
-      window.__ev = evUI; window.__photos = photos; window.__cv = { camera, controls, setPos, yearToPos, scenes: evScenes };
+      window.__ev = evUI; window.__dir = director; window.__floods = floods; window.__photos = photos; window.__cv = { camera, controls, setPos, yearToPos, scenes: evScenes };
     } catch (e) { console.error('events', e); showError('Events: ' + e.message); }
   }
   // ---- piece P: adaptive quality (city/perf.js) and collapsible panels (city/panels.js)
@@ -2162,12 +2187,12 @@ function depthFor(kind, instant) {
       if (k >= 1) { introStart = 0; introDone = true; U.uRad.value = RAD; hz.setRadius(RAD); hz.setCover(0); }
     }
     if (flight) {
-      const k = Math.min(1, (now - flight.s) / flight.d), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-      camera.position.lerpVectors(flight.p0, flight.p1, e); controls.target.lerpVectors(flight.t0, flight.t1, e);
+      const k = Math.min(1, (now - flight.s) / flight.d); blendPose(flight.p0, flight.t0, flight.p1, flight.t1, glide(k), camera.position, controls.target);
+      { const g = scat.heightAt(camera.position.x, -camera.position.z, year) + 2.2; if (camera.position.y < g) camera.position.y = g; }
       if (k >= 1) flight = null;
     }
     story.update(dt);
-    if (walking) walkStep(dt); else if (!story.active) { controls.update(); if (camera.position.y < 3) camera.position.y = 3; }
+    if (walking) walkStep(dt); else if (!story.active) { keepInCity(); controls.update(); if (camera.position.y < 3) camera.position.y = 3; }
     camera.near = camera.position.y < 40 ? 0.5 : 3; camera.updateProjectionMatrix();
     if (photos) photos.update(year, { walking }); // round 12
     if (yearDirty && perf.shadowDue(now)) { renderer.shadowMap.needsUpdate = true; yearDirty = false; }
@@ -2175,6 +2200,7 @@ function depthFor(kind, instant) {
     { const k = (now - washStart) / 1700; U.uWash.value = k >= 0 && k < 1 ? 0.14 * Math.pow(Math.sin(Math.PI * k), 1.4) : 0; // era change: the void washes over the city, then recedes
       if (!introStart && introDone && !formActive) hz.setCover(U.uWash.value); }
     if (evScenes) evAct = evScenes.update(year, now / 1000, camera) || !!(evUI && evUI.selected());
+    if (director && introDone) { const a = director.update(dt), b = floods && !introStart && floods.idle(year, dt, now / 1000); evAct = evAct || a || b; } // round 16
     const pdt = perf.begin(now, dt); // -1: nothing moved, keep the last picture (the idle rate still redraws a few times a second)
     if (pdt >= 0) { hz.update(pdt, camera); if (trees_) trees_.update(pdt, camera); if (life) life.update(pdt, camera, year); perf.render(); }
     frames++;

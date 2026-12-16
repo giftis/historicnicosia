@@ -753,29 +753,28 @@
    "year_to": 1330,
    "title": "Flood of the Pedieos",
    "short": "Flood of the Pedieos",
-   "text": "The Pedieos floods Nicosia on 10 November 1330; one Wikipedia article gives 3,000 dead and says the river then ran inside the city, which Jeffery doubts.",
-   "status": "single-source",
+   "text": "After heavy rain in the night of 10 November 1330 the river comes down with such force that it tears out trees. They block the Bridge of the Seneschal in the middle of the town, and the water spreads through the streets. Many houses fall and many people drown (Machairas); Wikipedia gives 3,000 dead. A nail at St George's marked the height of the water, and a procession was held every year in memory.",
+   "status": "verified",
    "fact_ids": [
-    "st-george-of-the-latins-event-flood",
-    "old-pedieos-location-2"
+    "fact-r-flood-1330-machairas"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -245.7,
+    "y": -33.2,
+    "certainty": "from text"
    },
    "kind": "disaster",
    "show_year": 1330.86,
    "view": {
     "target": [
-     0,
-     0
+     -245.7,
+     -33.2
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 330,
+    "height_m": 210,
+    "heading_deg": 80
    },
-   "visual": "Muddy water along the old river course (a reconstruction); no figures; the number of dead appears only in the text with its source."
+   "visual": "The water backs up behind the blocked bridge and runs into the streets; no figures."
   },
   {
    "id": "ev-n-1335-jacobus-verona",
@@ -2791,6 +2790,36 @@
    "fx": "trade"
   },
   {
+   "id": "ev-1789",
+   "history_id": null,
+   "year_from": 1789,
+   "year_to": 1789,
+   "title": "The river takes the bridge",
+   "short": "River takes the bridge",
+   "text": "'On 7 November 1789 a great river came down and took the bridge of the city', says one handwritten line by an unknown hand. It does not say which bridge.",
+   "status": "single-source",
+   "fact_ids": [
+    "fact-r-flood-1789"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "disaster",
+   "show_year": 1789.85,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "Caption only: the place is not known."
+  },
+  {
    "id": "ev-n-1793-kornesios",
    "history_id": null,
    "year_from": 1793,
@@ -3338,29 +3367,30 @@
    "year_to": 1859,
    "title": "Flood of 1859",
    "short": "Flood of 1859",
-   "text": "Nicosia is flooded on 29 October 1859. The source gives only the date; the water is drawn along the old riverbed, which is known to have flooded the streets around it.",
-   "status": "single-source",
+   "text": "Trees carried by the river block a bridge. The water spills over the banks near the windmill, reaches the walls and bursts in through the Paphos Gate, which nobody had closed in time. It wrecks houses and shops, and the old riverbed inside the town floods too. From then on the gate is shut whenever the river rises. Ludwig Salvator gives 26 October, Wikipedia 29 October.",
+   "status": "disputed",
    "fact_ids": [
-    "fact-r-flood-1859",
-    "fact-r-bed-covered-1881"
+    "fact-r-flood-1859-gate",
+    "fact-r-flood-1859"
    ],
    "place": {
-    "x": null,
-    "y": null,
-    "certainty": "unknown"
+    "x": -764.3,
+    "y": -22.1,
+    "certainty": "surveyed"
    },
    "kind": "disaster",
-   "show_year": 1859.83,
+   "show_year": 1859.82,
    "view": {
     "target": [
-     0,
-     0
+     -764.3,
+     -22.1
     ],
-    "distance_m": 1500,
-    "height_m": 1100,
-    "heading_deg": 20
+    "distance_m": 420,
+    "height_m": 260,
+    "heading_deg": 90
    },
-   "visual": "Muddy water along the old riverbed; no figures."
+   "visual": "The water comes over the fields, stands against the walls, enters by the gate and follows the old riverbed; no figures.",
+   "date_label": "26 or 29 October 1859"
   },
   {
    "id": "ev-n-1860-belfry",
@@ -3585,10 +3615,11 @@
    "year_to": 1881,
    "title": "Old riverbed covered: Hermes Street",
    "short": "Riverbed becomes a street",
-   "text": "The old bed of the Pedieos still runs through the town in 1878 as an open sewer and rubbish dump. In 1881 it is covered, and Hermes Street is built over it.",
-   "status": "single-source",
+   "text": "The old bed of the Pedieos still runs through the town as an open sewer and rubbish dump. It is covered in 1881 (Wikipedia), or filled from 1883, when Mayor Christodoulos Severis gave plots to those who brought earth (CVAR museum). Hermes Street is built over it.",
+   "status": "disputed",
    "fact_ids": [
-    "fact-r-bed-covered-1881"
+    "fact-r-bed-covered-1881",
+    "fact-r-bed-filled-1883"
    ],
    "place": {
     "x": null,
@@ -3606,7 +3637,8 @@
     "height_m": 1100,
     "heading_deg": 20
    },
-   "visual": "The open channel closing; a street in its place."
+   "visual": "The open channel closing; a street in its place.",
+   "date_label": "1881 or 1883"
   },
   {
    "id": "ev-1882-municipal",

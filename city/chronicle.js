@@ -7,7 +7,7 @@ const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 const SPEEDS = [1, 2, 4];
 export const holdSeconds = (e) => Math.min(12, Math.max(4.5, 2.5 + 0.19 * String(e.text || '').split(/\s+/).length)); // about five words a second, and time for the flight
 
-export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd }) {
+export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor }) {
   const colour = (e) => (KIND[e.kind] || KIND.political)[0];
   // ---- marks under the slider
   const ticks = el('div'); ticks.id = 'evticks'; ticks.setAttribute('aria-hidden', 'true');
@@ -55,7 +55,7 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
     if (k < 1) return;
     if (next < 0) { state.pause(); onEnd(); return; }
     state.arriving = true; try { select(list[next].id); } finally { state.arriving = false; }
-    phase = 'hold'; hold = holdSeconds(list[next]);
+    phase = 'hold'; hold = Math.max(holdSeconds(list[next]), holdFor ? holdFor(list[next]) : 0);
   };
   return state;
 }

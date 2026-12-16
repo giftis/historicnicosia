@@ -1,23 +1,27 @@
-// Story mode (round 9): a guided flight of about 100 seconds through the city, with smooth camera moves, year changes and short captions at the bottom.
+// Story mode (round 9): a guided flight of about three minutes through the city, with smooth camera moves, year changes and short captions at the bottom.
 // EVERYTHING you may want to edit is in SHOTS below (one table). Captions are never written here: they are looked up word for word in history.json (events, eras, lost)
 // or voices.json (quotes) by id, shortened only by cutting whole sentences (`sent: [0, 1]`), and shown with their status label (and author and year for quotes).
 // Positions: ['centre'|'sophia'|'bastion'|'buffer'|'ledra'|'mainroad'|'eleftheria', r, s, h] = anchor + r metres along the anchor's out-direction + s metres to its right
 //   + h metres ABOVE THE GROUND (for the camera and for the point it looks at), or ['world', x, h, z]. Anchors are resolved by city.js (ctx.anchors).
 // year: [[seconds, year], ...] smooth between points. form: the city assembles out of the void (like the intro) over the shot.
 const A = (a, r, s, h) => [a, r, s, h], Wd = (x, h, z) => ['world', x, h, z];
+import { blendPose, glide, tripTime } from './flight.js';
 export const SHOTS = [
   { id: 'before-ledra', title: 'Before Ledra: the hill', dur: 5, year: [[0, -2500]],
     path: [{ p: Wd(-1010, 80, 1290), t: Wd(-766, 4, 1028) }, { p: Wd(-930, 55, 1215), t: Wd(-766, 4, 1028) }],
     captions: [{ at: 0.3, dur: 4.4, ev3: 'ev-before-ledra' }] },
-  { id: 'forming', title: 'The void, and the city forming', dur: 8, form: true, year: [[0, -672], [8, 1250]], link: 0.1,
+  { id: 'forming', title: 'The void, and the city forming', dur: 8, form: true, year: [[0, -672], [8, 1250]],
     path: [{ p: A('centre', 900, 300, 700), t: A('centre', 0, 0, 0) }, { p: A('centre', 520, 140, 300), t: A('centre', -40, -60, 10) }],
     captions: [{ at: 0.6, dur: 7, event: 'ev-672' }] },
-  { id: 'lusignan', title: 'The Lusignan city, about 1450', dur: 11, year: [[0, 1448], [11, 1456]],
+  { id: 'flood1330', title: '1330: the river floods the town', dur: 17, year: [[0, 1330.86]], scene: 'ev-1330', sceneT: [[0, 4], [17, 22]], // the water, the trees and the rain of the event's own scene (city/scenes.js)
+    path: [{ p: A('bridge', 190, 30, 85), t: A('bridge', -20, 0, 4) }, { p: A('bridge', 120, 85, 52), t: A('bridge', 0, 0, 4) }, { p: A('bridge', 240, 210, 150), t: A('bridge', 20, 0, 4) }],
+    captions: [{ at: 1.6, dur: 8.2, event: 'ev-1330', sent: [0, 1] }, { at: 10, dur: 6.4, event: 'ev-1330', sent: [2] }] },
+  { id: 'lusignan', title: 'The Lusignan city, about 1450', dur: 17, year: [[0, 1448], [17, 1456]],
     path: [{ at: 0, p: A('centre', -350, 950, 1500), t: A('centre', -300, 0, 0) }, { at: 0.4, p: A('sophia', 330, 220, 190), t: A('sophia', 0, 0, 10) }, { at: 1, p: A('sophia', 105, -70, 42), t: A('sophia', 0, 0, 16) }], // starts wide: a medieval wall wider than the Venetian circle must fit
-    captions: [{ at: 0.4, dur: 5.4, event: 'ev1326' }, { at: 5.8, dur: 5.0, lost: 'lusignan-walls', sent: [0] }] },
-  { id: 'venetian', title: '1567: the suburbs dissolve, the walls and the dry ditch appear', dur: 12, year: [[0, 1564.5], [1, 1564.5], [8.5, 1570.5], [12, 1570.5]],
+    captions: [{ at: 0.4, dur: 5.6, event: 'ev1326' }, { at: 7, dur: 8.5, lost: 'lusignan-walls', sent: [0] }] },
+  { id: 'venetian', title: '1567: the suburbs dissolve, the walls and the dry ditch appear', dur: 21, year: [[0, 1564.5], [2, 1564.5], [14, 1570.5], [21, 1570.5]],
     path: [{ at: 0, p: A('centre', -500, 800, 1350), t: A('centre', -350, 0, 0) }, { at: 0.38, p: A('bastion', 170, 80, 70), t: A('bastion', -40, 0, 8) }, { at: 0.68, p: A('bastion', 40, 12, 18), t: A('bastion', -150, 0, 8) }, { at: 1, p: A('bastion', -90, 0, 16), t: A('bastion', -300, 0, 10) }],
-    captions: [{ at: 1.2, dur: 10.4, event: 'ev1567', sent: [0, 1], facts: ['fact-e-1567a', 'fact-e-1567b'] }] },
+    captions: [{ at: 1.2, dur: 10.4, event: 'ev1567', sent: [0, 1], facts: ['fact-e-1567a', 'fact-e-1567b'] }, { at: 12.4, dur: 8, event: 'ev1567', sent: [2] }] },
   { id: 'siege', title: '1570: the siege, seen over the southern front', dur: 10, year: [[0, 1570.6], [9, 1570.69], [10, 1570.69]],
     path: [{ p: Wd(-420, 40, 1080), t: Wd(-250, 14, 650) }, { p: Wd(-40, 28, 1010), t: Wd(200, 14, 640) }, { p: Wd(380, 36, 930), t: Wd(520, 14, 480) }],
     captions: [{ at: 0.3, dur: 9.4, ev3: 'ev-siege-fall' }] },
@@ -27,21 +31,27 @@ export const SHOTS = [
   { id: 'street1806', title: '1806: a street of mud brick and flat roofs', dur: 9, year: [[0, 1806]],
     path: [{ p: Wd(80.3, 2.6, 194.9), t: Wd(109.9, 2.6, 200.1) }, { p: Wd(100, 2.7, 198), t: Wd(130, 3.0, 203) }],
     captions: [{ at: 0.5, dur: 8, voice: { year: 1806, author: 'Ali Bey', topic: 'street-life' } }] },
+  { id: 'flood1859', title: '1859: the river comes in through the gate', dur: 18, year: [[0, 1859.82]], scene: 'ev-1859', sceneT: [[0, 8], [18, 28]],
+    path: [{ p: A('paphosGate', 330, -40, 160), t: A('paphosGate', 60, 0, 4) }, { p: A('paphosGate', 115, 42, 58), t: A('paphosGate', 0, 0, 6) }, { p: A('paphosGate', 60, 120, 150), t: A('paphosGate', -190, 0, 4) }],
+    captions: [{ at: 1.8, dur: 8, event: 'ev-1859', sent: [0, 1] }, { at: 10, dur: 7.4, event: 'ev-1859', sent: [2, 3] }] },
   { id: 'suburbs', title: '1878 to 1930: the first suburbs', dur: 11, year: [[0, 1878], [10.5, 1930]],
     path: [{ p: A('centre', 1500, -900, 800), t: A('centre', 0, 0, 0) }, { p: A('centre', 1400, 900, 750), t: A('centre', 0, 0, 0) }],
     captions: [{ at: 0.4, dur: 5, event: 'ev1878' }, { at: 5.6, dur: 5, era: 'British rule', sent: [0] }] },
   { id: 'division', title: '1960 and 1974', dur: 29, year: [[0, 1960], [4.6, 1960.4], [6.4, 1974], [29, 1974]],
     path: [{ p: A('buffer', 700, -300, 380), t: A('buffer', 0, 0, 10) }, { p: A('buffer', 380, 120, 170), t: A('buffer', 0, 0, 10) }],
     captions: [{ at: 0.4, dur: 4.2, event: 'ev1960', sent: [0, 1] }, { at: 5.0, dur: 16.5, event: 'ev1974' }, { at: 21.9, dur: 6.6, era: 'Divided city', sent: [1] }] },
-  { id: 'crossings', title: '2003 and 2008: the crossings', dur: 9, year: [[0, 2003], [4.8, 2003.4], [5.6, 2008], [9, 2008]],
-    path: [{ at: 0, p: A('buffer', -500, 80, 70), t: A('buffer', 0, 0, 10) }, { at: 0.45, p: A('buffer', 450, 70, 70), t: A('buffer', 0, 0, 10) }, { at: 0.55, p: A('ledra', 75, 6, 2.4), t: A('ledra', -30, 0, 2.8) }, { at: 1, p: A('ledra', 26, 3, 2.4), t: A('ledra', -80, 0, 3) }], // round 10a: starts with a flight along the green buffer zone
-    captions: [{ at: 0.4, dur: 4.4, event: 'ev2003' }, { at: 5.6, dur: 3.2, event: 'ev2008' }] },
+  { id: 'crossing-2003', title: '2003: the first crossing', dur: 9, year: [[0, 2003], [9, 2003.4]],
+    path: [{ p: A('buffer', -420, 110, 95), t: A('buffer', 0, 0, 10) }, { p: A('buffer', 60, 100, 75), t: A('buffer', 0, 0, 10) }],
+    captions: [{ at: 1.2, dur: 7.4, event: 'ev2003' }] },
+  { id: 'crossing-2008', title: '2008: Ledra Street', dur: 9, year: [[0, 2008]],
+    path: [{ p: A('ledra', 120, 14, 22), t: A('ledra', -30, 0, 3) }, { p: A('ledra', 40, 3, 3.2), t: A('ledra', -70, 0, 3) }],
+    captions: [{ at: 1.6, dur: 7, event: 'ev2008' }] },
   { id: 'today', title: 'Today: movement is illustrative', dur: 8, year: [[0, 2026]],
     path: [{ p: A('mainroad', -30, 3, 2.4), t: A('mainroad', 40, 0, 2.8) }, { p: A('mainroad', 8, 3, 2.4), t: A('mainroad', 80, 0, 3) }],
     captions: [{ at: 0.4, dur: 7.2, event: 'ev2021' }] },
-  { id: 'pullback', title: 'Pulling back to the edge of the world', dur: 8, year: [[0, 2026]],
-    path: [{ p: A('centre', 120, 40, 60), t: A('centre', 0, 0, 10) }, { p: A('centre', 1500, 300, 700), t: A('centre', -300, 0, 60) }, { p: A('centre', 3200, 0, 1500), t: A('centre', -3000, 0, 300) }],
-    captions: [{ at: 2.2, dur: 5.6, note: 'Click any landmark to see its sources. Dates of ordinary houses are estimates.' }] },
+  { id: 'pullback', title: 'The whole city', dur: 11, year: [[0, 2026]],
+    path: [{ p: A('centre', 260, 60, 120), t: A('centre', -60, 0, 8) }, { p: A('centre', 760, 420, 430), t: A('centre', -20, 0, 5) }, { p: A('centre', 1250, -120, 760), t: A('centre', 0, 0, 0) }], // ends over the middle of the city, not out in the fog
+    captions: [{ at: 3, dur: 7.4, note: 'Click any landmark to see its sources. Dates of ordinary houses are estimates.' }] },
 ];
 export const LEAVE_NOTE = 'Story ended';
 
@@ -77,7 +87,7 @@ export function createStory(ctx) {
   const { THREE, camera, controls } = ctx, shots = ctx.shots || SHOTS, reduced = !!ctx.reduced;
   const st = { active: false, paused: false, i: 0, t: 0, total: shots.reduce((a, s) => a + s.dur, 0), missing: [], caption: null };
   const V = THREE.Vector3, cur = { p: new V(), t: new V() }, from = { p: new V(), t: new V() }, tmp = { p: new V(), t: new V() };
-  let root = null, el = {}, lastShot = -1, lastYear = NaN;
+  let root = null, el = {}, lastShot = -1, lastYear = NaN, linkT = 0, link0 = 0;
   const data = { hist: ctx.hist, voices: ctx.voices, srcs: ctx.srcs, ev3: ctx.ev3 };
 
   // ---- resolve a position spec to world coordinates; h is above the ground at that point
@@ -125,17 +135,17 @@ export function createStory(ctx) {
   function applyFrame() {
     const s = shots[st.i]; if (!s) return;
     if (st.i !== lastShot) { // new shot: remember where the camera is, start the blend, cut or wash
-      from.p.copy(camera.position); from.t.copy(cur.t.lengthSq() ? cur.t : controls.target); lastShot = st.i;
+      from.p.copy(camera.position); from.t.copy(cur.t.lengthSq() ? cur.t : controls.target); lastShot = st.i; linkT = -1;
       if (!reduced && ctx.wash && !s.form) ctx.wash();
       el.title.textContent = s.title; [...el.prog.children].forEach((b, k) => { b.className = k < st.i ? 'done' : k === st.i ? 'now' : ''; });
     }
-    const yr = poseAt(s, st.t, tmp.p, tmp.t), link = reduced ? 0 : (s.link != null ? s.link : 2.2);
-    const k = link > 0 && st.t < link ? sm(st.t / link) : 1;
-    cur.p.lerpVectors(from.p, tmp.p, k); cur.t.lerpVectors(from.t, tmp.t, k);
+    const yr = poseAt(s, Math.max(0, st.t), tmp.p, tmp.t); if (linkT < 0) { linkT = reduced ? 0 : tripTime(from.p, from.t, tmp.p, tmp.t, 2); st.t = link0 = -Math.max(0, linkT - 1.2); } // round 16: the way to a shot takes as long as it needs and rises over the town (city/flight.js); the shot's own clock starts (0) when the camera has almost arrived
+    if (linkT > 0 && st.t < link0 + linkT) blendPose(from.p, from.t, tmp.p, tmp.t, glide((st.t - link0) / linkT), cur.p, cur.t); else { cur.p.copy(tmp.p); cur.t.copy(tmp.t); }
+    if (ctx.sceneFx) { if (s.scene) { const q = s.sceneT, x = Math.min(1, Math.max(0, st.t) / q[q.length - 1][0]); ctx.sceneFx(s.scene, q[0][1] + (q[q.length - 1][1] - q[0][1]) * x); } else ctx.sceneFx(null); }
     const g = ctx.groundAt ? ctx.groundAt(cur.p.x, cur.p.z, yr) : 0; if (cur.p.y < g + 1.7) cur.p.y = g + 1.7;
     camera.position.copy(cur.p); controls.target.copy(cur.t); camera.lookAt(cur.t);
     if (Math.abs(yr - lastYear) > 0.004 || !(lastYear === lastYear)) { lastYear = yr; ctx.setYear(yr); }
-    if (ctx.setForm) ctx.setForm(s.form ? Math.min(1, st.t / (s.dur * 0.9)) : 1);
+    if (ctx.setForm) ctx.setForm(s.form ? Math.min(1, Math.max(0, st.t) / (s.dur * 0.9)) : 1);
     let cap = null; for (const c of s.captions) if (st.t >= c.at && st.t < c.at + c.dur && c._r && !c._r.miss) cap = c._r;
     if (cap !== st.caption) showCaption(cap);
   }
@@ -144,7 +154,7 @@ export function createStory(ctx) {
     if (!st.active) { st.active = true; ctx.onStart && ctx.onStart(); root.hidden = false; document.body.classList.add('storying'); cur.t.copy(controls.target); lastShot = -1; lastYear = NaN; }
     st.paused = false; el.pause.innerHTML = '&#10074;&#10074;'; seek(i, frac);
   }
-  function seek(i, frac) { st.i = Math.min(shots.length - 1, Math.max(0, i)); st.t = Math.min(shots[st.i].dur - 0.001, Math.max(0, frac * shots[st.i].dur)); if (frac > 0) { lastShot = st.i; from.p.copy(camera.position); from.t.copy(controls.target); } st.caption = undefined; lastYear = NaN; applyFrame(); }
+  function seek(i, frac) { st.i = Math.min(shots.length - 1, Math.max(0, i)); st.t = Math.min(shots[st.i].dur - 0.001, Math.max(0, frac * shots[st.i].dur)); if (frac > 0) { lastShot = st.i; linkT = 0; from.p.copy(camera.position); from.t.copy(controls.target); } st.caption = undefined; lastYear = NaN; applyFrame(); }
   function next() { if (st.i + 1 >= shots.length) return stop(); seek(st.i + 1, 0); }
   function pause(v) { st.paused = !!v; if (el.pause) { el.pause.innerHTML = st.paused ? '&#9654;' : '&#10074;&#10074;'; el.pause.setAttribute('aria-label', st.paused ? 'Play' : 'Pause'); } }
   function stop() {

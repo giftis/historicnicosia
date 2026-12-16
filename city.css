@@ -215,6 +215,10 @@ body.day .lmlabel.recon, body.day .lmlabel.river { color: #17314f; background: r
 /* round 14: while an event card is open or Play runs, the left panel keeps only the year and the era, so nothing lies on top of it */
 body.ev-open #hud #era-text, body.ev-open #hud #voice, body.ev-open #hud #buttons, body.ev-open #hud #hint, body.chron-on #hud #era-text, body.chron-on #hud #voice, body.chron-on #hud #buttons, body.chron-on #hud #hint { display: none !important; }
 @media (max-width: 900px) { body.ev-open #side, body.chron-on #side { display: none; } #evcard { width: auto; right: 14px; max-height: 34vh; } }
+/* round 16: back to the middle */
+#recentre { position: fixed; right: 18px; bottom: calc(var(--tlh, 170px) + 22px); z-index: 4; display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 10px; border: 1px solid var(--line); border-radius: 20px; background: rgba(255,255,255,.88); color: var(--ink); font-size: 12px; letter-spacing: .06em; cursor: pointer; box-shadow: 0 2px 10px rgba(30, 60, 90, .22); text-transform: none; }
+#recentre:hover, #recentre:focus-visible { background: #fff; border-color: var(--cy); }
+body.storying #recentre { display: none; } body:has(#side:not(.pnl-off)) #recentre { right: 330px; } @media (max-width: 900px) { #recentre, body:has(#side:not(.pnl-off)) #recentre { right: 14px; } #recentre span { display: none; } #recentre { padding: 0 9px; } }
 /* round 14: marks of all events under the slider, and the strip with one card per event */
 #evticks { position: relative; height: 7px; margin: 0 0 1px 106px; }
 #evticks i { position: absolute; top: 0; width: 2px; height: 7px; margin-left: -1px; opacity: .85; }
