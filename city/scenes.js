@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612162024';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162024';
+import { nameAt } from './names.js?v=2612162030';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612162030';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -129,11 +129,21 @@ export function addBuildingScenes({ bestView, heart, director, events, landmarks
 }
 
 // ---- the siege, 26 July to 9 September 1570 (Calepio, Sozomeno, Paruta, Diedo in Excerpta Cypria; Jeffery). Places of the works: derived from the texts.
-export function addSiegeScenes({ director, data, guns, campPos, getLife, acts }) {
+export function addSiegeScenes({ director, data, guns, campPos, getLife, acts, battle }) {
   const s = data.siege1570; if (!s) return; const B = (n) => s.bastions.find((b) => b.name === n), F = (id) => s.forts.find((f) => f.id === id), bP = B('Podocattaro'), bC = B('Costanza'), bD = B("D'Avila"), bT = B('Tripoli'), sm = F('fort-santa-marina'), mg = F('fort-margheriti'), adv = ['podocattaro', 'costanza', 'davila', 'tripoli'].map((k) => F('fort-adv-' + k));
   const pairs = [[adv[0], bP], [adv[1], bC], [adv[2], bD], [adv[3], bT]].filter((q) => q[0] && q[1]).map(([a, b]) => [[a.x, a.y], [b.x, b.y]]), far = [[[sm.x, sm.y], [bP.x, bP.y]], [[mg.x, mg.y], [(bP.x + bC.x) / 2, (bP.y + bC.y) / 2]]];
   const gun = (P, rate) => (p, t) => guns.update(performance.now() / 1000, P, rate), off = () => guns.stop(), lab = (q, title, sub, h) => ({ x: q.x, n: q.y, h: h || 7, title, sub });
-  const staged = { 'ev-siege-camp': () => acts.campLife([campPos.x, campPos.y], 1570), 'ev-siege-sortie': () => acts.sortie(1570.6) }; const add = (id, steps, play) => { let T = 0; for (const q of steps) { q.at = T; T += readTime(q.text) + 1.2; } director.add(id, { dur: T, steps, play, start: () => { const L = getLife(); if (L && staged[id]) L.stage(staged[id]()); }, stop: () => { off(); const L = getLife(); if (L) L.stage(null); } }); };
+  const staged = { 'ev-siege-camp': () => acts.campLife([campPos.x, campPos.y], 1570), 'ev-siege-sortie': () => acts.sortie(1570.6) }; const add = (id, steps, play, draw) => { let T = 0; for (const q of steps) { q.at = T; T += readTime(q.text) + 1.2; } director.add(id, { dur: T, steps, play: (p, t, dt) => { if (play) play(p, t, dt); if (battle) battle.update(t); }, start: () => { const L = getLife(); if (L && staged[id]) L.stage(staged[id](steps)); if (battle && draw) draw(steps); }, stop: () => { off(); if (battle) battle.clear(); const L = getLife(); if (L) L.stage(null); } }); };
+  // round 29: the fights of the siege, drawn as in an atlas. Amber: the Ottoman army. Cyan: the defenders. Men walk in formation along the arrows; the fighting itself is not shown.
+  const AMB = '#f2a22e', CYA = '#46b4d8', OCH = '#b98a3c', BLU = '#4d7ea8', xy = (q) => [q.x, q.y], towards = (a, b, d) => { const l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return [a.x + (b.x - a.x) * Math.max(0, l - d) / l, a.y + (b.y - a.y) * Math.max(0, l - d) / l]; }, into = (b, d) => { const l = Math.hypot(b.x, b.y - 100) || 1; return [b.x - b.x / l * d, b.y - (b.y - 100) / l * d]; };
+  const form = (A, B, n, col, wait, v) => { const out = []; for (let i = 0; i < n; i++) out.push({ k: 'person', col, path: [A, B], at: Math.floor(i / 4) * 2.3, side: (i % 4 - 1.5) * 1.5, v: v || 1.6, hold: true, wait: wait || 0 }); return out; };
+  const duos = [[adv[0], bP], [adv[1], bC], [adv[2], bD], [adv[3], bT]].filter((q) => q[0] && q[1]);
+  staged['ev-siege-fall'] = (S) => duos.flatMap(([f, b]) => form(xy(f), towards(f, b, 34), 16, OCH, 0.5)).concat(form(into(bP, 30), into(bP, 190), 14, OCH, S[1].at + 1.5), form(into(bC, 30), into(bC, 190), 14, OCH, S[1].at + 1.5));
+  const drawFall = (S) => { for (const [f, b] of duos) { battle.arrow([xy(f), towards(f, b, 14)], { col: AMB, w: 15, at: 0.6, dur: 5 }); battle.ring(b.x, b.y, 30, { col: AMB, at: 4.6 }); }
+    battle.arrow([into(bP, 10), into(bP, 150), into(bP, 330)], { col: AMB, w: 15, at: S[1].at + 0.8, dur: 4.5, dash: true }); battle.arrow([into(bC, 10), into(bC, 150), into(bC, 330)], { col: AMB, w: 15, at: S[1].at + 0.8, dur: 4.5, dash: true });
+    battle.arrow([into(bP, 330), [120, -40], [-120, 210], [-300, 370]], { col: AMB, w: 17, at: S[2].at + 0.6, dur: 5 }); battle.arrow([into(bC, 330), [-20, -160], [-180, 120], [-300, 350]], { col: AMB, w: 17, at: S[2].at + 0.6, dur: 5 }); };
+  const drawSortie = (S) => { const fs = [adv[0], adv[1]].filter(Boolean); for (const f of fs) battle.arrow([[gateF.x + 40, gateF.y], [(gateF.x + f.x) / 2 + 60, (gateF.y + f.y) / 2], xy(f)], { col: CYA, w: 12, at: S[1].at + 0.4, dur: 3.2 }); for (const f of fs) { battle.ring(f.x, f.y, 26, { col: CYA, at: S[1].at + 3 }); battle.arrow([xy(f), [(gateF.x + f.x) / 2 + 20, (gateF.y + f.y) / 2 - 20], [gateF.x + 50, gateF.y - 20]], { col: AMB, w: 10, at: S[1].at + 5.2, dur: 3, dash: true }); } };
+  { const sortie0 = staged['ev-siege-sortie']; staged['ev-siege-sortie'] = (S) => sortie0().concat([adv[0], adv[1]].filter(Boolean).flatMap((f) => form([gateF.x + 40, gateF.y], xy(f), 10, BLU, S[1].at + 0.5, 3.4))); }
   const c = campPos, look = (q, dist, height, heading, up) => ({ x: q.x, n: q.y, dist, height, heading, up }), gateF = s.gates && s.gates.find((g) => /Famagusta|Giuliana/i.test(g.name || g.id || '')) || { x: 628, y: -44 };
   add('ev-siege-camp', [
     { text: 'The Ottoman army reaches Nicosia on 25 and 26 July 1570. It camps on the hills of Mandia, south-east of the walls.', cam: look(c, 190, 74, 25, 4), labels: [lab(c, 'Ottoman camp', 'its exact place is not known', 9)] },
@@ -145,7 +155,7 @@ export function addSiegeScenes({ director, data, guns, campPos, getLife, acts })
     { text: 'So they move closer: four new forts, one facing each of the bastions Podocattaro, Costanza, D\u2019Avila and Tripoli, only 80 paces from the ditch.', cam: look({ x: 60, y: -700 }, 640, 310, 8), labels: [lab(bP, 'Podocattaro'), lab(bC, 'Costanza'), lab(bD, 'D\u2019Avila'), lab(bT, 'Tripoli')] }], gun(far.concat(pairs), 0.8));
   add('ev-siege-sortie', [
     { text: '15 August, midday. The defenders come out through the gate towards Famagusta.', cam: look(gateF, 96, 34, 300), labels: [lab(gateF, 'Gate towards Famagusta', 'today\u2019s Famagusta Gate; the riders are an illustration', 10)] },
-    { text: 'They take two of the Ottoman forts, but are driven back. Sozomeno and Calepio each count about a hundred men lost or taken.', cam: look(adv[0] || sm, 260, 110, 325), labels: [lab(adv[0] || sm, 'An Ottoman fort', 'which two were taken is not recorded', 7)] }], gun(pairs, 0.5));
+    { text: 'They take two of the Ottoman forts, but are driven back. Sozomeno and Calepio each count about a hundred men lost or taken.', cam: look(adv[0] || sm, 260, 110, 325), labels: [lab(adv[0] || sm, 'An Ottoman fort', 'which two were taken is not recorded; arrows and men are an illustration', 7)] }], gun(pairs, 0.5), drawSortie);
   add('ev-siege-trenches', [
     { text: 'For four days the guns fire at the walls. It does little harm: the balls stick in the soft earth.', cam: look(bC, 230, 92, 338), labels: [lab(bC, 'Costanza bastion', 'its edges and parapets crumble', 9)] },
     { text: 'So the Ottomans dig. Trenches run in zigzags towards the edge of the ditch, then down into it.', cam: look({ x: (adv[1].x + bC.x) / 2, y: (adv[1].y + bC.y) / 2 }, 120, 70, 350), labels: [lab({ x: (adv[1].x + bC.x) / 2, y: (adv[1].y + bC.y) / 2 }, 'Siege trench', 'drawn after the accounts', 4)] },
@@ -153,5 +163,5 @@ export function addSiegeScenes({ director, data, guns, campPos, getLife, acts })
   add('ev-siege-fall', [
     { text: '9 September 1570. From dawn the Ottomans attack four bastions at once.', cam: look({ x: 0, y: -640 }, 560, 230, 5), labels: [lab(bP, 'Podocattaro'), lab(bC, 'Costanza'), lab(bD, 'D\u2019Avila'), lab(bT, 'Tripoli')] },
     { text: 'Where they break in, the sources disagree: at the Podocattaro bastion (Sozomeno, Calepio) or at the Costanza (Diedo, Jeffery).', cam: look({ x: (bP.x + bC.x) / 2, y: (bP.y + bC.y) / 2 }, 330, 150, 335), labels: [lab(bP, 'Podocattaro', 'Sozomeno and Calepio'), lab(bC, 'Costanza', 'Diedo and Jeffery')] },
-    { text: 'The city falls after about 45 days. All the eyewitness accounts we found come from the Venetian side.', cam: look({ x: 0, y: -120 }, 860, 420, 350), labels: [] }], gun(pairs, 1.8));
+    { text: 'The city falls after about 45 days. All the eyewitness accounts we found come from the Venetian side.', cam: look({ x: 0, y: -120 }, 860, 420, 350), labels: [] }], gun(pairs, 1.8), drawFall);
 }
