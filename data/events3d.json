@@ -2039,6 +2039,38 @@
    "fx": "arrival"
   },
   {
+   "id": "ev-e-1540-missirikou",
+   "history_id": null,
+   "year_from": 1500,
+   "year_to": 1570,
+   "title": "A small church with a dome",
+   "short": "Stavros tou Missirikou",
+   "text": "The church called Stavros tou Missirikou mixes three worlds: a Byzantine dome, Gothic buttresses and Venetian ornament. It later becomes the Arablar mosque.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1540-missirikou"
+   ],
+   "place": {
+    "x": -80.8,
+    "y": -115.5,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1540.5,
+   "view": {
+    "target": [
+     -80.8,
+     -115.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "",
+   "date_label": "16th century",
+   "fx": "build"
+  },
+  {
    "id": "ev-n-1547-sophia-quake",
    "history_id": null,
    "year_from": 1547,
@@ -2592,16 +2624,16 @@
     "enc-1571-sarayonu"
    ],
    "place": {
-    "x": -312.5,
-    "y": 334.8,
+    "x": -303.5,
+    "y": 322.3,
     "certainty": "surveyed"
    },
    "kind": "religion",
    "show_year": 1571.2,
    "view": {
     "target": [
-     -312.5,
-     334.8
+     -303.5,
+     322.3
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3099,20 +3131,20 @@
     "trypiotis-built"
    ],
    "place": {
-    "x": -204.3,
-    "y": -405.7,
+    "x": -124.8,
+    "y": -374.8,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1695.0,
    "view": {
     "target": [
-     -204.3,
-     -405.7
+     -124.8,
+     -374.8
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 25
+    "heading_deg": 20
    },
    "visual": "Parish church with date caption \"1690 or 1695\".",
    "date_label": "1690 or 1695",
@@ -3245,6 +3277,38 @@
    "fx": "quake"
   },
   {
+   "id": "ev-e-1736-antonios",
+   "history_id": null,
+   "year_from": 1736,
+   "year_to": 1736,
+   "title": "Ayios Antonios church",
+   "short": "Ayios Antonios church",
+   "text": "The church of Ayios Antonios is founded in the south-east of the town. Its walls contain parts of earlier churches. It has a single aisle and a tall bell tower.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1736-antonios"
+   ],
+   "place": {
+    "x": 354.5,
+    "y": -332.8,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1736.5,
+   "view": {
+    "target": [
+     354.5,
+     -332.8
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 315
+   },
+   "visual": "",
+   "date_label": "1736",
+   "fx": "build"
+  },
+  {
    "id": "ev-n-1738-pococke",
    "history_id": null,
    "year_from": 1738,
@@ -3310,6 +3374,39 @@
    "fx": "arrival"
   },
   {
+   "id": "ev-e-1740-yeni-cami",
+   "history_id": null,
+   "year_from": 1740,
+   "year_to": 1740,
+   "title": "The pasha who dreamt of treasure",
+   "short": "Treasure under the mosque",
+   "text": "Haci Ismail Agha dreams that treasure lies under the old mosque, once a Latin church, and pulls it down. The people complain to Constantinople, and he is executed. A new mosque, Yeni Cami, is built some twenty metres away.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1740-yeni-cami"
+   ],
+   "place": {
+    "x": 208.0,
+    "y": 446.5,
+    "certainty": "from text",
+    "note": "the place of the old building is an estimate"
+   },
+   "kind": "religion",
+   "show_year": 1740.5,
+   "view": {
+    "target": [
+     208.0,
+     446.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 205
+   },
+   "visual": "",
+   "date_label": "1740",
+   "fx": "ruin"
+  },
+  {
    "id": "ev-n-1741-quake",
    "history_id": null,
    "year_from": 1741,
@@ -3354,16 +3451,16 @@
     "enc-1748-medrese"
    ],
    "place": {
-    "x": -312.5,
-    "y": 334.8,
+    "x": -303.5,
+    "y": 322.3,
     "certainty": "surveyed"
    },
    "kind": "culture",
    "show_year": 1748.5,
    "view": {
     "target": [
-     -312.5,
-     334.8
+     -303.5,
+     322.3
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -3434,6 +3531,38 @@
    },
    "visual": "Caption only.",
    "fx": "caption"
+  },
+  {
+   "id": "ev-e-1758-loukas",
+   "history_id": null,
+   "year_from": 1758,
+   "year_to": 1758,
+   "title": "Ayios Loukas church",
+   "short": "Ayios Loukas church",
+   "text": "The church of Ayios Loukas is built of dressed limestone, where a medieval church had stood. The fair of St Luke on 18 October becomes the most famous within the walls.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1758-loukas"
+   ],
+   "place": {
+    "x": 114.4,
+    "y": 610.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1758.5,
+   "view": {
+    "target": [
+     114.4,
+     610.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 190
+   },
+   "visual": "",
+   "date_label": "1758",
+   "fx": "build"
   },
   {
    "id": "ev-n-1764-chil-osman",
@@ -3959,22 +4088,54 @@
     "iplik-pazari-mosque-built"
    ],
    "place": {
-    "x": -193.3,
-    "y": 275.0,
+    "x": -191.3,
+    "y": 261.2,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1826.0,
    "view": {
     "target": [
-     -193.3,
-     275.0
+     -191.3,
+     261.2
     ],
     "distance_m": 180,
     "height_m": 100,
     "heading_deg": 145
    },
    "visual": "A small mosque amid bazaar stalls.",
+   "fx": "build"
+  },
+  {
+   "id": "ev-e-1826-tahtelkale",
+   "history_id": null,
+   "year_from": 1826,
+   "year_to": 1826,
+   "title": "Taht-el-Kale mosque and school",
+   "short": "Taht-el-Kale mosque",
+   "text": "The governor Seyyid Mehmet Agha builds the Taht-el-Kale mosque and its Koran school near the Famagusta Gate, where an older mosque had stood.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1826-tahtelkale"
+   ],
+   "place": {
+    "x": 457.3,
+    "y": 41.5,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1826.6,
+   "view": {
+    "target": [
+     457.3,
+     41.5
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 265
+   },
+   "visual": "",
+   "date_label": "1826",
    "fx": "build"
   },
   {
@@ -3990,16 +4151,16 @@
     "laleli-mosque-converted"
    ],
    "place": {
-    "x": -126.6,
-    "y": 449.9,
+    "x": -114.8,
+    "y": 422.5,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1827.0,
    "view": {
     "target": [
-     -126.6,
-     449.9
+     -114.8,
+     422.5
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -4101,6 +4262,38 @@
    },
    "visual": "Domed mosque with a three-domed porch.",
    "fx": "rebuild"
+  },
+  {
+   "id": "ev-e-1851-savvas",
+   "history_id": null,
+   "year_from": 1850,
+   "year_to": 1851,
+   "title": "Ayios Savvas church",
+   "short": "Ayios Savvas church",
+   "text": "The church of Ayios Savvas is built on the foundations of an older church, probably a Byzantine one. The belfry follows about 1900.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1851-savvas"
+   ],
+   "place": {
+    "x": -46.0,
+    "y": -366.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1851.5,
+   "view": {
+    "target": [
+     -46.0,
+     -366.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 5
+   },
+   "visual": "",
+   "date_label": "1850-1851",
+   "fx": "build"
   },
   {
    "id": "ev-e-1852-quake",
@@ -6602,20 +6795,21 @@
     "enc-2010-old-hospital"
    ],
    "place": {
-    "x": -655.0,
-    "y": -464.0,
-    "certainty": "surveyed"
+    "x": -1033.0,
+    "y": -313.0,
+    "certainty": "from text",
+    "note": "read off the aerial photo of 1963"
    },
    "kind": "construction",
    "show_year": 2010.6,
    "view": {
     "target": [
-     -655.0,
-     -464.0
+     -1033.0,
+     -313.0
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 55
+    "heading_deg": 75
    },
    "visual": "",
    "date_label": "2006-2010",
@@ -6839,6 +7033,70 @@
     "heading_deg": 50
    },
    "visual": ""
+  },
+  {
+   "id": "ev-e-2021-barnabas",
+   "history_id": null,
+   "year_from": 2016,
+   "year_to": 2021,
+   "title": "A new cathedral for the Church of Cyprus",
+   "short": "Apostle Barnabas cathedral",
+   "text": "The cathedral of the Apostle Barnabas opens beside the Archbishop’s Palace. The foundation stone was laid on 11 June 2016. Its dome is 14 metres wide. The foundations of two ruined Byzantine chapels were found on the site.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2021-barnabas"
+   ],
+   "place": {
+    "x": 226.0,
+    "y": -219.6,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 2021.45,
+   "view": {
+    "target": [
+     226.0,
+     -219.6
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 315
+   },
+   "visual": "",
+   "date_label": "2016-2021",
+   "fx": "build"
+  },
+  {
+   "id": "ev-e-2023-museum",
+   "history_id": null,
+   "year_from": 2023,
+   "year_to": 2023,
+   "title": "A new Cyprus Museum is begun",
+   "short": "New Cyprus Museum",
+   "text": "Work starts on the new Cyprus Museum, on the site of the old General Hospital. The builders expect to finish in December 2027.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-2023-museum"
+   ],
+   "place": {
+    "x": -984.0,
+    "y": -355.0,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 2023.02,
+   "view": {
+    "target": [
+     -984.0,
+     -355.0
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 70
+   },
+   "visual": "",
+   "date_label": "9 January 2023",
+   "fx": "opening"
   }
  ],
  "siege1570": {

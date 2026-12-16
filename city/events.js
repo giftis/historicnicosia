@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612161736';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612161736';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612161833';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612161833';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -140,7 +140,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
       + (e.id === 'ev-siege-fall' && !/Venetian/.test(e.text || '') ? '<p class="ev-line">' + esc(SIEGE_LINE) + '</p>' : '')
       + (scrub ? '<label>Move through the event<input type="range" aria-label="Move through the event" min="0" max="1000" value="' + Math.round(Math.min(1, Math.max(0, (held - w[0]) / (w[1] - w[0]))) * 1000) + '"></label>' : '')
       + '<div class="ev-row"><button type="button" class="ev-src">Sources</button><span class="ev-count">' + (idx + 1) + ' of ' + evs.length + '</span></div><div class="ev-srcs" hidden></div>';
-    if (extra) { try { const n = extra(e); if (n) card.querySelector('.ev-row').before(n); } catch (err) { console.error('event pictures', err); } } // round 12: pictures for the siege events
+    if (extra) { try { const n = extra(e); if (n) { card.querySelector('.ev-row').before(n); card.querySelector('.ev-src').textContent = 'Sources and pictures'; } } catch (err) { console.error('event pictures', err); } } // round 12: pictures for the siege events
     card.querySelector('.ev-x').onclick = () => clear(); card.querySelector('.ev-src').onclick = () => { const r = onSelect ? onSelect(e) : null; const box = card.querySelector('.ev-srcs'); if (typeof r === 'string') { box.innerHTML = r; box.hidden = !box.hidden; } };
     const r = card.querySelector('input[type=range]');
     if (r) r.oninput = () => { held = w[0] + (w[1] - w[0]) * r.value / 1000; setYear(held); };
