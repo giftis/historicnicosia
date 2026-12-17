@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612171806';
+//   import { createHorizon } from './city/horizon.js?v=2612171839';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -63,14 +63,16 @@ vec3 plainLit(vec2 p, float px){
   float near_ = 1.0 - smoothstep(6.0, 26.0, px);
   a = mix(a, a * 0.80, smoothstep(0.465, 0.49, bd) * near_);
   float tr = step(0.86, plN(p * 0.085)) * step(h, 0.97) + step(0.5, step(0.90, h)) * step(0.52, plN(p * 0.16)); // carobs and olives as dark dots
-  a = mix(a, vec3(0.10, 0.125, 0.055), min(tr, 1.0) * 0.8 * near_);
+  float far_ = smoothstep(0.5, 1.6, px); // the dark dots are trees seen from far; from near they looked like camouflage (the real trees stand there anyway)
+  a = mix(a, vec3(0.10, 0.125, 0.055), min(tr, 1.0) * 0.8 * near_ * far_);
+  { float nr = 1.0 - smoothstep(0.05, 0.45, px); if (nr > 0.0) { float fur = sin(q.y * 62.0 * 2.2 + 1.5 * plN(p * 0.12)) * 0.5 + 0.5, tuft = plN(p * 1.7) * 0.6 + plN(p * 4.3) * 0.4; a *= 1.0 + nr * ((h > 0.52 && h < 0.90 ? 0.30 : 0.12) * (fur - 0.5) + 0.34 * (tuft - 0.5) + 0.22 * (plN(p * 0.21) - 0.5)); } }
   a = mix(a, vec3(0.43, 0.35, 0.21), 0.14 + (1.0 - near_) * 0.40); // round 22: calmer fields, they flickered while the camera moved
-  { float nat = plN(p * 0.004 + 2.0) * 0.6 + plN(p * 0.013) * 0.4; vec3 wild = mix(vec3(0.50, 0.40, 0.24), vec3(0.34, 0.33, 0.17), smoothstep(0.42, 0.72, nat)); wild = mix(wild, vec3(0.11, 0.135, 0.06), step(0.83, plN(p * 0.09 + 9.0)) * 0.75 * near_); a = mix(wild, a, 0.10 + 0.90 * smoothstep(-1400.0, 1250.0, uYear)); } // scrub and steppe before the fields: ploughed land spreads over the centuries (an illustration)
+  { float nat = plN(p * 0.004 + 2.0) * 0.6 + plN(p * 0.013) * 0.4; vec3 wild = mix(vec3(0.50, 0.40, 0.24), vec3(0.34, 0.33, 0.17), smoothstep(0.42, 0.72, nat)); wild = mix(wild, vec3(0.11, 0.135, 0.06), step(0.83, plN(p * 0.09 + 9.0)) * 0.75 * near_ * far_); a = mix(wild, a, 0.10 + 0.90 * smoothstep(-1400.0, 1250.0, uYear)); } // scrub and steppe before the fields: ploughed land spreads over the centuries (an illustration)
   a *= 0.84 + 0.32 * plN(p * 0.0017 + 5.0);
   return a * 1.18;
 }
 `;
-import { knownAt } from './isles.js?v=2612171806';
+import { knownAt } from './isles.js?v=2612171839';
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){

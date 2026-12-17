@@ -1,7 +1,7 @@
 // The Pedieos stream (round 6): a narrow meandering ribbon of animated water inside the broad gravel bed (the bed is in the terrain).
 // Custom shader: scrolling multi-octave ripple normals, fresnel reflection of the HDRI sky, slight transparency, soft foam / wet edge.
 import * as THREE from 'three';
-import { T_VENICE, sstep } from './fields.js?v=2612171806';
+import { T_VENICE, sstep } from './fields.js?v=2612171839';
 
 export function buildWater(W, U, hdrTex, sunDir, glsl) {
   // round 15: the river is shown in the RAINY SEASON: full water over the flat floor of the channel, bank to bank (the edge is found by walking out
@@ -47,6 +47,10 @@ export function buildWater(W, U, hdrTex, sunDir, glsl) {
       strip(Q, COLS_P, 2, [1567, 1600], flow, () => 24, (q) => q.ys + 0.12, null);
     }
   }
+  for (const [a, b, y, hw] of W.still || []) { // round 47: standing water in the moat and the wet stretches of the medieval ditch; the ground is its edge
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
+    const e = 5; strip([{ cx: a[0] - tx * e, cy: a[1] - ty * e, tx, ty, s: a[0] * tx + a[1] * ty, ys: y, ok: true }, { cx: b[0] + tx * e, cy: b[1] + ty * e, tx, ty, s: a[0] * tx + a[1] * ty + L, ys: y, ok: true }], COLS, 0.2, W.stillWin, 1, () => hw, (q) => q.ys);
+  }
   if (!idx.length) return null;  const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aUV', new THREE.Float32BufferAttribute(uvA, 2));
   g.setAttribute('aDir', new THREE.Float32BufferAttribute(dir, 2)); g.setAttribute('aWin', new THREE.Float32BufferAttribute(win, 2)); g.setAttribute('aHW', new THREE.Float32BufferAttribute(hwA, 1)); g.setAttribute('aM', new THREE.Float32BufferAttribute(modeA, 2));
@@ -66,7 +70,7 @@ float hf(float a, float c, float t){ return 0.5 * vn(vec2(a * 0.22 - t * 1.6, c 
 void main(){
   float win = smoothstep(vWin.x, vWin.x + max(uGs, 1.0), uYear) * (1.0 - smoothstep(vWin.y, vWin.y + max(uGs, 1.0), uYear));
   if (uSim < 0.5) win = step(vWin.x, uYear) * step(uYear, vWin.y);
-  float a = vUv.y, c = vUv.x, t = uTime, edge = clamp(abs(c) / vHW, 0.0, 1.0);
+  float a = vUv.y, c = vUv.x, t = uTime * (vM.x > 0.1 && vM.x < 0.4 ? 0.22 : 1.0), edge = clamp(abs(c) / vHW, 0.0, 1.0);
   if (vM.x > 1.5) { // round 15: the pulse that points out the new course, 1567 to 1600 (light blue, travelling downstream, fading out by 1600)
     float w2 = smoothstep(1567.0, 1568.5, uYear) * (1.0 - smoothstep(1585.0, 1600.0, uYear)); if (w2 < 0.01) discard;
     float ph = 0.5 + 0.5 * sin(6.2831853 * (a * vM.y / 320.0 - t * 0.07)), pf = ph * ph * ph;

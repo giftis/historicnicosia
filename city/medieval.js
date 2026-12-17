@@ -1,4 +1,4 @@
-﻿// Round 10a: the medieval curtain wall of 1375 to 1567 (reconstruction), its towers, five gatehouses, the citadel and its court.
+// Round 10a: the medieval curtain wall of 1375 to 1567 (reconstruction), its towers, five gatehouses, the citadel and its court.
 // Source of the plan: data/medieval.json (positions are guesses, see scripts/reconstruct_medieval.py). Everything is merged into one Builder
 // (stone, pale and slightly desaturated, drawn with the "recon" material) plus one list of water quads for the wet stretches of the ditch.
 // Coordinates: x east, n north; 3D z = -n. Cheap by design: no per-tower meshes, merlons are 5-face boxes, about 60k triangles in all.
@@ -16,7 +16,7 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
   const stone = (x, n, k) => tint(C('#d9d5ca'), hash2(x * 0.13 + k, n * 0.17), 0.1);
   const dark = C('#6f6c66');
   let tris0 = bd.idx.length;
-  const out = { gates: [], waterQuads: [], bridges: [], labelPts: {}, tris: 0, towers: 0, merlons: 0 };
+  const out = { gates: [], still: [], bridges: [], labelPts: {}, tris: 0, towers: 0, merlons: 0 };
 
   // ---- primitives -------------------------------------------------------------------------------------------------
   const face = (pts, hint, col, f, t, uvs) => bd.face(pts, hint, uvs || null, col, f, t);
@@ -160,7 +160,7 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
     tower(cx, cn, TOWER_R, gy(cx, cn) - 1.5, gy(cx, cn) + TOWER_H, stone(cx, cn, 7), F, T, 9, true); out.towers++;
   }
   for (const g of gatesSnap) gatehouse(g.x, g.n, g.nx, g.ny, g.tx, g.ty, 1, F, T, g.name || 'gate');
-  world.medGates.push(...out.gates);
+  world.medGates.push(...out.gates); world.still = out.still; world.stillWin = [F, T];
 
   // ---- the citadel: east and north sides are walled (west and south are the town wall), corner towers, court buildings ------------------
   const cit = med.citadel, cr = cit.ring;
@@ -175,11 +175,11 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
     const nx = Math.cos((g.angle || 0) * Math.PI / 180), ny = Math.sin((g.angle || 0) * Math.PI / 180), tx = -ny, ty = nx;
     gatehouse(g.x, g.y, nx, ny, tx, ty, 0.78, F, T, g.kind || 'citadel gate');
     if (g.drawbridge) { // deck across the moat, rails, two piers; a raised leaf is not drawn
-      const g0 = gy(g.x, g.y), wood = C('#7a6048'), ln = cit.moat_towards_town_m + 4;
+      const g0 = gy(g.x, g.y), wood = C('#8a6b4c'), ln = cit.moat_towards_town_m + 5;
       const pp = (u, v, y) => P3(g.x + tx * u + nx * v, y, g.y + ty * u + ny * v);
-      bdWood.face([pp(-2.2, 6, g0 + 0.25), pp(2.2, 6, g0 + 0.25), pp(2.2, ln, g0 + 0.25), pp(-2.2, ln, g0 + 0.25)], [0, 1, 0], null, wood, F, T);
-      for (const sg of [-1, 1]) bdWood.face([pp(sg * 2.2, 6, g0 + 0.25), pp(sg * 2.2, ln, g0 + 0.25), pp(sg * 2.2, ln, g0 + 1.2), pp(sg * 2.2, 6, g0 + 1.2)], [sg * tx, 0, -sg * ty], null, wood, F, T);
-      for (const v of [14, 24]) box(g.x + nx * v, g.y + ny * v, [tx, ty], [nx, ny], 2, 0.5, g0 - 3.4, g0 + 0.25, wood, F, T);
+      for (let v = 3, k = 0; v < ln; v += 0.6, k++) bdWood.face([pp(-2.3, v, g0 + 0.15), pp(2.3, v, g0 + 0.15), pp(2.3, v + 0.55, g0 + 0.15), pp(-2.3, v + 0.55, g0 + 0.15)], [0, 1, 0], null, wood.clone().multiplyScalar(0.84 + 0.3 * ((k * 37) % 10) / 10), F, T); // planks
+      for (const sg of [-1, 1]) { const beam = (y0, y1) => { for (const k of [-1, 1]) bdWood.face([pp(sg * 2.2 + k * 0.07, 4.5, y0), pp(sg * 2.2 + k * 0.07, ln, y0), pp(sg * 2.2 + k * 0.07, ln, y1), pp(sg * 2.2 + k * 0.07, 4.5, y1)], [k * tx, 0, -k * ty], null, wood, F, T); bdWood.face([pp(sg * 2.2 - 0.07, 4.5, y1), pp(sg * 2.2 + 0.07, 4.5, y1), pp(sg * 2.2 + 0.07, ln, y1), pp(sg * 2.2 - 0.07, ln, y1)], [0, 1, 0], null, wood, F, T); }; beam(g0 - 0.25, g0 + 0.13); beam(g0 + 0.98, g0 + 1.1); beam(g0 + 0.55, g0 + 0.63); for (let v = 4.6; v <= ln; v += 2.4) for (const k of [-1, 1]) { bdWood.face([pp(sg * 2.2 + k * 0.08, v - 0.08, g0), pp(sg * 2.2 + k * 0.08, v + 0.08, g0), pp(sg * 2.2 + k * 0.08, v + 0.08, g0 + 1.1), pp(sg * 2.2 + k * 0.08, v - 0.08, g0 + 1.1)], [k * tx, 0, -k * ty], null, wood, F, T); bdWood.face([pp(sg * 2.2 - 0.08, v + k * 0.08, g0), pp(sg * 2.2 + 0.08, v + k * 0.08, g0), pp(sg * 2.2 + 0.08, v + k * 0.08, g0 + 1.1), pp(sg * 2.2 - 0.08, v + k * 0.08, g0 + 1.1)], [k * nx, 0, -k * ny], null, wood, F, T); } } // rails one can look through
+      for (const v of [10, 17, 24]) box(g.x + nx * v, g.y + ny * v, [tx, ty], [nx, ny], 2, 0.35, g0 - 3.4, g0 + 0.1, wood, F, T);
       bdWood.face([pp(-1.6, 5.8, g0 + 0.2), pp(1.6, 5.8, g0 + 0.2), pp(1.6, 6.1, g0 + 5.4), pp(-1.6, 6.1, g0 + 5.4)], [nx, 0, -ny], null, wood, F, T); // the raised leaf against the gate
       out.bridges.push({ x: g.x + nx * 16, n: g.y + ny * 16 });
     }
@@ -214,14 +214,14 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
         const t0 = s / k, t1 = (s + 1) / k, ax = a[0] + (b[0] - a[0]) * t0, ay = a[1] + (b[1] - a[1]) * t0, bx = a[0] + (b[0] - a[0]) * t1, by = a[1] + (b[1] - a[1]) * t1, mx = (ax + bx) / 2, my = (ay + by) / 2;
         if (!world.medWet(mx + nn[0] * 12, my + nn[1] * 12) || gatesSnap.some((g) => Math.hypot(mx - g.x, my - g.n) < 18)) continue;
         const y = Math.min(gy(ax, ay), gy(bx, by)) - 1.0;
-        out.waterQuads.push([[ax + nn[0] * sd0, y, ay + nn[1] * sd0], [bx + nn[0] * sd0, y, by + nn[1] * sd0], [bx + nn[0] * sd1, y, by + nn[1] * sd1], [ax + nn[0] * sd1, y, ay + nn[1] * sd1], wcol]);
+        void wcol; out.still.push([[ax + nn[0] * 14.5, ay + nn[1] * 14.5], [bx + nn[0] * 14.5, by + nn[1] * 14.5], y, 13]);
       }
     }
     for (const [i0, i1] of [[2, 3], [3, 0]]) { // citadel moat quads (east and north)
-      const a = cr[i0], b = cr[i1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 12)), nn = cOut(a, b), w1 = cit.moat_towards_town_m + 1;
+      const a = cr[i0], b = cr[i1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 12)), nn = cOut(a, b), mid = (cit.moat_towards_town_m + 6) / 2, ex = (cit.moat_towards_town_m + 5) / L;
       for (let s = 0; s < k; s++) {
-        const t0 = s / k, t1 = (s + 1) / k, ax = a[0] + (b[0] - a[0]) * t0, ay = a[1] + (b[1] - a[1]) * t0, bx = a[0] + (b[0] - a[0]) * t1, by = a[1] + (b[1] - a[1]) * t1, y = Math.min(gy(ax, ay), gy(bx, by)) - 1.1;
-        out.waterQuads.push([[ax + nn[0] * 5, y, ay + nn[1] * 5], [bx + nn[0] * 5, y, by + nn[1] * 5], [bx + nn[0] * w1, y, by + nn[1] * w1], [ax + nn[0] * w1, y, ay + nn[1] * w1], C('#4a6a66')]);
+        const t0 = s / k - (s === 0 ? ex : 0), t1 = (s + 1) / k + (s === k - 1 && i0 === 2 ? ex : 0), ax = a[0] + (b[0] - a[0]) * t0, ay = a[1] + (b[1] - a[1]) * t0, bx = a[0] + (b[0] - a[0]) * t1, by = a[1] + (b[1] - a[1]) * t1, y = gy((cr[2][0] + cr[3][0]) / 2, (cr[2][1] + cr[3][1]) / 2) - 1.15; // one level, round the corner
+        out.still.push([[ax + nn[0] * mid, ay + nn[1] * mid], [bx + nn[0] * mid, by + nn[1] * mid], y, mid - 1]);
       }
     }
   }

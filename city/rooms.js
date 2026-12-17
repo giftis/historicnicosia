@@ -1,8 +1,8 @@
 // rooms.js (rounds 38, 39): what happened indoors is shown inside a building of the map: its roof and near walls open (cutaway.js) and the room is seen in its place.
 // Every label says first what is recorded, then what is our assumption. Sources: J. Hackett, History of the Orthodox Church of Cyprus (1901); Martoni, d'Anglure,
 // Jacobus of Verona, Van Bruyn in Excerpta Cypria (1908); C. W. J. Orr, Cyprus under British Rule (1918); Georgios Boustronios; the prism of Esarhaddon.
-import { addOlder } from './older.js?v=2612171806';
-import { addOutside } from './outside.js?v=2612171806';
+import { addOlder } from './older.js?v=2612171839';
+import { addOutside } from './outside.js?v=2612171839';
 export function addIndoor(ACT, H, K) {
   const { THREE, R, propG, route, cut, len, pointAt, way, door, lm, free, palace, square, centre, ledraHill, crowd, cutter, stood, roofAt, sight, sophia, propsOf, treeNear, groundAt } = H;
   const { U, P, man, grid, arc, walk, scene, proc, lined, inAt, along, OT, stool, bench, table, paper, chest, throne, jars, sacks, shelf, easel, carried, pick, turnTo, col } = K;

@@ -1,9 +1,9 @@
-﻿// Round 10a: the Pedieos made readable. Low stone embankments where the old course runs through the town (1375 to 1567, reconstruction),
+// Round 10a: the Pedieos made readable. Low stone embankments where the old course runs through the town (1375 to 1567, reconstruction),
 // a green band of reeds, willows and planes along every bank (old course before 1567, present course from 1567 and where it was always there),
 // and label anchor points. Everything is merged: one box strip per bank, tree entries go to the shared tree list.
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 
-export function buildRiverFx({ world, bd, C, tint, hash2, F, T, quality }) {
+export function buildRiverFx({ world, bd, C, tint, hash2, F, T, quality, onWay }) {
   const o = world.res();
   const out = { trees: [], labels: [], embankTris: 0, bankTrees: 0 };
   const t0 = bd.idx.length;
@@ -11,14 +11,15 @@ export function buildRiverFx({ world, bd, C, tint, hash2, F, T, quality }) {
   // embankments: both banks of the old run, only where it is inside the ring (town fraction above one half)
   for (const R of world.riverIdx[0]) {
     if (!R.big) continue;
-    const pts = R.pts, n = pts.length; let last = -99;
+    const pts = R.pts, n = pts.length; let last = R.s[0], li = 0;
     for (let i = 1; i < n; i++) {
-      const s = R.s[i]; if (s - last < 3.5) continue; last = s;
+      const s = R.s[i]; if (s - last < 3.5) continue; const j = li; last = s; li = i; // round 47: from the last point to this one, without gaps
       if (R.town(s) < 0.5) continue;
-      const j = i - 1, a = pts[j], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
+      const a = pts[j], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
       const hwa = R.wBed(R.s[j]) / 2 + 0.55, hwb = R.wBed(s) / 2 + 0.55;
       for (const sg of [-1, 1]) {
         const pa = [a[0] - ty * sg * hwa, a[1] + tx * sg * hwa], pb = [b[0] - ty * sg * hwb, b[1] + tx * sg * hwb];
+        if (onWay && onWay((pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2)) continue; // a way or a bridge comes down here
         world.sample(pa[0], pa[1], 0, o); const ya = o.base; world.sample(pb[0], pb[1], 0, o); const yb = o.base;
         const wa = [pa[0] + ty * sg * 0.8, pa[1] - tx * sg * 0.8], wb = [pb[0] + ty * sg * 0.8, pb[1] - tx * sg * 0.8]; // outer edge of the 0.8 m coping
         const dp = R.depth(R.s[j]) + 0.4, col = tint(cS, hash2(a[0] * 0.1, a[1] * 0.1), 0.08);

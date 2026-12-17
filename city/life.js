@@ -2,8 +2,8 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171806';
-import { createPoses } from './poses.js?v=2612171806';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171839';
+import { createPoses } from './poses.js?v=2612171839';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -96,7 +96,7 @@ export function createLife(opts) {
         const a = nodes[prev], b = nodes[id], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
         if (len > 0.3) {
           const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
-          const e = { a: prev, b: id, x0: a.x, z0: a.z, x1: b.x, z1: b.z, ux: dx / len, uz: dz / len, len, nv: [], np: 0, f: rd.f, cls, buf: false, xing: 0, ped: false, w0: CW[cls], mk: 1, inW: insideWalls(mx, mz), gate: false, th: -1, tc: null, td: 1,
+          const e = { a: prev, b: id, x0: a.x, z0: a.z, x1: b.x, z1: b.z, ux: dx / len, uz: dz / len, len, nv: [], np: 0, f: rd.f, t: rd.t || 99999, cls, buf: false, xing: 0, ped: false, w0: CW[cls], mk: 1, inW: insideWalls(mx, mz), gate: false, th: -1, tc: null, td: 1,
             w: rw, ow: rd.o || 0, nar: cls !== 2 && !rd.o && rw < 4.2 ? (ri & 1 ? 1 : -1) : 0, ln: rd.l || 0, shut: !!rd.x, use: !!rd.u, pz: rd.pz || 0 }; // width, one-way direction, lanes: OpenStreetMap; nar: too narrow for two cars to pass, so cars take it in one direction
           const dm = Math.hypot(mx - market[0], mz - market[1]), dl = dSeg(mx, mz, mkA[0], mkA[1], mkB[0], mkB[1]);
           e.mk = 1 + 2.2 * Math.exp(-((dm / 260) ** 2)) + 2.0 * Math.exp(-((dl / 45) ** 2));
@@ -573,7 +573,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     if (e.gate) return false; const b = Math.floor(Y / 10); if (!e._t) e._t = {}; if (e._t[b] != null) return e._t[b]; const W = widthAt(e, Y) * 0.24; let hit = false;
     for (let s = 2; s < e.len - 1.5 && !hit; s += 2.5) for (const v of [-W, 0, W]) if (inBuilding(e.x0 + e.ux * s - e.uz * v, e.z0 + e.uz * s + e.ux * v, Y)) { hit = true; break; } return (e._t[b] = hit); }
   function edgeOk(e, k, Y) {
-    if (e.f > Y) return false;
+    if (e.f > Y || e.t <= Y) return false;
     if (VEHICLE.has(k) && tight(e, Y)) return false;
     if (e.pz && Y >= e.pz && k !== WMOD) return false; // round 33: Eleftheria Square, no cars since the works of 2012
     if (e.shut && Y >= 1974 && (VEHICLE.has(k) || k === BIKE)) return false;
@@ -646,13 +646,14 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     const r = R * Math.random(), th = Math.random() * 6.2832, x = focusX + Math.cos(th) * r, z = focusZ + Math.sin(th) * r;
     const cell = egrid.get(ekey(x, z)); if (!cell) return false;
     const ei = cell[(Math.random() * cell.length) | 0], e = E[ei];
-    if (e.f > Y) return false;
+    if (e.f > Y || e.t <= Y) return false;
     const old = Y < 1878; let acc = e.w0 * ((old ? 0.4 : 1) + (e.mk - 1) * (old ? 1.6 : 1)) / MKMAX;
     if (old && !e.inW) acc *= 0.5; // thin outside the market and beyond the walls
     if (Y >= 2020 && cams.length) { edgeTraffic(e, h); acc *= clamp(0.55 * e.td, 0.05, 1.5); }
     if (Math.random() > Math.min(1, acc * 1.8)) return false;
+    const s9 = Math.random() * e.len; if (old && !e.inW) { let near = 0; const qx = e.x0 + e.ux * s9, qz = e.z0 + e.uz * s9; for (const kk of [WROBE, DONKEY, CAMEL, RIDER, HCART]) for (const a of lists[kk] || []) if (Math.abs((a.ini ? a.px : qx) - qx) < 40 && Math.abs((a.ini ? a.pz : qz) - qz) < 40 && ++near > 3) return false; } // round 47: a country road is not a queue
     const k = chooseKind(e, Y, h); if (k < 0) return false;
-    const lane = LANED.has(k), dir = (VEHICLE.has(k) && dirOf(e, Y)) || (Math.random() < 0.5 ? 1 : -1), s = Math.random() * e.len;
+    const lane = LANED.has(k), dir = (VEHICLE.has(k) && dirOf(e, Y)) || (Math.random() < 0.5 ? 1 : -1), s = s9;
     if (lane ? (e.nv.length >= 1 + e.len / 11 || !clearAhead(e, k, dir, s)) : e.np >= 2 + e.len / 2.2) return false;
     const sp = SPEED[k][0] + Math.random() * (SPEED[k][1] - SPEED[k][0]);
     if (k === CAMEL) {
@@ -684,7 +685,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     const fl = Math.hypot(_dirV.x, _dirV.z) || 1, fx = _dirV.x / fl, fz = _dirV.z / fl;
     let made = 0;
     for (let t = 0; t < 40 && made < Math.min(3, need - have); t++) {
-      const ei = cand[(Math.random() * cand.length) | 0], e = E[ei]; if (e.f > Y || !edgeOk(e, k, Y)) continue;
+      const ei = cand[(Math.random() * cand.length) | 0], e = E[ei]; if (e.f > Y || e.t <= Y || !edgeOk(e, k, Y)) continue;
       const s = Math.random() * e.len, px = e.x0 + e.ux * s, pz = e.z0 + e.uz * s, dx = px - camX, dz = pz - camZ, d = Math.hypot(dx, dz);
       if (d < 10 || d > 38 || (dx * fx + dz * fz) / d < 0.3 || e.np >= 2 + e.len / 2.2) continue;
       const a = addAgent(k, ei, Math.random() < 0.5 ? 1 : -1, s, SPEED[k][0] + Math.random() * (SPEED[k][1] - SPEED[k][0]), null, false, null, { guard: true });
@@ -777,7 +778,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
         let guard = 0;
         while (a.s >= ed.len && guard++ < 4) {
           const nx = a.nxtSet ? a.nxt : pickNext(a);
-          if (!nx || !edgeOk(E[nx.e], k, Y)) { a.s = Math.min(a.s, ed.len); if (!laned || a.v < 0.2) a.dying = true; else a.s = ed.len; break; }
+          if (!nx || !edgeOk(E[nx.e], k, Y)) { if (!laned && edgeOk(ed, k, Y)) { a.dir = -a.dir; a.s = Math.max(0, ed.len - Math.min(a.s, ed.len)); if (a.lat != null) a.lat = -a.lat; a.goal = null; a.pe = null; a.nxt = null; a.nxtSet = false; a.grp = null; a.leader = false; break; } a.s = Math.min(a.s, ed.len); if (!laned || a.v < 0.2) a.dying = true; else a.s = ed.len; break; } // round 47: at the end of a way people turn round
           if (laned && !clearEntry(a, nx)) { a.s = Math.min(a.s, ed.len - 0.01); a.v = 0; break; }
           a.pe = a.e; a.pdir = a.dir; a.plat = a.lat; a.lat = null; a.s -= E[a.e].len; occ(E[a.e], a, -1); a.e = nx.e; a.dir = nx.dir; a.gi++; occ(E[a.e], a, 1);
           a.nxt = pickNext(a); a.nxtSet = true;
@@ -847,11 +848,13 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   const KINDS = { person: -1, robe: WROBE, modern: WMOD, donkey: DONKEY, camel: CAMEL, rider: RIDER, cart: HCART, carriage: CARRIAGE, bike: BIKE, oldcar: CAROLD, car: CAR, van: VAN, bus: BUS };
   function setStage(list, crowd) {
     if (!list) { stage = null; return; } const Y = Yc, tC = new THREE.Color();
-    stage = { t: 0, crowd: crowd == null ? 1 : crowd, L: list.slice(0, 260).map((q, i) => {
-      const k = KINDS[q.k] === -1 || q.k == null ? (Math.random() < ramp(Y, 1890, 1950) ? WMOD : WROBE) : KINDS[q.k], pal = palC[k]; tC.copy(q.col ? new THREE.Color(q.col) : pal[(Math.random() * pal.length) | 0]); const j = 0.9 + Math.random() * 0.2, P = (q.path || [q.stand]).map((p) => [p[0], -p[1]]), S = [0]; for (let m = 1; m < P.length; m++) S.push(S[m - 1] + Math.hypot(P[m][0] - P[m - 1][0], P[m][1] - P[m - 1][1]));
+    const ends = new Map(); stage = { t: 0, crowd: crowd == null ? 1 : crowd, L: list.slice(0, 260).map((q, i) => {
+      const k = KINDS[q.k] === -1 || q.k == null ? (Math.random() < ramp(Y, 1890, 1950) ? WMOD : WROBE) : KINDS[q.k], pal = palC[k]; tC.copy(q.col ? new THREE.Color(q.col) : pal[(Math.random() * pal.length) | 0]); const j = 0.9 + Math.random() * 0.2, P = (q.path || [q.stand]).map((p) => [p[0], -p[1]]), S = [0]; let goes = q.hold === false && !q.loop && !q.back && P.length > 1, into = false;
+      if (goes) { const e = P[P.length - 1], b = P[P.length - 2], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, u = [(e[0] - b[0]) / l, (e[1] - b[1]) / l]; into = [1.5, 3, 5].some((d) => inBuilding(e[0] + u[0] * d, e[1] + u[1] * d, Y)); if (into) P.push([e[0] + u[0] * 6, e[1] + u[1] * 6]); // through the door
+        else { const key = Math.round(e[0] / 4) + ',' + Math.round(e[1] / 4), big = k > WMOD ? 3.2 : 1.15; let n = ends.get(key) || 0, p = null; for (let t = 0; t < 14 && !p; t++) { n++; const a = n * 2.399, r = big * Math.sqrt(n) + 0.4, x = e[0] + Math.cos(a) * r, z = e[1] + Math.sin(a) * r; if (!inBuilding(x, z, Y)) p = [x, z]; } ends.set(key, n); if (p) P.push(p); goes = false; } } // they arrive and stand about for (let m = 1; m < P.length; m++) S.push(S[m - 1] + Math.hypot(P[m][0] - P[m - 1][0], P[m][1] - P[m - 1][1]));
       // round 31: from 1950 the people of a scene keep to the pavement too; before, they walked down the middle of streets with cars
-      let offs = null; if (k <= WMOD && Y >= T_PAVE && P.length > 1) offs = P.slice(1).map((b, m) => { const a = P[m], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; let best = null, bd = 25; for (const ei of egrid.get(ekey(x, z)) || []) { const e = E[ei], u = Math.max(0, Math.min(e.len, (x - e.x0) * e.ux + (z - e.z0) * e.uz)), d = (x - e.x0 - e.ux * u) ** 2 + (z - e.z0 - e.uz * u) ** 2; if (e.f <= Y && d < bd) { bd = d; best = e; } } return best && best.cls !== 2 && !(best.ped && Y >= 1990) && !best.shut ? best.w / 2 + 0.7 + ((i * 37) % 10) / 12 : null; });
-      return { offs, k, P, S, len: S[S.length - 1], v0: q.v == null ? (k <= WMOD ? 1.15 + Math.random() * 0.2 : 1.1) : q.v, at: q.at || 0, side: q.side || 0, wait: q.wait || 0, loop: q.loop, back: q.back, hold: q.hold !== false, face: q.face ? [q.face[0], -q.face[1]] : null, cr: tC.r * j, cg: tC.g * j, cb: tC.b * j, ph: Math.random() * 6.28, sc: k <= WMOD ? 0.93 + Math.random() * 0.14 : 1, wx: 0.9 + Math.random() * 0.2, sk: Math.pow(Math.random(), 1.5) * 0.85, hr: Math.random(), vr: k <= WMOD ? actorVariant(k, q) : 0, pose: q.pose, tool: q.tool ? [].concat(q.tool) : null, gait: q.gait, y: q.y || 0, size: q.size || 1, firm: !!q.firm, horse: q.horse ? new THREE.Color(q.horse) : null, hd: Math.random() * 6.28, dist: 0, f: 0, ini: false }; }) };
+      let offs = null; if (k <= WMOD && Y >= T_PAVE && P.length > 1) offs = P.slice(1).map((b, m) => { const a = P[m], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; let best = null, bd = 25; for (const ei of egrid.get(ekey(x, z)) || []) { const e = E[ei], u = Math.max(0, Math.min(e.len, (x - e.x0) * e.ux + (z - e.z0) * e.uz)), d = (x - e.x0 - e.ux * u) ** 2 + (z - e.z0 - e.uz * u) ** 2; if (e.f <= Y && e.t > Y && d < bd) { bd = d; best = e; } } return best && best.cls !== 2 && !(best.ped && Y >= 1990) && !best.shut ? best.w / 2 + 0.7 + ((i * 37) % 10) / 12 : null; });
+      return { offs, k, P, S, len: S[S.length - 1], v0: q.v == null ? (k <= WMOD ? 1.15 + Math.random() * 0.2 : 1.1) : q.v, at: q.at || 0, side: q.side || 0, wait: q.wait || 0, loop: q.loop, back: q.back, hold: !into, into, face: q.face ? [q.face[0], -q.face[1]] : null, cr: tC.r * j, cg: tC.g * j, cb: tC.b * j, ph: Math.random() * 6.28, sc: k <= WMOD ? 0.93 + Math.random() * 0.14 : 1, wx: 0.9 + Math.random() * 0.2, sk: Math.pow(Math.random(), 1.5) * 0.85, hr: Math.random(), vr: k <= WMOD ? actorVariant(k, q) : 0, pose: q.pose, tool: q.tool ? [].concat(q.tool) : null, gait: q.gait, y: q.y || 0, size: q.size || 1, firm: !!q.firm, horse: q.horse ? new THREE.Color(q.horse) : null, hd: Math.random() * 6.28, dist: 0, f: 0, ini: false }; }) };
   }
   const WOMEN = [V.rdress, V.rcasual, V.wdress, V.wcasual, V.woman, V.wtank];
   function actorVariant(k, q) { if (q.model && V[q.model] != null) return V[q.model]; if (q.horse) return q.sex === 'w' ? (k === WROBE ? V.rdress : V.wdress) : k === WROBE ? (Math.random() < 0.5 ? V.rman : V.rmancap) : V.man; // round 37: man or woman where the scene says so; only models that know the movement asked for
@@ -861,9 +864,8 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     for (const a of stage.L) {
       let s = (T - a.wait) * a.v0 - a.at, v = a.v0, S = 1, x, z, hd = a.hd; if (T < a.wait) continue;
       if (a.len < 0.5) { x = a.P[0][0]; z = a.P[0][1]; v = 0; if (a.face) hd = Math.atan2(a.face[0] - x, a.face[1] - z) + (a.firm ? 0 : Math.sin(a.ph * 9 + T * 0.25) * 0.35); }
-      else { let dir = 1; if (a.back) { const c = ((s % (2 * a.len)) + 2 * a.len) % (2 * a.len); if (c > a.len) { s = 2 * a.len - c; dir = -1; } else s = c; } else if (a.loop) s = ((s % a.len) + a.len) % a.len; else if (s >= a.len) { if (a.hold) { s = a.len; v = 0; } else continue; } if (s < 0) continue;
-        if (!a.hold && !a.loop && !a.back) S = Math.min(1, s / 3, (a.len - s) / 3);
-        let m = 1; while (m < a.S.length - 1 && a.S[m] < s) m++; const p = a.P[m - 1], q = a.P[m], l = a.S[m] - a.S[m - 1] || 1, u = (s - a.S[m - 1]) / l, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; const sd = a.offs && a.offs[m - 1] != null ? (a.side < 0 ? -1 : 1) * a.offs[m - 1] : a.side; x = p[0] + (q[0] - p[0]) * u + uz * sd * dir; z = p[1] + (q[1] - p[1]) * u - ux * sd * dir; hd = v ? Math.atan2(ux * dir, uz * dir) : a.face ? Math.atan2(a.face[0] - x, a.face[1] - z) : a.hd; }
+      else { let dir = 1; if (a.back) { const c = ((s % (2 * a.len)) + 2 * a.len) % (2 * a.len); if (c > a.len) { s = 2 * a.len - c; dir = -1; } else s = c; } else if (a.loop) s = ((s % a.len) + a.len) % a.len; else if (s >= a.len) { if (a.hold) { s = a.len; v = 0; } else continue; } let pre = 0; if (s < 0) { if (s < -160) continue; pre = -s; s = 0; } // round 47: who has not reached the way yet walks towards it
+        let m = 1; while (m < a.S.length - 1 && a.S[m] < s) m++; const p = a.P[m - 1], q = a.P[m], l = a.S[m] - a.S[m - 1] || 1, u = (s - a.S[m - 1]) / l, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; const sd = a.offs && a.offs[m - 1] != null ? (a.side < 0 ? -1 : 1) * a.offs[m - 1] : a.side; x = p[0] + (q[0] - p[0]) * u + uz * sd * dir; z = p[1] + (q[1] - p[1]) * u - ux * sd * dir; if (pre) { x -= ux * pre; z -= uz * pre; if (inBuilding(x, z, Y)) continue; } hd = v ? Math.atan2(ux * dir, uz * dir) : a.face ? Math.atan2(a.face[0] - x, a.face[1] - z) : a.hd; }
       if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; } const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; a.f = Math.min(1, a.f + dt * 1.2); S *= a.f * a.sc * a.size; if (S <= 0.01) continue;
       const k = a.k, pc = k <= WMOD, dx = a.x - camX, dz = a.z - camZ, d2 = dx * dx + dz * dz + camY * camY * 0.25; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
       if (pc && d2 < 22500) { // round 37: who stands still rests, sits, claps or works; who walks may carry something
@@ -876,10 +878,10 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     }
   }
   function route(x0, n0, x1, n1, Y) { // the way along the streets of that year; [[x, n], ...] or null
-    const near = (x, z) => { let b = -1, bd = 1e9; nodes.forEach((q, i) => { if (!q.adj.some((e) => E[e].f <= Y)) return; const d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; b = i; } }); return b; }, a = near(x0, -n0), b = near(x1, -n1); if (a < 0 || b < 0) return null;
+    const near = (x, z) => { let b = -1, bd = 1e9; nodes.forEach((q, i) => { if (!q.adj.some((e) => E[e].f <= Y && E[e].t > Y)) return; const d = (q.x - x) ** 2 + (q.z - z) ** 2; if (d < bd) { bd = d; b = i; } }); return b; }, a = near(x0, -n0), b = near(x1, -n1); if (a < 0 || b < 0) return null;
     const D = new Map([[a, 0]]), prev = new Map(), open = new Set([a]), done = new Set(); let guard = 0;
     while (open.size && guard++ < 6000) { let u = -1, bd = 1e9; for (const q of open) { const h = D.get(q) + Math.hypot(nodes[q].x - nodes[b].x, nodes[q].z - nodes[b].z); if (h < bd) { bd = h; u = q; } } if (u === b) break; open.delete(u); done.add(u);
-      for (const ei of nodes[u].adj) { const e = E[ei]; if (e.f > Y || (e.buf && Y >= e.bufF && !e.use && !e.xing)) continue; const w = e.a === u ? e.b : e.a; if (done.has(w)) continue; const d = D.get(u) + e.len; if (d < (D.has(w) ? D.get(w) : 1e9)) { D.set(w, d); prev.set(w, u); open.add(w); } } }
+      for (const ei of nodes[u].adj) { const e = E[ei]; if (e.f > Y || e.t <= Y || (e.buf && Y >= e.bufF && !e.use && !e.xing)) continue; const w = e.a === u ? e.b : e.a; if (done.has(w)) continue; const d = D.get(u) + e.len; if (d < (D.has(w) ? D.get(w) : 1e9)) { D.set(w, d); prev.set(w, u); open.add(w); } } }
     if (!D.has(b)) return null; const R = []; for (let q = b; q != null; q = prev.get(q)) { R.push([nodes[q].x, -nodes[q].z]); if (q === a) break; } return R.reverse();
   }
   function clearEntry(a, nx) { // do not drive into a junction onto a vehicle that has barely entered the next edge in the same lane
