@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612171105';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612171105';
+import { nameAt } from './names.js?v=2612171131';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612171131';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -127,7 +127,7 @@ export function addBuildingScenes({ bestView, heart, director, events, landmarks
       parts.forEach((_, i) => { const v = bestView({ x, n, yr, w: l ? l.box.w : 10, d: l ? l.box.d : 10, h: l ? (e.id === 'ev1209' ? 4 : l.h) : 4, rot: l ? l.box.rot : 0, dist: d0 * [1, 0.8, 1.3][i], want: h, hold: i || (A && A.close) ? 1 : 0 }); out.push({ x, n, up: l ? Math.min(l.h * 0.42, 9) : 2.2, dist: v.dist, height: v.height, heading: v.heading }); h = v.heading + (i % 2 ? -32 : 28); });
       return out; };
     const label = () => { const l = A && A.l ? A.l : A && A.at ? null : L, name = l ? (l.id ? nameAt(l.id, e.show_year, l.info && l.info.name) : String(l.info && l.info.name || e.short)) : e.short, sub = P && P.note ? P.note : e.id === 'ev1209' ? 'first the foundations; the east end stood by 1267, the whole church by 1326' : mode === 'build' ? 'how the site looked is an illustration' : mode === 'restore' ? 'the scaffolding is an illustration' : mode === 'quake' ? 'how much fell is our estimate' : mode === 'ruin' ? 'taken down' : '';
-      if (A && (A.at || A.l)) return [{ x: A.lab ? A.lab[0] : A.at ? A.at[0] : l.box.x, n: A.lab ? A.lab[1] : A.at ? A.at[1] : l.box.n, h: A.l ? A.l.h : A.close ? 4.6 : 9, r: A.l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: A.label || name, sub: A.sub, off: 7.5 }]; if (grow) return [{ x: grow[3][0], n: grow[3][1], h: 10, title: grow[7], sub: grow[8], off: 7.5 }];
+      if (A && (A.at || A.l)) return [{ x: A.lab ? A.lab[0] : A.at ? A.at[0] : l.box.x, n: A.lab ? A.lab[1] : A.at ? A.at[1] : l.box.n, h: A.l ? A.l.h : A.close ? 4.6 : 9, r: A.l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: A.label || name, sub: A.sub, off: A.close ? Math.max(8, 4 + String(A.sub || '').length / 15) : 7.5 }]; if (grow) return [{ x: grow[3][0], n: grow[3][1], h: 10, title: grow[7], sub: grow[8], off: 7.5 }];
       if (OUT[e.id]) return [{ x: OUT[e.id][1][0], n: OUT[e.id][1][1], h: 8, title: OUT[e.id][2], sub: OUT[e.id][3], off: 9 }];
       return known || l ? [{ x: l ? l.box.x : P.x, n: l ? l.box.n : P.y, h: l ? l.h : 9, r: l ? Math.max(l.box.w, l.box.d) * 0.55 : 0, title: name, sub, off: 6.5 }] : []; };
     director.add(e.id, { arrive: () => (grow ? grow[0] : mode === 'build' && !from && L.f <= e.show_year + 0.02 ? L.f - 0.03 : mode === 'ruin' ? L.t - 0.06 : null), done: grow ? [e.show_year, grow[1]] : null, dur, kind: mode || (grow ? 'grow' : acts && acts.has(e.id) ? 'act' : known ? 'view' : 'overview'), steps: () => { act(); const C = cams(), lb = label(); return parts.map((s, i) => ({ at: at[i], text: s, cam: C[i], labels: i === 0 ? lb : null })); },

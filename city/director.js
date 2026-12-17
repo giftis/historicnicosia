@@ -6,7 +6,7 @@ const CSS = `body.dir-active #lm-labels,body.dir-active .ev-label{display:none!i
 #dir-labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .dl{position:absolute;left:0;top:0;opacity:0;transition:opacity .45s}.dl.on{opacity:1}
 .dl i{position:absolute;left:0;bottom:0;width:1px;height:54px;background:linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.35))}.dl i::after{content:"";position:absolute;left:-3px;bottom:-3px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28)}
-.dl div{position:absolute;left:0;bottom:54px;transform:translateX(-14px);background:rgba(255,255,255,.74);color:#2c4660;border-left:2px solid #46b4d8;padding:5px 11px 6px;border-radius:0;box-shadow:0 0 14px rgba(120,200,235,.4);width:max-content;max-width:250px}
+.dl div{position:absolute;left:0;bottom:54px;transform:translateX(-14px);background:rgba(255,255,255,.74);color:#2c4660;border-left:2px solid #46b4d8;padding:5px 11px 6px;border-radius:0;box-shadow:0 0 14px rgba(120,200,235,.4);width:max-content;max-width:290px}
 .dl.side i{top:0;height:1px;width:auto;bottom:auto;transform-origin:0 0;background:rgba(255,255,255,.9)}.dl.side i::after{left:-3px;bottom:-3px}.dl.side div{left:0;bottom:auto;top:0;transform:none}
 .dl b{display:block;text-transform:uppercase;letter-spacing:.1em;font:500 11px/1.35 "Segoe UI",system-ui,sans-serif}.dl small{display:block;font:400 11.5px/1.35 "Segoe UI",system-ui,sans-serif;color:#5a7890;margin-top:1px}
 #dir-sky{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity 1.6s;mix-blend-mode:multiply;background:linear-gradient(#5d6a7c,#8b93a0 45%,#a8a39b)}
@@ -49,7 +49,7 @@ export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi, drif
         if (drift && !free && t < cur.dur + 1.5) drift(dt); }
       const w = innerWidth, h = innerHeight; for (const l of labels) { V.copy(l.p).project(camera); const ok = V.z < 1 && Math.abs(V.x) < 1.02 && Math.abs(V.y) < 1.02; l.e.style.display = ok ? '' : 'none'; if (t > l.off) l.e.classList.remove('on'); if (ok && l.r) { const R = Math.min(h * 0.42, l.r / Math.max(1, camera.position.distanceTo(l.p) * Math.tan(camera.fov * Math.PI / 360)) * h / 2), sx = (V.x * 0.5 + 0.5) * w, sd = sx + R + 300 > w ? -1 : 1, ax = sd * R * 0.8, ay = -R * 0.25, bx = sd * (R + 34), by = -R * 0.55 - 26, len = Math.hypot(bx - ax, by - ay); // the label stands beside the building, a thin line points at it
           l.line.style.width = len.toFixed(1) + 'px'; l.line.style.transform = 'translate(' + ax.toFixed(1) + 'px,' + ay.toFixed(1) + 'px) rotate(' + Math.atan2(by - ay, bx - ax).toFixed(3) + 'rad)'; l.box.style.transform = 'translate(' + (sd > 0 ? bx : bx - l.box.offsetWidth).toFixed(1) + 'px,' + (by - l.box.offsetHeight / 2).toFixed(1) + 'px)'; }
-        if (ok) l.e.style.transform = 'translate(' + ((V.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-V.y * 0.5 + 0.5) * h).toFixed(1) + 'px)'; }
+        if (ok) { let y = (-V.y * 0.5 + 0.5) * h; if (!l.r) { if (!l.bh) l.bh = l.box.offsetHeight; y = Math.max(y, l.bh + 62); } /* round 38: a tall name tag never leaves the picture at the top */ l.e.style.transform = 'translate(' + ((V.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; } }
       return !!cur || !!raw || storm > 0.01;
     } };
   return api;
