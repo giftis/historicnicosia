@@ -1,8 +1,8 @@
 // Heightfield ground (round 6): ~5 m cells over the island, coarser beyond. Two height sets (before / from 1567) are mixed on the GPU by uYear,
 // so the diverted river channel and the dry moat grow in at the 1567 era change with the same effect timing as the buildings.
 import * as THREE from 'three';
-import { T_VENICE } from './fields.js?v=2612172226';
-import { GREEN_GROUND } from './greenery.js?v=2612172226'; // round 10a
+import { T_VENICE } from './fields.js?v=2612172237';
+import { GREEN_GROUND } from './greenery.js?v=2612172237'; // round 10a
 
 function axis(fmin, fmax, h, hm, far) {
   const a = []; for (let v = fmin; v <= fmax + 1e-6; v += h) a.push(v);
@@ -72,7 +72,7 @@ const FRAG = `
   float patch_ = smoothstep(0.30, 0.52, fbm(p * 0.035 + 11.0)); vec3 paved = vec3(0.43, 0.39, 0.33) * (0.86 + 0.28 * vn(p * 0.7)) * (0.94 + 0.12 * vn(p * 5.0));
   g = mix(g, paved, (inT + outT) * mix(0.35, 0.82, patch_)); }
 { // round 52: the open ground between the old houses: weeds and dry grass in patches, trodden darker earth between them; it fades when the yards are paved in the 20th century
-  float tr9 = length(p - vec2(0.0, -20.0)), old9 = (1.0 - smoothstep(1905.0, 1945.0, uYear)) * (1.0 - smoothstep(820.0, 1080.0, tr9)), n1 = fbm(p * 0.021 + 3.0), n2 = fbm(p * 0.10 + 7.0), n3 = vn(p * 1.7);
+  float tr9 = min(length(p - vec2(0.0, -20.0)), length(p - vec2(-766.0, 1028.0)) + 200.0), old9 = (1.0 - smoothstep(1905.0, 1945.0, uYear)) * (1.0 - smoothstep(820.0, 1080.0, tr9)), n1 = fbm(p * 0.021 + 3.0), n2 = fbm(p * 0.10 + 7.0), n3 = vn(p * 1.7);
   vec3 gc9 = texture2D(tGrass, p / 2.6).rgb * uGainG * vec3(0.76, 0.90, 0.46) * (0.78 + 0.4 * n2);
   g = mix(g, g * vec3(0.86, 0.80, 0.72), old9 * 0.55 * smoothstep(0.60, 0.36, n1));
   g = mix(g, gc9, old9 * (uYear < 1567.0 ? 0.82 : 0.5) * smoothstep(0.43, 0.60, n1 * 0.6 + n2 * 0.4 + 0.10 * (n3 - 0.5))); }
