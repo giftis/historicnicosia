@@ -79,8 +79,8 @@
     "enc-bc1900-paraskevi"
    ],
    "place": {
-    "x": 640,
-    "y": -1150,
+    "x": 670,
+    "y": -1950,
     "certainty": "uncertain",
     "note": "the cemetery covered a large area round Ayia Paraskevi; this spot is approximate"
    },
@@ -88,12 +88,12 @@
    "show_year": -1900,
    "view": {
     "target": [
-     640,
-     -1150
+     670,
+     -1950
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 330
+    "heading_deg": 340
    },
    "visual": "",
    "date_label": "Bronze Age",
@@ -1548,8 +1548,9 @@
    "title": "Notre Dame de Tyre nunnery rebuilt",
    "short": "Tyre nunnery rebuilt",
    "text": "The Benedictine nunnery of Notre Dame de Tyre, wrecked by the earthquake of 1303, is rebuilt between 1308 and 1310 by Henry II. Jeffery doubts that today's Armenian church is this building.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1308-tyre-rebuilt",
     "fact-n-1308-tyre-rebuilt"
    ],
    "place": {
@@ -1771,8 +1772,9 @@
    "title": "The Latin archbishop's palace",
    "short": "Latin archbishop's palace",
    "text": "The earliest parts of the palace of the Latin archbishop are built in 1329. Rebuilt in the 16th century, it later became an Ottoman residence, known today as the Kadi Mentes mansion.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1329-archbishops-palace",
     "enc-1329-archbishops-palace"
    ],
    "place": {
@@ -1919,6 +1921,39 @@
    },
    "visual": "",
    "date_label": "about 1340",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1345-marie-ibelin",
+   "history_id": null,
+   "year_from": 1340,
+   "year_to": 1350,
+   "title": "A church halfway to Ayios Dometios",
+   "short": "Marie d’Ibelin’s church",
+   "text": "Marie d’Ibelin, a lady of the Beirut family, builds a church and a nunnery halfway between Nicosia and the village of Ayios Dometios. It is her thanks for the cure of her niece, which she ascribes to the Cross of Tochni. The Orthodox bishop of Soli consecrates it. Nothing of it is left.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1345-marie-ibelin"
+   ],
+   "place": {
+    "x": -1420,
+    "y": -330,
+    "certainty": "uncertain",
+    "note": "only ‘halfway to Ayios Dometios’ is recorded"
+   },
+   "kind": "religion",
+   "show_year": 1345.5,
+   "view": {
+    "target": [
+     -1420,
+     -330
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 75
+   },
+   "visual": "",
+   "date_label": "1340-1350",
    "fx": "caption"
   },
   {
@@ -2426,6 +2461,38 @@
    "visual": "",
    "date_label": "3 February 1442",
    "fx": "gathering"
+  },
+  {
+   "id": "ev-e-1450-chrysaliniotissa",
+   "history_id": null,
+   "year_from": 1450,
+   "year_to": 1450,
+   "title": "Our Lady of the Golden Flax",
+   "short": "Chrysaliniotissa church",
+   "text": "People tell that an icon of the Virgin was found in a field of flax; the church built there is called Chrysaliniotissa, Our Lady of the Golden Flax. It may be the one that Queen Helena Palaiologina had built in 1450. What stands today was rebuilt several times, partly from older stones.",
+   "status": "disputed",
+   "fact_ids": [
+    "enc-1450-chrysaliniotissa"
+   ],
+   "place": {
+    "x": 519,
+    "y": 181,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1450.5,
+   "view": {
+    "target": [
+     519,
+     181
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 250
+   },
+   "visual": "",
+   "date_label": "about 1450",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1453-mangana",
@@ -3157,6 +3224,38 @@
    "date_label": "25-26 July 1570"
   },
   {
+   "id": "ev-e-1570-village-camp",
+   "history_id": null,
+   "year_from": 1570,
+   "year_to": 1570,
+   "title": "Eylenja becomes a camp",
+   "short": "A village full of tents",
+   "text": "The Ottoman army that besieges Nicosia is too large for the hills in front of the walls. A part of it pitches its tents in two villages, Eylenja (today Aglandjia) and Athalassa, because there is water. The friar Angelo Calepio, who was inside the town, tells it; Jeffery calls Eylenja the headquarters.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1570-village-camp"
+   ],
+   "place": {
+    "x": 2590,
+    "y": -2130,
+    "certainty": "surveyed"
+   },
+   "kind": "siege",
+   "show_year": 1570.585,
+   "view": {
+    "target": [
+     2590,
+     -2130
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 310
+   },
+   "visual": "",
+   "date_label": "July 1570",
+   "fx": "caption"
+  },
+  {
    "id": "ev-siege-forts",
    "history_id": null,
    "year_from": 1570.58,
@@ -3543,6 +3642,38 @@
    "fx": "trade"
   },
   {
+   "id": "ev-e-1573-haydar-pasha",
+   "history_id": null,
+   "year_from": 1570,
+   "year_to": 1573,
+   "title": "St Catherine’s becomes a mosque",
+   "short": "Haydar Pasha mosque",
+   "text": "The tall church of St Catherine, after the cathedral the finest old church of Nicosia, becomes a mosque after the conquest. It is named after Haydar; later people called him a pasha. Greeks still used the old name, Santa Katarina, around 1900.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1573-haydar-pasha"
+   ],
+   "place": {
+    "x": 185,
+    "y": 309,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1573.4,
+   "view": {
+    "target": [
+     185,
+     309
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 210
+   },
+   "visual": "",
+   "date_label": "after 1570",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1571-buyuk-hamam",
    "history_id": null,
    "year_from": 1571,
@@ -3770,9 +3901,10 @@
    "year_to": 1642,
    "title": "First church of the Holy Cross",
    "short": "Holy Cross church",
-   "text": "A church of the Holy Cross is built for the Roman Catholics of Nicosia. It stays in use until the late 19th century.",
-   "status": "single-source",
+   "text": "The Franciscans, back in Nicosia since 1596, build a church of the Holy Cross for the few Roman Catholics of the town in 1642. Four years later they open a school beside it: Terra Santa, the oldest school of Cyprus that still exists. The church is used until the late 19th century.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1642-holy-cross",
     "enc-1642-holy-cross"
    ],
    "place": {
@@ -4504,6 +4636,38 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1765-kyprianos-boy",
+   "history_id": null,
+   "year_from": 1756,
+   "year_to": 1775,
+   "title": "A boy leaves Strovolos",
+   "short": "Kyprianos leaves home",
+   "text": "Kyprianos is born in Strovolos about the middle of the century; the villagers later showed the house. Still a boy, he leaves for the monastery of Machairas to learn there and become a deacon. In 1810 he becomes archbishop, founds schools, and is killed in 1821.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1765-kyprianos-boy"
+   ],
+   "place": {
+    "x": -2137,
+    "y": -3095,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1765.5,
+   "view": {
+    "target": [
+     -2137,
+     -3095
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "about 1765",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1766-khalil-siege",
    "history_id": null,
    "year_from": 1766,
@@ -4634,9 +4798,10 @@
    "year_to": 1793,
    "title": "Kornesios mansion built",
    "short": "Kornesios mansion",
-   "text": "Hadjigeorgakis Kornesios, the dragoman, builds his mansion in 1793. His power makes him enemies, and he is beheaded in Constantinople on 31 March 1809. Today the house is a museum.",
-   "status": "single-source",
+   "text": "Hadjigeorgakis Kornesios, the dragoman, makes an older house into the finest mansion of the town; the date 1793 stands over the gate. His power makes him enemies. In March 1809 he is beheaded in Constantinople; the sultan's pardon comes too late. Today the house is a museum.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1793-kornesios",
     "kornesios-built",
     "fact-n-1793-kornesios-1809"
    ],
@@ -4886,6 +5051,70 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1815-villages",
+   "history_id": null,
+   "year_from": 1815,
+   "year_to": 1815,
+   "title": "The villages in sight of the walls",
+   "short": "Villages round the town",
+   "text": "William Turner comes over the plain and counts the villages that he sees round Nicosia: Athalassa, Aglandjia, Kaimakli, Ayios Dometios, Strovolos and others, all small. Between them and the walls lie only fields. Two hundred years later all of them are parts of one city.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1815-villages"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1815.8,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "October 1815",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1819-strovolos-georgios",
+   "history_id": null,
+   "year_from": 1819,
+   "year_to": 1819,
+   "title": "Kyprianos builds in his village",
+   "short": "St George, Strovolos",
+   "text": "The small church of Ayios Georgios in Strovolos carries the date 1819. People say that Archbishop Kyprianos had it built: he was born in this village. Two years later he is hanged in Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1819-strovolos-georgios"
+   ],
+   "place": {
+    "x": -2133,
+    "y": -3038,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1819.5,
+   "view": {
+    "target": [
+     -2133,
+     -3038
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "1819",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1821-executions",
    "history_id": null,
    "year_from": 1821,
@@ -5026,6 +5255,7 @@
    "text": "The governor Seyyid Mehmet Agha builds the Taht-el-Kale mosque and its Koran school near the Famagusta Gate, where an older mosque had stood.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1826-tahtelkale",
     "enc-1826-tahtelkale"
    ],
    "place": {
@@ -5207,6 +5437,38 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1852-eylenja-church",
+   "history_id": null,
+   "year_from": 1852,
+   "year_to": 1852,
+   "title": "A new church at Eylenja",
+   "short": "Eylenja builds a church",
+   "text": "The village of Eylenja, today Aglandjia, builds a new church in the time of Archbishop Kyrillos and sets porcelain plates into its vault. Behind it the painted apse of the medieval church remains, cut into the rock.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1852-eylenja-church"
+   ],
+   "place": {
+    "x": 2592,
+    "y": -2100,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1852.2,
+   "view": {
+    "target": [
+     2592,
+     -2100
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 310
+   },
+   "visual": "",
+   "date_label": "1852",
+   "fx": "caption"
+  },
+  {
    "id": "ev-e-1852-quake",
    "history_id": null,
    "year_from": 1852,
@@ -5276,9 +5538,10 @@
    "year_to": 1857,
    "title": "Girls' school opens by Faneromeni church",
    "short": "Faneromeni girls school",
-   "text": "A girls' school, the first all-girls school in Cyprus, was set up opposite the Faneromeni church, by Archbishop Makarios I. Wikipedia gives 1857 in one place and 1852 in another for its founding.",
+   "text": "Archbishop Makarios I founds a school for girls opposite the Faneromeni church: the first one in Cyprus, at first for the daughters of well-to-do families. The sources give three different years: 1852, 1857 and 1859.",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-n-1857-faneromeni-school",
     "fact-n-1857-faneromeni-school"
    ],
    "place": {
@@ -5364,6 +5627,38 @@
    },
    "visual": "Small belfry against the church.",
    "fx": "build"
+  },
+  {
+   "id": "ev-e-1861-kykko-metochi",
+   "history_id": null,
+   "year_from": 1861,
+   "year_to": 1861,
+   "title": "The white monastery outside the walls",
+   "short": "The Metochi of Kykko",
+   "text": "The monastery of Kykko builds itself a new estate, a metochi, west of Nicosia: long wings round a court and a church with two small towers, dated 1861. Its gardens of eucalyptus and cypress are a favourite walk for the people of the town.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1861-kykko-metochi"
+   ],
+   "place": {
+    "x": -2222,
+    "y": -1432,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1861.6,
+   "view": {
+    "target": [
+     -2222,
+     -1432
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 55
+   },
+   "visual": "",
+   "date_label": "1861",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1862-rusdiye",
@@ -5532,9 +5827,10 @@
    "year_to": 1874,
    "title": "Aziziye Gate added to the Selimiye mosque",
    "short": "Aziziye Gate",
-   "text": "In 1874, on a rumour that Sultan Abdulaziz would visit Nicosia, an ornate new gate, the Aziziye Gate, was built at the east end of the Selimiye mosque. The visit is not recorded in our sources.",
-   "status": "single-source",
+   "text": "Sultan Abdulaziz is expected in Nicosia in 1874. For his visit a Gothic marble portal of the old cathedral is taken down at the south side and set up again at the east end, with the sultan's monogram and cypress trees: the Aziziye Gate. The sultan never comes.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1874-aziziye",
     "fact-n-1874-aziziye"
    ],
    "place": {
@@ -5809,6 +6105,70 @@
    "fx": "opening"
   },
   {
+   "id": "ev-e-1883-dometios-school",
+   "history_id": null,
+   "year_from": 1883,
+   "year_to": 1883,
+   "title": "A school for Ayios Dometios",
+   "short": "The village school",
+   "text": "Ayios Dometios has a village school by 1883, in a house near the church of St George. It was forgotten until former pupils searched the records. A building of its own follows in 1926.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1883-dometios-school"
+   ],
+   "place": {
+    "x": -2560,
+    "y": -690,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1883.7,
+   "view": {
+    "target": [
+     -2560,
+     -690
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 75
+   },
+   "visual": "",
+   "date_label": "1883",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1890-bicycle",
+   "history_id": null,
+   "year_from": 1890,
+   "year_to": 1890,
+   "title": "The first bicycles",
+   "short": "The first bicycles",
+   "text": "Bicycles arrive in Nicosia. At first people think them a dangerous luxury. Later, when the streets are better and the price falls, everybody rides one. The teacher Nafia Michaelides is the first woman on a bicycle, and many turn their heads.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1890-bicycle"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "transport",
+   "show_year": 1890.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1890",
+   "fx": "caption"
+  },
+  {
    "id": "ev-e-1892-sourp-boghos",
    "history_id": null,
    "year_from": 1892,
@@ -5849,9 +6209,10 @@
    "year_to": 1893,
    "title": "St Paul's Anglican church",
    "short": "St Paul's church",
-   "text": "The Anglican church of St Paul is built in the manner of an English parish church.",
-   "status": "single-source",
+   "text": "The first English church stood on the hill of St George from 1885. The ground moved and the walls cracked, so the stones were carried by donkey and camel cart to a new place near the Paphos Gate. There St Paul's, in the manner of an English parish church, is consecrated in 1893.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1893-st-paul",
     "enc-1893-st-paul"
    ],
    "place": {
@@ -5907,6 +6268,39 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1896-samanbahce",
+   "history_id": null,
+   "year_from": 1896,
+   "year_to": 1925,
+   "title": "The first public housing",
+   "short": "Samanbahçe",
+   "text": "On a vegetable garden beside the street to the Kyrenia Gate rows of small, equal houses are built for families who need a cheap home: the first public housing of the island. The sources disagree on the year: 1896, between 1918 and 1925, or the 1930s. People still live there.",
+   "status": "disputed",
+   "fact_ids": [
+    "enc-1896-samanbahce"
+   ],
+   "place": {
+    "x": -330,
+    "y": 560,
+    "certainty": "uncertain",
+    "note": "the quarter lies west of the street to the Kyrenia Gate; this spot is approximate"
+   },
+   "kind": "construction",
+   "show_year": 1896.5,
+   "view": {
+    "target": [
+     -330,
+     560
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 150
+   },
+   "visual": "",
+   "date_label": "1896 or later",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1898-gymnasium-rebuilt",
    "history_id": null,
    "year_from": 1898,
@@ -5944,9 +6338,10 @@
    "year_to": 1900,
    "title": "The English School founded",
    "short": "English School founded",
-   "text": "The English School is founded in Nicosia in 1900 by the Anglican clergyman Canon Frank Darvall Newham, as a British-style secondary school. In 1939 it moves to its present buildings.",
-   "status": "single-source",
+   "text": "Canon Frank Newham comes to Cyprus to teach English to teachers and clerks. Three months later, in 1900, he opens a school of his own in Nicosia with 13 boys: the English School. In 1938 it moves to its present buildings opposite Government House.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1900-english-school",
     "fact-n-1900-english-school"
    ],
    "place": {
@@ -5967,6 +6362,38 @@
    },
    "visual": "Caption only; the 1900 site is not located in the sources.",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-1901-gardens",
+   "history_id": null,
+   "year_from": 1897,
+   "year_to": 1902,
+   "title": "A garden for everybody",
+   "short": "The municipal gardens",
+   "text": "Money collected in memory of Queen Victoria buys land outside the Paphos Gate, and the town lays out its first public garden there. In the evening the municipal band plays. It is called the Victoria Memorial Gardens at first.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1901-gardens"
+   ],
+   "place": {
+    "x": -770,
+    "y": -230,
+    "certainty": "approximate"
+   },
+   "kind": "opening",
+   "show_year": 1901.5,
+   "view": {
+    "target": [
+     -770,
+     -230
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 75
+   },
+   "visual": "",
+   "date_label": "about 1900",
+   "fx": "caption"
   },
   {
    "id": "ev-e-1902-holy-cross-new",
@@ -6167,6 +6594,38 @@
    "visual": "A narrow-gauge train with a small engine arriving at the station outside the walls (station position not found)."
   },
   {
+   "id": "ev-e-1907-kaimakli-builders",
+   "history_id": null,
+   "year_from": 1881,
+   "year_to": 1918,
+   "title": "Kaimakli, the village of the builders",
+   "short": "The builders of Kaimakli",
+   "text": "The builders of Kaimakli travel all over the island to put up churches. In the 1880s they covered the old river bed in the town and were paid with the ground: so they became shop owners in Hermes Street. In their own village they set a great church with a dome. Jeffery finds it ugly; it can be seen from afar.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1907-kaimakli-builders"
+   ],
+   "place": {
+    "x": 1403,
+    "y": 1403,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1907.5,
+   "view": {
+    "target": [
+     1403,
+     1403
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 225
+   },
+   "visual": "",
+   "date_label": "about 1900",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1908-cyprus-museum-building",
    "history_id": null,
    "year_from": 1908,
@@ -6174,8 +6633,9 @@
    "title": "Present Cyprus Museum building constructed",
    "short": "Museum building, 1908-24",
    "text": "The present building of the Cyprus Museum is begun in 1908 and finished in 1924, paid for by public money and private gifts. It was first dedicated to the memory of Queen Victoria.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1908-cyprus-museum-building",
     "cyprus-museum-built"
    ],
    "place": {
@@ -6196,6 +6656,38 @@
    },
    "visual": "Show the museum at its landmark with the dates 1908-1924.",
    "fx": "build"
+  },
+  {
+   "id": "ev-e-1912-electric-light",
+   "history_id": null,
+   "year_from": 1906,
+   "year_to": 1912,
+   "title": "Electric light in the streets",
+   "short": "Electric light",
+   "text": "Until 1906 kerosene lanterns light the streets, then pressure lamps that, as a newspaper writes, turn night into day. In 1912 electric lamps follow. The current comes from a power station of the Nicosia Electric Company inside the walls.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1912-electric-light"
+   ],
+   "place": {
+    "x": 232,
+    "y": -70,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1912.5,
+   "view": {
+    "target": [
+     232,
+     -70
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 285
+   },
+   "visual": "",
+   "date_label": "1912",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1914-annexation",
@@ -6268,9 +6760,10 @@
    "year_to": 1922,
    "title": "The American Academy opens",
    "short": "American Academy",
-   "text": "The American Academy opens its doors on 16 October 1922. By 1927 it has 89 students.",
-   "status": "single-source",
+   "text": "American missionaries, who already have a boys' school in Larnaca, open the American Academy for Girls in the old town on 16 October 1922. It begins with 13 pupils; by 1927 it has 89.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1922-american-academy",
     "enc-1922-american-academy"
    ],
    "place": {
@@ -6389,6 +6882,103 @@
    "fx": "opening"
   },
   {
+   "id": "ev-e-1926-villas",
+   "history_id": null,
+   "year_from": 1920,
+   "year_to": 1929,
+   "title": "Villas outside the walls",
+   "short": "The first suburbs",
+   "text": "Trade is good in the 1920s. Families leave the narrow town and build elegant villas with gardens along the main roads out of it, beside the houses of the British officials. Nicosia begins to grow beyond its walls.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1926-villas"
+   ],
+   "place": {
+    "x": -420,
+    "y": -850,
+    "certainty": "approximate",
+    "note": "one of several such roads"
+   },
+   "kind": "construction",
+   "show_year": 1926.4,
+   "view": {
+    "target": [
+     -420,
+     -850
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "",
+   "date_label": "1920s",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1928-awnings",
+   "history_id": null,
+   "year_from": 1928,
+   "year_to": 1928,
+   "title": "The sky returns to the bazaar",
+   "short": "The awnings come down",
+   "text": "Reed mats, awnings and wooden shelters cover the shopping streets; over the street of the shoemakers grows a vine. The municipality has them pulled down to make way for cars and carts. The shopkeepers protest in vain.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1928-awnings"
+   ],
+   "place": {
+    "x": -20,
+    "y": 60,
+    "certainty": "approximate"
+   },
+   "kind": "trade",
+   "show_year": 1928.5,
+   "view": {
+    "target": [
+     -20,
+     60
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 25
+   },
+   "visual": "",
+   "date_label": "1928",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1931-bus",
+   "history_id": null,
+   "year_from": 1931,
+   "year_to": 1931,
+   "title": "The bus that did not fit the gate",
+   "short": "A bus too high",
+   "text": "One of the first buses of Nicosia is too high for the old Kyrenia Gate. So the wall is cut open on both sides of it. Since then the gate has stood alone on an island in the traffic.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1931-bus"
+   ],
+   "place": {
+    "x": -205,
+    "y": 771,
+    "certainty": "surveyed"
+   },
+   "kind": "transport",
+   "show_year": 1931.3,
+   "view": {
+    "target": [
+     -205,
+     771
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 165
+   },
+   "visual": "",
+   "date_label": "1931",
+   "fx": "caption"
+  },
+  {
    "id": "ev-1931-fire",
    "history_id": "ev1931",
    "year_from": 1931,
@@ -6396,8 +6986,9 @@
    "title": "Government House burnt down",
    "short": "Government House burnt",
    "text": "Government House in Nicosia is burnt down in the October 1931 disturbances.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-1931-fire",
     "fact-e-1931a",
     "old-government-house-demolished-2"
    ],
@@ -6428,8 +7019,9 @@
    "title": "The covered municipal market",
    "short": "Municipal market",
    "text": "The new municipal market, the Bandabulya, opens beside the Bedesten, on the ground of the old bazaars. Its long tiled halls still stand.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1932-market",
     "enc-1932-market"
    ],
    "place": {
@@ -6451,6 +7043,38 @@
    "visual": "",
    "date_label": "1932",
    "fx": "build"
+  },
+  {
+   "id": "ev-e-1934-races",
+   "history_id": null,
+   "year_from": 1934,
+   "year_to": 1934,
+   "title": "Horse races at Ayios Dometios",
+   "short": "The races",
+   "text": "British officials bring organised horse racing to Nicosia. The racecourse lies in the fields near Ayios Dometios, and on race days half the town is there.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1934-races"
+   ],
+   "place": {
+    "x": -3322,
+    "y": 102,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1934.5,
+   "view": {
+    "target": [
+     -3322,
+     102
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 90
+   },
+   "visual": "",
+   "date_label": "1934",
+   "fx": "caption"
   },
   {
    "id": "ev-e-1935-football",
@@ -6493,8 +7117,9 @@
    "title": "New Government House completed",
    "short": "New Government House",
    "text": "The new Government House, designed by Maurice Webb, is completed in 1937 at a cost of 70,000 pounds. It replaces the wooden house burnt down in October 1931. Today it is the Presidential Palace.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1937-government-house-1937",
     "presidential-palace-built"
    ],
    "place": {
@@ -6523,9 +7148,10 @@
    "year_to": 1937,
    "title": "Rustem's bookshop",
    "short": "Rustem's bookshop",
-   "text": "Kemal Rustem opens a bookshop. It is the oldest one on the island that is still open.",
-   "status": "single-source",
+   "text": "Kemal Rustem, nineteen years old, opens a bookshop on the ground floor of the family's house. Writers, British officials and people of both communities meet there. It is the oldest bookshop on the island that is still open.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1937-rustem",
     "enc-1937-rustem"
    ],
    "place": {
@@ -6620,9 +7246,10 @@
    "year_to": 1944,
    "title": "The municipality moves to the bastion",
    "short": "Town hall on the bastion",
-   "text": "The municipal offices move to the D'Avila bastion, above the moat. In 1952 the move becomes permanent.",
-   "status": "single-source",
+   "text": "The municipal offices move to the D'Avila bastion above the moat, into the rooms of a former cabaret called Luna Park. It is meant for a short time only. In 1951 the house is rebuilt and the town hall stays.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1944-municipal-offices",
     "enc-1944-municipal-offices"
    ],
    "place": {
@@ -6654,8 +7281,9 @@
    "title": "Nicosia International Airport opens",
    "short": "Airport opens",
    "text": "Nicosia International Airport opens west of the town. It serves the city until it is abandoned in 1974.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1947-airport",
     "enc-1947-airport"
    ],
    "place": {
@@ -6686,8 +7314,9 @@
    "title": "Ledra Palace Hotel opens",
    "short": "Ledra Palace Hotel opens",
    "text": "The Ledra Palace Hotel, designed by Benjamin Gunsberg and built 1947-1949, opens on 8 October 1949 in the presence of the British governor. It was one of the largest hotels in the capital. After 1974 it lay in the buffer zone and served the UN.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1949-ledra-palace-hotel",
     "ledra-palace-built",
     "ledra-palace-event-2"
    ],
@@ -6709,6 +7338,70 @@
    },
    "visual": "Show the hotel at its landmark with the date; the buffer-zone use comes later.",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-1950-villages-grow",
+   "history_id": null,
+   "year_from": 1945,
+   "year_to": 1954,
+   "title": "The villages begin to grow",
+   "short": "The villages grow",
+   "text": "After the war the villages round Nicosia grow quickly. New houses fill the fields along the old country roads, until town and village touch. Old people stay inside the walls and build houses for their daughters outside.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1950-villages-grow"
+   ],
+   "place": {
+    "x": 1600,
+    "y": 1060,
+    "certainty": "approximate"
+   },
+   "kind": "construction",
+   "show_year": 1950.5,
+   "view": {
+    "target": [
+     1600,
+     1060
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 235
+   },
+   "visual": "",
+   "date_label": "after 1945",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1951-last-train",
+   "history_id": null,
+   "year_from": 1951,
+   "year_to": 1951,
+   "title": "The last train",
+   "short": "The last train",
+   "text": "The railway cannot compete with lorries and buses. On the last day of 1951, at three minutes to three in the afternoon, the last train leaves Nicosia. For forty-six years the slow trains had stopped at every village.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1951-last-train"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "transport",
+   "show_year": 1951.98,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "31 December 1951",
+   "fx": "caption"
   },
   {
    "id": "ev1955",
@@ -7253,8 +7946,9 @@
    "title": "State archive and research institute",
    "short": "State archive, 1978",
    "text": "The public archive, today the State Archives, starts its work. In the same year American archaeologists found their research institute (CAARI) in Nicosia.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1978-archive",
     "enc-1978-archive"
    ],
    "place": {
@@ -7371,6 +8065,38 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1986-municipalities",
+   "history_id": null,
+   "year_from": 1986,
+   "year_to": 1986,
+   "title": "The villages become towns",
+   "short": "New municipalities",
+   "text": "Strovolos, Engomi and Aglandjia become municipalities of their own in 1986. Strovolos, once a king’s country house among trees, has more than seventy thousand people today: more than the old town ever had.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1986-municipalities"
+   ],
+   "place": {
+    "x": -2137,
+    "y": -3095,
+    "certainty": "surveyed"
+   },
+   "kind": "political",
+   "show_year": 1986.4,
+   "view": {
+    "target": [
+     -2137,
+     -3095
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "1986",
+   "fx": "caption"
+  },
+  {
    "id": "ev-e-1987-library",
    "history_id": null,
    "year_from": 1987,
@@ -7378,8 +8104,9 @@
    "title": "The Cyprus Library",
    "short": "Cyprus Library",
    "text": "A law of 1987 founds the Cyprus Library. Its home is on the D'Avila bastion of the Venetian walls.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1987-library",
     "enc-1987-library"
    ],
    "place": {
@@ -7496,6 +8223,38 @@
    },
    "visual": "Dated caption; no site is claimed.",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-1994-power-station",
+   "history_id": null,
+   "year_from": 1994,
+   "year_to": 1994,
+   "title": "Art in the old power station",
+   "short": "Art in the power station",
+   "text": "The old power station supplied the town with electricity until 1953; in 1947 one of its generators had blown up. After years of emptiness it opens again as the Municipal Arts Centre. The restoration wins a European prize in the same year.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1994-power-station"
+   ],
+   "place": {
+    "x": 232,
+    "y": -70,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1994.04,
+   "view": {
+    "target": [
+     232,
+     -70
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 285
+   },
+   "visual": "",
+   "date_label": "14 January 1994",
+   "fx": "caption"
   },
   {
    "id": "ev-e-1996-ledra-dig",
@@ -7728,9 +8487,10 @@
    "year_to": 2008,
    "title": "Ledra Street crossing opens",
    "short": "Ledra Street crossing",
-   "text": "The Ledra Street crossing opens on 3 April 2008.",
-   "status": "single-source",
+   "text": "On 3 April 2008 the Ledra Street crossing opens after more than four decades: the old shopping street joins both sides of the town again. It is the sixth crossing on the island.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-2008",
     "fact-e-2008"
    ],
    "place": {
@@ -7888,8 +8648,9 @@
    "title": "Rauf Denktas is buried in Cumhuriyet Park",
    "short": "Rauf Denktas buried",
    "text": "The Turkish Cypriot politician Rauf Denktas is buried in Cumhuriyet Park, in the north of the city, on 17 January 2012.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-2012-denktas",
     "enc-2012-denktas"
    ],
    "place": {
@@ -7953,8 +8714,9 @@
    "title": "The Leventis Gallery opens",
    "short": "Leventis Gallery",
    "text": "An art museum with more than 800 paintings by Cypriot, Greek and other European artists opens.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-2014-leventis-gallery",
     "enc-2014-leventis-gallery"
    ],
    "place": {
@@ -8072,36 +8834,6 @@
    "fx": "caption"
   },
   {
-   "id": "ev2021",
-   "history_id": "ev2021",
-   "year_from": 2021,
-   "year_to": 2021,
-   "title": "Eleftheria Square completed",
-   "short": "Eleftheria Square completed",
-   "text": "The redesigned Eleftheria Square is completed and handed to the public on 11 June 2021.",
-   "status": "single-source",
-   "fact_ids": [
-    "fact-e-2021"
-   ],
-   "place": {
-    "x": -307.6,
-    "y": -537.4,
-    "certainty": "surveyed"
-   },
-   "kind": "opening",
-   "show_year": 2021.44,
-   "view": {
-    "target": [
-     -307.6,
-     -537.4
-    ],
-    "distance_m": 180,
-    "height_m": 100,
-    "heading_deg": 30
-   },
-   "visual": ""
-  },
-  {
    "id": "ev-e-2021-barnabas",
    "history_id": null,
    "year_from": 2016,
@@ -8134,6 +8866,38 @@
    "fx": "build"
   },
   {
+   "id": "ev2021",
+   "history_id": "ev2021",
+   "year_from": 2021,
+   "year_to": 2021,
+   "title": "Eleftheria Square completed",
+   "short": "Eleftheria Square completed",
+   "text": "After almost ten years of works the new Eleftheria Square, designed by the office of Zaha Hadid, is inaugurated on 10 December 2021. The moat below the bridge becomes a park. Wikipedia names 11 June 2021 as the day on which the city took the square over.",
+   "status": "disputed",
+   "fact_ids": [
+    "fact-s2-ev2021",
+    "fact-e-2021"
+   ],
+   "place": {
+    "x": -307.6,
+    "y": -537.4,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 2021.94,
+   "view": {
+    "target": [
+     -307.6,
+     -537.4
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 30
+   },
+   "visual": "",
+   "date_label": "10 December 2021"
+  },
+  {
    "id": "ev-e-2023-museum",
    "history_id": null,
    "year_from": 2023,
@@ -8164,6 +8928,38 @@
    "visual": "",
    "date_label": "9 January 2023",
    "fx": "opening"
+  },
+  {
+   "id": "ev-e-2024-one-city",
+   "history_id": null,
+   "year_from": 2024,
+   "year_to": 2024,
+   "title": "One city out of four",
+   "short": "Four towns become one",
+   "text": "Nicosia, Engomi, Ayios Dometios and Aglandjia become one municipality. Places that travellers once described as small villages in sight of the walls are now officially Nicosia.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-2024-one-city"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 2024.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1 July 2024",
+   "fx": "caption"
   }
  ],
  "siege1570": {

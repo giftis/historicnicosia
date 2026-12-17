@@ -5,6 +5,17 @@
 // TILE, OLD: tints of the tile texture (new and weathered tiles); DTILE, DOLD: the same on a plain surface (tiled domes, flat roofs)
 const TILE = '#f6dac6', OLD = '#e8d6bf', DTILE = '#a9866c', DOLD = '#a3957f', LEAD = '#9ba1a3', WHITE = '#e9e6de';
 export const WORSHIP = {
+  // round 41: village churches. Outline: map of today; what is told of their shape (barrel vault, porch, two small towers, dome): Jeffery 1918 and photographs; heights and the rest are plain illustrations
+  'v-chryseleousa': { box: [-2141.5, -3148.4, 24, 11.5, -21.3], h: 5.8, roof: 'gable', rise: 2.6, col: OLD, ap: 2.6, win: 4, dome: [[-2139.4, -3149.2, 2.7, 11.4, DOLD, 8]] },
+  'v-strov-georgios': { h: 4.4, roof: 'barrel', rows: 1, rise: 2.3, col: WHITE, ap: 2, win: 2 },
+  'v-dometios': { h: 4.4, roof: 'barrel', rows: 1, rise: 2.3, col: DOLD, ap: 2.1, win: 2, butt: 3 },
+  'v-engomi': { parts: [{ box: [-2906.3, -980.7, 18, 8, -177.3], t: 1960, h: 4.6, roof: 'gable', rise: 2.2, col: TILE, ap: 2.1, win: 3 }, { f: 1960, h: 7, roof: 'gable', rise: 2.8, col: TILE, ap: 3, win: 5 }] },
+  'v-prokopios': { h: 6.2, roof: 'gable', rise: 2.8, col: TILE, ap: 2.4, win: 4, tower: [[-2232.8, -1419.9, 2.9, 13.4, 'open'], [-2235.9, -1427.9, 2.6, 10.4, 'open']] },
+  'v-eylenja': { parts: [{ box: [2591.7, -2099.5, 20, 8.6, 0.6], t: 1970, h: 5, roof: 'barrel', rows: 1, rise: 2.6, col: WHITE, ap: 2.3, win: 3 }, { f: 1970, h: 8, roof: 'gable', rise: 3, col: TILE, ap: 3.4, win: 6 }] },
+  'v-kaim-archangel': { trim: [0, 6], h: 4.4, roof: 'barrel', rows: 1, rise: 2.3, col: DOLD, ap: 2, win: 2, nar: [5.6, 3.8, 1.5, OLD] },
+  'v-kaim-barbara': { h: 9, roof: 'gable', rise: 3.4, col: TILE, ap: 3.4, win: 7, dome: [[1404.5, 1397.9, 4.4, 21, DTILE, 8]] },
+  'v-omorphita': { h: 5.4, roof: 'gable', rise: 2.4, col: OLD, ap: 2.3, win: 3 }, 'v-trachonas': { h: 4.8, roof: 'barrel', rows: 1, rise: 2.4, col: DOLD, ap: 2.2, win: 3 }, 'v-pallouriotissa': { h: 5.6, roof: 'gable', rise: 2.6, col: OLD, ap: 2.4, win: 4 },
+  'v-kk-mosque': { h: 5, roof: 'hip', rise: 2, col: OLD, win: 3, min: [[658.4, 1404.6, 15]] }, 'v-ortakeuy': { h: 4.8, roof: 'hip', rise: 1.8, col: OLD, win: 3, min: [[-2294.6, 2873.6, 14]] },
   'faneromeni': { trim: [4.5, 4], h: 9, roof: 'cross', rows: 4, bays: 7, rise: 2.3, col: OLD, ap: 3.6, win: 7, front: [4.5, 6.4, WHITE], dome: [[-133.4, -134.8, 3.6, 18, DTILE, 8]], tower: [[-120.5, -149.3, 5.4, 24.3, 'open']] },
   'trypiotis': { parts: [{ trim: [0, 2.5], h: 6.6, roof: 'barrel', rows: 3, rise: 1.7, col: WHITE, ap: 3, win: 5, butt: 4, dome: [[-122.6, -376.8, 3, 12.7, WHITE, 8]] }, { box: [-128.7, -385.8, 18, 5.8, -20.5], h: 4.4, roof: 'flat', col: WHITE, win: 4 }] },
   'st-john': { trim: [0, 2.6], h: 5.9, roof: 'barrel', rows: 1, rise: 3.4, col: '#a39c90', ap: 2.4, win: 6, butt: 6, nar: [8.6, 5.6, 2, OLD], tower: [[368, -159.4, 2.5, 16.7, 'open', 1850]] },

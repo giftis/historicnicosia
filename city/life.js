@@ -2,8 +2,8 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171320';
-import { createPoses } from './poses.js?v=2612171320';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171506';
+import { createPoses } from './poses.js?v=2612171506';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -737,7 +737,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     camX = cp.x; camZ = cp.z; camY = cp.y;
     const dist = _dirV.y < -0.03 ? Math.min(ht / -_dirV.y, 700) : 60;
     focusX = cp.x + _dirV.x * dist; focusZ = cp.z + _dirV.z * dist;
-    crowdNow += ((stage ? stage.crowd : 1) - crowdNow) * Math.min(1, dt * 1.4); let target = MAXN * popF * crowdNow; if (stage && stage.crowd < 1) for (let k = 0; k < 2; k++) for (const a of lists[k]) if (total > target + 2 && !a.dying && Math.random() < dt * 0.8) a.dying = true;
+    crowdNow += ((stage ? stage.crowd : 1) - crowdNow) * Math.min(1, dt * 1.4); let target = MAXN * popF * crowdNow * (Math.hypot(camera.position.x, camera.position.z) > 1650 ? 0.1 : 1); /* round 41: a village has few people on its lanes */ if (stage && stage.crowd < 1) for (let k = 0; k < 2; k++) for (const a of lists[k]) if (total > target + 2 && !a.dying && Math.random() < dt * 0.8) a.dying = true;
     if (Y >= 2020 && cams.length) target *= clamp(medTot[h] / maxMedTot, 0.25, 1);
     target = Math.floor(target);
     const deficit = target - total;

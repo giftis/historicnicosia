@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612171320';
+//   import { createHorizon } from './city/horizon.js?v=2612171506';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -36,7 +36,7 @@ float hzF(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < HZ_OCT; i++) { s 
  *  hz.patchMaterial(shader) does all of this for a standard three.js material (it needs a varying vHzXZ, added for you). */
 const EDGE_COMMON = /* glsl */`
 // ---- horizon.js ground edge (tile break-up) ----
-uniform float uHzRadius;
+uniform float uHzRadius; uniform vec3 uHzIsle; // round 41: a village further out is an island of its own in the mist: x, z, radius (0: none)
 #define HZ_TILE 40.0
 float hzCellHash(vec2 c){ return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
 // 0 = solid ground .. 1 = tile gone. Whitening begins 260 m inside the edge.
@@ -45,7 +45,8 @@ float hzVN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
 float hzCloud(vec2 xz, float t){ vec2 q = xz * 0.00135 + vec2(t * 0.0045, t * 0.0018); float n = hzVN(q) * 0.64 + hzVN(q * 2.3 + 7.0) * 0.26 + hzVN(q * 5.1 + 3.0) * 0.10; return 1.0 - 0.30 * smoothstep(0.58, 0.76, n); } // shadow of drifting clouds, 1 = sun
 uniform float uHzFocus;
 float hzFog(float d){ return 1.0 - exp(-pow(max(0.0, d - uHzFocus) / 7500.0, 1.4)); } // starts behind the place one looks at: zooming out does not grey the city
-float hzEdge(vec2 xz){ vec2 c = (floor(xz / HZ_TILE) + 0.5) * HZ_TILE; float d = length(c) + hzCellHash(c) * 220.0 - uHzRadius; return smoothstep(-260.0, 40.0, d); }
+float hzIsle(vec2 c){ return uHzIsle.z < 1.0 ? 1.0e4 : length(c - uHzIsle.xy) + hzCellHash(c) * 130.0 - uHzIsle.z; }
+float hzEdge(vec2 xz){ vec2 c = (floor(xz / HZ_TILE) + 0.5) * HZ_TILE; float d = length(c) + hzCellHash(c) * 220.0 - uHzRadius; return min(smoothstep(-260.0, 40.0, d), smoothstep(-150.0, 30.0, hzIsle(c))); }
 `;
 // the plain as light reaching the eye (linear): stubble, red-brown ploughland, green corn, olive groves; p = world xz
 const PLAIN = /* glsl */`
@@ -69,12 +70,17 @@ vec3 plainLit(vec2 p, float px){
   return a * 1.18;
 }
 `;
+import { knownAt } from './isles.js?v=2612171506';
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
   float e = hzEdge(xz); if (uHzRadius > 1600.0) { e = 0.0;
-  #if defined(GROUND) || defined(SIM_ROAD)
+  #if defined(GROUND)
   if (length(xz) > uHzRadius - 2.0) discard;
+  #elif defined(SIM_ROAD)
+  if (hzEdge(xz) > 0.85) discard;
+  #else
+  if (length(xz) > 2980.0 && hzIsle(xz) > -20.0) discard; // a village in the mist is there only while its island is open
   #endif
   } else if (e > 0.999) discard;
   #ifdef GROUND
@@ -262,7 +268,7 @@ ${EDGE_COMMON}
 uniform float uTime; attribute vec2 aCell; varying float vA; varying float vTop; varying vec2 vUv; varying float vSide; varying float vD; varying float vG; varying float vTall;
 void main(){
   vec2 c = (aCell + 0.5) * HZ_TILE; float h = hzCellHash(c); float h2 = hzCellHash(c + 7.7);
-  float d = length(c) + h * 220.0 - uHzRadius;
+  float d = min(length(c) + h * 220.0 - uHzRadius, hzIsle(c));
   float on = step(40.0, d);
   float far = smoothstep(60.0, 1100.0, d);
   float lift = (0.4 + 2.6 * h2) * smoothstep(40.0, 260.0, d) * (1.0 - 0.5 * far) + sin(uTime * 0.7 + h * 30.0) * 0.25 * far;
@@ -292,7 +298,7 @@ void main(){
 const MIST_VS = /* glsl */`
 attribute vec4 iA;   // angle, radius, y, seed
 attribute vec3 iS;   // half width, half height, angular speed
-uniform float uTime, uCover, uRad, uThin, uBill, uKeep; varying vec2 vUv; varying float vSeed; varying float vFade; varying float vBright; varying float vWy;
+uniform float uTime, uCover, uRad, uThin, uBill, uKeep; uniform vec3 uHzIsle; varying vec2 vUv; varying float vSeed; varying float vFade; varying float vBright; varying float vWy;
 void main(){
   vUv = position.xy; vSeed = iA.w;
   float cv = smoothstep(0.0, 1.0, uCover);
@@ -308,7 +314,7 @@ void main(){
   float breathe = 1.0 + 0.06 * sin(uTime * 0.07 + iA.w * 20.0);
   vec3 w = c + right * position.x * iS.x * breathe * (1.0 + cv * 1.4) + up * position.y * hh * (1.0 + cv * 0.8);
   vWy = w.y; float dcam = length(w - cameraPosition);
-  vFade = smoothstep(60.0, 420.0, dcam) * mix(uThin * uKeep, 1.0, cv);
+  vFade = smoothstep(60.0, 420.0, dcam) * mix(uThin * uKeep, 1.0, cv); if (uHzIsle.z > 1.0) vFade *= smoothstep(uHzIsle.z + iS.x * 0.35, uHzIsle.z + iS.x * 1.05, length(c.xz - uHzIsle.xy)); // round 41: no mist on the island of a village
   vBright = 1.0 - smoothstep(0.0, 1.0, (r - uRad) / 3200.0);
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }`;
@@ -444,7 +450,7 @@ function instancedQuad(THREE, geo, n, attrs) {
 }
 
 /** createHorizon: see the header. Extra options: dataUrl (horizon.json), relief (vertical exaggeration of the mountains; default 1 = true height, keep it: the project promises real history and real terrain). */
-export async function createHorizon({ THREE, scene, renderer, sunDirection, radius = 1750, quality = 'high', uYear, dataUrl, relief = 1 }) {
+export async function createHorizon({ THREE, scene, renderer, sunDirection, radius = 1750, quality = 'high', uYear, dataUrl, relief = 1, skip = [] }) {
   const low = quality === 'low';
   const url = dataUrl || new URL('../data/horizon.json', import.meta.url).href;
   const J = await (await fetch(url)).json();
@@ -456,7 +462,7 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   };
   const edgeUniforms = { uHzRadius: { value: radius }, uHzFocus: { value: 900 } };
   const FAR_R = 3050, fogR = (R) => { const k = Math.min(1, Math.max(0, (R - 1500) / 250)); return R + (FAR_R - 1750) * k * k * (3 - 2 * k); }; // where the known land ends; grows with the city in the opening
-  const fog = { value: fogR(radius) }, farU = { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus };
+  const fog = { value: fogR(radius) }, isle = { value: new THREE.Vector3(0, 0, 0) }, farU = { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus, uHzIsle: isle }; edgeUniforms.uHzIsle = isle;
   const group = new THREE.Group(); group.name = 'horizon'; scene.add(group);
   const objs = []; const add = (o, ro) => { o.renderOrder = ro; o.frustumCulled = false; group.add(o); objs.push(o); return o; };
   const defs = (oct) => ({ HZ_OCT: oct });
@@ -481,26 +487,26 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   // 3. the plain, and the outer town on it
   const townTex = (() => { const n = 128, d = new Uint8Array(n * n * 4); const t = new THREE.DataTexture(d, n, n); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
   const floorGeo = (() => { // round 22: rings at chosen distances: the plain begins where the detailed ground ends and never lies under it
-    const R = [1640, 1700, 1742, 1790, 2000, 2250, 2500, 2750, 3000, 3250, 3400], N = 128, pos = [], idx = []; for (const r of R) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } for (let k = 0; k < R.length - 1; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+    const R = [1640, 1700, 1742, 1790, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3800, 4150, 4550, 5000, 5200], N = 128, pos = [], idx = []; for (const r of R) for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); } for (let k = 0; k < R.length - 1; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setIndex(idx); return q; })();
-  const floorMat = mat({ vertexShader: FLOOR_VS, fragmentShader: FLOOR_FS, uniforms: { uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus, uTime: shared.uTime, uCover: shared.uCover, uYear, uRad: shared.uRad, uTown: { value: townTex } }, extensions: { derivatives: true } });
+  const floorMat = mat({ vertexShader: FLOOR_VS, fragmentShader: FLOOR_FS, uniforms: { uHzRadius: fog, uHzIsle: isle, uHzFocus: edgeUniforms.uHzFocus, uTime: shared.uTime, uCover: shared.uCover, uYear, uRad: shared.uRad, uTown: { value: townTex } }, extensions: { derivatives: true } });
   add(new THREE.Mesh(floorGeo, floorMat), -50);
   { const v = add(new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), mat({ vertexShader: VOID_VS, fragmentShader: VOID_FS, uniforms: { uHaze: { value: HAZE }, uTime: shared.uTime, uGrid: { value: 40 } }, extensions: { derivatives: true } })), -55); v.position.y = -14; }
-  let outer = null, outerAll = 0;
+  let outer = null, outerAll = 0, showTo = null;
   fetch(new URL('../data/outskirts.bin', import.meta.url).href).then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
-    if (!buf) return; let a = new Int16Array(buf); { const KEEP = [[-1518, -2120, 62], [289, -2532, 12], [300, -2435, 12], [-1932, 671, 72]], o = []; for (let i = 0; i + 6 < a.length; i += 7) if (!KEEP.some((q) => Math.hypot(a[i] - q[0], a[i + 1] - q[1]) < q[2])) for (let j = 0; j < 7; j++) o.push(a[i + j]); a = new Int16Array(o); } /* round 32: no plain boxes where city/plans.js draws the real institution */ const n = Math.floor(a.length / 7), A = new Float32Array(n * 4), Bb = new Float32Array(n * 3), G = 128, dens = new Float32Array(G * G), yr = new Float32Array(G * G);
+    if (!buf) return; let a = new Int16Array(buf); { const KEEP = [[-1518, -2120, 62], [289, -2532, 12], [300, -2435, 12], [-1932, 671, 72]].concat(skip), o = []; for (let i = 0; i + 6 < a.length; i += 7) if (!KEEP.some((q) => Math.hypot(a[i] - q[0], a[i + 1] - q[1]) < q[2])) for (let j = 0; j < 7; j++) o.push(a[i + j]); a = new Int16Array(o); } /* round 32: no plain boxes where city/plans.js draws the real institution */ const n = Math.floor(a.length / 7), A = new Float32Array(n * 4), Bb = new Float32Array(n * 3), G = 128, dens = new Float32Array(G * G), yr = new Float32Array(G * G);
     for (let i = 0; i < n; i++) {
       const x = a[i * 7], y = a[i * 7 + 1], L = a[i * 7 + 2] / 10, W = a[i * 7 + 3] / 10; A[i * 4] = x; A[i * 4 + 1] = -y; A[i * 4 + 2] = L; A[i * 4 + 3] = W; Bb[i * 3] = a[i * 7 + 4] / 10000; Bb[i * 3 + 1] = a[i * 7 + 5] / 10; Bb[i * 3 + 2] = a[i * 7 + 6];
       const gx = Math.floor((x / 11000 + 0.5) * G), gy = Math.floor((y / 11000 + 0.5) * G); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const q = (gy + dy) * G + gx + dx; if (gx + dx < 0 || gy + dy < 0 || gx + dx >= G || gy + dy >= G) continue; const w = L * W * (dx || dy ? 0.35 : 1); dens[q] += w; yr[q] += w * Bb[i * 3 + 2]; }
     }
     const d = townTex.image.data; for (let q = 0; q < G * G; q++) { d[q * 4] = Math.min(255, dens[q] / 7400 / 2.2 * 255 * 1.6); d[q * 4 + 1] = dens[q] ? Math.max(0, Math.min(255, (yr[q] / dens[q] - 1850) / 180 * 255)) : 255; d[q * 4 + 3] = 255; } townTex.needsUpdate = true;
     const bx = new THREE.BoxGeometry(1, 1, 1), ix = Array.from(bx.index.array).filter((v, i, arr) => { const t = Math.floor(i / 3) * 3; return bx.attributes.normal.getY(arr[t]) > -0.5; }); bx.setIndex(ix); // no undersides
-    const g = instancedQuad(THREE, bx, n, [['iA', A, 4], ['iB', Bb, 3]]); outerAll = n; { let m = 0; while (m < n && Math.hypot(a[m * 7], a[m * 7 + 1]) < FAR_R + 60) m++; g.instanceCount = low ? Math.min(m, 9000) : m; } // sorted by distance: what lies in the fog is not drawn
-    outer = add(new THREE.Mesh(g, mat({ vertexShader: OUT_VS, fragmentShader: OUT_FS, uniforms: { uYear, uTime: shared.uTime, uHzRadius: fog, uHzFocus: edgeUniforms.uHzFocus, uRad: shared.uRad, uSun: { value: sun } } })), -40); outer.material.depthWrite = true;
+    const g = instancedQuad(THREE, bx, n, [['iA', A, 4], ['iB', Bb, 3]]); outerAll = n; { let m = 0; const D = new Float32Array(n); for (let i = 0; i < n; i++) D[i] = Math.hypot(a[i * 7], a[i * 7 + 1]); showTo = (R) => { let lo = 0, hi = n; while (lo < hi) { const q = (lo + hi) >> 1; if (D[q] < R + 60) lo = q + 1; else hi = q; } g.instanceCount = low && R < FAR_R + 100 ? Math.min(lo, 9000) : lo; }; showTo(FAR_R); void m; } // sorted by distance: what lies in the fog is not drawn
+    outer = add(new THREE.Mesh(g, mat({ vertexShader: OUT_VS, fragmentShader: OUT_FS, uniforms: { uYear, uTime: shared.uTime, uHzRadius: fog, uHzIsle: isle, uHzFocus: edgeUniforms.uHzFocus, uRad: shared.uRad, uSun: { value: sun } } })), -40); outer.material.depthWrite = true;
   }).catch(() => {});
 
   // 4. edge tiles (instanced boxes), rebuilt when the radius changes
-  const TILEMAX = low ? 8000 : 14000;
+  const TILEMAX = low ? 10000 : 17000;
   const box = new THREE.BoxGeometry(40, 1, 40);
   const cellArr = new Float32Array(TILEMAX * 2);
   const tileGeo = instancedQuad(THREE, box, 0, [['aCell', cellArr, 2]]);
@@ -509,10 +515,10 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   let builtR = -1e9;
   function rebuildTiles(R) {
     builtR = R; const S = 40, lo = Math.max(R - 200, 0), hi = R + (low ? 450 : R > 2000 ? 620 : 1140); let n = 0;
-    const m = Math.ceil(hi / S) + 1;
+    const m = Math.ceil(Math.max(hi, isle.value.z > 0 ? Math.hypot(isle.value.x, isle.value.y) + 1000 : 0) / S) + 1;
     for (let i = -m; i <= m && n < TILEMAX; i++) for (let j = -m; j <= m && n < TILEMAX; j++) {
       const cx = (i + 0.5) * S, cz = (j + 0.5) * S, r = Math.hypot(cx, cz);
-      if (r < lo || r > hi) continue; cellArr[n * 2] = i; cellArr[n * 2 + 1] = j; n++;
+      if ((r < lo || r > hi) && !(isle.value.z > 0 && Math.hypot(cx - isle.value.x, cz - isle.value.y) < 1000)) continue; cellArr[n * 2] = i; cellArr[n * 2 + 1] = j; n++;
     }
     tileGeo.instanceCount = n; tileGeo.attributes.aCell.needsUpdate = true; stats_.tiles = n;
   }
@@ -533,7 +539,7 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
       A[i * 4 + 3] = rnd(); S[i * 3] = L.hw[0] + (L.hw[1] - L.hw[0]) * rnd(); S[i * 3 + 1] = L.hh[0] + (L.hh[1] - L.hh[0]) * rnd(); S[i * 3 + 2] = L.w * (0.6 + 0.8 * rnd()) * (i % 2 ? 1 : -1);
     }
     const g = instancedQuad(THREE, quad, n, [['iA', A, 4], ['iS', S, 3]]);
-    const m = mat({ vertexShader: MIST_VS, fragmentShader: MIST_FS, transparent: true, depthWrite: false, defines: defs(low ? 3 : 4), uniforms: { uTime: shared.uTime, uCover: shared.uCover, uRad: fog, uThin: shared.uThin, uBill: shared.uBill, uKeep: { value: li === 2 ? 0.8 : 0.9 }, uLayer: { value: li }, uHaze: { value: HAZE } } });
+    const m = mat({ vertexShader: MIST_VS, fragmentShader: MIST_FS, transparent: true, depthWrite: false, defines: defs(low ? 3 : 4), uniforms: { uTime: shared.uTime, uCover: shared.uCover, uRad: fog, uHzIsle: isle, uThin: shared.uThin, uBill: shared.uBill, uKeep: { value: li === 2 ? 0.8 : 0.9 }, uLayer: { value: li }, uHaze: { value: HAZE } } });
     mistMats.push(m); mistMeshes.push(add(new THREE.Mesh(g, m), L.order));
   });
 
@@ -563,6 +569,12 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   function update(dt, camera) {
     const t0 = performance.now(); t += dt; shared.uTime.value = t;
     const R = edgeUniforms.uHzRadius.value; shared.uRad.value = R;
+    if (R > 1700) { // round 41: the island of a village opens when the view comes near and closes behind it
+      const v = isle.value, p = camera.position; let best = null, bd = 1500; if (p.y < 1300) for (const q of skip) { if (Math.hypot(q[0], q[1]) < 2900 || !knownAt(q[3], uYear ? uYear.value : 2026)) continue; const d = Math.hypot(p.x - q[0], p.z + q[1]); if (d < bd) { bd = d; best = q; } }
+      const here = best && Math.abs(v.x - best[0]) < 1 && Math.abs(v.y + best[1]) < 1, want = best && (here || v.z === 0) ? best[2] + 330 : 0;
+      if (best && !here && v.z === 0) { v.set(best[0], -best[1], 0.5); rebuildTiles(fog.value); if (showTo) showTo(Math.hypot(best[0], best[1]) + best[2] + 400); }
+      else if (v.z !== want) { const st = dt * Math.max(160, Math.abs(want - v.z) * 1.9); v.z = Math.abs(want - v.z) <= st ? want : v.z + Math.sign(want - v.z) * st; if (v.z === 0) { v.set(0, 0, 0); rebuildTiles(fog.value); if (showTo) showTo(FAR_R); } }
+    } else isle.value.set(0, 0, 0);
     fog.value = fogR(R); if (Math.abs(fog.value - builtR) > 30) rebuildTiles(fog.value);
     edgeUniforms.uHzFocus.value = Math.min(4200, Math.max(350, camera.position.y * 2.4));
     parts.visible = R < 1600; // the rising lights belong to the opening
@@ -582,13 +594,13 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   }
   /** onBeforeCompile helper for MeshStandard/Lambert/Basic materials: adds tile break-up at the boundary. Use: material.onBeforeCompile = hz.patchMaterial */
   function patchMaterial(shader) {
-    shader.uniforms.uHzRadius = edgeUniforms.uHzRadius; shader.uniforms.uHzFocus = edgeUniforms.uHzFocus;
+    shader.uniforms.uHzRadius = edgeUniforms.uHzRadius; shader.uniforms.uHzIsle = isle; shader.uniforms.uHzFocus = edgeUniforms.uHzFocus;
     shader.vertexShader = 'varying vec2 vHzXZ;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHzXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
     shader.fragmentShader = 'varying vec2 vHzXZ;\n' + groundEdgeGLSL + '\n' + shader.fragmentShader.replace('#include <dithering_fragment>', 'hzApply(gl_FragColor.rgb, vHzXZ);\n#include <dithering_fragment>');
   }
   function dispose() { scene.remove(group); for (const o of objs) { o.geometry.dispose(); o.material.dispose(); } }
   setCover(0);
-  return { update, setCover, setRadius, groundEdgeGLSL, edgeUniforms, patchMaterial, stats, dispose, group, attribution: J.attribution };
+  return { update, setCover, setRadius, groundEdgeGLSL, edgeUniforms, farRadius: fog, patchMaterial, stats, dispose, group, attribution: J.attribution };
 }
 
 

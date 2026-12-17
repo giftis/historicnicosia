@@ -119,7 +119,9 @@ export function makeWorld(city, opts = {}) {
   const area = (r) => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); };
   loops.sort((a, b) => area(b) - area(a));
   W.loops = loops.map((l) => fillet(l, opts.filletR || 7));
-  W.inWall = (x, y) => { for (const l of W.loops) if (inPoly(x, y, l)) return true; return false; };
+  let wallR2 = 0; for (const l of W.loops) for (const p of l) wallR2 = Math.max(wallR2, p[0] * p[0] + p[1] * p[1]); wallR2 *= 1.01; // round 41: nothing outside this circle is inside the walls
+  let wallr2 = 1e12; for (const l of W.loops) for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / (dx * dx + dy * dy || 1))); wallr2 = Math.min(wallr2, (a[0] + dx * t) ** 2 + (a[1] + dy * t) ** 2); } if (!W.loops.some((l) => inPoly(0, 0, l))) wallr2 = 0; wallr2 *= 0.99; // and everything inside this one is
+  W.inWall = (x, y) => { const r2 = x * x + y * y; if (r2 > wallR2) return false; if (r2 < wallr2) return true; for (const l of W.loops) if (inPoly(x, y, l)) return true; return false; };
   const segsAll = [];
   W.wallRuns = []; // contiguous kept polylines (not closed) for the rampart mesh
   W.loops.forEach((lp, li) => {
@@ -193,7 +195,7 @@ export function makeWorld(city, opts = {}) {
   // sample the ground at (x, y) for state st: height h and the masks (all 0..1)
   // yr: the year, for the openings (none when left out); mesh: the coarse ground mesh, where the bank near a street is drawn by ramparts.js instead
   W.sample = (x, y, st, o, yr, mesh) => {
-    o = o || RES(); o.cutK = 0; o.bed = o.bank = o.wet = o.moat = o.ramp = o.carve = o.ditch = 0; o.sd = 99;
+    o = o || RES(); o.cutK = 0; o.bed = o.bank = o.wet = o.moat = o.ramp = o.carve = o.ditch = 0; o.sd = 99; if (x * x + y * y > 3204100) { o.h = o.base = 0; return o; } // round 41: beyond the detailed ground lies the flat plain
     const calm = sstep(14, 60, gridAt(W.calmR, x, y)), calmB0 = sstep(2, 26, gridAt(st === 0 ? W.calmOld : W.calmB, x, y));
     const base = W.undul(x, y) * calm; let h = base; o.base = base;
     for (const R of W.riverIdx[st]) {
