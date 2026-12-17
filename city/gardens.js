@@ -1,6 +1,6 @@
 // Walled gardens and ruined plots (round 7). Plots come from data/gardens_1882.json ([x0, y0, x1, y1, t] metres from the centre; t = year built over)
 // and from the houses thinned out before 1878. Output: low mud walls and beds into Builders, and tree specs ({x, y, sp, a, b, s}) for the scatter system.
-import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612171931';
+import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612171952';
 
 const P3 = (x, y, h) => [x, h, -y];
 export function wallBox(bd, A, B, th, h, c, f, t, h2) { // a low wall slab from A to B (x, north), thickness th, height h (h2 at B end if given)
@@ -94,7 +94,7 @@ function pushTree(trees, x, y, f, tt, u, u2, rnd) {
 // ruined plots from thinned houses: broken low mud walls along some edges, a few garden trees. ring: [[x, north]], window [f, T_BRITISH)
 // round 8: a ruined house: irregular broken walls (a jagged top that rises and falls, gaps, a lean in plan), corner stubs standing higher, rubble heaps in the gaps and at the foot
 export function buildRuin(ring, f, o, key) {
-  const trees = [], tt = T_BRITISH; if (tt <= f) return trees;
+  const trees = [], tt = T_BRITISH; f = Math.max(f, 1570.7); if (tt <= f) return trees;
   const n = ring.length, rub = [];
   const tintC = (c, m) => c.clone().multiplyScalar(m);
   const best = ring[Math.floor(hash(key, 1.7) * n) % n]; let far = 1; for (const p of ring) far = Math.max(far, Math.hypot(p[0] - best[0], p[1] - best[1])); // round 39: walls broken at random looked like scraps of a fence

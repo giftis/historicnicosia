@@ -254,7 +254,7 @@ export function makeWorld(city, opts = {}) {
     const closed = ring.concat([ring[0]]);
     W.medIdx = new SegIndex(soup(closed, 'med'), 32);
     const cr = cit.ring; W.citRing = cr;
-    W.citIdx = new SegIndex(soup([cr[2], cr[3], cr[0]], 'cit'), 32); // east and north sides only: the west and south sides are the town wall itself
+    { const l = Math.hypot(cr[3][0] - cr[2][0], cr[3][1] - cr[2][1]), up = [cr[3][0] + (cr[3][0] - cr[2][0]) / l * 46, cr[3][1] + (cr[3][1] - cr[2][1]) / l * 46]; W.citEnd = up; W.citSide = (x, y) => { const q = W.oldIdx.nearest(x, y, 60); if (!q) return true; const l = Math.hypot(cr[3][0] - x, cr[3][1] - y), m = Math.ceil(l / 4); for (let k = 0; k <= m; k++) if (W.oldIdx.nearest(x + (cr[3][0] - x) * k / (m || 1), y + (cr[3][1] - y) * k / (m || 1), 4.5)) return false; return true; }; W.citIdx = new SegIndex(soup([cr[2], up], 'cit'), 32); } // east and north sides only: the west and south sides are the town wall itself
     const olds = city.lines.filter((l) => l.kind === 'river' && /^Old course/.test(l.n || '') && !/extension/.test(l.n || '')).map((l) => pairs(l.p));
     W.oldIdx = new SegIndex(olds.flatMap((c) => soup(c, 'old')), 32);
     W.inCit = (x, y) => inPoly(x, y, cr);
@@ -271,7 +271,7 @@ export function makeWorld(city, opts = {}) {
         for (const g of W.medGates) { const dx = x - g.x, dy = y - g.n; if (dx * dx + dy * dy > 1900) continue; const u = dx * g.tx + dy * g.ty, v = dx * g.nx + dy * g.ny; const k = (1 - sstep(6, 10.5, Math.abs(u))) * sstep(-6, -2, v) * (1 - sstep(ditchW + 10, ditchW + 14, v)); d *= 1 - k; }
       }
       const q = W.citIdx.nearest(x, y, 50);
-      if (q && !inPoly(x, y, cr) && inPoly(x, y, ring)) { const m = q.d; d = Math.max(d, 3.2 * sstep(3, 7, m) * (1 - sstep(cit.moat_towards_town_m - 2, cit.moat_towards_town_m + 3, m))); }
+      if (q && !inPoly(x, y, cr) && inPoly(x, y, ring) && W.citSide(x, y) && (x - cr[3][0]) * (cr[3][1] - cr[2][1]) - (y - cr[3][1]) * (cr[3][0] - cr[2][0]) > -2) { const m = q.d; d = Math.max(d, 3.2 * sstep(3, 7, m) * (1 - sstep(cit.moat_towards_town_m - 2, cit.moat_towards_town_m + 3, m))); }
       return d;
     };
   };

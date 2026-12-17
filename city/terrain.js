@@ -1,8 +1,8 @@
 // Heightfield ground (round 6): ~5 m cells over the island, coarser beyond. Two height sets (before / from 1567) are mixed on the GPU by uYear,
 // so the diverted river channel and the dry moat grow in at the 1567 era change with the same effect timing as the buildings.
 import * as THREE from 'three';
-import { T_VENICE } from './fields.js?v=2612171931';
-import { GREEN_GROUND } from './greenery.js?v=2612171931'; // round 10a
+import { T_VENICE } from './fields.js?v=2612171952';
+import { GREEN_GROUND } from './greenery.js?v=2612171952'; // round 10a
 
 function axis(fmin, fmax, h, hm, far) {
   const a = []; for (let v = fmin; v <= fmax + 1e-6; v += h) a.push(v);
@@ -48,7 +48,7 @@ export function buildTerrain(W, opts = {}) {
   const TOPY = W.TOP + 0.03;
   strips.forEach((qd, si) => {
     const base = N + si * 4;
-    for (let k = 0; k < 4; k++) { const v = base + k; W.sample(qd[k][0], qd[k][1], 1, o); const bs = o.base; pos[v * 3] = qd[k][0]; pos[v * 3 + 1] = bs - 0.7; pos[v * 3 + 2] = -qd[k][1]; nA[v * 3 + 1] = 1; nB[v * 3 + 1] = 1; uv[v * 2] = qd[k][0]; uv[v * 2 + 1] = qd[k][1]; HBf[v] = bs + TOPY; RPf[v] = 1; OPf[v * 2] = bs - 0.7; OPf[v * 2 + 1] = qd.t || 99999; }
+    for (let k = 0; k < 4; k++) { const v = base + k; W.sample(qd[k][0], qd[k][1], 1, o); const bs = o.base; pos[v * 3] = qd[k][0]; pos[v * 3 + 1] = bs - 6; pos[v * 3 + 2] = -qd[k][1]; nA[v * 3 + 1] = 1; nB[v * 3 + 1] = 1; uv[v * 2] = qd[k][0]; uv[v * 2 + 1] = qd[k][1]; HBf[v] = bs + TOPY; RPf[v] = 1; OPf[v * 2] = bs - 0.7; OPf[v * 2 + 1] = qd.t || 99999; }
     // winding: make the quad face up (+y) whatever the orientation of the strip
     const ax = qd[1][0] - qd[0][0], an = qd[1][1] - qd[0][1], bx = qd[3][0] - qd[0][0], bn = qd[3][1] - qd[0][1], cr = ax * bn - an * bx; // z = -north flips the sign
     if (cr > 0) { idx[q++] = base; idx[q++] = base + 1; idx[q++] = base + 2; idx[q++] = base; idx[q++] = base + 2; idx[q++] = base + 3; }

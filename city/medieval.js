@@ -3,7 +3,7 @@
 // (stone, pale and slightly desaturated, drawn with the "recon" material) plus one list of water quads for the wet stretches of the ditch.
 // Coordinates: x east, n north; 3D z = -n. Cheap by design: no per-tower meshes, merlons are 5-face boxes, about 60k triangles in all.
 
-import { buildRoyal } from './royal.js?v=2612171931';
+import { buildRoyal } from './royal.js?v=2612171952';
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 const P3 = (x, y, n) => [x, y, -n];
@@ -189,24 +189,28 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
   // the palace, the abbey and the buildings of the citadel (round 49)
   buildRoyal({ bd, gy, C, tint, hash2, stone }, { F, T, tower });
 
-  // ---- ditch water: wet stretches near the old river and the citadel, as flat quads just under ground level
-  { const sd0 = 5, sd1 = 24, wcol = C('#4a6a66');
-    for (let e = 0; e < n; e++) {
-      const a = ring[e], b = ring[(e + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 12)), nn = edgeNormal(a, b);
+  // ---- ditch water: wet stretches near the old river and the citadel. A wet stretch ends at a dam of masonry, never in the open; the moat of the citadel has a bank lined with stone; the river keeps its own bed
+  { const st2 = (x, y) => tint(C('#cfc8b8'), hash2(x * 0.3, y * 0.3), 0.1), dam = (x, y, nx, ny, off, half) => { const g = gy(x, y); box(x + nx * off, y + ny * off, [nx, ny], [-ny, nx], half, 0.8, g - 3.6, g + 0.45, st2(x, y), F, T); };
+    let wetPrev = false; for (let e = 0, wet = false, last = null; e < n; e++) {
+      const a = ring[e], b = ring[(e + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 10)), nn = edgeNormal(a, b);
       for (let s = 0; s < k; s++) {
         const t0 = s / k, t1 = (s + 1) / k, ax = a[0] + (b[0] - a[0]) * t0, ay = a[1] + (b[1] - a[1]) * t0, bx = a[0] + (b[0] - a[0]) * t1, by = a[1] + (b[1] - a[1]) * t1, mx = (ax + bx) / 2, my = (ay + by) / 2;
-        if (!world.medWet(mx + nn[0] * 12, my + nn[1] * 12) || gatesSnap.some((g) => Math.hypot(mx - g.x, my - g.n) < 18)) continue;
-        const y = Math.min(gy(ax, ay), gy(bx, by)) - 1.0;
-        void wcol; out.still.push([[ax + nn[0] * 14.5, ay + nn[1] * 14.5], [bx + nn[0] * 14.5, by + nn[1] * 14.5], y, 13]);
+        const river = [5, 14, 24].some((v) => world.inOldBed(mx + nn[0] * v, my + nn[1] * v, -6)), on = !river && world.medWet(mx + nn[0] * 12, my + nn[1] * 12) && !gatesSnap.some((g) => Math.hypot(mx - g.x, my - g.n) < 18);
+        if (on !== wet) { const q = on ? [ax, ay] : last; if (q) dam(q[0], q[1], nn[0], nn[1], 14.5, 13); wet = on; }
+        if (on && s === 0 && wetPrev) { const pn = edgeNormal(ring[(e + n - 1) % n], a), a0 = Math.atan2(pn[1], pn[0]); let da = Math.atan2(nn[1], nn[0]) - a0; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > 0.12 && (pn[0] * (b[0] - a[0]) + pn[1] * (b[1] - a[1])) < 0) { const m = Math.max(2, Math.ceil(Math.abs(da) / 0.22)); for (let z = 0; z < m; z++) { const u = a0 + da * z / m, v = a0 + da * (z + 1) / m; out.still.push([[a[0] + Math.cos(u) * 14.5, a[1] + Math.sin(u) * 14.5], [a[0] + Math.cos(v) * 14.5, a[1] + Math.sin(v) * 14.5], gy(a[0], a[1]) - 1.0, 13]); } } }
+        wetPrev = on; last = [bx, by]; if (on) out.still.push([[ax + nn[0] * 14.5, ay + nn[1] * 14.5], [bx + nn[0] * 14.5, by + nn[1] * 14.5], Math.min(gy(ax, ay), gy(bx, by)) - 1.0, 13]);
       }
     }
-    for (const [i0, i1] of [[2, 3], [3, 0]]) { // citadel moat quads (east and north)
-      const a = cr[i0], b = cr[i1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 12)), nn = cOut(a, b), mid = (cit.moat_towards_town_m + 6) / 2, ex = (cit.moat_towards_town_m + 5) / L;
-      for (let s = 0; s < k; s++) {
-        const t0 = s / k - (s === 0 ? ex : 0), t1 = (s + 1) / k + (s === k - 1 && i0 === 2 ? ex : 0), ax = a[0] + (b[0] - a[0]) * t0, ay = a[1] + (b[1] - a[1]) * t0, bx = a[0] + (b[0] - a[0]) * t1, by = a[1] + (b[1] - a[1]) * t1, y = gy((cr[2][0] + cr[3][0]) / 2, (cr[2][1] + cr[3][1]) / 2) - 1.15; // one level, round the corner
-        out.still.push([[ax + nn[0] * mid, ay + nn[1] * mid], [bx + nn[0] * mid, by + nn[1] * mid], y, mid - 1]);
-      }
-    }
+    const mw = cit.moat_towards_town_m, yW = gy((cr[2][0] + cr[3][0]) / 2, (cr[2][1] + cr[3][1]) / 2) - 1.15, inRing = (x, y) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+    // the outer bank: round the south corner, along the side towards the town, round the north corner, along the river side; only where it is not the river itself
+    const bank = [], arcAt = (c, a0, a1, r) => { const m = Math.ceil(Math.abs(a1 - a0) * r / 3); for (let i = 0; i <= m; i++) { const a = a0 + (a1 - a0) * i / m; bank.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]); } }, n1 = cOut(cr[2], cr[3]), n2 = cOut(cr[3], cr[0]), A1 = Math.atan2(n1[1], n1[0]), A2 = Math.atan2(n2[1], n2[0]), rB = mw + 0.6;
+    arcAt(cr[2], A1 - 1.75, A1, rB); bank.push([world.citEnd[0] + n1[0] * rB, world.citEnd[1] + n1[1] * rB]); void A2; void n2;
+    const line = [bank[0]]; for (let i = 1; i < bank.length; i++) { const p = bank[i - 1], q = bank[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.max(1, Math.ceil(l / 4)); for (let k = 1; k <= m; k++) line.push([p[0] + (q[0] - p[0]) * k / m, p[1] + (q[1] - p[1]) * k / m]); }
+    for (let i = 1; i < line.length; i++) { const p = line[i - 1], q = line[i], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 0.2 || !inRing(mx, my) || !world.citSide(mx, my) || world.inOldBed(mx, my, -1.5) || (cit.gates || []).some((g) => { const a = (g.angle || 0) * Math.PI / 180; return Math.abs(-(mx - g.x) * Math.sin(a) + (my - g.y) * Math.cos(a)) < 3.2; })) continue; const g = gy(mx, my), t = [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; box(mx, my, t, [-t[1], t[0]], l / 2 + 0.12, 0.5, g - 3.6, g + 0.38, st2(mx, my), F, T); }
+    // the water: in strips along both sides and round the corners
+    const mid = (mw + 5) / 2, hw = mid - 1.5, put = (p, q) => { if (world.citSide((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) && !world.inOldBed((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0.5)) out.still.push([p, q, yW, hw]); };
+    const path = [], arc2 = (c, a0, a1) => { for (let i = 0; i <= 10; i++) { const a = a0 + (a1 - a0) * i / 10; path.push([c[0] + Math.cos(a) * mid, c[1] + Math.sin(a) * mid]); } }; arc2(cr[2], A1 - 1.6, A1); path.push([world.citEnd[0] + n1[0] * mid, world.citEnd[1] + n1[1] * mid]);
+    for (let i = 1; i < path.length; i++) { const p = path[i - 1], q = path[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]), m = Math.max(1, Math.ceil(l / 3)); for (let k = 0; k < m; k++) put([p[0] + (q[0] - p[0]) * k / m, p[1] + (q[1] - p[1]) * k / m], [p[0] + (q[0] - p[0]) * (k + 1) / m, p[1] + (q[1] - p[1]) * (k + 1) / m]); }
   }
   // label anchor points: wall (west gate side, for the aerial) and citadel centre
   out.labelPts.wall = { x: -1010, n: 400, h: WALL_H }; // a point on the western run of the ring

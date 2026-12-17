@@ -1,7 +1,7 @@
 // The Pedieos stream (round 6): a narrow meandering ribbon of animated water inside the broad gravel bed (the bed is in the terrain).
 // Custom shader: scrolling multi-octave ripple normals, fresnel reflection of the HDRI sky, slight transparency, soft foam / wet edge.
 import * as THREE from 'three';
-import { T_VENICE, sstep } from './fields.js?v=2612171931';
+import { T_VENICE, sstep } from './fields.js?v=2612171952';
 
 export function buildWater(W, U, hdrTex, sunDir, glsl) {
   // round 15: the river is shown in the RAINY SEASON: full water over the flat floor of the channel, bank to bank (the edge is found by walking out
@@ -49,7 +49,7 @@ export function buildWater(W, U, hdrTex, sunDir, glsl) {
   }
   for (const [a, b, y, hw] of W.still || []) { // round 47: standing water in the moat and the wet stretches of the medieval ditch; the ground is its edge
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
-    const e = 5; strip([{ cx: a[0] - tx * e, cy: a[1] - ty * e, tx, ty, s: a[0] * tx + a[1] * ty, ys: y, ok: true }, { cx: b[0] + tx * e, cy: b[1] + ty * e, tx, ty, s: a[0] * tx + a[1] * ty + L, ys: y, ok: true }], COLS, 0.2, W.stillWin, 1, () => hw, (q) => q.ys);
+    const e = 0.6; strip([{ cx: a[0] - tx * e, cy: a[1] - ty * e, tx, ty, s: a[0] * tx + a[1] * ty, ys: y, ok: true }, { cx: b[0] + tx * e, cy: b[1] + ty * e, tx, ty, s: a[0] * tx + a[1] * ty + L, ys: y, ok: true }], COLS, 0.2, W.stillWin, 1, () => hw, (q) => q.ys);
   }
   if (!idx.length) return null;  const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aUV', new THREE.Float32BufferAttribute(uvA, 2));

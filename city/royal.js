@@ -48,6 +48,9 @@ export function makeMason({ bd, gy, C, tint, hash2 }) {
 
 export function buildRoyal(kit, { F, T, tower }) {
   const M = makeMason(kit), { gy, stone } = kit;
+  // paved courts: large worn slabs that follow the ground
+  const pave = (x0, x1, n0, n1, f, t) => { const st = 4; for (let x = x0; x < x1 - 0.1; x += st) for (let n = n0; n < n1 - 0.1; n += st) { const X = Math.min(x1, x + st), N = Math.min(n1, n + st), e = kit.hash2(x * 0.31, n * 0.27), q = (a, b) => [a, gy(a, b) + 0.16, -b]; kit.bd.face([q(x, n), q(X, n), q(X, N), q(x, N)], [0, 1, 0], null, M.colors.ROOF.clone().multiplyScalar(0.86 + 0.2 * e), f, t); } };
+  pave(-930, -858, -152, -92, 1211, F); pave(-1002, -852, -112, -60, F, T); pave(-888, -852, -160, -112, F, T); pave(-950, -934, -226, -176, 1340, T);
   // the palace before the citadel, about 1211 to 1375: the great hall with its steps, the king's rooms, a tower, a court with a gate to the town
   { const f = 1211, t = F; const H = M.range(-905, -84, 0, 34, 16, 10.5, f, t, { arcade: [0], skip: (k, s) => k === 0 && s > -10 && s < 4.6 }); M.stairs(H, 0, 8, 2, 4.8, f, t, -1); M.range(-878, -92, 0, 16, 24, 12.5, f, t); M.keep(-868, -120, 7, 20, f, t); for (const [dx, dn] of [[-7, -7], [7, -7], [7, 7], [-7, 7]]) tower(-868 + dx, -120 + dn, 1.7, gy(-868, -120) - 1, gy(-868, -120) + 22.5, stone(dx, dn, 4), f, t, 8, true);
     const wall = (x0, n0, x1, n1) => { const L = Math.hypot(x1 - x0, n1 - n0), W = M.frame((x0 + x1) / 2, (n0 + n1) / 2, Math.atan2(n1 - n0, x1 - x0)); M.box(W, -L / 2, L / 2, -0.8, 0.8, -1, 5.4, M.colors.STONE, f, t); M.merlons(W, L / 2, 0.8, 5.4, M.colors.STONE, f, t, 2.4); }; wall(-930, -92, -930, -152); wall(-930, -152, -858, -152); wall(-858, -152, -858, -146); wall(-858, -134, -858, -127);
