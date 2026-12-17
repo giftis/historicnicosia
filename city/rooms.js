@@ -1,14 +1,14 @@
 // rooms.js (rounds 38, 39): what happened indoors is shown inside a building of the map: its roof and near walls open (cutaway.js) and the room is seen in its place.
 // Every label says first what is recorded, then what is our assumption. Sources: J. Hackett, History of the Orthodox Church of Cyprus (1901); Martoni, d'Anglure,
 // Jacobus of Verona, Van Bruyn in Excerpta Cypria (1908); C. W. J. Orr, Cyprus under British Rule (1918); Georgios Boustronios; the prism of Esarhaddon.
-import { addOlder } from './older.js?v=2612171300';
+import { addOlder } from './older.js?v=2612171320';
 export function addIndoor(ACT, H, K) {
   const { THREE, R, propG, route, cut, len, pointAt, way, door, lm, free, palace, square, centre, ledraHill, crowd, cutter, stood, roofAt, sight, sophia, propsOf, treeNear, groundAt } = H;
   const { U, P, man, grid, arc, walk, scene, proc, lined, inAt, along, OT, stool, bench, table, paper, chest, throne, jars, sacks, shelf, easel, carried, pick, turnTo, col } = K;
   const { BLACK, BROWN, WHITE, CRIMSON, BLUE, GOLD, GREEN, CREAM, STONE, WOOD, DARKW, RICH } = col;
   // ---- where: a building of the map at that time. b: middle, turn, size along u and v, height; back: which end the scene looks to (0 +u, 1 +v, 2 -u, 3 -v)
-  const houseAt = (x, n, w0 = 11, d0 = 9, R = 130) => (Y) => { let best = null;
-    for (const b of stood) { if (b.e === 2 || b.k || b.f > Y - 1 || b.t < Y + 2 || b.r.length < 4) continue; let cx = 0, cn = 0; for (const p of b.r) { cx += p[0]; cn += p[1]; } cx /= b.r.length; cn /= b.r.length; const dist = Math.hypot(cx - x, cn - n); if (dist > R) continue;
+  const houseAt = (x, n, w0 = 11, d0 = 9, R = 130, old = false) => (Y) => { let best = null;
+    for (const b of stood) { if ((b.e === 2 && !old) || b.k || b.f > Y - 1 || b.t < Y + 2 || b.r.length < 4) continue; let cx = 0, cn = 0; for (const p of b.r) { cx += p[0]; cn += p[1]; } cx /= b.r.length; cn /= b.r.length; const dist = Math.hypot(cx - x, cn - n); if (dist > R) continue;
       let ar = 0, o = null; const r = b.r; for (let i = 0, j = r.length - 1; i < r.length; j = i++) ar += r[j][0] * r[i][1] - r[i][0] * r[j][1]; ar = Math.abs(ar / 2);
       for (let i = 0, j = r.length - 1; i < r.length; j = i++) { if (Math.hypot(r[i][0] - r[j][0], r[i][1] - r[j][1]) < 1.5) continue; const a = Math.atan2(r[i][1] - r[j][1], r[i][0] - r[j][0]), C = Math.cos(a), S = Math.sin(a); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of r) { const u = p[0] * C + p[1] * S, v = -p[0] * S + p[1] * C; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } const A = (u1 - u0) * (v1 - v0); if (!o || A < o.A) { const mu = (u0 + u1) / 2, mv = (v0 + v1) / 2; o = { A, w: u1 - u0, d: v1 - v0, rot: a, x: mu * C - mv * S, n: mu * S + mv * C }; } }
       if (!o || ar / o.A < 0.84) continue; const big = Math.max(o.w, o.d), sm = Math.min(o.w, o.d), W = Math.max(w0, d0), D = Math.min(w0, d0); if (big < W * 0.8 || sm < D * 0.8 || big > 36) continue; const p = dist + 60 * Math.max(0, 1 - big / W) + 60 * Math.max(0, 1 - sm / D) + (big > 26 ? 15 : 0); if (!best || p < best.p) best = Object.assign(o, { p }); }
