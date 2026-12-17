@@ -1,13 +1,13 @@
 // Round 18: people act the events out. For every event that is not a flood, a siege scene or a building site there is a short act: travellers at a gate, a procession, a market,
 // riders on the square, smoke over the roofs, a line drawn across the city, a train. What the sources say is in the card; who walks where is an illustration and the label says so.
 // Never shown: fighting, killing, weapons, flags, portraits of real people. Contested events get no people at all.
-import { SUK } from './suk.js?v=2612172035';
+import { SUK } from './suk.js?v=2612172056';
 const ILL = 'the people are an illustration';
 
-import { addReenactments } from './reenact.js?v=2612172035';
-export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates, medGates, landmarks, greenline, puffs, guns, groundAt, battle, treeNear, cutter, stood, roofAt, sight, sophia }) {
+import { addReenactments } from './reenact.js?v=2612172056';
+export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates, medGates, landmarks, greenline, puffs, guns, groundAt, battle, treeNear, cutter, stood, roofAt, sight, sophia, bed }) {
   const R = Math.random, gate = (id) => gates.find((g) => g.id === id), now = () => performance.now() / 1000, lm = (id) => landmarks.filter((l) => l.id === id && l.box).sort((a, b) => b.r - a.r)[0];
-  const free = (x, n, Y) => { const L = getLife(); return (!L || L.free(x, n, Y)) && !(wet && wet(x, n, Y)); }, route = (a, b, Y) => { const L = getLife(), r = L && L.route(a[0], a[1], b[0], b[1], Y); if (!r || r.length < 2) return [a, b]; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return s > 3 * Math.hypot(a[0] - b[0], a[1] - b[1]) + 150 ? [a, b] : r; }; /* round 33: never a long way round: the camera looked at the middle of a detour */
+  const free = (x, n, Y) => { const L = getLife(); return (!L || L.free(x, n, Y)) && !(wet && wet(x, n, Y)) && !(Y < 1567 && Y > 700 && bed && bed(x, n, Y)); }, route = (a, b, Y) => { const L = getLife(), r = L && L.route(a[0], a[1], b[0], b[1], Y); if (!r || r.length < 2) return [a, b]; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return s > 3 * Math.hypot(a[0] - b[0], a[1] - b[1]) + 150 ? [a, b] : r; }; /* round 33: never a long way round: the camera looked at the middle of a detour */
   const cut = (P, len) => { // the last `len` metres of a path
     const o = [P[P.length - 1]]; let s = 0; for (let i = P.length - 1; i > 0 && s < len; i--) { const a = P[i], b = P[i - 1], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (s + l > len) { const k = (len - s) / l; o.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]); } else o.push(b); s += l; } return o.reverse(); };
   const crowd = (c, n, r0, r1, Y, face) => { const o = []; for (let i = 0; i < n * 6 && o.length < n; i++) { const a = R() * 6.283, r = r0 + Math.sqrt(R()) * (r1 - r0), x = c[0] + Math.cos(a) * r, y = c[1] + Math.sin(a) * r; if (free(x, y, Y)) o.push(Object.assign({ k: 'person', stand: [x, y], face: face || c, wait: R() * 1.5 }, dress(Y))); } return o; };

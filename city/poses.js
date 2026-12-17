@@ -3,6 +3,32 @@
 // A robe (a still shape made in life.js) follows the body: every point of it moves with the nearest points of the body.
 export function createPoses({ THREE, bake, assemble, mkMesh, lifeMat, G, triCount }) {
   const CLIP = { idle: ['Idle'], sit: ['Sitting'], clap: ['Clapping'], work: ['SwordSlash', 'Sword_Slash'], run: ['_Run', 'Run'], walk: ['_Walk', 'Walk'], strike: ['Punch', 'Punch_Right'] };
+  // ---- round 52: gestures. They start from the resting (or walking) movement; then single bones are turned. Angles in radians round the axes of the standing person:
+  // x: forward and down (+) or up (-), y: to the side, z: outwards. t runs from 0 to 2 pi once per cycle.
+  const S = Math.sin, GEST = {
+    talk: ['idle', (B, t) => { B.arm('R', -0.3 - 0.22 * S(t), 0.12, -1.3 - 0.5 * S(t + 1)); B.x('Head', 0.05 * S(t * 2)); B.y('Head', 0.16 * S(t)); }],
+    point: ['idle', (B, t) => { B.arm('R', -1.42 + 0.06 * S(t), 0.12, -0.1); }],
+    cheer: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -2.5 + 0.28 * S(t * 2 + (s === 'L' ? 0 : 0.9)), 0.35, -0.35); B.up(0.05 * Math.abs(S(t * 2))); }],
+    pray: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -0.62, -0.28, -1.3); B.x('Head', 0.34 + 0.05 * S(t)); B.x('Torso', 0.08); }],
+    bow: ['idle', (B, t) => { const k = 0.82 + 0.18 * S(t); B.x('Abdomen', 0.42 * k); B.x('Torso', 0.3 * k); B.x('Head', 0.3 * k); B.arm('R', -0.5 * k, 0, -0.9 * k); }],
+    kneel: ['idle', (B, t) => { B.leg('L', -1.5, 1.5); B.leg('R', 0.12, 1.5); B.up(-0.43); B.x('Torso', 0.14); B.x('Head', 0.26 + 0.04 * S(t)); B.arm('L', -0.5, 0, -0.9); }],
+    beg: ['idle', (B, t) => { for (const s of 'LR') { B.leg(s, 0.08, 1.55); B.arm(s, -0.95 + 0.1 * S(t), -0.2, -0.95); } B.up(-0.46); B.x('Torso', 0.12 + 0.05 * S(t)); }],
+    weep: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -0.95, -0.18, -1.75); B.x('Head', 0.46); B.x('Torso', 0.2 + 0.05 * S(t * 2)); }],
+    carry: ['idle', (B) => { for (const s of 'LR') B.arm(s, -0.5, -0.05, -0.95); }],
+    bear: ['walk', (B) => { for (const s of 'LR') B.arm(s, -0.5, -0.05, -0.95, true); }],
+    drink: ['idle', (B, t) => { const k = 0.5 + 0.5 * S(t); B.arm('R', -0.45 - 0.5 * k, -0.1, -1.0 - 0.85 * k); B.x('Head', -0.16 * k); }],
+    dance: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -0.12, 1.35, -0.12); B.up(0.07 * Math.abs(S(t * 2))); B.leg('L', -0.5 * Math.max(0, S(t * 2)), 0.6 * Math.max(0, S(t * 2))); B.leg('R', -0.5 * Math.max(0, -S(t * 2)), 0.6 * Math.max(0, -S(t * 2))); }],
+  };
+  for (const k in GEST) CLIP[k] = CLIP[GEST[k][0]];
+  function tweak(pose, root, norm) { // returns f(t): turns the bones and gives back a function that puts them back
+    const g = GEST[pose]; if (!g) return null; const N = {}; root.traverse((n) => { if (n.isBone) N[n.name.replace('.', '')] = n; }); const q = new THREE.Quaternion(), p = new THREE.Quaternion(), ax = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) }, v = new THREE.Vector3(), v2 = new THREE.Vector3(), old = new Map(), keep = (b) => { if (!old.has(b)) old.set(b, [b.position.clone(), b.quaternion.clone()]); };
+    const turn = (name, a, ang) => { const b = N[name]; if (!b || !ang) return; keep(b); b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(p); q.setFromAxisAngle(ax[a], ang); b.quaternion.premultiply(q.premultiply(p.clone().invert()).multiply(p)); b.updateMatrixWorld(true); };
+    const lift = (b, d) => { if (!b) return; keep(b); b.parent.updateWorldMatrix(true, false); b.getWorldPosition(v); v.y += d / norm.sc; b.position.copy(b.parent.worldToLocal(v)); b.updateMatrixWorld(true); };
+    const B = { x: (n, a) => turn(n, 'x', a), y: (n, a) => turn(n, 'y', a), z: (n, a) => turn(n, 'z', a), up: (d) => lift(N.Body && N.Body.parent && N.Body.parent.isBone ? N.Body : N.Hips, d),
+      arm: (s, up, out, bend) => { const b = N['UpperArm' + s]; if (!b) return; b.getWorldPosition(v); const c = N.Torso ? N.Torso.getWorldPosition(v2).x : 0, d = v.x > c ? 1 : -1; turn('UpperArm' + s, 'z', d * out); turn('UpperArm' + s, 'x', up); turn('LowerArm' + s, 'x', bend); },
+      leg: (s, a, k) => { const U = N['UpperLeg' + s], L = N['LowerLeg' + s], F = N['Foot' + s]; if (!U || !L) return; const free = F && F.parent !== L; let fp = null, fq = null; if (free) { keep(F); L.updateWorldMatrix(true, false); fp = L.worldToLocal(F.getWorldPosition(new THREE.Vector3())); fq = L.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(F.getWorldQuaternion(new THREE.Quaternion())); } turn('UpperLeg' + s, 'x', a); turn('LowerLeg' + s, 'x', k); if (free) feet.push([F, L, fp, fq]); } };
+    let feet = []; return (t) => { old.clear(); feet = []; root.updateMatrixWorld(true); g[1](B, t); for (const [F, L, fp, fq] of feet) { L.updateWorldMatrix(true, false); const w = L.localToWorld(fp.clone()), wq = L.getWorldQuaternion(new THREE.Quaternion()).multiply(fq); F.parent.updateWorldMatrix(true, false); F.position.copy(F.parent.worldToLocal(w)); F.quaternion.copy(F.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(wq)); } root.updateMatrixWorld(true); return () => { for (const [b, [a, c]] of old) { b.position.copy(a); b.quaternion.copy(c); } }; };
+  }
   const files = {}, variants = {}, made = new Map(), queue = [], HAND = ['Palm.R', 'Wrist.R', 'PalmR', 'WristR'];
   const WOOD = [0.36, 0.25, 0.15], IRON = [0.3, 0.32, 0.34], GOLD = [0.85, 0.66, 0.25], WHITE = [0.92, 0.9, 0.84];
   // things in the right hand, drawn round the hand at 0,0,0 for a person standing at rest. rigid: turns with the hand; else it only moves with it and stays upright
@@ -28,7 +54,7 @@ export function createPoses({ THREE, bake, assemble, mkMesh, lifeMat, G, triCoun
   function register(name, gltf, norm, height, recolor, list) { files[name] = { gltf, norm, height, recolor, baked: new Map(), ref: null }; for (const [vi, extra, kind] of list) variants[vi] = { file: name, extra, kind }; }
   const has = (f, pose) => CLIP[pose].find((c) => f.gltf.animations.some((a) => a.name.endsWith(c)));
   const can = (vi, pose) => !!(variants[vi] && has(files[variants[vi].file], pose));
-  function body(f, pose) { if (!f.baked.has(pose)) f.baked.set(pose, bake(f.gltf, { clip: has(f, pose), poses: pose === 'idle' ? 8 : 12, recolor: f.recolor, norm: f.norm, hands: HAND })); return f.baked.get(pose); }
+  function body(f, pose) { if (!f.baked.has(pose)) f.baked.set(pose, bake(f.gltf, { clip: has(f, pose), poses: pose === 'idle' ? 8 : 12, recolor: f.recolor, norm: f.norm, hands: HAND, tweak: tweak(pose, f.gltf.scene, f.norm) })); return f.baked.get(pose); }
   function reference(f) { if (f.ref) return f.ref; f.ref = bake(f.gltf, { clip: has(f, 'idle'), poses: 1, recolor: f.recolor, norm: f.norm, hands: HAND });
     for (const pt of f.ref.parts) { const g = pt.m.geometry.attributes, B = pt.m.skeleton && pt.m.skeleton.bones; pt.arm = new Uint8Array(pt.n); if (!B || !g.skinIndex) continue; for (let i = 0; i < pt.n; i++) { let b = 0, w = -1; for (let j = 0; j < 4; j++) { const v = g.skinWeight.getComponent(i, j); if (v > w) { w = v; b = g.skinIndex.getComponent(i, j); } } pt.arm[i] = B[b] && /arm|palm|hand|finger|thumb|wrist/i.test(B[b].name) ? 1 : 0; } }
     return f.ref; }

@@ -1,6 +1,6 @@
 // Walled gardens and ruined plots (round 7). Plots come from data/gardens_1882.json ([x0, y0, x1, y1, t] metres from the centre; t = year built over)
 // and from the houses thinned out before 1878. Output: low mud walls and beds into Builders, and tree specs ({x, y, sp, a, b, s}) for the scatter system.
-import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612172035';
+import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612172056';
 
 const P3 = (x, y, h) => [x, h, -y];
 export function wallBox(bd, A, B, th, h, c, f, t, h2) { // a low wall slab from A to B (x, north), thickness th, height h (h2 at B end if given)
@@ -21,8 +21,8 @@ export function buildPlots(plots, o) {
   const trees = []; let nWalls = 0, nBeds = 0;
   for (let pi = 0; pi < plots.length; pi++) {
     const [x0, y0, x1, y1, t] = plots[pi], w = x1 - x0, hh = y1 - y0; if (w < 3 || hh < 3) continue;
-    const f = Math.max(o.f0 || T_VENICE, 1550), seed = pi * 1.7;
-    const tt = Math.min(t, 1920 + 30 * hash(seed, 3.3)); // round 11: the mud garden walls of the 1882 plots do not stand today: they fall away between 1920 and 1950
+    const own = plots[pi][5], f = own != null ? own : Math.max(o.f0 || T_VENICE, 1550), seed = pi * 1.7;
+    const tt = own != null ? t : Math.min(t, 1920 + 30 * hash(seed, 3.3)); // round 11: the mud garden walls of the 1882 plots do not stand today: they fall away between 1920 and 1950
     if (tt <= f) continue;
     // low mud walls round the plot (1.2 to 1.7 m), with a gap for a gate and gaps where a street passes
     const edges = [[[x0, y0], [x1, y0]], [[x1, y0], [x1, y1]], [[x1, y1], [x0, y1]], [[x0, y1], [x0, y0]]];
@@ -82,6 +82,19 @@ export function buildPlots(plots, o) {
   }
   return { trees, nWalls, nBeds };
 }
+
+// round 52: gardens between the houses of the Byzantine and the Lusignan town. Recorded: "an open town among gardens and orchards"; Martoni (1394): the greater part of the city is gardens.
+// Assumed: where each one lay. They lie on ground that was free in those years and end when a house is built there. Returns [x0, y0, x1, y1, until, from].
+export function oldGardens({ stood, roads, widthOf, wet, keep, from = 700, to = 1567, count = 190, R = 520, centre = [10, -10] }) {
+  const CELL = 40, G = new Map(), put = (x0, y0, x1, y1, o) => { for (let a = Math.floor(x0 / CELL); a <= Math.floor(x1 / CELL); a++) for (let b = Math.floor(y0 / CELL); b <= Math.floor(y1 / CELL); b++) { const k = a * 4096 + b; (G.get(k) || G.set(k, []).get(k)).push(o); } };
+  for (const h of stood) { if (h.f >= to || h.t <= from) continue; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of h.r) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } put(x0, y0, x1, y1, { x0: x0 - 2.5, y0: y0 - 2.5, x1: x1 + 2.5, y1: y1 + 2.5, f: h.f, t: h.t }); }
+  for (const r of roads) { if (r.f >= to || (r.t != null && r.t <= from)) continue; const w = widthOf(r) / 2 + 1.2; for (let i = 0; i + 3 < r.p.length; i += 2) { const L = Math.hypot(r.p[i + 2] - r.p[i], r.p[i + 3] - r.p[i + 1]), n = Math.max(1, Math.ceil(L / 4)); for (let k = 0; k <= n; k++) { const x = r.p[i] + (r.p[i + 2] - r.p[i]) * k / n, y = r.p[i + 1] + (r.p[i + 3] - r.p[i + 1]) * k / n; put(x - w, y - w, x + w, y + w, { x0: x - w, y0: y - w, x1: x + w, y1: y + w, f: r.f, t: r.t == null ? 1e9 : r.t }); } } }
+  const out = []; for (let i = 0; i < count * 30 && out.length < count; i++) { const a = hash(i, 1.3) * 6.283, d = 30 + Math.sqrt(hash(i, 2.7)) * (R - 30), w = 11 + hash(i, 4.1) * 15, h = 10 + hash(i, 5.9) * 13, x = centre[0] + Math.cos(a) * d, y = centre[1] + Math.sin(a) * d, q = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+    if (out.some((o) => q[0] < o[2] + 3 && q[2] > o[0] - 3 && q[1] < o[3] + 3 && q[3] > o[1] - 3) || (keep || []).some((k) => Math.hypot(Math.max(0, Math.abs(k[0] - x) - w / 2), Math.max(0, Math.abs(k[1] - y) - h / 2)) < k[2])) continue;
+    let bad = false; for (let u = 0; u <= 1 && !bad; u += 0.25) for (let v = 0; v <= 1 && !bad; v += 0.25) if (wet(q[0] + w * u, q[1] + h * v)) bad = true; if (bad) continue; let until = to; const seen = new Set();
+    for (let a1 = Math.floor(q[0] / CELL); a1 <= Math.floor(q[2] / CELL) && !bad; a1++) for (let b1 = Math.floor(q[1] / CELL); b1 <= Math.floor(q[3] / CELL) && !bad; b1++) for (const o of G.get(a1 * 4096 + b1) || []) { if (seen.has(o)) continue; seen.add(o); if (q[0] >= o.x1 || q[2] <= o.x0 || q[1] >= o.y1 || q[3] <= o.y0) continue; if (o.f < 1180 && o.t > from) { bad = true; break; } until = Math.min(until, Math.max(o.f, from)); }
+    if (!bad && until > 1180) out.push([...q, until, from]); }
+  return out; }
 
 function pushTree(trees, x, y, f, tt, u, u2, rnd) {
   const early = gardenSpecies(u, true), late = gardenSpecies(u2, false);
