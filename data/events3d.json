@@ -7355,9 +7355,10 @@
    "year_to": 1942,
    "title": "The Second World War comes near",
    "short": "War comes near, 1941",
-   "text": "In May 1941 a British armoured regiment moves to Athalassa, beside Nicosia. The American Academy leaves for Kyrenia for a school year, for fear of attack.",
-   "status": "single-source",
+   "text": "From May 1941 British soldiers camp in the pinewood of Athalassa, beside Nicosia. They dig an underground headquarters into a stony valley; one night somebody shoots out all the lights in a cabaret in town. The American Academy leaves for Kyrenia for a school year, for fear of attack.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1941-war",
     "enc-1941-war"
    ],
    "place": {
@@ -7583,8 +7584,9 @@
    "title": "New Archbishop's Palace built",
    "short": "Archbishop's Palace built",
    "text": "A new Archbishop's Palace in neo-Byzantine style is built from 1956 to 1960 next to the older 17th-century palace, near St John's Cathedral.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1956-archbishops-palace",
     "archbishops-palace-built"
    ],
    "place": {
@@ -7802,8 +7804,9 @@
    "title": "Nicosia Municipal Theatre opens",
    "short": "Municipal Theatre opens",
    "text": "The Nicosia Municipal Theatre, a neoclassical building owned by the municipality, opens in 1967. A separate Turkish Cypriot municipal theatre company was founded in 1980.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1967-municipal-theatre",
     "municipal-theatre-built"
    ],
    "place": {
@@ -7833,8 +7836,9 @@
    "title": "Higher Technical Institute",
    "short": "Technical institute",
    "text": "The government of Cyprus and the United Nations Development Programme set up the Higher Technical Institute in Nicosia, a public college for engineers.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1968-hti",
     "enc-1968-hti"
    ],
    "place": {
@@ -7897,8 +7901,9 @@
    "title": "The public library becomes a state library",
    "short": "Public library, 1968",
    "text": "A law moves the public library from the municipality to the Ministry of Education, which joins it with its own collection.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1968-library",
     "enc-1968-library"
    ],
    "place": {
@@ -7962,6 +7967,7 @@
    "text": "The Cyprus Theatre Organisation (THOC), the state theatre, is established. It plays on two stages at first and gets a building of its own some forty years later.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1970-thoc",
     "enc-1970-thoc"
    ],
    "place": {
@@ -8058,6 +8064,7 @@
    "text": "The Liberty Monument is put up on the Podocataro bastion. It honours the EOKA fighters of 1955-1959, as Wikipedia describes it.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1973-liberty",
     "enc-1973-liberty"
    ],
    "place": {
@@ -8533,9 +8540,10 @@
    "year_to": 1999,
    "title": "The old GSP stadium goes",
    "short": "Old stadium demolished",
-   "text": "Most of the old GSP stadium is pulled down, after almost a hundred years of sport in the town. The state theatre now stands on its western side.",
-   "status": "single-source",
+   "text": "Football moved away in the 1990s; now most of the old GSP stadium is pulled down, after almost a hundred years of sport in the town. For many years it is a dusty car park. In 2008 the citizens vote for a green space in the first municipal referendum. Since 2025 there is a park, with the state theatre beside it.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1999-gsp-gone",
     "enc-1999-gsp-gone"
    ],
    "place": {
