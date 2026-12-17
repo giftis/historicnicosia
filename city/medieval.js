@@ -3,6 +3,8 @@
 // (stone, pale and slightly desaturated, drawn with the "recon" material) plus one list of water quads for the wet stretches of the ditch.
 // Coordinates: x east, n north; 3D z = -n. Cheap by design: no per-tower meshes, merlons are 5-face boxes, about 60k triangles in all.
 
+import { buildRoyal } from './royal.js?v=2612171931';
+
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 const P3 = (x, y, n) => [x, y, -n];
 
@@ -184,27 +186,8 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
       out.bridges.push({ x: g.x + nx * 16, n: g.y + ny * 16 });
     }
   }
-  // court buildings (from 1375): palace range, the church of the Dominican abbey (st-dominic, clickable), cloister, hall, keep, stores
-  {
-    const A = [1, 0], Bv = [0, 1], hc = (x, y) => gy(x, y), cc = (k) => stone(k, k * 2, 20 + k);
-    const bx = (cx, cn, ha, hb, h, k, ang) => { const ax = ang ? axes(ang) : [A, Bv]; box(cx, cn, ax[0], ax[1], ha, hb, hc(cx, cn) - 0.5, hc(cx, cn) + h, cc(k), k >= 4 && k <= 6 ? 1340 : F, T); }; // the abbey (k 4 to 6) was founded by Hugh IV, 1324 to 1359; the citadel round it is of 1375
-    bx(-960, -52, 52, 8, 10.5, 1);              // palace range along the north side
-    bx(-1010, -92, 8, 24, 9, 2); bx(-930, -92, 8, 18, 9, 3);
-    bx(-910, -210, 22, 7.5, 13, 4);             // church nave (the abbey of St Dominic)
-    bx(-926, -208, 3, 3, 22, 5);                // campanile
-    for (const [cx, cn, ha, hb] of [[-960, -176, 12, 3], [-960, -146, 12, 3], [-972, -161, 3, 15], [-948, -161, 3, 15]]) bx(cx, cn, ha, hb, 5.5, 6);        // cloister ranges
-    bx(-1030, -200, 18, 7, 7.5, 7); bx(-1020, -150, 6, 14, 7, 8);                // stores and barracks
-    const kx = -900, kn = -118; // the keep
-    bx(kx, kn, 12, 12, 21, 9);
-    for (const [dx, dn] of [[-11, -11], [11, -11], [11, 11], [-11, 11]]) tower(kx + dx, kn + dn, 3.6, hc(kx, kn) - 0.5, hc(kx, kn) + 25, cc(10), F, T, 8, true);
-  }
-  // the earlier castle of about 1211 (stand-in on the citadel site, until 1375): a plain keep with four corner turrets
-  if (med.castle_1211) {
-    const c = med.castle_1211, h0 = gy(c.x, c.y), half = (c.size_m || 45) / 2 - 3, col = stone(c.x, c.y, 30), f1 = c.from || 1211, t1 = c.to || F, A = [1, 0], Bv = [0, 1];
-    box(c.x, c.y, A, Bv, half, half, h0 - 0.5, h0 + 13, col, f1, t1);
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) tower(c.x + sx * half, c.y + sy * half, 5.2, h0 - 0.5, h0 + 18, col, f1, t1, 8, true);
-    box(c.x, c.y, A, Bv, 9, 9, h0 + 13, h0 + 22, col, f1, t1);
-  }
+  // the palace, the abbey and the buildings of the citadel (round 49)
+  buildRoyal({ bd, gy, C, tint, hash2, stone }, { F, T, tower });
 
   // ---- ditch water: wet stretches near the old river and the citadel, as flat quads just under ground level
   { const sd0 = 5, sd1 = 24, wcol = C('#4a6a66');

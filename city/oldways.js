@@ -21,6 +21,8 @@ export function orderOldWays(roads, world, MED) {
     if (!c.some(Boolean)) { out.push(rd); continue; }
     for (let a = 0, i = 1; i <= n; i++) if (i === n || c[i] !== c[a]) { const p = thin(Q.slice(a, i + 1).flat()); if (!c[a]) out.push(Object.assign({}, rd, { p })); else { info.shut += (i - a) * 3; if (rd.f < F) out.push(Object.assign({}, rd, { p, t: F })); out.push(Object.assign({}, rd, { p, f: T })); } a = i; }
   }
+  // the palace by the river (from about 1211): no street through its court; its gate has a way to the town
+  { const inPal = (x, y) => x > -934 && x < -854 && y > -156 && y < -72, o2 = []; for (const rd of out) { if (rd.f >= T) { o2.push(rd); continue; } const Q = dense(rd.p), n = Q.length - 1, c = []; for (let i = 0; i < n; i++) c.push(inPal((Q[i][0] + Q[i + 1][0]) / 2, (Q[i][1] + Q[i + 1][1]) / 2)); if (!c.some(Boolean)) { o2.push(rd); continue; } for (let a = 0, i = 1; i <= n; i++) if (i === n || c[i] !== c[a]) { const p = thin(Q.slice(a, i + 1).flat()); if (!c[a]) o2.push(Object.assign({}, rd, { p })); else if (rd.f < 1211) o2.push(Object.assign({}, rd, { p, t: Math.min(rd.t || 9999, 1211) })); a = i; } } out = o2; }
   // ---- the ways through the gates
   const near = (x, y, ok, R) => { let b = null, bd = R; for (const r of out) { if (r.f >= F || r.t || r.c === 'foot') continue; for (let i = 0; i + 1 < r.p.length; i += 2) { const d = Math.hypot(r.p[i] - x, r.p[i + 1] - y); if (d < bd && ok(r.p[i], r.p[i + 1])) { bd = d; b = [r.p[i], r.p[i + 1]]; } } } return b; };
   const way = (P, o) => { const p = []; P.forEach((q, i) => { if (i) { const a = P[i - 1], l = Math.hypot(q[0] - a[0], q[1] - a[1]), n = Math.max(1, Math.ceil(l / 14)); for (let k = 1; k < n; k++) { const b = Math.sin(k / n * Math.PI) * Math.min(4, l * 0.04); p.push(a[0] + (q[0] - a[0]) * k / n - (q[1] - a[1]) / l * b, a[1] + (q[1] - a[1]) * k / n + (q[0] - a[0]) / l * b); } } p.push(q[0], q[1]); }); out.push(Object.assign({ c: 'major', w: 3.8, f: F, t: T, p }, o)); };
@@ -36,6 +38,7 @@ export function orderOldWays(roads, world, MED) {
     add.push([[at(-6), at(5)], {}], [[at(5), at(ln)], { hid: 1 }], [[o].concat(ex ? [ex] : [at(ln + 60)]), {}]); // the deck of the drawbridge lies over the moat: no earth on it
     if (i === 0) add.push([[at(-6), at(-28), [g.x - 30, g.y - 46], [g.x - 33, g.y - 78]], {}], [[at(-28), [g.x - 32, g.y + 26], [g.x - 72, g.y + 44]], {}]); else add.push([[at(-6), at(-26), [g.x - 34, g.y + 12]], {}]); info.gates++;
   });
+  { const e = near(-846, -140, (x, y) => x > -840, 260); way([[-893, -114], [-886, -134], [-866, -140], [-846, -140]].concat(e ? [e] : [[-790, -140]]), { f: 1211, t: F }); }
   for (const [P, o] of add) way(P, o);
   // ---- no way ends in mid-river
   const cut = [];

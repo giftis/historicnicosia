@@ -1,8 +1,8 @@
 // rooms.js (rounds 38, 39): what happened indoors is shown inside a building of the map: its roof and near walls open (cutaway.js) and the room is seen in its place.
 // Every label says first what is recorded, then what is our assumption. Sources: J. Hackett, History of the Orthodox Church of Cyprus (1901); Martoni, d'Anglure,
 // Jacobus of Verona, Van Bruyn in Excerpta Cypria (1908); C. W. J. Orr, Cyprus under British Rule (1918); Georgios Boustronios; the prism of Esarhaddon.
-import { addOlder } from './older.js?v=2612171917';
-import { addOutside } from './outside.js?v=2612171917'; import { addDrama } from './drama.js?v=2612171917';
+import { addOlder } from './older.js?v=2612171931';
+import { addOutside } from './outside.js?v=2612171931'; import { addDrama } from './drama.js?v=2612171931';
 export function addIndoor(ACT, H, K) {
   const { THREE, R, propG, route, cut, len, pointAt, way, door, lm, free, palace, square, centre, ledraHill, crowd, cutter, stood, roofAt, sight, sophia, propsOf, treeNear, groundAt } = H;
   const { U, P, man, grid, arc, walk, scene, proc, lined, inAt, along, OT, stool, bench, table, paper, chest, throne, jars, sacks, shelf, easel, carried, pick, turnTo, col } = K;
@@ -14,7 +14,7 @@ export function addIndoor(ACT, H, K) {
       for (let i = 0, j = r.length - 1; i < r.length; j = i++) { if (Math.hypot(r[i][0] - r[j][0], r[i][1] - r[j][1]) < 1.5) continue; const a = Math.atan2(r[i][1] - r[j][1], r[i][0] - r[j][0]), C = Math.cos(a), S = Math.sin(a); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const p of r) { const u = p[0] * C + p[1] * S, v = -p[0] * S + p[1] * C; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } const A = (u1 - u0) * (v1 - v0); if (!o || A < o.A) { const mu = (u0 + u1) / 2, mv = (v0 + v1) / 2; o = { A, w: u1 - u0, d: v1 - v0, rot: a, x: mu * C - mv * S, n: mu * S + mv * C }; } }
       if (!o || ar / o.A < 0.84) continue; const big = Math.max(o.w, o.d), sm = Math.min(o.w, o.d), W = Math.max(w0, d0), D = Math.min(w0, d0); if (big < W * 0.8 || sm < D * 0.8 || big > 36) continue; const p = dist + 60 * Math.max(0, 1 - big / W) + 60 * Math.max(0, 1 - sm / D) + (big > 26 ? 15 : 0); if (!best || p < best.p) best = Object.assign(o, { p }); }
     if (best) { best.h = Math.max(3.6, Math.min(12, roofAt(best.x, -best.n, 0.2, Y))); } return best; };
-  const CASTLE = () => ({ x: -879, n: -100, rot: 0, w: 39, d: 39, h: 13, back: 1, fit: [19, 20.5], gap: 5, margin: 6, hall: 8 }), // the castle of about 1211, the stand-in of the model
+  const CASTLE = () => ({ x: -905, n: -84, rot: 0, w: 34, d: 16, h: 10.5, back: 1, gap: 0.6, hall: 9, margin: 0.75, wall: 0.7 }), // the castle of about 1211, the stand-in of the model
     RANGE = () => ({ x: -960, n: -52, rot: 0, w: 27, d: 16, h: 10.5, back: 1, gap: 0.6, hall: 9, margin: 0.4, wall: 0.7 }), // the north range of the citadel
     CHOIR = () => { const s = sophia(); return { x: s.x, n: s.y, rot: s.rot, w: s.w, d: s.d, h: s.h, back: 0, fit: [22.2, 31.5], gap: 6.4, margin: 7, hall: 8.3, start: -3.5, far: 15.2, wall: 1000, view: [33, 15], choir: true }; };
   let FIT = null;
@@ -27,7 +27,7 @@ export function addIndoor(ACT, H, K) {
     const run = (f) => turnTo(rot, q.s, f), box = { x: b.x, n: b.n, rot: b.rot, w: q.part && q.t % 2 ? q.fw + 0.4 : b.w, d: q.part && !(q.t % 2) ? q.fw + 0.4 : b.d, h: b.h }; at = Y; // of a long building only the part with the room opens
     const gr = []; for (const i of [-0.5, -0.25, 0, 0.25, 0.5]) for (const j of [0, 0.25, 0.5, 0.75, 1]) { const o2 = turnTo(rot, 1, () => U(q.c, i * fit.w, fit.v1 - j * fit.d)); gr.push(groundAt(o2[0], -o2[1])); } const level = Math.max(y0, ...gr), lift = (a) => { const p = a.stand || a.path[0]; return Object.assign(a, { y: (a.y || 0) + level - Math.max(0.14, groundAt(p[0], -p[1])) + 0.07 }); };
     const tag = turnTo(rot, 1, () => U(q.c, -fit.w * (b.choir ? 0.75 : 0.5), fit.v1));
-    return (memo = Object.assign({ at: q.c, close: 20 }, o, { heading: rot * 180 / Math.PI, view: { x: q.c[0], n: q.c[1], dist: q.dist, height: q.h, heading: rot * 180 / Math.PI, up: b.choir ? 2.6 : 1.5 }, lab: tag, labH: (b.choir ? 12 : fit.h) + level - groundAt(tag[0], -tag[1]), actors: () => run(() => A(q.c, Y)).map(lift), cut: { box: Object.assign(box, { y0: Math.min(y0, level), front, start, ramp: 0.5, far: b.far == null ? b.h + 0.7 : b.far, margin: q.part ? 0.3 : b.margin, wall: b.wall }), build: () => { FIT = fit; try { return propsOf(() => run(() => put(q.c, Y)), level); } finally { FIT = null; } } } })); }; };
+    return (memo = Object.assign({ at: q.c, close: 20 }, o, { heading: rot * 180 / Math.PI, view: { x: q.c[0], n: q.c[1], dist: q.dist, height: q.h, heading: rot * 180 / Math.PI, up: b.choir ? 2.6 : 1.5 }, lab: tag, labH: (b.choir ? 12 : fit.h) + level - groundAt(tag[0], -tag[1]), actors: () => run(() => A(q.c, Y)).map(lift), cut: { box: Object.assign(box, { y0: Math.min(y0, level), front, start, ramp: 0.5, far: b.far == null ? b.h + 0.7 : b.far, margin: q.part ? Math.max(0.3, b.margin || 0) : b.margin, wall: b.wall }), build: () => { FIT = fit; try { return propsOf(() => run(() => put(q.c, Y)), level); } finally { FIT = null; } } } })); }; };
   const CUT = 'the building opens so that one can look in', SUIT = { k: 'modern', model: 'biz', sex: 'm' }, STEEL = '#6d7379';
   const seat = (c, u, v, o) => { stool(c, u, v); void o; };
   // ---- the room. w: across, d: deep, h: high, dv: its middle to the north; the side walls are cut down towards the front
@@ -137,5 +137,5 @@ export function addIndoor(ACT, H, K) {
   void seat; void chest; void jars; void sacks; void inAt; void along; void crowd; void R;
   addOlder(ACT, H, K, { indoor, houseAt, room, altar, KING, RANGE, CHOIR, battle: H.battle });
   addOutside(ACT, H, K, { indoor, houseAt, room, battle: H.battle });
-  addDrama(ACT, H, K, { indoor, houseAt, room, altar, KING, RANGE, CHOIR });
+  addDrama(ACT, H, K, { indoor, houseAt, room, altar, KING, RANGE, CHOIR, CASTLE });
 }
