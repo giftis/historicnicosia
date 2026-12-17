@@ -2283,6 +2283,38 @@
    "fx": "arrival"
   },
   {
+   "id": "ev-e-1385-cava",
+   "history_id": null,
+   "year_from": 1385,
+   "year_to": 1385,
+   "title": "The castle on the hill of the lion",
+   "short": "The castle of La Cava",
+   "text": "On a flat hill six kilometres from the town, the hill of the lion, King James I builds the castle of La Cava. Two great square towers stand on the narrow neck, between them a wall and a ditch cut into the rock; gardens and a vineyard belong to it. A deep shaft in the plateau gives it its name.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1385-cava"
+   ],
+   "place": {
+    "x": 4200,
+    "y": -4379,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1385.62,
+   "view": {
+    "target": [
+     4200,
+     -4379
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 315
+   },
+   "visual": "",
+   "date_label": "about 1385",
+   "fx": "caption"
+  },
+  {
    "id": "ev-e-1393-plague-strovolos",
    "history_id": null,
    "year_from": 1392,

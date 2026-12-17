@@ -4,6 +4,7 @@ export const KNOWN = { // the years with something on record: [from, to]
   'Strovolos': [[1305.8, 1307.2], [1323.6, 1325.4], [1392.6, 1394.2], [1764, 1767], [1818, 1821], [1975, 9999]], // Amalric and Henry II; the plague of 1393; Kyprianos; St George 1819; municipality (today's map)
   'Eylenja (Aglandjia)': [[1570.3, 1570.8], [1851.2, 1853.2], [1986, 9999]], // the camp; the church of 1852; municipality (today's map)
   'Nicosia Racecourse': [[1934, 1936], [2000, 9999]],
+  'La Cava': [[1381.5, 1383.4], [1384.6, 1387], [1425.8, 1427.2], [1488.6, 1490.4]], // Peter II; James I builds the castle; the raid of the Mamluks; taken down by Venice
 };
 export const knownAt = (name, year) => (KNOWN[name] || [[-9999, 9999]]).some(([a, b]) => year >= a && year <= b);
 
