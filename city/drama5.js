@@ -5,7 +5,7 @@ export function addDrama5(ACT, H, K, I, T, T2, T3) {
   const { BLACK, BROWN, WHITE, CRIMSON, BLUE, GOLD, GREEN, CREAM, STONE, WOOD, DARKW, RICH } = col, OCH = '#a8803a', ACT0 = Object.assign({}, ACT), PALACE = [-337, 398], SQ = [-282, 379];
   const old = (id, o) => (Y, at) => { const a = ACT0[id](Y, at); return a && Object.assign(a, o); }, AT = (o, a) => Object.assign({}, a, o), OT = (o) => Object.assign({ tool: 'turban', sex: 'm' }, o), SOL = (i = 0) => ({ tool: ['turban', 'spear'], col: pick([GOLD, '#c9b27a', OCH, CRIMSON], i), sex: 'm' });
   const DL = (id, Y) => { const l = lm(id), q = l && door(l, Y); return q ? asF(q.p, q.d) : null; }, ang = (F) => Math.atan2(F.d[1], F.d[0]);
-  const PAL2 = () => asF([PALACE[0] + 24, PALACE[1] - 14], [0.94, -0.33]); // the governor's palace: its front looks to the square (today the law courts)
+  const PAL2 = () => asF([PALACE[0] + 30, PALACE[1] - 6], [0.985, -0.17]); // the governor's palace: its front looks to the square (today the law courts)
   const dry = (p) => { const s0 = p.start, p0 = p.play, e0 = p.stop, D9 = () => window.__dry || {}; return Object.assign(p, { start: () => { if (s0) s0(); }, play: (t, dt) => { if (p0) p0(t, dt); D9().value = Math.min(1, (D9().value || 0) + (dt || 0.016) * 0.8); }, stop: () => { if (e0) e0(); D9().value = 0; } }); }; // the river runs dry while this is told
 
   // ---- 1483 again: the river without water (Faber)
