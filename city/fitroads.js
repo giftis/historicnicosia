@@ -1,0 +1,22 @@
+// fitroads.js (round 39): the outlines of the houses are surveyed, the width of an old lane is not. Where a street as drawn would run under a house it is moved
+// to the middle of the gap and, where the gap is narrower than the street, it is drawn as wide as the gap. Ends keep their place, so junctions stay together.
+export function fitRoads(roads, solid, inRing, widthOf, earth) {
+  const CELL = 16, G = new Map(); solid.forEach((b) => { if (b.e === 2 || b.r.length < 3 || /gate|square|column|monument|aqueduct/.test(b.k || '')) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of b.r) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); } if (x1 - x0 > 400) return; const q = { b, x0, x1, y0, y1 }; for (let a = Math.floor(x0 / CELL); a <= Math.floor(x1 / CELL); a++) for (let c = Math.floor(y0 / CELL); c <= Math.floor(y1 / CELL); c++) { const k = a * 8192 + c; (G.get(k) || G.set(k, []).get(k)).push(q); } });
+  const hit = (x, y, f) => { for (const q of G.get(Math.floor(x / CELL) * 8192 + Math.floor(y / CELL)) || []) if (x > q.x0 && x < q.x1 && y > q.y0 && y < q.y1 && q.b.t > f + 1 && inRing([x, y], q.b.r)) return true; return false; };
+  const busy = (x, y) => { for (const a of [-7, 7]) for (const b of [-7, 7]) if (G.has(Math.floor((x + a) / CELL) * 8192 + Math.floor((y + b) / CELL))) return true; return false; };
+  const free = (x, y, nx, ny, f, max) => { for (let s = 0.3; s <= max; s += 0.3) if (hit(x + nx * s, y + ny * s, f)) return s - 0.2; return max; }, out = []; let moved = 0, slim = 0, total = 0;
+  for (const rd of roads) {
+    const w = widthOf(rd), need = Math.max(w, earth[rd.c] || 3) / 2 + 0.2, P = [], Q = rd.p; P.push([Q[0], Q[1]]); for (let i = 0; i + 3 < Q.length; i += 2) { const l = Math.hypot(Q[i + 2] - Q[i], Q[i + 3] - Q[i + 1]), n = Math.max(1, Math.ceil(l / 2.5)); for (let k = 1; k <= n; k++) P.push([Q[i] + (Q[i + 2] - Q[i]) * k / n, Q[i + 1] + (Q[i + 3] - Q[i + 1]) * k / n]); }
+    const n = P.length, N = [], S = [0], sh = new Float32Array(n); let any = false; for (let i = 1; i < n; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); total += S[n - 1]; if (S[n - 1] < 1) { out.push(rd); continue; }
+    for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; N.push([-(b[1] - a[1]) / l, (b[0] - a[0]) / l]); }
+    for (let i = 0; i < n; i++) { const [x, y] = P[i], [nx, ny] = N[i]; if (!busy(x, y)) continue; const m = need + 2.5; let L, R; if (hit(x, y, rd.f)) { L = R = -9; for (let s = 0.3; s <= 4; s += 0.3) { if (L === -9 && !hit(x + nx * s, y + ny * s, rd.f)) L = s; if (R === -9 && !hit(x - nx * s, y - ny * s, rd.f)) R = s; } if (L === -9 && R === -9) continue; any = true; sh[i] = R === -9 || (L !== -9 && L <= R) ? L + 1.2 : -(R + 1.2); continue; }
+      L = free(x, y, nx, ny, rd.f, m); R = free(x, y, -nx, -ny, rd.f, m); if (L >= need && R >= need) continue; any = true; sh[i] = L + R >= 2 * need ? (L < need ? -(need - L) : need - R) : (L - R) / 2; }
+    if (!any) { out.push(rd); continue; }
+    for (let k = 0; k < 3; k++) { const o = sh.slice(); for (let i = 0; i < n; i++) sh[i] = (o[Math.max(0, i - 1)] + 2 * o[i] + o[Math.min(n - 1, i + 1)]) / 4; }
+    const M = P.map((p, i) => { const e = Math.min(1, Math.min(S[i], S[n - 1] - S[i]) / 3.5), d = Math.max(-3.2, Math.min(3.2, sh[i])) * e; if (Math.abs(d) > 0.15) moved += 2.5; return [p[0] + N[i][0] * d, p[1] + N[i][1] * d]; });
+    const W = M.map(([x, y], i) => { const L = free(x, y, N[i][0], N[i][1], rd.f, need), R = free(x, y, -N[i][0], -N[i][1], rd.f, need); return Math.max(1.3, Math.min(w, 2 * Math.min(L, R) - 0.1)); }), V = W.map((v, i) => Math.min(v, W[Math.max(0, i - 1)], W[Math.min(n - 1, i + 1)])).map((v) => (v > w - 0.35 ? w : Math.max(1.3, Math.floor(v / 0.5) * 0.5)));
+    for (let i = 1; i < n; i++) if (V[i] !== V[i - 1]) { let j = i; while (j < n && V[j] === V[i]) j++; if ((j - i) * 2.5 < 6) { const v = Math.min(V[i - 1], V[i], j < n ? V[j] : 99); for (let k = i; k < j; k++) V[k] = v; } } // no piece shorter than about 6 m
+    let a = 0; for (let i = 1; i < n; i++) if (i === n - 1 || V[i] !== V[a]) { const v = V[a], o = Object.assign({}, rd, { p: M.slice(a, i + 1).flat() }); if (v < w) { o.w = v; slim += S[i] - S[a]; } out.push(o); a = i; }
+  }
+  return { roads: out, moved: Math.round(moved), slim: Math.round(slim), total: Math.round(total) };
+}

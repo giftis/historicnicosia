@@ -2,8 +2,8 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171159';
-import { createPoses } from './poses.js?v=2612171159';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171203';
+import { createPoses } from './poses.js?v=2612171203';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -118,7 +118,7 @@ export function createLife(opts) {
   let MKMAX = 1; for (const e of E) MKMAX = Math.max(MKMAX, e.w0 * (1 + 2 * (e.mk - 1)));
   // ---- where on the street: lateral place in metres left of the centre line (seen in the direction of travel)
   const T_ONEWAY = 1970, T_PAVE = 1950; // one-way streets are those of today, shown from about 1970 (estimate); pavements from 1950
-  const widthAt = (e, Y) => (Y < 1878 ? (e.inW ? STREET_WIDTH_EARTH : STREET_WIDTH_OUT)[CLS[e.cls]] : e.w);
+  const widthAt = (e, Y) => (Y < 1878 ? Math.min(e.w || 99, (e.inW ? STREET_WIDTH_EARTH : STREET_WIDTH_OUT)[CLS[e.cls]]) : e.w);
   const dirOf = (e, Y) => (e.ow && Y >= T_ONEWAY ? e.ow : Y >= 1878 ? e.nar : 0); // the only direction vehicles may take, or 0
   const lanesOf = (e, Y) => (e.ow && Y >= T_ONEWAY ? Math.max(1, e.ln || (e.w > 6 ? 2 : 1)) : dirOf(e, Y) ? 1 : Math.max(1, Math.floor(e.ln / 2)));
   const dirOk = (e, dir, k, Y) => { if (!VEHICLE.has(k)) return true; const d = dirOf(e, Y); return !d || d === dir; };
