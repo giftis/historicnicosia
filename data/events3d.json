@@ -302,6 +302,7 @@
    "text": "By 330 BC Ledra is recorded as a small town or village of little significance, dependent on the nearby Chytri and living mainly from farming.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-ledra-small-330",
     "q-ledra-end-early",
     "fact-era-ledra-4"
    ],
@@ -1421,9 +1422,10 @@
    "year_to": 1320,
    "title": "Dyers and weavers of Nicosia",
    "short": "Dyers and weavers",
-   "text": "New workshops for dyeing cloth open in Nicosia in the late 13th and early 14th century. Cypriot samites (heavy silks) and camlets are in growing demand in the West and the East.",
+   "text": "New workshops for dyeing cloth open in Nicosia in the late 13th and early 14th century. Cypriot samites (heavy silks) and camlets are in growing demand in the West and the East. The king has a dye-house of his own here; in the 15th century he pledges its income to Venice.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1300-dyers",
     "enc-1300-dyers"
    ],
    "place": {
@@ -2948,6 +2950,38 @@
     "heading_deg": 195
    },
    "visual": "Fallen part of the building, scaffolding, dust."
+  },
+  {
+   "id": "ev-e-1491-cloth",
+   "history_id": null,
+   "year_from": 1491,
+   "year_to": 1491,
+   "title": "The cloth makers have gone to Nicosia",
+   "short": "The dye-house of Nicosia",
+   "text": "Famagusta complains to the Doge of Venice: the makers of fine silks and camlets have all moved to Nicosia, because their cloth can be dyed there, in the public dye-house that once belonged to the king. The city asks for a dye-house of its own. The Doge answers: this cannot be granted.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1491-cloth"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "trade",
+   "show_year": 1491.59,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "2 August 1491",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1518-le-saige",
@@ -4554,11 +4588,12 @@
    "history_id": null,
    "year_from": 1748,
    "year_to": 1748,
-   "title": "A school beside the Sarayonu mosque",
-   "short": "Sarayonu Medrese",
-   "text": "The governor Ebubekir Pasha founds a medrese, a school of religion and law, in the grounds of the Sarayonu mosque.",
-   "status": "single-source",
+   "title": "Twenty-three shops pay for a school",
+   "short": "The school at Sarayonu",
+   "text": "The new governor Ebubekir Pasha finds the school in the court of the Sarayönü mosque almost in ruins. He has it rebuilt and sets 23 shops round the court. Then more than thirty witnesses hear his deed: the rent of the shops pays the head of the school 20 akçe a day, his assistants 8.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1748-medrese",
     "enc-1748-medrese"
    ],
    "place": {
@@ -6934,9 +6969,10 @@
    "year_to": 1938,
    "title": "The town limits grow",
    "short": "Town limits grow",
-   "text": "The municipal boundaries are pushed outwards in 1923 and again in 1938: the town now officially includes the new districts outside the walls.",
+   "text": "In 1882 the town ended five hundred yards beyond the points of the bastions. In 1923 and again in 1938 the municipal boundaries are pushed outwards: the town now officially includes the new districts outside the walls.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1923-boundaries",
     "enc-1923-boundaries"
    ],
    "place": {
@@ -8511,6 +8547,7 @@
    "text": "The Eaved House near Selimiye, restored from 1994, opens as a centre of culture and arts.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1996-eaved-house",
     "enc-1996-eaved-house"
    ],
    "place": {
