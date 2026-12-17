@@ -1,6 +1,6 @@
 // One 2D scatter mask for ALL scattered objects (round 6). Built once at load from the ground model (river bed, ditch, rampart, by state) plus
 // roads and building footprints. check() returns the year window in which a tree / shrub may stand at (x, north), or null.
-import { T_VENICE, hash, vn1 } from './fields.js?v=2612170823';
+import { T_VENICE, hash, vn1 } from './fields.js?v=2612170925';
 
 export const F = { BEDA: 1, BEDB: 2, MOAT: 4, RAMP: 8, ROAD: 16, BLDG: 32 };
 
@@ -42,7 +42,7 @@ export function buildScatter(W, circles, roadList) {
     return hi > lo ? [lo, hi] : null;
   };
   const tmp = W.res();
-  S.heightAt = (x, y, a) => { if (x * x + y * y > 3010000) return 0; /* beyond the detailed ground lies the flat plain */ const h = W.sample(x, y, a >= T_VENICE ? 1 : 0, tmp, a).h; if (h < -1 && a >= 1969 && W.fillY) { const q = W.fillY(x, y); if (q != null) return Math.max(h, q); } return h; }; /* round 32: from 1969 the ditch is filled (gardens, car parks): people and things stand on the fill, not under it */
+  S.heightAt = (x, y, a) => { if (x * x + y * y > 3010000) return 0; /* beyond the detailed ground lies the flat plain */ if (W.square && a >= W.square.f) { const q = W.square.y(x, y); if (q != null) return q; } /* round 35 */ const h = W.sample(x, y, a >= T_VENICE ? 1 : 0, tmp, a).h; if (h < -1 && a >= 1969 && W.fillY) { const q = W.fillY(x, y); if (q != null) return Math.max(h, q); } return h; }; /* round 32: from 1969 the ditch is filled (gardens, car parks): people and things stand on the fill, not under it */
   // reeds, scrub and denser trees along the banks of the Pedieos only. cb(x, north, type, from, to, size): type 0 tree, 3 shrub, 4 reed
   S.bankPoints = (rnd, cb) => {
     for (const R of W.runs) {

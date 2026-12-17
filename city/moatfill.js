@@ -2,7 +2,7 @@
 // Overlay patches on the ditch floor: from 1700 a low silt fill in patches, from 1800 a higher fill with crop strips. The terrain itself stays 6 m deep
 // (1570 to 1700 the ditch is deep and clear). Built into four Builders (grass-coloured and earth-coloured, early and late) that use instant materials.
 import * as THREE from 'three';
-import { hash } from './period.js?v=2612170823';
+import { hash } from './period.js?v=2612170925';
 
 const vn1 = (t, seed) => { const i = Math.floor(t), f = t - i, u = f * f * (3 - 2 * f); return hash(i, seed) * (1 - u) + hash(i + 1, seed) * u; };
 const sst = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -43,7 +43,8 @@ export function buildMoatFill(W, bd, pieces, opts = {}) {
           const crop = layer === 1 && (k % 2 === 0 || hash(pi, k + 5) < 0.3), col = crop ? (k % 4 === 0 ? cols.g : cols.g2) : (k % 3 === 0 ? cols.e : cols.e2);
           const bb = layer === 2 ? bd.A_E : layer === 1 ? bd.B_G : bd.A_G; // strips of corn and stubble (Kinneir 1814), not bare red earth
           const q = [[A.r[k], A.y], [B.r[k], B.y], [B.r[k + 1], B.y], [A.r[k + 1], A.y]].map(([p, y]) => [p[0], y, -p[1]]);
-          if (layer === 1) { bb.face(q, up, null, col, f, T_PARK); bd.B_G.face(q, up, null, k % 2 ? cols.g : cols.p, T_PARK, t); } else bb.face(q, up, null, col, f, t);
+          const m = [(A.r[k][0] + B.r[k + 1][0]) / 2, (A.r[k][1] + B.r[k + 1][1]) / 2], tq = layer === 1 && W.square && W.square.inPark(m[0], m[1]) ? W.square.f : t; // round 35: dug out again for the new square
+          if (layer === 1) { bb.face(q, up, null, col, f, T_PARK); bd.B_G.face(q, up, null, k % 2 ? cols.g : cols.p, T_PARK, tq); } else bb.face(q, up, null, col, f, t);
           nq++;
         }
       }

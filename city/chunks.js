@@ -58,7 +58,7 @@ export function chunkScene(THREE, scene, { cell = 400, minTris = 15000, margin =
   if (ground && grid && ground.geometry.index) chunkGround(ground, grid);
   function chunkGround(gm, gr) {
     const g = gm.geometry, ia = g.index.array, A = g.attributes, p = A.position.array, nx = gr.nx, ny = gr.ny, cells = gr.cells;
-    const chk = [['position', 3, 1, 0.5], ['aHB', 1, 0, 0.5], ['normal', 3, 0, 0.15], ['aNB', 3, 0, 0.15], ['aMA', 4, 0, 0.2], ['aMB', 4, 0, 0.2], ['aRp', 1, 0, 0.2], ['aDt', 1, 0, 0.4], ['aDo', 1, 0, 0.4], ['aOp', 2, 0, 0.3]].filter((q) => A[q[0]]); // tolerances for stride 2; stride 4 allows 1.6x
+    const chk = [['position', 3, 1, 0.5], ['aHB', 1, 0, 0.5], ['normal', 3, 0, 0.15], ['aNB', 3, 0, 0.15], ['aMA', 4, 0, 0.2], ['aMB', 4, 0, 0.2], ['aRp', 1, 0, 0.2], ['aDt', 1, 0, 0.4], ['aDo', 1, 0, 0.4], ['aOp', 2, 0, 0.3], ['aPk', 1, 0, 0.3]].filter((q) => A[q[0]]); // tolerances for stride 2; stride 4 allows 1.6x
     const flat = (i0, i1, j0, j1, s) => {
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const ic = Math.min(i0 + Math.floor((i - i0) / s) * s, i1 - s), jc = Math.min(j0 + Math.floor((j - j0) / s) * s, j1 - s);

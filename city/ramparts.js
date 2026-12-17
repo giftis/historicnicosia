@@ -2,8 +2,8 @@
 // The earth terreplein (grass/earth top, sloping down to the city) and the ditch are in the terrain heightfield (fields.js); this file adds the
 // masonry on top of that, plus the three gatehouses (arched passage) and the causeway bridge across the dry ditch.
 import * as THREE from 'three';
-import { hash } from './fields.js?v=2612170823';
-import { buildGates, archBridge, earthBank } from './gates.js?v=2612170823';
+import { hash } from './fields.js?v=2612170925';
+import { buildGates, archBridge, earthBank } from './gates.js?v=2612170925';
 
 const C = (h) => new THREE.Color(h);
 function stations(pts, outward) { // mitred outward offset vectors per point
@@ -40,6 +40,12 @@ function splitAt(pts, c, R) { // the parts of a polyline inside the disc (c, R),
   } return res;
 }
 
+const onRange = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), s = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l, d = Math.abs((p[0] - a[0]) * -dy + (p[1] - a[1]) * dx) / l; return d < 2.2 && s > -0.01 && s < l + 0.01; };
+function rangeOf(pts, a, b) { // the parts of a polyline that lie on the straight stretch a to b, and the rest
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), S = (p) => ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L, D = (p) => Math.abs((p[0] - a[0]) * -dy + (p[1] - a[1]) * dx) / L, res = []; const add = (p, q, on) => { if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.02) return; const l = res[res.length - 1]; if (l && l.on === on && Math.hypot(l.pts[l.pts.length - 1][0] - p[0], l.pts[l.pts.length - 1][1] - p[1]) < 0.05) l.pts.push(q); else res.push({ on, pts: [p, q] }); };
+  for (let i = 0; i < pts.length - 1; i++) { const p = pts[i], q = pts[i + 1], s0 = S(p), s1 = S(q); if (D(p) > 2.2 || D(q) > 2.2 || Math.abs(s1 - s0) < 1e-6) { add(p, q, false); continue; } const T = [0, (0 - s0) / (s1 - s0), (L - s0) / (s1 - s0), 1].filter((t) => t >= 0 && t <= 1).sort((x, y) => x - y), P = (t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; for (let k = 0; k < T.length - 1; k++) { const m = (T[k] + T[k + 1]) / 2, s = s0 + (s1 - s0) * m; add(P(T[k]), P(T[k + 1]), s > 0 && s < L); } }
+  return res; }
+
 export function buildRamparts(W, bd, f, tAll, earth, bare, grass, plaster, tile) { const t = tAll;
   const TOP = W.TOP, DM = W.D_MOAT, MS = W.MID_S, MY = W.MID_Y, CR = W.CREST, sf = (y) => (y <= MY ? MS + (MY - y) / (MY + DM) * (W.TOE - MS) : MS + (y - MY) / (TOP - MY) * (CR - MS)); // outer face: s metres outwards at height y
   const cStone = C('#d9cdb4'), cBase = C('#a09578'), cCord = C('#e4d8bd'), cDark = C('#4f463a'); // warm mid-tones: the texture carries the courses, the sun must not burn them out
@@ -49,6 +55,7 @@ export function buildRamparts(W, bd, f, tAll, earth, bare, grass, plaster, tile)
   for (const g of W.gates) pieces = pieces.flatMap((p) => cutPiece(p, [g.x, g.n], GR(g)));
   pieces = pieces.map((pts) => ({ pts, t: tAll }));
   for (const g of W.openings) pieces = pieces.flatMap((o) => cutPiece(o.pts, [g.x, g.n], g.r).map((pts) => ({ pts, t: o.t })).concat(splitAt(o.pts, [g.x, g.n], g.r).map((pts) => ({ pts, t: Math.min(o.t, g.f), open: 1 })))); // this stretch of wall stands until the opening is cut
+  if (W.square) { const { a, b } = W.square.low; pieces = pieces.flatMap((o) => rangeOf(o.pts, a, b).map((q) => (q.on ? { pts: q.pts, t: Math.min(o.t, W.square.f), open: o.t <= W.square.f ? o.open : 2 } : { pts: q.pts, t: o.t, open: o.open }))); } // round 35: beside the new Eleftheria Square the wall is level with the street
   const inside = (x, y) => W.inWall(x, y);
   let nFaces = 0; const tops = [];
   const bankFace = (A, B, f0, f1) => { const y = (S) => [S.p[0], TOP + 0.02, -S.p[1]], g = (S) => [S.p[0] - S.a[0] * 2.4, -0.2, -(S.p[1] - S.a[1] * 2.4)]; (grass || earth).face([g(A), g(B), y(B), y(A)], [-A.a[0], 0.6, A.a[1]], null, C('#b8ad7e'), f0, f1); nFaces++; }; // the inner slope of the earth bank, towards the street
@@ -57,6 +64,7 @@ export function buildRamparts(W, bd, f, tAll, earth, bare, grass, plaster, tile)
     if (pc.length < 2) continue;
     const st = stations(pc, inside);
     if (open && t < tAll) for (const e of [0, pc.length - 1]) { // the two cut faces of the wall, seen from the year of the opening
+      if (open === 2 && Math.min(Math.hypot(pc[e][0] - W.square.low.a[0], pc[e][1] - W.square.low.a[1]), Math.hypot(pc[e][0] - W.square.low.b[0], pc[e][1] - W.square.low.b[1])) > 1.5) continue; const tAll = W.square && open === 1 && onRange(pc[e], W.square.low.a, W.square.low.b) ? W.square.f : 9999;
       const p = pc[e], a = st[e], o = pc[e ? e - 1 : 1], dir = [o[0] - p[0], 0, -(o[1] - p[1])], bk = W.bank(p, a), V = (s, y) => [p[0] + a[0] * s, y, -(p[1] + a[1] * s)];
       bd.face([V(W.TOE, -DM), V(MS, MY), V(CR, TOP), V(CR, -DM)], dir, null, tint(cStone, 0.86), t, tAll); bd.face([V(CR, TOP), V(CR, TOP + 1.1), V(CR - 0.5, TOP + 1.1), V(CR - 0.5, TOP)], dir, null, tint(cStone, 0.86), t, tAll);
       bd.face([V(CR, -0.4), V(CR, TOP), V(-bk, TOP), V(-bk - 2.4, -0.4)], dir, null, tint(cStone, 0.78), t, tAll);
