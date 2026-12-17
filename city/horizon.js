@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612171619';
+//   import { createHorizon } from './city/horizon.js?v=2612171703';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -70,7 +70,7 @@ vec3 plainLit(vec2 p, float px){
   return a * 1.18;
 }
 `;
-import { knownAt } from './isles.js?v=2612171619';
+import { knownAt } from './isles.js?v=2612171703';
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
@@ -494,7 +494,7 @@ export async function createHorizon({ THREE, scene, renderer, sunDirection, radi
   { const v = add(new THREE.Mesh(new THREE.PlaneGeometry(24000, 24000).rotateX(-Math.PI / 2), mat({ vertexShader: VOID_VS, fragmentShader: VOID_FS, uniforms: { uHaze: { value: HAZE }, uTime: shared.uTime, uGrid: { value: 40 } }, extensions: { derivatives: true } })), -55); v.position.y = -14; }
   let outer = null, outerAll = 0, showTo = null;
   fetch(new URL('../data/outskirts.bin', import.meta.url).href).then((r) => (r.ok ? r.arrayBuffer() : null)).then((buf) => {
-    if (!buf) return; let a = new Int16Array(buf); { const KEEP = [[-1518, -2120, 62], [289, -2532, 12], [300, -2435, 12], [-1932, 671, 72]].concat(skip), o = []; for (let i = 0; i + 6 < a.length; i += 7) if (!KEEP.some((q) => Math.hypot(a[i] - q[0], a[i + 1] - q[1]) < q[2])) for (let j = 0; j < 7; j++) o.push(a[i + j]); a = new Int16Array(o); } /* round 32: no plain boxes where city/plans.js draws the real institution */ const n = Math.floor(a.length / 7), A = new Float32Array(n * 4), Bb = new Float32Array(n * 3), G = 128, dens = new Float32Array(G * G), yr = new Float32Array(G * G);
+    if (!buf) return; let a = new Int16Array(buf); { const KEEP = [[-1518, -2120, 62], [289, -2532, 12], [300, -2435, 12], [-1932, 671, 72], [710, -1716, 16]].concat(skip), o = []; for (let i = 0; i + 6 < a.length; i += 7) if (!KEEP.some((q) => Math.hypot(a[i] - q[0], a[i + 1] - q[1]) < q[2])) for (let j = 0; j < 7; j++) o.push(a[i + j]); a = new Int16Array(o); } /* round 32: no plain boxes where city/plans.js draws the real institution */ const n = Math.floor(a.length / 7), A = new Float32Array(n * 4), Bb = new Float32Array(n * 3), G = 128, dens = new Float32Array(G * G), yr = new Float32Array(G * G);
     for (let i = 0; i < n; i++) {
       const x = a[i * 7], y = a[i * 7 + 1], L = a[i * 7 + 2] / 10, W = a[i * 7 + 3] / 10; A[i * 4] = x; A[i * 4 + 1] = -y; A[i * 4 + 2] = L; A[i * 4 + 3] = W; Bb[i * 3] = a[i * 7 + 4] / 10000; Bb[i * 3 + 1] = a[i * 7 + 5] / 10; Bb[i * 3 + 2] = a[i * 7 + 6];
       const gx = Math.floor((x / 11000 + 0.5) * G), gy = Math.floor((y / 11000 + 0.5) * G); for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const q = (gy + dy) * G + gx + dx; if (gx + dx < 0 || gy + dy < 0 || gx + dx >= G || gy + dy >= G) continue; const w = L * W * (dx || dy ? 0.35 : 1); dens[q] += w; yr[q] += w * Bb[i * 3 + 2]; }

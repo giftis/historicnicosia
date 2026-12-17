@@ -2126,7 +2126,7 @@
    "year_to": 1372,
    "title": "Peter II is crowned in Nicosia",
    "short": "Peter II crowned",
-   "text": "Peter II is crowned king of Cyprus at St Sophia on 6 January 1372. In October he is crowned king of Jerusalem at Famagusta, where the quarrel with the Genoese begins.",
+   "text": "Peter II is crowned king of Cyprus at St Sophia on 6 January 1372. In October he is crowned king of Jerusalem at Famagusta. There the Genoese and the Venetians quarrel over who may hold the right rein of the king's horse, and a war with Genoa begins.",
    "status": "verified",
    "fact_ids": [
     "fact-s2-ev-e-1372-peter2-crowned",
@@ -7487,7 +7487,7 @@
    "year_to": 1954,
    "title": "The villages begin to grow",
    "short": "The villages grow",
-   "text": "After the war the villages round Nicosia grow quickly. New houses fill the fields along the old country roads, until town and village touch. Old people stay inside the walls and build houses for their daughters outside.",
+   "text": "After the war the villages round Nicosia grow quickly. New houses fill the fields along the old country roads, and old people inside the walls build houses for their daughters outside. By 1958, writes the municipality, the suburbs have swallowed the villages; only Strovolos and Aglandjia still lie apart.",
    "status": "single-source",
    "fact_ids": [
     "enc-1950-villages-grow"
@@ -7761,6 +7761,38 @@
     "heading_deg": 20
    },
    "visual": "Caption only; no flag, no figures."
+  },
+  {
+   "id": "ev-e-1967-hilton",
+   "history_id": null,
+   "year_from": 1967,
+   "year_to": 1967,
+   "title": "The Hilton opens",
+   "short": "The Hilton opens",
+   "text": "In New York President Makarios and Conrad Hilton agreed on a great hotel for Nicosia in 1962. At noon on 2 February 1967 Makarios opens it, and Hilton himself has come. It has one of the few swimming pools of the town. In the summer of 1974 hundreds of foreign journalists work here. Today it is called The Landmark.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1967-hilton"
+   ],
+   "place": {
+    "x": 711,
+    "y": -1748,
+    "certainty": "surveyed"
+   },
+   "kind": "opening",
+   "show_year": 1967.09,
+   "view": {
+    "target": [
+     711,
+     -1748
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 340
+   },
+   "visual": "",
+   "date_label": "2 February 1967",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1967-municipal-theatre",
@@ -8078,6 +8110,38 @@
     "heading_deg": 20
    },
    "visual": "The buffer zone band and a caption; nothing else."
+  },
+  {
+   "id": "ev-e-1975-strovolos-grows",
+   "history_id": null,
+   "year_from": 1974,
+   "year_to": 1985,
+   "title": "Strovolos takes in refugees",
+   "short": "Strovolos grows",
+   "text": "After the summer of 1974 many refugees settle in Strovolos. Houses cover the fields, and a large industrial area grows beside them. Within a few years the village becomes one of the largest towns of Cyprus.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1975-strovolos-grows"
+   ],
+   "place": {
+    "x": -2137,
+    "y": -3095,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": 1975.6,
+   "view": {
+    "target": [
+     -2137,
+     -3095
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "after 1974",
+   "fx": "caption"
   },
   {
    "id": "ev-e-1978-archive",
