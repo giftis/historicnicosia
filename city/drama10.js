@@ -149,4 +149,5 @@ export function addDrama10(ACT, H, K, I, T, T2, T3) {
 
   for (const id of ['ev-e-1571-yeni-cami', 'ev-n-1571-buyuk-hamam', 'ev-n-1610-sandys', 'ev-n-1631-stochove', 'ev-n-1683-vanbruyn', 'ev-n-1723-count', 'ev-n-1738-christians-on-foot', 'ev-n-1750-drummond-gardens', 'ev-e-1758-loukas', 'ev-e-1765-kyprianos-boy', 'ev-n-1769-mariti-bazaar']) FIRST.push(id);
   ACT._first = (ACT._first || []).concat(FIRST);
+  return { lmb, corners, FR, view, near, withSite, crew, enter, group, flat, plate, tree, stall, loom, church, minaret, dome, mus, chr, PRIEST, IMAM, FRIAR, OTT, bothP };
 }
