@@ -1,6 +1,6 @@
 // Walled gardens and ruined plots (round 7). Plots come from data/gardens_1882.json ([x0, y0, x1, y1, t] metres from the centre; t = year built over)
 // and from the houses thinned out before 1878. Output: low mud walls and beds into Builders, and tree specs ({x, y, sp, a, b, s}) for the scatter system.
-import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612171012';
+import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612171105';
 
 const P3 = (x, y, h) => [x, h, -y];
 export function wallBox(bd, A, B, th, h, c, f, t, h2) { // a low wall slab from A to B (x, north), thickness th, height h (h2 at B end if given)

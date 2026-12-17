@@ -2,7 +2,8 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171012';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612171105';
+import { createPoses } from './poses.js?v=2612171105';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -440,7 +441,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     root.updateMatrixWorld(true);
     const meshes = []; root.traverse((n) => { if (n.isMesh) meshes.push(n); });
     const verts = []; // {pos:[P arrays], col, idx}
-    let mixer = null; if (clip) { mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play(); }
+    let mixer = null; if (clip) { mixer = new THREE.AnimationMixer(root); mixer.clipAction(clip).play(); } const hands = [], hand = o.hands ? (() => { let h = null; root.traverse((n) => { if (!h && o.hands.includes(n.name)) h = n; }); return h; })() : null, heads = [], head = o.hands ? (() => { let h = null; root.traverse((n) => { if (!h && n.isBone && n.name === 'Head') h = n; }); return h; })() : null; // round 37: where the right hand is in each pose
     const parts = meshes.map((m) => {
       const pa = m.geometry.attributes.position, n = pa.count, mats = Array.isArray(m.material) ? m.material : [m.material];
       const col = new Float32Array(n * 3), tint = new Float32Array(n), uv = m.geometry.attributes.uv, tc = new THREE.Color(), vm = new Array(n).fill(mats[0]);
@@ -458,7 +459,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     });
     const v = new THREE.Vector3();
     for (let p = 0; p < P; p++) {
-      if (mixer) { mixer.setTime(p / P * clip.duration); root.updateMatrixWorld(true); }
+      if (mixer) { mixer.setTime(p / P * clip.duration); root.updateMatrixWorld(true); } if (hand) hands.push(hand.matrixWorld.clone()); if (head) heads.push(head.matrixWorld.clone());
       for (const pt of parts) {
         if (pt.m.isSkinnedMesh) pt.m.skeleton.update();
         const arr = new Float32Array(pt.n * 3), pa = pt.m.geometry.attributes.position;
@@ -469,9 +470,9 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     // normalise: scale to the requested height or length, stand on y = 0, centred in x/z
     let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     for (const pt of parts) for (let i = 0; i < pt.n; i++) for (let a = 0; a < 3; a++) { const val = pt.pos[0][i * 3 + a]; mn[a] = Math.min(mn[a], val); mx[a] = Math.max(mx[a], val); }
-    const sc = o.height ? o.height / (mx[1] - mn[1]) : o.length / (mx[2] - mn[2]), cx = (mn[0] + mx[0]) / 2, cz = (mn[2] + mx[2]) / 2, fl = o.flip ? -1 : 1;
+    const nm = o.norm, sc = nm ? nm.sc : o.height ? o.height / (mx[1] - mn[1]) : o.length / (mx[2] - mn[2]), cx = nm ? nm.cx : (mn[0] + mx[0]) / 2, cz = nm ? nm.cz : (mn[2] + mx[2]) / 2, fl = o.flip ? -1 : 1; if (nm) mn[1] = nm.mn;
     for (const pt of parts) for (const arr of pt.pos) for (let i = 0; i < pt.n; i++) { arr[i * 3] = (arr[i * 3] - cx) * sc * fl; arr[i * 3 + 1] = (arr[i * 3 + 1] - mn[1]) * sc; arr[i * 3 + 2] = (arr[i * 3 + 2] - cz) * sc * fl; }
-    return { parts, P, dur: clip ? clip.duration : 1, scale: sc };
+    return { parts, P, dur: clip ? clip.duration : 1, scale: sc, norm: { sc, cx, cz, mn: mn[1] }, hands, heads };
   }
   // Assemble baked parts plus optional static extras (a G geometry) into one instanced-ready geometry + pose texture.
   function assemble(bk, extra) {
@@ -494,7 +495,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       o += pt.n;
     }
     for (let i = 0; i < nx; i++) {
-      for (let p = 0; p < P; p++) { const t = ((p * rows + ((o + i) >> 11)) * 2048 + ((o + i) & 2047)) * 4; data[t] = extra.p[i * 3]; data[t + 1] = extra.p[i * 3 + 1]; data[t + 2] = extra.p[i * 3 + 2]; }
+      for (let p = 0; p < P; p++) { const t = ((p * rows + ((o + i) >> 11)) * 2048 + ((o + i) & 2047)) * 4; const ep = extra.pp ? extra.pp[p] : extra.p; data[t] = ep[i * 3]; data[t + 1] = ep[i * 3 + 1]; data[t + 2] = ep[i * 3 + 2]; }
       pos0.set(extra.p.slice(i * 3, i * 3 + 3), (o + i) * 3); col.set(extra.c.slice(i * 3, i * 3 + 3), (o + i) * 3); vid[o + i] = o + i; wh.set(extra.w.slice(i * 3, i * 3 + 3), (o + i) * 3); tn[o + i] = 1; idx.push(o + i);
     }
     const g = new THREE.BufferGeometry();
@@ -512,15 +513,16 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   // round 8: the long robe. It starts at the collarbone (a sloped shoulder line, not a tube up to the chin), has sleeves down to the wrists, a flared hem with a few folds, and an optional belt.
   const ROBE = (H, cover) => { const g = new G(), s = H / 1.78, Y = (y) => y * s, k = H < 1.7 ? 0.93 : 1;
     g.loft([[Y(0.05), 0.31 * k, 0.28 * k, 0, 0.07], [Y(0.30), 0.265 * k, 0.235 * k, 0, 0.045], [Y(0.62), 0.225 * k, 0.185 * k, 0, 0.03], [Y(0.98), 0.20 * k, 0.16 * k, 0, 0.012], [Y(1.22), 0.215 * k, 0.15 * k, 0, 0.004], [Y(1.37), 0.235 * k, 0.135 * k, 0, 0], [Y(1.44), 0.185 * k, 0.11 * k, 0, 0], [Y(1.47), 0.10 * k, 0.085 * k, 0, 0]], 14, GR, 6);
-    for (const sx of [-1, 1]) g.tubeAB([sx * 0.215 * k, Y(1.37), 0], [sx * 0.285 * k, Y(0.84), 0.02], 0.088 * k, 0.062 * k, GR, 7).tubeAB([sx * 0.285 * k, Y(0.86), 0.02], [sx * 0.30 * k, Y(0.78), 0.02], 0.062 * k, 0.078 * k, GR, 7); // sleeves, a flared cuff at the wrist
-    if (cover === 'cap') { g.loft([[Y(0.93), 0.213 * k, 0.172 * k, 0, 0], [Y(1.03), 0.213 * k, 0.172 * k, 0, 0]], 14, [0.2, 0.2, 0.2]); g.cyl('y', 0, H - 0.09, 0, 0.115, 0.105, 0.07, [0.45, 0.45, 0.45], 10); } // belt (sash) and cap
+    g.s0 = g.p.length / 3; for (const sx of [-1, 1]) g.tubeAB([sx * 0.215 * k, Y(1.37), 0], [sx * 0.285 * k, Y(0.84), 0.02], 0.088 * k, 0.062 * k, GR, 7).tubeAB([sx * 0.285 * k, Y(0.86), 0.02], [sx * 0.30 * k, Y(0.78), 0.02], 0.062 * k, 0.078 * k, GR, 7); // sleeves, a flared cuff at the wrist
+    g.s1 = g.p.length / 3; if (cover === 'cap') { g.loft([[Y(0.93), 0.213 * k, 0.172 * k, 0, 0], [Y(1.03), 0.213 * k, 0.172 * k, 0, 0]], 14, [0.2, 0.2, 0.2]); g.cyl('y', 0, H - 0.09, 0, 0.115, 0.105, 0.07, [0.45, 0.45, 0.45], 10); } // belt (sash) and cap
     else if (cover === 'cloth') { g.cyl('y', 0, H - 0.15, -0.015, 0.118, 0.1, 0.11, [0.55, 0.55, 0.55], 10); g.cyl('y', 0, H * 0.8, -0.1, 0.075, 0.1, H * 0.14, [0.55, 0.55, 0.55], 8); }
     return g; };  // person variants (Quaternius CC0): each is its own instanced mesh; the era picks which are used
   const pvar = []; // {kind, key, mesh, dur}
   const PV = (kind, key) => { pvar.push({ kind, key, mesh: null, dur: 1 }); return pvar.length - 1; };
   const V = { wcasual: PV(WMOD, 'wcasual'), wtank: PV(WMOD, 'wtank'), woman: PV(WMOD, 'woman'), casual: PV(WMOD, 'casual'), biz: PV(WMOD, 'biz'), man: PV(WMOD, 'man'), wdress: PV(WMOD, 'wdress'), farmer: PV(WMOD, 'farmer'),
     rman: PV(WROBE, 'man'), rmancap: PV(WROBE, 'man'), rdress: PV(WROBE, 'wdress'), rcasual: PV(WROBE, 'wcasual') };
-  function personJob(file, height, recolor, variants) { return [file, { clip: 'Walk', poses: 12, height, recolor }, (bk) => { for (const [vi, extra] of variants) { const r = assemble(bk, extra); const m = mkMesh(r.geo, lifeMat({ baked: r.baked, tint: true }), CAP0); const pv = pvar[vi]; pv.mesh = m; pv.dur = bk.dur; pv.tris = triCount(r.geo); r.geo.setAttribute('aSk', new THREE.InstancedBufferAttribute(new Float32Array(CAP0 * 2), 2).setUsage(THREE.DynamicDrawUsage)); } }]; }
+  function personJob(file, height, recolor, variants) { return [file, { clip: 'Walk', poses: 12, height, recolor }, (bk) => { for (const [vi, extra] of variants) { const r = assemble(bk, extra); const m = mkMesh(r.geo, lifeMat({ baked: r.baked, tint: true }), CAP0); const pv = pvar[vi]; pv.mesh = m; pv.dur = bk.dur; pv.tris = triCount(r.geo); r.geo.setAttribute('aSk', new THREE.InstancedBufferAttribute(new Float32Array(CAP0 * 2), 2).setUsage(THREE.DynamicDrawUsage)); } poses.register(file, lastGl, bk.norm, height, recolor, variants); for (const [vi] of variants) poses.get(vi, 'idle'); }]; }
+  let lastGl = null; const poses = createPoses({ THREE, bake: bakeGltf, assemble, mkMesh, lifeMat, G, triCount });
   const LOADS = () => { const g = new G(); g.cyl('y', -0.28, 0.85, -0.05, 0.16, 0.13, 0.42, [0.85, 0.7, 0.45], 8).cyl('y', 0.28, 0.85, -0.05, 0.16, 0.13, 0.42, [0.85, 0.7, 0.45], 8).box(0, 1.1, -0.05, 0.5, 0.14, 0.7, [0.7, 0.55, 0.35]); return g; };
   (async () => {
     let GLTFLoader; try { GLTFLoader = (await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader; } catch (e) { modelsFailed = 99; return; }
@@ -543,7 +545,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       ['pickup.glb', { length: 5.2 }, (bk) => { const r = assemble(bk, null); installModel(VAN, r.geo, lifeMat({ baked: r.baked })); }],
     ];
     for (const [f, o, fin] of jobs) {
-      try { const gl = await load(f); fin(bakeGltf(gl, o)); modelsLoaded++; await new Promise((r) => setTimeout(r, 0)); } catch (e) { modelsFailed++; console.warn('life: model ' + f + ' failed', e); }
+      try { const gl = await load(f); lastGl = gl; fin(bakeGltf(gl, o)); modelsLoaded++; await new Promise((r) => setTimeout(r, 0)); } catch (e) { modelsFailed++; console.warn('life: model ' + f + ' failed', e); }
       await new Promise((r) => setTimeout(r, 0));
     }
   })();
@@ -819,14 +821,14 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
         if (lod_ === 2) { /* impostor stands on the ground: half height offset is built into the box base */ }
       }
     }
-    if (stage) playStage(dt, Y, cnt, pvCnt);
+    poses.begin(); if (stage) playStage(dt, Y, cnt, pvCnt); const poseTris = poses.end();
     for (let k = 0; k < NK; k++) for (let l = 0; l < 3; l++) {
       const m = lod[k][l]; if (!m) continue; const n = cnt[k][l];
       m.count = n; m.visible = n > 0;
       if (n > 0) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, n * 16); m.instanceMatrix.needsUpdate = true; m.instanceColor.clearUpdateRanges(); m.instanceColor.addUpdateRange(0, n * 3); m.instanceColor.needsUpdate = true; const ga = m.geometry.attributes.aG; ga.clearUpdateRanges(); ga.addUpdateRange(0, n * 3); ga.needsUpdate = true; }
     }
     pvar.forEach((pv, i) => { const m = pv.mesh; if (!m) return; const n = pvCnt[i]; m.count = n; m.visible = n > 0; if (n > 0) { for (const at of [m.instanceMatrix, m.instanceColor, m.geometry.attributes.aG, m.geometry.attributes.aSk]) { const w = at === m.instanceMatrix ? 16 : at === m.geometry.attributes.aSk ? 2 : 3; at.clearUpdateRanges(); at.addUpdateRange(0, n * w); at.needsUpdate = true; } } });
-    lastPv = pvCnt.reduce((s, n, i) => s + n * (pvar[i].tris || 0), 0);
+    lastPv = pvCnt.reduce((s, n, i) => s + n * (pvar[i].tris || 0), 0) + poseTris;
     const ba = birdMesh.instanceMatrix.array;
     for (let i = 0; i < NBIRD; i++) {
       const b = birds[i]; b.a += b.w * dt;
@@ -848,22 +850,27 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       const k = KINDS[q.k] === -1 || q.k == null ? (Math.random() < ramp(Y, 1890, 1950) ? WMOD : WROBE) : KINDS[q.k], pal = palC[k]; tC.copy(q.col ? new THREE.Color(q.col) : pal[(Math.random() * pal.length) | 0]); const j = 0.9 + Math.random() * 0.2, P = (q.path || [q.stand]).map((p) => [p[0], -p[1]]), S = [0]; for (let m = 1; m < P.length; m++) S.push(S[m - 1] + Math.hypot(P[m][0] - P[m - 1][0], P[m][1] - P[m - 1][1]));
       // round 31: from 1950 the people of a scene keep to the pavement too; before, they walked down the middle of streets with cars
       let offs = null; if (k <= WMOD && Y >= T_PAVE && P.length > 1) offs = P.slice(1).map((b, m) => { const a = P[m], x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; let best = null, bd = 25; for (const ei of egrid.get(ekey(x, z)) || []) { const e = E[ei], u = Math.max(0, Math.min(e.len, (x - e.x0) * e.ux + (z - e.z0) * e.uz)), d = (x - e.x0 - e.ux * u) ** 2 + (z - e.z0 - e.uz * u) ** 2; if (e.f <= Y && d < bd) { bd = d; best = e; } } return best && best.cls !== 2 && !(best.ped && Y >= 1990) && !best.shut ? best.w / 2 + 0.7 + ((i * 37) % 10) / 12 : null; });
-      return { offs, k, P, S, len: S[S.length - 1], v0: q.v == null ? (k <= WMOD ? 1.15 + Math.random() * 0.2 : 1.1) : q.v, at: q.at || 0, side: q.side || 0, wait: q.wait || 0, loop: q.loop, back: q.back, hold: q.hold !== false, face: q.face ? [q.face[0], -q.face[1]] : null, cr: tC.r * j, cg: tC.g * j, cb: tC.b * j, ph: Math.random() * 6.28, sc: k <= WMOD ? 0.93 + Math.random() * 0.14 : 1, wx: 0.9 + Math.random() * 0.2, sk: Math.pow(Math.random(), 1.5) * 0.85, hr: Math.random(), vr: k <= WMOD ? pickVariant(k, true) : 0, hd: Math.random() * 6.28, dist: 0, f: 0, ini: false }; }) };
+      return { offs, k, P, S, len: S[S.length - 1], v0: q.v == null ? (k <= WMOD ? 1.15 + Math.random() * 0.2 : 1.1) : q.v, at: q.at || 0, side: q.side || 0, wait: q.wait || 0, loop: q.loop, back: q.back, hold: q.hold !== false, face: q.face ? [q.face[0], -q.face[1]] : null, cr: tC.r * j, cg: tC.g * j, cb: tC.b * j, ph: Math.random() * 6.28, sc: k <= WMOD ? 0.93 + Math.random() * 0.14 : 1, wx: 0.9 + Math.random() * 0.2, sk: Math.pow(Math.random(), 1.5) * 0.85, hr: Math.random(), vr: k <= WMOD ? actorVariant(k, q) : 0, pose: q.pose, tool: q.tool ? [].concat(q.tool) : null, gait: q.gait, y: q.y || 0, size: q.size || 1, firm: !!q.firm, hd: Math.random() * 6.28, dist: 0, f: 0, ini: false }; }) };
   }
+  const WOMEN = [V.rdress, V.rcasual, V.wdress, V.wcasual, V.woman, V.wtank];
+  function actorVariant(k, q) { // round 37: man or woman where the scene says so; only models that know the movement asked for
+    const need = [q.pose, q.gait].filter(Boolean); for (let i = 0; i < 40; i++) { const v = pickVariant(k, true); if (q.sex && (q.sex === 'w') !== WOMEN.includes(v)) continue; if (poses.ready() > 5 && need.some((p) => !poses.can(v, p))) continue; return v; } return k === WROBE ? (q.sex === 'w' ? V.rdress : V.rman) : q.sex === 'w' ? V.wdress : V.man; }
   function playStage(dt, Y, cnt, pvCnt) {
     stage.t += dt; const T = stage.t;
     for (const a of stage.L) {
       let s = (T - a.wait) * a.v0 - a.at, v = a.v0, S = 1, x, z, hd = a.hd; if (T < a.wait) continue;
-      if (a.len < 0.5) { x = a.P[0][0]; z = a.P[0][1]; v = 0; if (a.face) hd = Math.atan2(a.face[0] - x, a.face[1] - z) + Math.sin(a.ph * 9 + T * 0.25) * 0.35; }
+      if (a.len < 0.5) { x = a.P[0][0]; z = a.P[0][1]; v = 0; if (a.face) hd = Math.atan2(a.face[0] - x, a.face[1] - z) + (a.firm ? 0 : Math.sin(a.ph * 9 + T * 0.25) * 0.35); }
       else { let dir = 1; if (a.back) { const c = ((s % (2 * a.len)) + 2 * a.len) % (2 * a.len); if (c > a.len) { s = 2 * a.len - c; dir = -1; } else s = c; } else if (a.loop) s = ((s % a.len) + a.len) % a.len; else if (s >= a.len) { if (a.hold) { s = a.len; v = 0; } else continue; } if (s < 0) continue;
         if (!a.hold && !a.loop && !a.back) S = Math.min(1, s / 3, (a.len - s) / 3);
         let m = 1; while (m < a.S.length - 1 && a.S[m] < s) m++; const p = a.P[m - 1], q = a.P[m], l = a.S[m] - a.S[m - 1] || 1, u = (s - a.S[m - 1]) / l, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; const sd = a.offs && a.offs[m - 1] != null ? (a.side < 0 ? -1 : 1) * a.offs[m - 1] : a.side; x = p[0] + (q[0] - p[0]) * u + uz * sd * dir; z = p[1] + (q[1] - p[1]) * u - ux * sd * dir; hd = v ? Math.atan2(ux * dir, uz * dir) : a.face ? Math.atan2(a.face[0] - x, a.face[1] - z) : a.hd; }
-      if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; } const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; a.f = Math.min(1, a.f + dt * 1.2); S *= a.f * a.sc; if (S <= 0.01) continue;
+      if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; } const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; a.f = Math.min(1, a.f + dt * 1.2); S *= a.f * a.sc * a.size; if (S <= 0.01) continue;
       const k = a.k, pc = k <= WMOD, dx = a.x - camX, dz = a.z - camZ, d2 = dx * dx + dz * dz + camY * camY * 0.25; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
+      if (pc && d2 < 22500) { // round 37: who stands still rests, sits, claps or works; who walks may carry something
+        const pose = v === 0 ? a.pose || 'idle' : a.gait || (a.tool ? 'walk' : null), M9 = pose && poses.get(a.vr, pose); if (M9 && M9.mesh && M9.n < 150) { const put = (Q) => { const c = Q.n++, g = Q.mesh.geometry.attributes, G3 = g.aG.array, C3 = Q.mesh.instanceColor.array; if (Q.skin) { g.aSk.array[c * 2] = a.sk; g.aSk.array[c * 2 + 1] = a.hr; C3[c * 3] = a.cr; C3[c * 3 + 1] = a.cg; C3[c * 3 + 2] = a.cb; } else C3[c * 3] = C3[c * 3 + 1] = C3[c * 3 + 2] = 1; writeM(Q.mesh.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y, a.z, a.hd, S, a.wx); G3[c * 3] = a.ph; G3[c * 3 + 1] = 6.2832 / Q.dur * (v === 0 ? (pose === 'work' ? 0.62 : pose === 'clap' ? 0.9 : 1) * (0.85 + a.sk * 0.3) : v / (pose === 'run' ? 3.4 : 1.35)); G3[c * 3 + 2] = 0; }; put(M9); if (a.tool) for (const tl of a.tool) { const T9 = poses.get(a.vr, pose, tl); if (T9 && T9.mesh && T9.n < 150) put(T9); } continue; } }
       const l0 = d2 < 6400 && m0 && (pc ? pvCnt[a.vr] : cnt[k][0]) < CAP0 ? 0 : 1, M = l0 === 0 ? m0 : lod[k][1], c = l0 === 0 ? (pc ? pvCnt[a.vr]++ : cnt[k][0]++) : cnt[k][1]++; if (c >= M.instanceMatrix.count) continue;
       if (l0 === 0 && pc) { const sa = m0.geometry.attributes.aSk.array; sa[c * 2] = a.sk; sa[c * 2 + 1] = a.hr; }
       const rate0 = GAITRATE[k] ? (6.2832 / (animInfo[k] || 1)) / REFSPD[k] : 0, bs = l0 === 0 ? (BOOST[k] || 1) : 1, bob = pc && l0 === 1 ? Math.abs(Math.sin(uT.value * rate0 * v * 0.5 + a.ph)) * 0.03 : 0, g = M.geometry.attributes.aG.array, col = M.instanceColor.array;
-      writeM(M.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + bob, a.z, a.hd, S, pc ? a.wx : 1); col[c * 3] = a.cr * bs; col[c * 3 + 1] = a.cg * bs; col[c * 3 + 2] = a.cb * bs;
+      writeM(M.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + bob + a.y, a.z, a.hd, S, pc ? a.wx : 1); col[c * 3] = a.cr * bs; col[c * 3 + 1] = a.cg * bs; col[c * 3 + 2] = a.cb * bs;
       const rt = pc && l0 === 0 ? 6.2832 / pvar[a.vr].dur / REFSPD[k] : rate0; g[c * 3] = a.ph; g[c * 3 + 1] = rt ? rt * v : (GAITRATE[k] || 0) * v / ((SPEED[k][0] + SPEED[k][1]) / 2); g[c * 3 + 2] = (a.dist / (WHEELR[k] || 1)) % 6.2832;
     }
   }
