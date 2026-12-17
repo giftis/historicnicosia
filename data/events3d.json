@@ -3,6 +3,38 @@
  "note": "Piece Q, built by scripts/build_events.py (piece M). Positions in metres east/north of the project centre (33.364 E, 35.1747 N) as in city.json. Statuses follow docs/SOURCING.md; casualty and strength figures appear only as attributed text. Every event has short, view and show_year; where the place is unknown, `place.certainty` is 'unknown' and `view` is the whole town. `history_id` links an event to its entry in history.json (null: new there under the same id).",
  "events": [
   {
+   "id": "ev-e-bc2700-round-house",
+   "history_id": null,
+   "year_from": -2800,
+   "year_to": -2500,
+   "title": "The oldest house we know",
+   "short": "The oldest house",
+   "text": "The oldest building found in Nicosia is a round house on the hill of Ayios Georgios, above the river. It is more than 4,500 years old. Stone tools and obsidian from the same hill are older still, but no house of that time is left.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc2700-round-house"
+   ],
+   "place": {
+    "x": -766,
+    "y": -1028,
+    "certainty": "surveyed"
+   },
+   "kind": "construction",
+   "show_year": -2650,
+   "view": {
+    "target": [
+     -766,
+     -1028
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "2800-2500 BC",
+   "fx": "caption"
+  },
+  {
    "id": "ev-before-ledra",
    "history_id": null,
    "year_from": -3000,
@@ -33,6 +65,39 @@
     "heading_deg": 35
    },
    "visual": "Only the faint hatched outline of the hill (about 5 ha) with the label 'occupied from the Chalcolithic, layout unknown'; no buildings, no figures."
+  },
+  {
+   "id": "ev-e-bc1900-paraskevi",
+   "history_id": null,
+   "year_from": -2300,
+   "year_to": -1650,
+   "title": "The great cemetery of the Bronze Age",
+   "short": "A Bronze Age cemetery",
+   "text": "Round Ayia Paraskevi, south-east of today's old town, lies a huge cemetery of the Bronze Age. The people who buried their dead there gave them handmade pots in fanciful shapes. Most tombs were robbed long ago; many finds are in the Cyprus Museum.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc1900-paraskevi"
+   ],
+   "place": {
+    "x": 640,
+    "y": -1150,
+    "certainty": "uncertain",
+    "note": "the cemetery covered a large area round Ayia Paraskevi; this spot is approximate"
+   },
+   "kind": "culture",
+   "show_year": -1900,
+   "view": {
+    "target": [
+     640,
+     -1150
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 330
+   },
+   "visual": "",
+   "date_label": "Bronze Age",
+   "fx": "caption"
   },
   {
    "id": "ev-ledra-founded",
@@ -100,6 +165,38 @@
    "visual": "About 40 plain low houses inside the hill outline, labelled 'Reconstruction: no source describes the layout', and a caption. No palace, temple, wall or figures."
   },
   {
+   "id": "ev-e-bc590-sanctuary",
+   "history_id": null,
+   "year_from": -600,
+   "year_to": -480,
+   "title": "A sanctuary and its stone carvers",
+   "short": "A sanctuary on the hill",
+   "text": "In the 6th century BC people climb the hill of Ayios Georgios to pray. They bring figures of clay and stone: riders, women with a child, a horned god on a throne with rams. Carvers make such figures on the spot; half-finished ones were found.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc590-sanctuary"
+   ],
+   "place": {
+    "x": -766,
+    "y": -1028,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": -590,
+   "view": {
+    "target": [
+     -766,
+     -1028
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "6th century BC",
+   "fx": "caption"
+  },
+  {
    "id": "ev-ledra-coins",
    "history_id": null,
    "year_from": -500,
@@ -132,6 +229,70 @@
    "visual": "The reconstructed houses and a single marker on the hill: 'coin hoard (found 2006)'."
   },
   {
+   "id": "ev-e-bc385-karnak",
+   "history_id": null,
+   "year_from": -400,
+   "year_to": -375,
+   "title": "Soldiers of Ledra in Egypt",
+   "short": "Soldiers in Egypt",
+   "text": "Men from Cyprus serve as soldiers in Egypt. In a temple at Karnak a number of them scratch their names into the stone. Some write that they come from Ledra: it is one of the few times that we meet people of the old town by name.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc385-karnak"
+   ],
+   "place": {
+    "x": -766,
+    "y": -1028,
+    "certainty": "from text"
+   },
+   "kind": "political",
+   "show_year": -385,
+   "view": {
+    "target": [
+     -766,
+     -1028
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "early 4th century BC",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-bc350-timas",
+   "history_id": null,
+   "year_from": -400,
+   "year_to": -300,
+   "title": "The cup of Prince Timas",
+   "short": "The prince's cup",
+   "text": "In a house on the hill lies a drinking cup that came from Greece. Somebody wrote on it: ‘I belong to the Prince Timas.’ The excavators believe that the prince lived in this house, and that the hill was the royal town of Ledra.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc350-timas"
+   ],
+   "place": {
+    "x": -766,
+    "y": -1028,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": -349,
+   "view": {
+    "target": [
+     -766,
+     -1028
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "4th century BC",
+   "fx": "caption"
+  },
+  {
    "id": "ev-ledra-small-330",
    "history_id": null,
    "year_from": -330,
@@ -161,6 +322,39 @@
     "heading_deg": 35
    },
    "visual": "About 20 plain low houses inside the hill outline (labelled reconstruction), fields around; no walls or temples."
+  },
+  {
+   "id": "ev-e-bc318-nikokles",
+   "history_id": null,
+   "year_from": -325,
+   "year_to": -309,
+   "title": "A temple for the Aphrodite of Paphos",
+   "short": "Aphrodite's temple",
+   "text": "Nikokles, king of Paphos, has a temple built for the people of Ledra. It is dedicated to the Aphrodite of Paphos, the great goddess of the island. Where it stood is not known.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc318-nikokles"
+   ],
+   "place": {
+    "x": -766,
+    "y": -1028,
+    "certainty": "uncertain",
+    "note": "where the temple stood is not known"
+   },
+   "kind": "religion",
+   "show_year": -318,
+   "view": {
+    "target": [
+     -766,
+     -1028
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "end of the 4th century BC",
+   "fx": "caption"
   },
   {
    "id": "ev-e-bc310-ledra-grid",
@@ -227,6 +421,38 @@
    "visual": "Caption only: 'restoration by Leucos, tradition'; no new building."
   },
   {
+   "id": "ev-e-bc262-arsinoe",
+   "history_id": null,
+   "year_from": -270,
+   "year_to": -240,
+   "title": "Weavers, smiths and a queen of Egypt",
+   "short": "The town of the weavers",
+   "text": "Cyprus belongs to the Ptolemies, the kings of Egypt. In the blocks of houses on the hill people weave, work metal and make pots. An inscription names Arsinoe Philadelphos, a queen of Egypt who was honoured like a goddess, while older customs of worship go on.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-bc262-arsinoe"
+   ],
+   "place": {
+    "x": -766,
+    "y": -1028,
+    "certainty": "surveyed"
+   },
+   "kind": "trade",
+   "show_year": -262,
+   "view": {
+    "target": [
+     -766,
+     -1028
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "3rd century BC",
+   "fx": "caption"
+  },
+  {
    "id": "ev-ledra-roman",
    "history_id": null,
    "year_from": 1,
@@ -291,6 +517,39 @@
    "visual": "Text only for the basilicas: no outlines, because no source gives a place. The small group of about 10 reconstructed houses stays."
   },
   {
+   "id": "ev-e-485-village",
+   "history_id": null,
+   "year_from": 480,
+   "year_to": 490,
+   "title": "The village of the Ledrans",
+   "short": "A village of the Ledrans",
+   "text": "A writer of the 5th century tells the story of the apostle Barnabas. In it one of his companions finds shelter in the ‘village of the Ledrans’. So the old name still lives, but the place is only a village now.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-485-village"
+   ],
+   "place": {
+    "x": -766,
+    "y": -1028,
+    "certainty": "uncertain",
+    "note": "where the village of that time lay is not known"
+   },
+   "kind": "culture",
+   "show_year": 485,
+   "view": {
+    "target": [
+     -766,
+     -1028
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "about 485",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-647-salamis-inland",
    "history_id": null,
    "year_from": 647,
@@ -329,7 +588,7 @@
    "year_to": 965,
    "title": "Becomes capital of Cyprus",
    "short": "Becomes capital (disputed)",
-   "text": "Nicosia becomes the capital of the island. When is disputed: in the 7th century, after the Arab raids ruined Salamis on the coast (Greek and Turkish Wikipedia), in the 9th or 10th century (Nicosia Municipality), or about 965, when the Byzantine fleet won Cyprus back (English Wikipedia).",
+   "text": "Byzantine troops win Cyprus back in 965, and Nicosia becomes the seat of the governor: for the first time the island is ruled from a town far from the sea. The historian Papacostas sees little doubt about it. Others give the 7th century, after the Arab raids ruined Salamis, or the 9th.",
    "status": "disputed",
    "fact_ids": [
     "fact-s2-ev965",
@@ -353,6 +612,38 @@
    },
    "visual": "",
    "date_label": "7th century or about 965"
+  },
+  {
+   "id": "ev-e-1091-rhapsomates",
+   "history_id": null,
+   "year_from": 1091,
+   "year_to": 1095,
+   "title": "The governor rises against the emperor",
+   "short": "Rhapsomates rebels",
+   "text": "Rhapsomates, the commander on Cyprus, rises against the emperor in Constantinople. The emperor’s army lands at Kyrenia; Rhapsomates meets it near the mountain pass, loses, and tries in vain to reach a ship at Limassol. Anna Komnene tells the story: it is the first to show Nicosia as the seat of the governor.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1091-rhapsomates"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1091.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1091, or about 1095",
+   "fx": "caption"
   },
   {
    "id": "ev-e-1100-demarcheion",
@@ -388,6 +679,166 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1123-governor",
+   "history_id": null,
+   "year_from": 1123,
+   "year_to": 1123,
+   "title": "A governor is murdered",
+   "short": "The governor is murdered",
+   "text": "A revolt breaks out on Cyprus and the Byzantine governor is murdered. Almost nothing else is known about it. The governors live in Nicosia, in an open town without walls among gardens and orchards.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1123-governor"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1123.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1123",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1136-book",
+   "history_id": null,
+   "year_from": 1135,
+   "year_to": 1136,
+   "title": "A book is sold at the archbishop’s house",
+   "short": "A book changes hands",
+   "text": "David, abbot of Kykkos, buys a handwritten book from a monk who lives at the archbishop’s house. He pays eight coins; the keeper of St Sophia is there. The note in the book, now in Paris, is the only one of that time to name the Byzantine church of St Sophia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1136-book"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1136.2,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1135-1136",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1156-raid",
+   "history_id": null,
+   "year_from": 1155,
+   "year_to": 1161,
+   "title": "The raid of Renaud de Châtillon",
+   "short": "Raiders from Antioch",
+   "text": "Renaud de Châtillon, a crusader prince from Antioch, raids Cyprus. The Byzantine troops are destroyed near Dikomo, on the road from Kyrenia to Nicosia. An Egyptian fleet follows in 1158 and another raid in 1161. People hide their money: hoards of coins from these years were found round the city.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1156-raid"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "siege",
+   "show_year": 1156,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1155-1156",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1161-manasses",
+   "history_id": null,
+   "year_from": 1161,
+   "year_to": 1162,
+   "title": "The envoy who hit a man in church",
+   "short": "A blow in church",
+   "text": "Constantine Manasses, an envoy from Constantinople, goes to church in Nicosia. The man beside him smells terribly and refuses to move away, so the envoy hits him. Manasses tells it himself in the poem about his journey. Which church it was is not known.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1161-manasses"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1161.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1161-1162",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1177-leontios",
+   "history_id": null,
+   "year_from": 1176,
+   "year_to": 1177,
+   "title": "The patriarch of Jerusalem stays the winter",
+   "short": "A patriarch in Nicosia",
+   "text": "Leontios, the Greek patriarch of Jerusalem, spends the winter on Cyprus to look after the property of his Church. Archbishop Barnabas invites him to celebrate Mass together with other bishops. He also has noisy quarrels with the tax collectors.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1177-leontios"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1177,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "winter 1176-1177",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1183-isaac-last-governor",
    "history_id": null,
    "year_from": 1183,
@@ -420,15 +871,48 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1185-isaac-crowned",
+   "history_id": null,
+   "year_from": 1184,
+   "year_to": 1186,
+   "title": "Isaac has himself crowned emperor",
+   "short": "A crown for Isaac",
+   "text": "Isaac Komnenos makes the bishops elect a patriarch, so that this patriarch can crown him emperor. He strikes his own coins in Nicosia and puts up gold and silver images of himself in the churches. The sources do not name the place of the crowning; it was almost certainly Nicosia.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1185-isaac-crowned"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "political",
+   "show_year": 1185.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "about 1185",
+   "fx": "caption"
+  },
+  {
    "id": "ev1191",
    "history_id": "ev1191",
    "year_from": 1191,
    "year_to": 1191,
-   "title": "Richard I takes Cyprus",
-   "short": "Richard I takes Cyprus",
-   "text": "Richard I of England takes Cyprus and sells it (to the Templars, who return it; then to Guy de Lusignan). Jeffery doubts Nicosia was involved.",
+   "title": "Nicosia opens its gates to Richard",
+   "short": "Richard I in Nicosia",
+   "text": "In May 1191 King Richard I of England takes Cyprus from Isaac Komnenos. The nobles hand Nicosia over to him without a fight, and the people come out in a body to greet him. As a sign of the new rule they have to shave off their beards. He soon sells the island to the Templars. Jeffery doubted that Richard ever came to Nicosia.",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev1191",
     "fact-e-1191"
    ],
    "place": {
@@ -640,6 +1124,39 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1211-ostrich",
+   "history_id": null,
+   "year_from": 1211,
+   "year_to": 1212,
+   "title": "A traveller sees an ostrich",
+   "short": "The king’s ostrich",
+   "text": "Wilbrand of Oldenburg, a German churchman, visits Nicosia. The town has no walls, he writes, but a strong new castle and people without number, all very rich, with painted houses as fine as those of Antioch. At the king’s palace he sees the first ostrich of his life.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1211-ostrich"
+   ],
+   "place": {
+    "x": -840,
+    "y": -100,
+    "certainty": "uncertain",
+    "note": "where the king’s palace stood in 1211 is not known"
+   },
+   "kind": "culture",
+   "show_year": 1212.7,
+   "view": {
+    "target": [
+     -840,
+     -100
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 85
+   },
+   "visual": "",
+   "date_label": "1211",
+   "fx": "caption"
+  },
+  {
    "id": "ev-e-1220-demarcheion-fire",
    "history_id": null,
    "year_from": 1200,
@@ -735,6 +1252,38 @@
    },
    "visual": "",
    "date_label": "July 1229",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1231-monks",
+   "history_id": null,
+   "year_from": 1228,
+   "year_to": 1231,
+   "title": "The thirteen monks of Kantara",
+   "short": "The monks of Kantara",
+   "text": "Thirteen Greek monks from Kantara will not accept the bread without leaven that the Latins use at Mass. Crowds come out to meet them on the road to Nicosia. The Latin archbishop keeps them in prison for three years. One dies there; the others are condemned as heretics and burnt.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1231-monks"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "religion",
+   "show_year": 1231.4,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1228-1231",
    "fx": "caption"
   },
   {
@@ -1341,6 +1890,38 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1340-hounds",
+   "history_id": null,
+   "year_from": 1336,
+   "year_to": 1341,
+   "title": "Five hundred hunting dogs",
+   "short": "The Count and his dogs",
+   "text": "Ludolf of Suchen, a German priest, finds the nobles of Cyprus the richest in the world; they joust every day and spend all they have on the hunt. The Count of Jaffa owns more than five hundred dogs. Every two dogs have a servant of their own, to guard, bathe and anoint them.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1340-hounds"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1340.004,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "about 1340",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1348-nuns-pestilence",
    "history_id": null,
    "year_from": 1348,
@@ -1945,6 +2526,38 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1458-sword",
+   "history_id": null,
+   "year_from": 1458,
+   "year_to": 1458,
+   "title": "The king in the convent",
+   "short": "The Order of the Sword",
+   "text": "Gabriele Capodilista, back from Jerusalem, visits King John II. The queen is dead and the king, who hardly cares to reign any more, lives in a convent of monks. With his own hand he fastens the Order of the Sword on the pilgrim’s breast. The next day the visitors see his gardens full of oranges and lemons.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1458-sword"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1458.6,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "June 1458",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1460-otto-walls",
    "history_id": null,
    "year_from": 1460,
@@ -2006,6 +2619,38 @@
    },
    "visual": "",
    "date_label": "1460",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1480-daggers",
+   "history_id": null,
+   "year_from": 1480,
+   "year_to": 1480,
+   "title": "Silver daggers from the queen",
+   "short": "The queen’s daggers",
+   "text": "Noble pilgrims ask Queen Caterina Cornaro to take them into the old company of the kings of Cyprus. She receives them in a large banqueting hall and has the rules explained by an interpreter. They promise to help Cyprus in need, and each receives a dagger in a belt with a silver flower like a violet.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1480-daggers"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1480.3,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1480",
    "fx": "caption"
   },
   {
@@ -2962,6 +3607,38 @@
    "fx": "build"
   },
   {
+   "id": "ev-e-1596-dandini",
+   "history_id": null,
+   "year_from": 1596,
+   "year_to": 1596,
+   "title": "The pope’s envoy at St Sophia",
+   "short": "Looking through the gates",
+   "text": "Girolamo Dandini, sent by the pope, comes to ask how the Maronites live. Christians must get off their horses at the city gate. He may not enter St Sophia, but he looks in through the iron gates: bare white walls, many columns. The church of the Maronites is so poor that it lacks cloths and candlesticks.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1596-dandini"
+   ],
+   "place": {
+    "x": 51.1,
+    "y": 199.9,
+    "certainty": "surveyed"
+   },
+   "kind": "religion",
+   "show_year": 1596.6,
+   "view": {
+    "target": [
+     51.1,
+     199.9
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 195
+   },
+   "visual": "",
+   "date_label": "August 1596",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1599-cotovicus",
    "history_id": null,
    "year_from": 1599,
@@ -3181,6 +3858,38 @@
     "heading_deg": 20
    },
    "visual": "Caption only; no scene is known.",
+   "fx": "caption"
+  },
+  {
+   "id": "ev-e-1668-locusts",
+   "history_id": null,
+   "year_from": 1668,
+   "year_to": 1668,
+   "title": "A measure of locusts for the Pasha",
+   "short": "Locusts for the Pasha",
+   "text": "For a month locusts fly over Cyprus like a dark cloud. The Pasha orders the country people to bring a fixed measure of them to his palace in Nicosia, and has them buried in pits outside the town. The Greeks walk in procession for ten days with the icon of Kykkos.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1668-locusts"
+   ],
+   "place": {
+    "x": -291,
+    "y": 372,
+    "certainty": "from text"
+   },
+   "kind": "disaster",
+   "show_year": 1668.7,
+   "view": {
+    "target": [
+     -291,
+     372
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 140
+   },
+   "visual": "",
+   "date_label": "1668",
    "fx": "caption"
   },
   {
@@ -3601,6 +4310,38 @@
    "visual": "One minaret missing or fallen on the mosque for a short time.",
    "date_label": "about 1741",
    "fx": "quake"
+  },
+  {
+   "id": "ev-e-1745-consuls",
+   "history_id": null,
+   "year_from": 1745,
+   "year_to": 1745,
+   "title": "The consuls ride to the Pasha",
+   "short": "The consuls’ ride",
+   "text": "The consuls of the European nations must come in person to greet the Pasha. He sends them finely harnessed horses. The English consul Wakeman rides to the palace with janissaries and interpreters; Alexander Drummond is with him. Guards stand in silence on stairs and in the rooms. Only the Pasha and the consul may sit.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1745-consuls"
+   ],
+   "place": {
+    "x": -291,
+    "y": 372,
+    "certainty": "from text"
+   },
+   "kind": "political",
+   "show_year": 1745.35,
+   "view": {
+    "target": [
+     -291,
+     372
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 140
+   },
+   "visual": "",
+   "date_label": "May 1745",
+   "fx": "caption"
   },
   {
    "id": "ev-e-1748-medrese",

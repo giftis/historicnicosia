@@ -1,6 +1,7 @@
 // rooms.js (rounds 38, 39): what happened indoors is shown inside a building of the map: its roof and near walls open (cutaway.js) and the room is seen in its place.
 // Every label says first what is recorded, then what is our assumption. Sources: J. Hackett, History of the Orthodox Church of Cyprus (1901); Martoni, d'Anglure,
 // Jacobus of Verona, Van Bruyn in Excerpta Cypria (1908); C. W. J. Orr, Cyprus under British Rule (1918); Georgios Boustronios; the prism of Esarhaddon.
+import { addOlder } from './older.js?v=2612171300';
 export function addIndoor(ACT, H, K) {
   const { THREE, R, propG, route, cut, len, pointAt, way, door, lm, free, palace, square, centre, ledraHill, crowd, cutter, stood, roofAt, sight, sophia, propsOf, treeNear, groundAt } = H;
   const { U, P, man, grid, arc, walk, scene, proc, lined, inAt, along, OT, stool, bench, table, paper, chest, throne, jars, sacks, shelf, easel, carried, pick, turnTo, col } = K;
@@ -31,7 +32,7 @@ export function addIndoor(ACT, H, K) {
   // ---- the room. w: across, d: deep, h: high, dv: its middle to the north; the side walls are cut down towards the front
   let arch = null; const pointed = () => { if (arch) return arch; const s = new THREE.Shape(), k = new THREE.Path(), curve = (p, r, top, w) => { p.moveTo(-w, 0); p.lineTo(-w, r); p.quadraticCurveTo(-w, top - 0.12, 0, top); p.quadraticCurveTo(w, top - 0.12, w, r); p.lineTo(w, 0); }; s.moveTo(-0.5, 0); s.lineTo(-0.5, 1); s.lineTo(0.5, 1); s.lineTo(0.5, 0); curve(k, 0.3, 0.86, 0.4); s.holes.push(k); arch = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }); arch.translate(0, 0, -0.5); return arch; };
   const archMesh = (c, u, v, y, w, h, d, color, rot) => { const m = P(c, 'box', u, v, y, w, h, d, color, rot); m.geometry = pointed(); m.position.y -= h / 2; return m; };
-  const room = (c, o) => turnTo(K.rot(), FIT ? 1 : 1, () => {
+  const room = (c, o) => turnTo(K.rot(), 1, () => { if (!FIT) { P(c, 'box', 0, 0, 0, (o.w || 12) * 0.9, 0.05, (o.d || 10) * 0.9, '#b59a70'); return; } // no house of that time near the place: a mat in the open, never a loose room
     const F = FIT, w = F ? F.w : o.w || 14, d = F ? F.d : o.d || 17, h = F ? Math.min(F.h, o.h || 5) : o.h || 5, wall = o.wall || STONE, T = F ? 0.16 : 0.4, v1 = F ? F.v1 : (o.dv || 0) + d / 2, v0 = v1 - d, mid = (v0 + v1) / 2, cutV = F ? Math.max(v0 + 1, Math.min(v1 - 2, F.cut)) : v1 - d * 0.55, glass = o.glass || '#bfdbe6', n = o.windows == null ? 3 : o.windows;
     P(c, 'box', 0, mid, 0, w, 0.07, d, o.floor || '#bfae8d'); if (o.tiles) for (let i = 0; i < Math.floor(w / 2); i++) for (let j = 0; j < Math.floor(d / 2); j++) if ((i + j) % 2) P(c, 'box', -w / 2 + 1 + i * 2, v0 + 1 + j * 2, 0.07, 1.96, 0.012, 1.96, o.tiles);
     if (o.carpet) P(c, 'box', 0, o.carpet[2] || 0, 0.08, o.carpet[0], 0.02, o.carpet[1], o.carpet[3] || '#8c3a34');
@@ -133,4 +134,5 @@ export function addIndoor(ACT, H, K) {
     'ev-e-2014-leventis-gallery': indoor(houseAt(-503, -588, 16, 11, 130), [16, 10.4, 0.8], { label: 'The Leventis Gallery', sub: 'Recorded: more than 800 paintings. Assumed: room, pictures and visitors; ' + CUT, close: 25 }, (c) => [-6, -2, 2, 6].flatMap((u, i) => [man(c, u - 0.6, 1.4, u, 5, { k: 'modern' }), man(c, u + 0.5, 1, u, 5, { k: 'modern' })].concat(i % 2 ? [man(c, u, 0, u, 5, { k: 'modern', size: 0.68 })] : [])).concat([0, 1].map((i) => walk(c, [[-7, -2.6 - i], [7, -2.2 - i]], { k: 'modern', v: 0.5 })), [man(c, -6, -3.4, -8, -3.4, { k: 'modern' }), man(c, 6, -3, 8, -3, { k: 'modern' })]), (c) => { room(c, { w: 17, d: 12, h: 4.6, wall: '#f4f2ec', floor: '#b59a78', windows: 0 }); [-6, -2, 2, 6].forEach((u, i) => { P(c, 'box', u, 5.92, 1.1, 2.6, 1.9, 0.08, '#b08d4a'); P(c, 'box', u, 5.86, 1.25, 2.25, 1.6, 0.06, pick(['#6d8ea0', '#b98a55', '#7a8c5a', '#a8604a'], i)); P(c, 'box', u, 5.82, 1.25, 2.25, 0.6, 0.05, pick(['#8aa05f', '#7a5a44', '#4d5f7c', '#c9a25a'], i)); }); }),
   });
   void seat; void chest; void jars; void sacks; void inAt; void along; void crowd; void R;
+  addOlder(ACT, H, K, { indoor, houseAt, room, altar, KING, RANGE, CHOIR, battle: H.battle });
 }
