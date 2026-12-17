@@ -5103,16 +5103,16 @@
     "enc-1894-prison"
    ],
    "place": {
-    "x": -1778.0,
-    "y": 588.9,
+    "x": -1935.4,
+    "y": 671.2,
     "certainty": "surveyed"
    },
    "kind": "construction",
    "show_year": 1894.5,
    "view": {
     "target": [
-     -1778.0,
-     588.9
+     -1935.4,
+     671.2
     ],
     "distance_m": 180,
     "height_m": 100,
@@ -5769,20 +5769,21 @@
     "fact-n-1939-hospital"
    ],
    "place": {
-    "x": -655.0,
-    "y": -464.0,
-    "certainty": "surveyed"
+    "x": -1033.0,
+    "y": -313.0,
+    "certainty": "from text",
+    "note": "read off the aerial photo of 1963"
    },
    "kind": "construction",
    "show_year": 1939.29,
    "view": {
     "target": [
-     -655.0,
-     -464.0
+     -1033.0,
+     -313.0
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 55
+    "heading_deg": 75
    },
    "visual": "Dated caption; the site is not given in the stored sources.",
    "fx": "opening"
@@ -5832,8 +5833,8 @@
     "enc-1944-municipal-offices"
    ],
    "place": {
-    "x": -227.0,
-    "y": -581.0,
+    "x": -271.0,
+    "y": -584.0,
     "certainty": "surveyed",
     "note": "the D'Avila bastion"
    },
@@ -5841,12 +5842,12 @@
    "show_year": 1944.5,
    "view": {
     "target": [
-     -227.0,
-     -581.0
+     -271.0,
+     -584.0
     ],
     "distance_m": 180,
     "height_m": 100,
-    "heading_deg": 20
+    "heading_deg": 25
    },
    "visual": "",
    "date_label": "1944",
