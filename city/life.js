@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612172013';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612172013';
-import { createPoses } from './poses.js?v=2612172013';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612172035';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612172035';
+import { createPoses } from './poses.js?v=2612172035';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -318,9 +318,12 @@ export function createLife(opts) {
     g.box(0, 0.75, z, wid, 0.12, l, wcol).box(-wid / 2, 0.85, z, 0.07, 0.35, l, wcol).box(wid / 2, 0.85, z, 0.07, 0.35, l, wcol).box(0, 0.85, z - l / 2, wid, 0.35, 0.07, wcol);
     for (const s of [-1, 1]) g.wheel(s * (wid / 2 + 0.08), 0.5, z - 0.1, 0.08, DK);
   }
+  const HAIR = [0.16, 0.11, 0.08]; function upper(g) { // round 52: shoulders, arms with hands, neck, a round head with hair: before, people far away were blocks like skittles
+    g.cyl('y', 0, 1.28, 0, 0.19, 0.075, 0.13, W, 10).cyl('y', 0, 1.39, 0, 0.05, 0.05, 0.08, SK, 6).cyl('y', 0, 1.45, 0.01, 0.062, 0.098, 0.1, SK, 8).cyl('y', 0, 1.55, 0.005, 0.098, 0.09, 0.07, SK, 8).cyl('y', 0, 1.62, 0, 0.092, 0.04, 0.06, HAIR, 8).cyl('y', 0, 1.49, -0.055, 0.07, 0.085, 0.16, HAIR, 7);
+    for (const s of [-1, 1]) g.cyl('y', s * 0.235, 0.84, 0.03, 0.04, 0.058, 0.5, W, 6).cyl('y', s * 0.235, 0.74, 0.035, 0.032, 0.036, 0.11, SK, 5); }
   const builders = {
-    [WMOD]() { const g = new G(); for (const s of [-1, 1]) g.cyl('y', s * 0.1, 0, 0, 0.06, 0.07, 0.85, LEG, 6); g.cyl('y', 0, 0.82, 0, 0.2, 0.17, 0.6, W, 8).cyl('y', 0, 1.42, 0, 0.1, 0.09, 0.24, SK, 8).cyl('y', 0, 1.62, 0, 0.12, 0.1, 0.06, [0.25, 0.2, 0.15], 8); for (const s of [-1, 1]) g.cyl('y', s * 0.27, 0.82, 0, 0.05, 0.045, 0.55, W, 6); return g; },
-    [WROBE]() { const g = new G(); for (const s of [-1, 1]) g.box(s * 0.08, 0, 0.04, 0.11, 0.12, 0.24, [0.3, 0.22, 0.15]); g.cyl('y', 0, 0.1, 0, 0.3, 0.2, 1.35, W, 10).cyl('y', 0, 1.45, 0, 0.1, 0.09, 0.24, SK, 8).cyl('y', 0, 1.64, 0, 0.14, 0.12, 0.13, [0.95, 0.95, 0.9], 8); return g; },
+    [WMOD]() { const g = new G(); for (const s of [-1, 1]) g.cyl('y', s * 0.1, 0, 0, 0.06, 0.07, 0.85, LEG, 6); g.cyl('y', 0, 0.82, 0, 0.15, 0.19, 0.46, W, 8); upper(g); return g; },
+    [WROBE]() { const g = new G(); for (const s of [-1, 1]) g.box(s * 0.08, 0, 0.04, 0.11, 0.12, 0.24, [0.3, 0.22, 0.15]); g.cyl('y', 0, 0.1, 0, 0.25, 0.15, 0.82, W, 10).cyl('y', 0, 0.9, 0, 0.158, 0.158, 0.06, [0.3, 0.2, 0.12], 10).cyl('y', 0, 0.95, 0, 0.15, 0.19, 0.34, W, 10); upper(g); return g; },
     [DONKEY]() { const g = new G(); quad(g, [0.55, 0.5, 0.45], 1.0, 0.7, 0.62); g.cyl('y', -0.3, 0.8, 0, 0.17, 0.15, 0.5, [0.85, 0.7, 0.45], 8).cyl('y', 0.3, 0.8, 0, 0.17, 0.15, 0.5, [0.85, 0.7, 0.45], 8).box(0, 1.15, 0, 0.4, 0.2, 0.6, [0.7, 0.55, 0.35]); return g; },
     [CAMEL]() { const g = new G(), T = [0.78, 0.62, 0.4], D = [0.7, 0.55, 0.36];
       g.cyl('z', 0, 1.35, -0.85, 0.36, 0.36, 1.7, T, 12).cyl('y', 0, 1.6, -0.15, 0.24, 0.14, 0.5, D, 8).cyl('y', 0, 1.6, 0.35, 0.2, 0.12, 0.4, D, 8);
@@ -549,10 +552,8 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       ['car.glb', { length: 4.1 }, (bk) => { const r = assemble(bk, null); installModel(CAR, r.geo, lifeMat({ baked: r.baked })); }],
       ['pickup.glb', { length: 5.2 }, (bk) => { const r = assemble(bk, null); installModel(VAN, r.geo, lifeMat({ baked: r.baked })); }],
     ];
-    for (const [f, o, fin] of jobs) {
-      try { const gl = await load(f); lastGl = gl; fin(bakeGltf(gl, o)); modelsLoaded++; await new Promise((r) => setTimeout(r, 0)); } catch (e) { modelsFailed++; console.warn('life: model ' + f + ' failed', e); }
-      await new Promise((r) => setTimeout(r, 0));
-    }
+    const sure = async (f) => { for (let i = 0; ; i++) try { return await Promise.race([load(f), new Promise((_, no) => setTimeout(() => no(new Error('too slow')), 20000 * (i + 1)))]); } catch (e) { if (i > 2) throw e; } }; // round 52: side by side; before, one request that hung left the whole town without real figures
+    let line = Promise.resolve(); await Promise.all(jobs.map(([f, o, fin]) => sure(f).then((gl) => (line = line.then(() => { lastGl = gl; fin(bakeGltf(gl, o)); modelsLoaded++; return new Promise((r) => setTimeout(r, 0)); }).catch((e) => { modelsFailed++; console.warn('life: model ' + f + ' failed', e); })), (e) => { modelsFailed++; console.warn('life: model ' + f + ' did not come', e); })));
   })();
 
   // ---------------------------------------------------------------- agents

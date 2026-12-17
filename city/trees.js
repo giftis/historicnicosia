@@ -142,17 +142,20 @@ async function makeAtlas(THREE, renderer, base) {
 
 // ---------------------------------------------------------------- shader snippets
 const COMMON_VS = `#include <common>
-uniform float uTreeTime; uniform float uTreeYear; uniform float uWindAmp;
+uniform float uTreeTime; uniform float uTreeYear; uniform float uWindAmp; uniform vec4 uFreeA; uniform vec4 uFreeB;
+float gap_(vec2 q){ vec2 d = uFreeB.xy - uFreeA.xy; float l = max(dot(d, d), 0.01), u = clamp(dot(q - uFreeA.xy, d) / l, 0.0, 1.0), s = distance(q, uFreeA.xy + d * u), r = uFreeA.z + (uFreeB.z - uFreeA.z) * u; return 1.0 - uFreeB.w * (1.0 - smoothstep(r * 0.82, r * 1.12, s)); }
 attribute vec2 aTWin; attribute vec2 aWind;`;
 const WIND_VS = `
  vec3 ip_ = vec3(instanceMatrix[3]); float ph_ = ip_.x * 0.11 + ip_.z * 0.17; float tt_ = uTreeTime;
  float g1_ = sin(tt_ * 1.05 + ph_) * 0.65 + sin(tt_ * 1.9 + ph_ * 1.7 + 0.8) * 0.35;
  float g2_ = cos(tt_ * 0.85 + ph_ * 1.3) * 0.7 + sin(tt_ * 1.6 + ph_) * 0.3;
  transformed.x += aWind.x * uWindAmp * g1_ * 0.30; transformed.z += aWind.x * uWindAmp * g2_ * 0.22;
+ transformed *= gap_(ip_.xz); // round 52: a tree that stands in front of what is told draws back softly
  transformed += aWind.y * uWindAmp * 0.05 * vec3(sin(tt_ * 4.7 + position.x * 5.0 + position.y * 3.0 + ph_), sin(tt_ * 3.9 + position.z * 6.0 + ph_ * 2.0) * 0.6, cos(tt_ * 4.3 + position.y * 5.0 + position.x * 3.0));
  transformed *= step(aTWin.x, uTreeYear) * step(uTreeYear, aTWin.y);`;
 const IMP_COMMON = `#include <common>
-uniform float uTreeYear; attribute vec2 aTWin; attribute float aRot; attribute vec4 aImpUV; attribute vec3 aImpSize;`;
+uniform float uTreeYear; attribute vec2 aTWin; attribute float aRot; attribute vec4 aImpUV; attribute vec3 aImpSize; uniform vec4 uFreeA; uniform vec4 uFreeB;
+float gap_(vec2 q){ vec2 d = uFreeB.xy - uFreeA.xy; float l = max(dot(d, d), 0.01), u = clamp(dot(q - uFreeA.xy, d) / l, 0.0, 1.0), s = distance(q, uFreeA.xy + d * u), r = uFreeA.z + (uFreeB.z - uFreeA.z) * u; return 1.0 - uFreeB.w * (1.0 - smoothstep(r * 0.82, r * 1.12, s)); }`;
 const IMP_UV = `#include <uv_vertex>
  vec3 ipB_ = vec3(instanceMatrix[3]); vec3 toCam_ = cameraPosition - ipB_;
  float az_ = atan(toCam_.x, toCam_.z) - aRot; float tile_ = floor(mod(az_ / 6.2831853 * 4.0 + 0.5, 4.0));
@@ -161,7 +164,7 @@ const IMP_UV = `#include <uv_vertex>
  #endif`;
 const IMP_BEGIN = `#include <begin_vertex>
  vec2 rgt_ = normalize(vec2(toCam_.z, -toCam_.x));
- transformed = vec3(rgt_.x * position.x * aImpSize.x, position.y * aImpSize.y + aImpSize.z, rgt_.y * position.x * aImpSize.x);
+ transformed = vec3(rgt_.x * position.x * aImpSize.x, position.y * aImpSize.y + aImpSize.z, rgt_.y * position.x * aImpSize.x) * gap_(ipB_.xz);
  transformed *= step(aTWin.x, uTreeYear) * step(uTreeYear, aTWin.y);`;
 const NORMAL_FIX = `#include <normal_fragment_begin>
  #ifndef FLAT_SHADED
@@ -173,7 +176,7 @@ export async function createTrees({ THREE, renderer, scene, sunDirection, qualit
   const LOWQ = quality === 'low';
   const base = assetBase || new URL('../assets/trees/', import.meta.url).href;
   const yearU = uYear && typeof uYear === 'object' ? uYear : { value: typeof uYear === 'number' ? uYear : 0 };
-  const timeU = { value: 0 }, windU = { value: 1 };
+  const timeU = { value: 0 }, windU = { value: 1 }, freeA = { value: new THREE.Vector4(0, 0, 8, 0) }, freeB = { value: new THREE.Vector4(0, 0, 5, 0) };
   const V3 = THREE.Vector3, Col = THREE.Color;
   const sunDir = (sunDirection ? sunDirection.clone() : new V3(0.5, 0.7, 0.4)).normalize();
   const atlas = await makeAtlas(THREE, renderer, base);
@@ -382,7 +385,7 @@ export async function createTrees({ THREE, renderer, scene, sunDirection, qualit
   function hook(mat, sp, lod, kind, extra) {
     mat.customProgramCacheKey = () => 'tree-' + kind;
     mat.onBeforeCompile = (shader, rend) => {
-      shader.uniforms.uTreeTime = timeU; shader.uniforms.uTreeYear = yearU; shader.uniforms.uWindAmp = windU;
+      shader.uniforms.uTreeTime = timeU; shader.uniforms.uTreeYear = yearU; shader.uniforms.uWindAmp = windU; shader.uniforms.uFreeA = freeA; shader.uniforms.uFreeB = freeB;
       extra(shader);
       if (patchMaterial) patchMaterial(shader, info(sp, lod, kind), rend);
     };
@@ -522,6 +525,7 @@ export async function createTrees({ THREE, renderer, scene, sunDirection, qualit
   const loadMs = performance.now() - tStart;
   return {
     setInstances, update, stats, variants, atlasTexture: atlas.tex, impostorTexture: rt.texture, barkLoaded: atlas.barkLoaded, group,
+    /* from (x, z) with radius R to (bx, bz) with radius r, k: 0 all trees stand, 1 free */ clearing(x, z, R, bx, bz, r, k) { freeA.value.set(x, z, R, 0); freeB.value.set(bx, bz, r, k); }, clearK(k) { freeB.value.w = k; return k; },
     setWind(a) { windU.value = a; }, setImpostorTint(c) { impTint.set(c); }, setShadows(on) { shadowsOn = !!on; for (const s of slots.lod0) if (s) { s.mesh.castShadow = shadowsOn; if (shadowsOn) s.mesh.customDepthMaterial = mkDepth(variants[slots.lod0.indexOf(s)].sp); } },
     setRanges(r0, r1) { cfg.r0 = r0; cfg.r1 = r1; dirty = true; }, setBudget(t) { cfg.budget = t; dirty = true; },
   };

@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612172013';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612172013';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612172035';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612172035';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -65,7 +65,7 @@ export function createEventScenes({ THREE, scene, data, groundHeight, uYear, pat
 
 // ------------------------------------------------------------------ UI
 // round 24: the kind is always written beside its colour, in plain words; the colours are dark enough to be read as text on white
-export const KIND = { construction: ['#96650a', 'Building'], political: ['#2f5fb3', 'Politics'], culture: ['#17756b', 'City life'], religion: ['#6a4bb0', 'Religion'], disaster: ['#c0282d', 'Disaster'], siege: ['#9c3d1c', 'War'], opening: ['#2b7a4b', 'Opening'], trade: ['#7a661a', 'Trade'], transport: ['#8a3c86', 'Transport'] };
+export const KIND = { construction: ['#96650a', 'Building', '#e2a024'], political: ['#2f5fb3', 'Politics', '#3f86ea'], culture: ['#17756b', 'City life', '#1fb5a2'], religion: ['#6a4bb0', 'Religion', '#9672ec'], disaster: ['#c0282d', 'Disaster', '#ea4a52'], siege: ['#9c3d1c', 'War', '#ea7434'], opening: ['#2b7a4b', 'Opening', '#46bd74'], trade: ['#7a661a', 'Trade', '#bda72c'], transport: ['#8a3c86', 'Transport', '#cf62c8'] };
 const STATUS = { verified: 'Verified', 'single-source': 'One source', disputed: 'Sources disagree', unverified: 'Not yet sourced', conjectural: 'Reconstruction', reconstruction: 'Reconstruction' };
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -138,7 +138,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
   function fid(e) { const f = FID[e.status] || FID.unverified, n = records ? records(e) : 0; return '<span class="ev-fid' + (e.status === 'disputed' ? ' split' : '') + '" title="Strength of the record: ' + f[1].toLowerCase() + '">' + [0, 1, 2, 3].map((i) => '<i' + (i < f[0] ? ' class="on"' : '') + '></i>').join('') + (n ? '<em>' + n + (n === 1 ? ' record' : ' records') + '</em>' : '') + '</span>'; }
   function renderCard(e) {
     const idx = evs.indexOf(e), when = e.date_label || (fmtYear(e.year_from) + (e.year_to != null && Math.floor(e.year_to) > Math.floor(e.year_from) ? ' to ' + fmtYear(e.year_to) : ''));
-    card.style.setProperty('--k', kc(e)); card.hidden = false; document.body.classList.add('ev-open');
+    card.style.setProperty('--k', kc(e)); card.style.setProperty('--g', (KIND[e.kind] || KIND.political)[2]); card.hidden = false; document.body.classList.add('ev-open');
     const w = windows[e.id], scrub = w && w[1] - w[0] > 0.01;
     card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-kind">' + esc((KIND[e.kind] || KIND.political)[1]) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span>' + fid(e) + '</div><p>' + esc(e.text) + '</p>' + (where && where[e.id] ? '<div class="ev-where"><b>' + esc(where[e.id][0]) + '</b> ' + esc(where[e.id][1]) + '</div>' : '')
       + (e.id === 'ev-siege-fall' && !/Venetian/.test(e.text || '') ? '<p class="ev-line">' + esc(SIEGE_LINE) + '</p>' : '')
