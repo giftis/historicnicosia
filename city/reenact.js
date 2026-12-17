@@ -1,13 +1,14 @@
 // reenact.js (round 37): every event that used to share a general scene (arrivals at a gate, a crowd at a door) gets one of its own,
 // made from what its text and its source say. Travellers: after their own words in Excerpta Cypria (ed. C. D. Cobham, 1908).
 // Rules as in acts.js: no killing, no dead, no flags; where a place or a detail is not recorded the label says so.
-import { addIndoor } from './rooms.js?v=2612171138';
+import { addIndoor } from './rooms.js?v=2612171159';
 export function addReenactments(ACT, H) {
   const { THREE, R, prop, propG, withProps, spot, crowd, route, cut, len, pointAt, way, door, toDoor, lm, free, wet, puffs, groundAt, now, palace, square, centre, ledraHill, treeNear } = H;
   const ILL = 'the people are an illustration', WOOD = '#7b5a3a', DARKW = '#5f4630', STONE = '#d9c9a4', CLAY = '#b0643f', CREAM = '#e8dfc7';
   const BLACK = '#26262a', BROWN = '#5c4630', WHITE = '#ece8dc', CRIMSON = '#93333f', BLUE = '#55708f', GOLD = '#c79a3a', GREEN = '#66805f', RICH = [CRIMSON, BLUE, GREEN, '#80668a', GOLD, '#8a7c6a']; // muted: a full blue begins to glow in the picture
-  let ROT = 0; // a scene may be turned (clockwise, radians): churches look east
-  const U = (c, u, v) => [c[0] + u * Math.cos(ROT) + v * Math.sin(ROT), c[1] - u * Math.sin(ROT) + v * Math.cos(ROT)], pick = (A, i) => A[((i % A.length) + A.length) % A.length];
+  let ROT = 0, SCL = 1; // a scene may be turned (clockwise, radians) and drawn together, so that it fits into a real house
+  const turnTo = (rot, scl, f) => { const a = ROT, b = SCL; ROT = rot; SCL = scl; try { return f(); } finally { ROT = a; SCL = b; } };
+  const U = (c, u, v) => { u *= SCL; v *= SCL; return [c[0] + u * Math.cos(ROT) + v * Math.sin(ROT), c[1] - u * Math.sin(ROT) + v * Math.cos(ROT)]; }, pick = (A, i) => A[((i % A.length) + A.length) % A.length];
   const man = (c, u, v, fu, fv, o) => Object.assign({ k: 'person', stand: U(c, u, v), face: U(c, fu, fv), firm: true }, o);
   const grid = (c, u0, v0, nx, ny, dx, dy, f, o) => { const L = []; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) L.push(man(c, u0 + i * dx + (j % 2) * dx * 0.3, v0 + j * dy, f[0], f[1], typeof o === 'function' ? o(j * nx + i) : o)); return L; };
   const arc = (c, r, a0, a1, n, o) => { const L = []; for (let i = 0; i < n; i++) { const a = (a0 + (a1 - a0) * (n > 1 ? i / (n - 1) : 0.5)) * Math.PI / 180; L.push(man(c, Math.sin(a) * r, Math.cos(a) * r, 0, 0, typeof o === 'function' ? o(i) : o)); } return L; };
@@ -123,5 +124,5 @@ export function addReenactments(ACT, H) {
     'ev-n-1925-crown-colony': scene(sq, 8, { label: 'The proclamation of 1 May 1925', sub: 'the scene is an illustration' }, (c) => [man(c, 0, 3.4, 0, -5, { tool: ['sunhelmet', 'book'], col: WHITE, y: 0.5, sex: 'm' })].concat([-2.4, -1.2, 1.2, 2.4].map((u, i) => man(c, u, 3.8, 0, -5, { pose: 'sit', col: i % 2 ? '#4a4f58' : BLACK, tool: i === 1 ? 'fez' : null, y: 0.5, sex: 'm' })), [-7.5, -6.2, -4.9, 4.9, 6.2, 7.5].map((u) => man(c, u, 2, 0, -9, { tool: ['sunhelmet', 'rifle'], col: '#a08a5c', sex: 'm' })), grid(c, -6, -7, 8, 4, 1.8, 1.7, [0, 4], (i) => ({ tool: i % 4 === 1 ? 'fez' : null, pose: i % 5 === 3 ? 'clap' : 'idle' }))), (c) => { P(c, 'box', 0, 3.6, 0, 7, 0.5, 3, WOOD); P(c, 'box', 0, 2.6, 0.5, 0.9, 1, 0.5, DARKW); for (const u of [-2.4, -1.2, 1.2, 2.4]) P(c, 'box', u, 3.85, 0.5, 0.5, 0.42, 0.45, DARKW); for (let i = 0; i < 9; i++) P(c, 'box', -8 + i * 2, 5.6, 3.1, 1.2, 0.5, 0.03, i % 2 ? '#e9eef2' : '#8fc4d8'); for (const s of [-8.4, 8.4]) P(c, 'cyl', s, 5.6, 0, 0.1, 3.6, 0.1, WOOD); }),
     'ev-e-1944-municipal-offices': scene([-258, -574], 5, { label: 'The municipality moves in', sub: 'on the D’Avila bastion; the people are an illustration', dist: 46, height: 22, heading: 232 }, (c) => [{ k: 'van', stand: U(c, 10, 4), face: U(c, 20, 6), col: '#5d6148' }, man(c, 4, 4, 8, 4, { tool: 'book', sex: 'm' })].concat([0, 1, 2, 3, 4, 5, 6].map((i) => walk(c, [[8.5, 3 - i * 0.4], [-7, -3 - i * 0.5]], { tool: i % 2 ? 'bundle' : 'book' }))), (c) => { table(c, 4, 0, 1.6); table(c, 5, -2, 1.6); for (let i = 0; i < 5; i++) stool(c, 1.5 + i * 0.8, 1.6); shelf(c, 6.6, -4.4, 1.8); for (let i = 0; i < 6; i++) P(c, 'box', 2 + (i % 3) * 0.7, -4 + Math.floor(i / 3) * 0.7, 0, 0.6, 0.42, 0.44, '#b59a6c'); }),
   });
-  addIndoor(ACT, H, { U, P, man, grid, arc, walk, scene, proc, lined, inAt, along, OT, stool, bench, table, paper, chest, throne, jars, sacks, shelf, easel, carried, pick, col: { BLACK, BROWN, WHITE, CRIMSON, BLUE, GOLD, GREEN, CREAM, STONE, WOOD, DARKW, RICH } });
+  addIndoor(ACT, H, { U, P, man, grid, arc, walk, scene, proc, lined, inAt, along, OT, stool, bench, table, paper, chest, throne, jars, sacks, shelf, easel, carried, pick, turnTo, rot: () => ROT, col: { BLACK, BROWN, WHITE, CRIMSON, BLUE, GOLD, GREEN, CREAM, STONE, WOOD, DARKW, RICH } });
 }
