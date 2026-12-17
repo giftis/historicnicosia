@@ -1,10 +1,10 @@
 // Round 18: people act the events out. For every event that is not a flood, a siege scene or a building site there is a short act: travellers at a gate, a procession, a market,
 // riders on the square, smoke over the roofs, a line drawn across the city, a train. What the sources say is in the card; who walks where is an illustration and the label says so.
 // Never shown: fighting, killing, weapons, flags, portraits of real people. Contested events get no people at all.
-import { SUK } from './suk.js?v=2612172249';
+import { SUK } from './suk.js?v=2612172255';
 const ILL = 'the people are an illustration';
 
-import { addReenactments } from './reenact.js?v=2612172249';
+import { addReenactments } from './reenact.js?v=2612172255';
 export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates, medGates, landmarks, greenline, puffs, guns, groundAt, battle, treeNear, cutter, stood, roofAt, sight, sophia, bed }) {
   const R = Math.random, gate = (id) => gates.find((g) => g.id === id), now = () => performance.now() / 1000, lm = (id) => landmarks.filter((l) => l.id === id && l.box).sort((a, b) => b.r - a.r)[0];
   const free = (x, n, Y) => { const L = getLife(); return (!L || L.free(x, n, Y)) && !(wet && wet(x, n, Y)) && !(Y < 1567 && Y > 700 && bed && bed(x, n, Y)); }, route = (a, b, Y) => { const L = getLife(), r = L && L.route(a[0], a[1], b[0], b[1], Y); if (!r || r.length < 2) return [a, b]; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return s > 3 * Math.hypot(a[0] - b[0], a[1] - b[1]) + 150 ? [a, b] : r; }; /* round 33: never a long way round: the camera looked at the middle of a detour */
@@ -98,7 +98,7 @@ export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates,
   };
   // ---- round 25: no event without something happening. Simple things of wood and cloth (tents, tables, vats, poles), put up when a scene opens and taken away after it.
   // The same rules as above: no fighting, no dead, no flags; contested events get no people. Where a place is not known the label says so.
-  const propG = new THREE.Group(); scene.add(propG); const GEO = { box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(0.5, 1, 10), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12) }, MATS = {};
+  const propG = new THREE.Group(); scene.add(propG); { const c0 = propG.clear.bind(propG); propG.clear = () => { propG.traverse((o) => { if (o === propG || !o.geometry) return; if (!Object.values(GEO).includes(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); return c0(); }; } /* round 59: things made for one scene leave the memory with it */ const GEO = { box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(0.5, 1, 10), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12) }, MATS = {};
   let LEVEL = null; const prop = (g, x, n, y, w, h, d, col, rot, par) => { const m = new THREE.Mesh(GEO[g], MATS[col] || (MATS[col] = new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 }))); m.scale.set(w, h, d); m.position.set(x, (par ? 0 : LEVEL != null ? LEVEL : groundAt(x, -n)) + y + h / 2, -n); m.rotation.y = rot || 0; m.castShadow = true; (par || propG).add(m); return m; };
   const clearProps = () => { propG.clear(); }, withProps = (o, put) => Object.assign(o, { start: put, stop: clearProps });
   const spot = (c, Y, need = 4) => { for (let r = 0; r < 70; r += 5) { for (let a = 0; a < 6.2; a += 0.6) { const x = c[0] + Math.cos(a) * r, n = c[1] + Math.sin(a) * r; const z = need * 0.71, w = need * 0.5; if ([[0, 0], [need, 0], [-need, 0], [0, need], [0, -need]].concat(need >= 5 ? [[z, z], [-z, z], [z, -z], [-z, -z], [w, 0], [-w, 0], [0, w], [0, -w]] : []).every(([u, v]) => free(x + u, n + v, Y))) return [x, n]; if (!r) break; } } return c; };

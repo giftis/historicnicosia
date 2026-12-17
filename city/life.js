@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612172249';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612172249';
-import { createPoses } from './poses.js?v=2612172249';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612172255';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612172255';
+import { createPoses } from './poses.js?v=2612172255';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -377,7 +377,7 @@ vec3 transformed = vec3(position);
 float gp = uT * aG.y + aG.x;
 #ifdef BAKED
 { float f = fract(gp / 6.2831853) * uP; float i0 = floor(f); float i1 = mod(i0 + 1.0, uP); int vi = int(aVid + 0.5);
-  ivec2 t0 = ivec2(vi % 2048, int(i0) * uRows + vi / 2048), t1 = ivec2(vi % 2048, int(i1) * uRows + vi / 2048);
+  int w9 = textureSize(uPose, 0).x; ivec2 t0 = ivec2(vi % w9, int(i0) * uRows + vi / w9), t1 = ivec2(vi % w9, int(i1) * uRows + vi / w9);
   transformed = mix(texelFetch(uPose, t0, 0).xyz, texelFetch(uPose, t1, 0).xyz, f - i0); }
 #endif
 #if defined(GAIT) && GAIT == 1
@@ -489,12 +489,12 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   // Assemble baked parts plus optional static extras (a G geometry) into one instanced-ready geometry + pose texture.
   function assemble(bk, extra) {
     let nv = 0; for (const pt of bk.parts) nv += pt.n; const nx = extra ? extra.p.length / 3 : 0, N = nv + nx, P = bk.P;
-    const rows = Math.ceil(N / 2048), data = new Float32Array(2048 * rows * P * 4);
+    const W9 = Math.min(2048, Math.max(16, N)), rows = Math.ceil(N / W9), data = new Float32Array(W9 * rows * P * 4); /* round 59: a table no wider than needed; a hat took as much memory as a man */
     const pos0 = new Float32Array(N * 3), col = new Float32Array(N * 3), vid = new Float32Array(N), wh = new Float32Array(N * 3), tn = new Float32Array(N), idx = [];
     let o = 0;
     for (const pt of bk.parts) {
       for (let i = 0; i < pt.n; i++) {
-        for (let p = 0; p < P; p++) { const t = ((p * rows + ((o + i) >> 11)) * 2048 + ((o + i) & 2047)) * 4; data[t] = pt.pos[p][i * 3]; data[t + 1] = pt.pos[p][i * 3 + 1]; data[t + 2] = pt.pos[p][i * 3 + 2]; }
+        for (let p = 0; p < P; p++) { const t = ((p * rows + Math.floor((o + i) / W9)) * W9 + (o + i) % W9) * 4; data[t] = pt.pos[p][i * 3]; data[t + 1] = pt.pos[p][i * 3 + 1]; data[t + 2] = pt.pos[p][i * 3 + 2]; }
         pos0.set(pt.pos[0].subarray(i * 3, i * 3 + 3), (o + i) * 3); col.set(pt.col.subarray(i * 3, i * 3 + 3), (o + i) * 3); vid[o + i] = o + i; tn[o + i] = pt.tint[i];
         if (pt.wheel) { let cy = 0, cz = 0; /* filled below */ }
       }
@@ -507,7 +507,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       o += pt.n;
     }
     for (let i = 0; i < nx; i++) {
-      for (let p = 0; p < P; p++) { const t = ((p * rows + ((o + i) >> 11)) * 2048 + ((o + i) & 2047)) * 4; const ep = extra.pp ? extra.pp[p] : extra.p; data[t] = ep[i * 3]; data[t + 1] = ep[i * 3 + 1]; data[t + 2] = ep[i * 3 + 2]; }
+      for (let p = 0; p < P; p++) { const t = ((p * rows + Math.floor((o + i) / W9)) * W9 + (o + i) % W9) * 4; const ep = extra.pp ? extra.pp[p] : extra.p; data[t] = ep[i * 3]; data[t + 1] = ep[i * 3 + 1]; data[t + 2] = ep[i * 3 + 2]; }
       pos0.set(extra.p.slice(i * 3, i * 3 + 3), (o + i) * 3); col.set(extra.c.slice(i * 3, i * 3 + 3), (o + i) * 3); vid[o + i] = o + i; wh.set(extra.w.slice(i * 3, i * 3 + 3), (o + i) * 3); tn[o + i] = 1; idx.push(o + i);
     }
     const g = new THREE.BufferGeometry();
@@ -515,7 +515,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     g.setIndex(idx); g.computeVertexNormals();
     // extras are flat shaded triangle soup: give them their own normals
     if (nx) { const nn = g.attributes.normal.array; for (let i = 0; i < nx; i++) nn.set(extra.n.slice(i * 3, i * 3 + 3), (nv + i) * 3); }
-    const tex = new THREE.DataTexture(data, 2048, rows * P, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
+    const tex = new THREE.DataTexture(data, W9, rows * P, THREE.RGBAFormat, THREE.FloatType); tex.minFilter = tex.magFilter = THREE.NearestFilter; tex.needsUpdate = true;
     return { geo: g, baked: { tex, P, rows } };
   }
   function installModel(k, geo, mat, extraTris) {

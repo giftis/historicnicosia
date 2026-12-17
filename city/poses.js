@@ -60,15 +60,15 @@ export function createPoses({ THREE, bake, assemble, mkMesh, lifeMat, G, triCoun
     return f.ref; }
   function wrap(ex, f, bk) { // the robe moves with the body
     const ref = reference(f).parts, B = [], src = [], arm = []; ref.forEach((p, pi) => { for (let i = 0; i < p.n; i++) { B.push(p.pos[0][i * 3], p.pos[0][i * 3 + 1], p.pos[0][i * 3 + 2]); src.push(pi, i); arm.push(p.arm[i]); } });
-    const n = ex.p.length / 3, pp = Array.from({ length: bk.P }, () => new Float32Array(n * 3)), seen = new Map(), K = 10;
+    const n = ex.p.length / 3, pp = Array.from({ length: bk.P }, () => new Float32Array(n * 3)), seen = new Map(), K = 10, kept = ex._W || (ex._W = new Array(n));
     for (let i = 0; i < n; i++) {
-      const x = ex.p[i * 3], y = ex.p[i * 3 + 1], z = ex.p[i * 3 + 2], sl = i >= ex.s0 && i < ex.s1, key = Math.round(x * 500) + '_' + Math.round(y * 500) + '_' + Math.round(z * 500) + sl; let W = seen.get(key);
+      const x = ex.p[i * 3], y = ex.p[i * 3 + 1], z = ex.p[i * 3 + 2], sl = i >= ex.s0 && i < ex.s1, key = Math.round(x * 500) + '_' + Math.round(y * 500) + '_' + Math.round(z * 500) + sl; let W = kept[i] || seen.get(key);
       if (!W) { const best = []; for (let j = 0; j < B.length; j += 3) { if (arm[j / 3] ? !sl : sl && y < 1.2) continue; /* the gown follows trunk and legs, the sleeve the arm */ const d = (B[j] - x) ** 2 + (B[j + 1] - y) ** 2 * 1.6 + (B[j + 2] - z) ** 2; if (best.length < K || d < best[best.length - 1][0]) { best.push([d, j / 3]); best.sort((a, b) => a[0] - b[0]); if (best.length > K) best.pop(); } } let s = 0; W = best.map(([d, j]) => { const w = 1 / (d + 0.004); s += w; return [w, j]; }); for (const q of W) q[0] /= s; seen.set(key, W); }
-      for (let p = 0; p < bk.P; p++) { let dx = 0, dy = 0, dz = 0; for (const [w, j] of W) { const pt = bk.parts[src[j * 2]], a = pt.pos[p], o = src[j * 2 + 1] * 3; dx += w * (a[o] - B[j * 3]); dy += w * (a[o + 1] - B[j * 3 + 1]); dz += w * (a[o + 2] - B[j * 3 + 2]); } pp[p][i * 3] = x + dx; pp[p][i * 3 + 1] = Math.max(0.02, y + dy); pp[p][i * 3 + 2] = z + dz; }
+      kept[i] = W; for (let p = 0; p < bk.P; p++) { let dx = 0, dy = 0, dz = 0; for (const [w, j] of W) { const pt = bk.parts[src[j * 2]], a = pt.pos[p], o = src[j * 2 + 1] * 3; dx += w * (a[o] - B[j * 3]); dy += w * (a[o + 1] - B[j * 3 + 1]); dz += w * (a[o + 2] - B[j * 3 + 2]); } pp[p][i * 3] = x + dx; pp[p][i * 3 + 1] = Math.max(0.02, y + dy); pp[p][i * 3 + 2] = z + dz; }
     }
     return Object.assign(new G(), { p: ex.p, n: ex.n, c: ex.c, w: ex.w, pp });
   }
-  function buildBody(vi, pose) { const v = variants[vi], f = files[v.file], bk = body(f, pose), r = assemble(bk, v.extra ? wrap(v.extra, f, bk) : null), m = mkMesh(r.geo, lifeMat({ baked: r.baked, tint: true }), 150); r.geo.setAttribute('aSk', new THREE.InstancedBufferAttribute(new Float32Array(300), 2).setUsage(THREE.DynamicDrawUsage)); return { mesh: m, dur: bk.dur, n: 0, skin: true, tris: triCount(r.geo) }; }
+  function buildBody(vi, pose) { const v = variants[vi], f = files[v.file], bk = body(f, pose), r = assemble(bk, v.extra ? wrap(v.extra, f, bk) : null), m = mkMesh(r.geo, lifeMat({ baked: r.baked, tint: true }), 150); r.geo.setAttribute('aSk', new THREE.InstancedBufferAttribute(new Float32Array(300), 2).setUsage(THREE.DynamicDrawUsage)); return { mesh: m, tex: r.baked.tex, t: performance.now(), dur: bk.dur, n: 0, skin: true, tris: triCount(r.geo) }; }
   // things on the head, drawn where the head of a standing man of 1.78 m is
   const RED = [0.55, 0.1, 0.1], DARK = [0.1, 0.1, 0.11], STRAW = [0.62, 0.5, 0.32];
   const HEADS = {
@@ -87,19 +87,22 @@ export function createPoses({ THREE, bake, assemble, mkMesh, lifeMat, G, triCoun
     const v = variants[vi], f = files[v.file], bk = body(f, pose), ref = reference(f), g = HEADS[tool](new G()), n = g.p.length / 3, s = f.height / 1.78, pp = Array.from({ length: bk.P }, () => new Float32Array(n * 3)), N = f.norm, M = new THREE.Matrix4(), q = new THREE.Vector3(), at = (m) => { const e = m.elements; return [(e[12] - N.cx) * N.sc, (e[13] - N.mn) * N.sc, (e[14] - N.cz) * N.sc]; }, h0 = at(ref.heads[0]), rot0 = new THREE.Matrix4().extractRotation(ref.heads[0]).invert();
     let top = 0, tx = 0, tz = 0, tn = 0; for (const pt of ref.parts) for (let i = 0; i < pt.n; i++) top = Math.max(top, pt.pos[0][i * 3 + 1]); for (const pt of ref.parts) for (let i = 0; i < pt.n; i++) if (pt.pos[0][i * 3 + 1] > top - 0.12) { tx += pt.pos[0][i * 3]; tz += pt.pos[0][i * 3 + 2]; tn++; } tx /= tn || 1; tz /= tn || 1;
     for (let p = 0; p < bk.P; p++) { const h = at(bk.heads[p]); M.extractRotation(bk.heads[p]).multiply(rot0); for (let i = 0; i < n; i++) { q.set(g.p[i * 3] * s + tx - h0[0], g.p[i * 3 + 1] - 1.78 + top - h0[1], g.p[i * 3 + 2] * s + tz - h0[2]).applyMatrix4(M); pp[p][i * 3] = h[0] + q.x; pp[p][i * 3 + 1] = h[1] + q.y; pp[p][i * 3 + 2] = h[2] + q.z; } }
-    const r = assemble({ parts: [], P: bk.P }, { p: Array.from(pp[0]), n: g.n, c: g.c, w: g.w, pp }), m = mkMesh(r.geo, lifeMat({ baked: r.baked }), 150); return { mesh: m, dur: bk.dur, n: 0, tris: triCount(r.geo) };
+    const r = assemble({ parts: [], P: bk.P }, { p: Array.from(pp[0]), n: g.n, c: g.c, w: g.w, pp }), m = mkMesh(r.geo, lifeMat({ baked: r.baked }), 150); return { mesh: m, tex: r.baked.tex, t: performance.now(), dur: bk.dur, n: 0, tris: triCount(r.geo) };
   }
   function buildTool(vi, pose, tool) {
     if (HEADS[tool]) return buildHead(vi, pose, tool);
     const v = variants[vi], f = files[v.file], bk = body(f, pose), ref = reference(f), T = TOOLS[tool], g = T.make(new G()), n = g.p.length / 3, pp = Array.from({ length: bk.P }, () => new Float32Array(n * 3)), N = f.norm, M = new THREE.Matrix4(), q = new THREE.Vector3(), at = (m) => { const e = m.elements; return [(e[12] - N.cx) * N.sc, (e[13] - N.mn) * N.sc, (e[14] - N.cz) * N.sc]; }, h0 = at(ref.hands[0]);
     const rot0 = new THREE.Matrix4().extractRotation(ref.hands[0]).invert();
     for (let p = 0; p < bk.P; p++) { const h = at(bk.hands[p]); M.extractRotation(bk.hands[p]).multiply(rot0); for (let i = 0; i < n; i++) { q.set(g.p[i * 3], g.p[i * 3 + 1], g.p[i * 3 + 2]); if (T.rigid) q.applyMatrix4(M); pp[p][i * 3] = h[0] + q.x; pp[p][i * 3 + 1] = h[1] + q.y; pp[p][i * 3 + 2] = h[2] + q.z; } }
-    void h0; const r = assemble({ parts: [], P: bk.P }, { p: Array.from(pp[0]), n: g.n, c: g.c, w: g.w, pp }), m = mkMesh(r.geo, lifeMat({ baked: r.baked }), 150); return { mesh: m, dur: bk.dur, n: 0, tris: triCount(r.geo) };
+    void h0; const r = assemble({ parts: [], P: bk.P }, { p: Array.from(pp[0]), n: g.n, c: g.c, w: g.w, pp }), m = mkMesh(r.geo, lifeMat({ baked: r.baked }), 150); return { mesh: m, tex: r.baked.tex, t: performance.now(), dur: bk.dur, n: 0, tris: triCount(r.geo) };
   }
   function get(vi, pose, tool) { // the mesh, or null while it is being made
-    const key = vi + '|' + pose + '|' + (tool || ''); if (made.has(key)) return made.get(key); made.set(key, null); queue.push([key, vi, pose, tool]); return null; }
+    const key = vi + '|' + pose + '|' + (tool || ''); if (made.has(key)) { const m = made.get(key); if (m) m.t = now; return m; } made.set(key, null); queue.push([key, vi, pose, tool]); return null; }
   function step() { const q = queue.shift(); if (!q) return; const [key, vi, pose, tool] = q; try { made.set(key, tool ? buildTool(vi, pose, tool) : buildBody(vi, pose)); } catch (e) { console.warn('poses: ' + key, e); made.set(key, { failed: true }); } }
-  function begin() { for (const m of made.values()) if (m && m.mesh) m.n = 0; step(); }
+  let now = 0, swept = 0; // round 59: every gesture with every tool for every kind of person would fill the memory of the graphics card: what nobody has used for a while goes
+  function sweep() { const L = [...made.entries()].filter(([, m]) => m && m.mesh).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)); let over = L.length - 80; for (const [key, m] of L) { if (over <= 0 || now - (m.t || 0) < 9000) break; over--; if (m.mesh.parent) m.mesh.parent.remove(m.mesh); const u = m.mesh.material.userData, x = m.tex; if (x) x.dispose(); m.mesh.geometry.dispose(); m.mesh.material.dispose(); m.mesh.dispose(); made.delete(key); void u; } for (const k in files) { const b = files[k].baked; for (const p of [...b.keys()]) { if (b.size <= 8) break; if (p !== 'idle' && p !== 'walk' && p !== 'run') b.delete(p); } } }
+  function begin() { now = performance.now(); if (now - swept > 2500) { swept = now; sweep(); } for (const m of made.values()) if (m && m.mesh) m.n = 0; const t0 = now; step(); const d = performance.now() - t0; if (d > 1) { stat.n++; stat.ms += d; stat.max = Math.max(stat.max, d); } }
+  const stat = { n: 0, ms: 0, max: 0, get kept() { return made.size; } }; window.__pstat = stat;
   function end() { let t = 0; for (const m of made.values()) { if (!m || !m.mesh) continue; const g = m.mesh.geometry.attributes, n = m.n; m.mesh.count = n; m.mesh.visible = n > 0; if (!n) continue; t += n * m.tris; for (const [a, w] of [[m.mesh.instanceMatrix, 16], [m.mesh.instanceColor, 3], [g.aG, 3], [g.aSk, 2]]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, n * w); a.needsUpdate = true; } } return t; }
   return { register, can, get, begin, end, ready: () => Object.keys(files).length, pending: () => queue.length };
 }
