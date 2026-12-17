@@ -39,6 +39,7 @@ export function createDirector({ THREE, camera, flyTo, groundAt, sun, hemi, drif
     scenes, add(id, s) { scenes.set(id, s); }, has: (id) => scenes.has(id), holdFor: (e) => (scenes.has(e.id) ? scenes.get(e.id).dur : 0), get active() { return !!cur; }, get id() { return cur && cur.id; },
     recentre() { if (!cur) return false; free = false; shoot(cur.steps[Math.max(0, step)].cam, 1200); return true; },
     firstCam(e) { const s0 = scenes.get(e.id); if (!s0) return null; const st = stepsOf(e.id, s0), c = st[0] && st[0].cam; if (!c || c.overview) return c ? [0, 240, 520, 0, 4, 0] : null; const h = c.heading * Math.PI / 180; return [c.x - Math.sin(h) * c.dist, c.height, -(c.n - Math.cos(h) * c.dist), c.x, c.up || 2, -c.n]; },
+    get step() { return step; }, get dusk() { return (cur && cur.steps[Math.max(0, step)] && cur.steps[Math.max(0, step)].dusk) || 0; }, get storm() { return storm; },
     get place() { const c = cur && cur.steps[Math.max(0, step)].cam, f = cur && cur.steps.find((s) => s.cam); if (!cur || !f || (f.cam.overview && !c)) return null; const q = c && !c.overview ? c : f.cam; return q.overview ? null : q; },
     prepare(e, ms) { const s0 = scenes.get(e.id); if (!s0) return false; const st = stepsOf(e.id, s0), c = st[0] && st[0].cam; if (!c) return false; free = false; year = e.show_year; if (c.overview) overview(e.id, ms, e.show_year); else shoot(c, ms); ready = e.id; return true; },
     release() { free = true; ready = null; }, // the visitor took the camera: texts and labels go on, the camera stays with them

@@ -36,7 +36,7 @@ export function buildRiverFx({ world, bd, C, tint, hash2, F, T, quality, onWay }
   const LOW = quality === 'low', step = LOW ? 22 : 13;
   for (const st of [0, 1]) for (const R of world.riverIdx[st]) {
     if (!R.big) continue;
-    const from = st === 0 ? -1050 : 1567, to = st === 0 ? 1567 : 9999, n = R.pts.length; let last = -99;
+    const from = st === 0 ? -9999 : 1567, to = st === 0 ? 1567 : 9999, n = R.pts.length; let last = -99;
     for (let i = 1; i < n; i++) {
       const s = R.s[i]; if (s - last < step) continue; last = s;
       const a = R.pts[i - 1], b = R.pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;

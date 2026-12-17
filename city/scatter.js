@@ -1,6 +1,6 @@
 // One 2D scatter mask for ALL scattered objects (round 6). Built once at load from the ground model (river bed, ditch, rampart, by state) plus
 // roads and building footprints. check() returns the year window in which a tree / shrub may stand at (x, north), or null.
-import { T_VENICE, hash, vn1 } from './fields.js?v=2612172255';
+import { T_VENICE, hash, vn1 } from './fields.js?v=2612180030';
 
 export const F = { BEDA: 1, BEDB: 2, MOAT: 4, RAMP: 8, ROAD: 16, BLDG: 32 };
 
@@ -46,7 +46,7 @@ export function buildScatter(W, circles, roadList) {
   // reeds, scrub and denser trees along the banks of the Pedieos only. cb(x, north, type, from, to, size): type 0 tree, 3 shrub, 4 reed
   S.bankPoints = (rnd, cb) => {
     for (const R of W.runs) {
-      const win = R.st === 0 ? [-1050, T_VENICE] : [T_VENICE, 9999], n = R.pts.length;
+      const win = R.st === 0 ? [-9999, T_VENICE] : [T_VENICE, 9999], n = R.pts.length;
       for (let i = 1; i < n - 1; i += 1) {
         const p = R.pts[i], q = R.pts[i + 1], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, tx = (q[0] - p[0]) / L, ty = (q[1] - p[1]) / L, s = R.s[i];
         const wb = R.wBed(s), hw = wb / 2, m = R.mer(s), ww = wb / 3;

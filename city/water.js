@@ -1,7 +1,7 @@
 // The Pedieos stream (round 6): a narrow meandering ribbon of animated water inside the broad gravel bed (the bed is in the terrain).
 // Custom shader: scrolling multi-octave ripple normals, fresnel reflection of the HDRI sky, slight transparency, soft foam / wet edge.
 import * as THREE from 'three';
-import { T_VENICE, sstep } from './fields.js?v=2612172255';
+import { T_VENICE, sstep } from './fields.js?v=2612180030';
 
 export function buildWater(W, U, hdrTex, sunDir, glsl) {
   // round 15: the river is shown in the RAINY SEASON: full water over the flat floor of the channel, bank to bank (the edge is found by walking out
@@ -21,7 +21,7 @@ export function buildWater(W, U, hdrTex, sunDir, glsl) {
     void open;
   };
   for (const R of W.runs) {
-    const win0 = R.st === 0 ? [-1050, T_VENICE] : [T_VENICE, 9999], n = R.pts.length, o = W.res();
+    const win0 = R.st === 0 ? [-9999, T_VENICE] : [T_VENICE, 9999], n = R.pts.length, o = W.res();
     const flow = R.pts[n - 1][0] >= R.pts[0][0] ? 1 : -1; // the Pedieos runs east to the sea: that is downstream
     const P = [];
     for (let i = 0; i < n; i++) {
