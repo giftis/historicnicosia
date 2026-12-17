@@ -17,7 +17,7 @@ export function sourcesHtml(ids, srcs) {
     h += '<ul>';
     for (const s of f.sources || []) {
       h += '<li class="src">' + esc(s.author || 'Unknown author') + ', <i>' + esc(s.title || '') + '</i>' + (s.year ? ' (' + esc(s.year) + ')' : '') + (s.locator ? ', ' + esc(s.locator) : '') +
-        (s.lang ? ' [' + esc(s.lang) + ']' : '') + (s.perspective ? ' (' + esc(s.perspective) + ')' : '') + (s.quote ? '<div class="quote">&ldquo;' + esc(s.quote) + '&rdquo;</div>' : '') + '</li>';
+        (s.lang ? ' [' + esc(s.lang) + ']' : '') + (s.perspective ? ' (' + esc(s.perspective) + ')' : '') + (s.quote ? '<div class="quote">&ldquo;' + esc(s.quote) + '&rdquo;</div>' : '') + (s.cites && s.cites.length ? '<div class="cites">' + (s.cites_at === 'sentence' ? 'Wikipedia names as its source: ' : 'Sources named in that paragraph of Wikipedia: ') + s.cites.map(esc).join(' &middot; ') + '</div>' : '') + '</li>';
     }
     h += '</ul>'; if (f.notes) h += '<div class="fnote">' + esc(f.notes) + '</div>'; h += '</div>';
   }

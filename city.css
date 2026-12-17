@@ -241,6 +241,7 @@ body.ev-open #side { display: none; } /* round 18: the open event has the whole 
 #evcard .ev-srcs .src { margin: 2px 0 2px 14px; color: var(--muted); }
 #evcard .ev-srcs summary { cursor: pointer; letter-spacing: .08em; }
 #evcard .ev-srcs .quote { font-style: italic; }
+#evcard .ev-srcs .cites, #selection .cites { font-size: .92em; opacity: .86; margin: 1px 0 4px; padding-left: 8px; border-left: 2px solid rgba(70,180,216,.55); }
 #evcard .badge { display: inline-block; font-size: 10px; padding: 0 5px; border: 1px solid currentColor; border-radius: 2px; }
 #speed { position: absolute; right: 16px; bottom: 5px; font-size: 10px; padding: 1px 9px; white-space: nowrap; } /* round 14: nothing may shorten the slider's row, it must be as wide as the eras below it */
 @media (max-width: 900px) { #controls { flex-wrap: wrap; gap: 6px 10px; } #speed { position: static; margin-left: auto; height: 32px; } #slider { order: 3; flex: 1 1 100%; } #evticks { margin-left: 0; } .ch-c { width: 138px; } }

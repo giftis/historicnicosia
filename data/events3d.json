@@ -72,9 +72,10 @@
    "year_to": -672,
    "title": "Ledra on the Assyrian tribute list",
    "short": "Ledra on tribute list",
-   "text": "A list of the Assyrian king Esarhaddon (673-672 BC) names Lidir (Ledra) and its king Onasagoras among ten Cypriot kingdoms. A later tradition speaks of twelve kingdoms, founded after the Trojan War.",
+   "text": "King Esarhaddon of Assyria (673-672 BC) lists ten kings of Cyprus, among them Onasagoras of Lidir, which is Ledra. He made them send big logs and long beams to Nineveh for his palace. A later tradition speaks of twelve kingdoms, founded after the Trojan War.",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-ledra-prism",
     "q-ledra-prism-list",
     "q-ledra-kingdoms-number",
     "fact-e-672a",
@@ -106,8 +107,9 @@
    "title": "Silver coin hoard of the 5th century BC",
    "short": "Silver coin hoard, 5th c. BC",
    "text": "A hoard of silver coins of the 5th century BC, found on the Agios Georgios hill in 2006 and the oldest then found in Cyprus, is said to confirm indirectly that Ledra lay there.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-ledra-coins",
     "agios-georgios-hill-ledra",
     "q-ledra-hill-finds"
    ],
@@ -232,8 +234,9 @@
    "title": "A small insignificant settlement",
    "short": "Small settlement, 1st c. AD",
    "text": "In the 1st century AD Ledra is described as a small, insignificant settlement.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-ledra-roman",
     "fact-era-ledra-4"
    ],
    "place": {
@@ -297,6 +300,7 @@
    "text": "Arab raids destroy Salamis, the island's capital, in 647 and damage other towns on the coast. Inland towns with water and farmland around them, like Nicosia, become more important.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-n-647-salamis-inland",
     "fact-n-647-salamis-inland"
    ],
    "place": {
@@ -325,9 +329,10 @@
    "year_to": 965,
    "title": "Becomes capital of Cyprus",
    "short": "Becomes capital (disputed)",
-   "text": "Nicosia becomes the capital of the island: in the 7th century, after the Arab raids ruined Salamis on the coast (Greek and Turkish Wikipedia), or about 965, when the Byzantine fleet won Cyprus back (English Wikipedia).",
+   "text": "Nicosia becomes the capital of the island. When is disputed: in the 7th century, after the Arab raids ruined Salamis on the coast (Greek and Turkish Wikipedia), in the 9th or 10th century (Nicosia Municipality), or about 965, when the Byzantine fleet won Cyprus back (English Wikipedia).",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev965",
     "fact-e-965"
    ],
    "place": {
@@ -389,9 +394,10 @@
    "year_to": 1191,
    "title": "Isaac Komnenos, the last Byzantine ruler",
    "short": "Last Byzantine ruler",
-   "text": "Nicosia is the seat of the Byzantine governors. The last of them, Isaac Komnenos, declares himself emperor of the island and rules from 1183 until Richard I takes Cyprus in 1191. The Byzantine fort in the town was rather weak.",
-   "status": "single-source",
+   "text": "Nicosia is the seat of the Byzantine governors. The last of them, Isaac Komnenos, declares himself emperor of the island and rules from 1183 until Richard I takes Cyprus in 1191. Many of the better-off Greeks flee to Constantinople. The Byzantine fort in the town was rather weak.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1183-isaac-last-governor",
     "fact-n-1183-isaac-governor"
    ],
    "place": {
@@ -453,6 +459,7 @@
    "text": "Richard I sells Cyprus to the Templars. The people of Nicosia rise against them: at Easter 1192 in Wikipedia, about 1194 in Stephen Lusignan (1573), who says that the townsfolk destroyed a castle. Jeffery writes of a massacre of the inhabitants by the Knights. The Templars give the island back. We found only accounts from the Latin side.",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-n-1192-templar-revolt",
     "fact-n-1192-templar-revolt"
    ],
    "place": {
@@ -704,9 +711,10 @@
    "year_to": 1229,
    "title": "The Ibelins defeat the emperor's bailiffs at Nicosia",
    "short": "Ibelins win at Nicosia",
-   "text": "Bailiffs set over the kingdom in the name of the emperor Frederick II are defeated by the Ibelins at Nicosia in July. They retire to the castles of Dieudamour (St Hilarion), Kyrenia and Kantara.",
-   "status": "single-source",
+   "text": "Bailiffs set over the kingdom in the name of the emperor Frederick II are defeated by the Ibelins near Nicosia in 1229: on 23 June according to Hackett, in July according to Wikipedia. They retire to the castles of Dieudamour (St Hilarion), Kyrenia and Kantara.",
+   "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-e-1229-ibelins-nicosia",
     "enc-1229-ibelins-nicosia"
    ],
    "place": {
@@ -739,6 +747,7 @@
    "text": "King Henry I and the Ibelins defeat the army of the emperor Frederick II at Agridi, in the hills north of Nicosia. The war over who rules Cyprus turns in the king's favour.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1232-agridi",
     "enc-1232-agridi"
    ],
    "place": {
@@ -924,8 +933,9 @@
    "title": "Amalric takes power from his brother",
    "short": "Amalric takes power",
    "text": "Amalric, lord of Tyre, takes the government from his brother Henry II on 26 April 1306, with the help of the Templars and some of the barons. There is no fighting. The king is confined at Strovolos.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1306-amalric-power",
     "enc-1306-amalric-power"
    ],
    "place": {
@@ -955,9 +965,10 @@
    "year_to": 1308,
    "title": "The Templars of Cyprus are arrested",
    "short": "Templars arrested",
-   "text": "The pope orders the arrest of the Knights Templar. Amalric, who had ruled with their help, has to obey. A small rising for King Henry follows in January 1308 and quickly collapses.",
-   "status": "single-source",
+   "text": "The pope orders the arrest of the Knights Templar, and Amalric, who had ruled with their help, has to obey. On 28 May 1308 the marshal of the Templars and some of his knights swear to their faith before the lords of the kingdom, in the royal palace. It does not help them: their house in Nicosia is searched for three days and their chapel is sealed.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1308-templars-arrested",
     "enc-1308-templars-arrested"
    ],
    "place": {
@@ -1019,9 +1030,10 @@
    "year_to": 1310,
    "title": "Amalric of Tyre murdered at Nicosia",
    "short": "Amalric murdered",
-   "text": "Amalric of Tyre, who had taken power from his brother King Henry II, is murdered at Nicosia on 5 June 1310 by Simon of Montolif and buried in St Sophia. Henry II returns to power. We found one source only (Wikipedia).",
-   "status": "single-source",
+   "text": "Amalric of Tyre, who had taken power from his brother King Henry II, is murdered at Nicosia on 5 June 1310 by Simon of Montolif and buried in St Sophia. Henry II returns to power.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1310-amalric-murder",
     "fact-n-1310-amalric"
    ],
    "place": {
@@ -1051,8 +1063,9 @@
    "title": "King Henry II returns",
    "short": "Henry II returns",
    "text": "After the murder of Amalric, Henry II comes back from exile in Armenia and resumes his throne on 26 August 1310, with the help of the Hospitallers. Many of the conspirators are imprisoned.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1310-henry2-returns",
     "enc-1310-henry2-returns"
    ],
    "place": {
@@ -1082,9 +1095,10 @@
    "year_to": 1313,
    "title": "The Templars' property goes to the Hospitallers",
    "short": "Templars dissolved",
-   "text": "Henry II oversees the end of the Knights Templar in Cyprus. Their property passes to the Knights Hospitaller.",
-   "status": "single-source",
+   "text": "On 7 November 1313 the pope's letter is read in the cathedral of Nicosia, before the legate, the bishops, the clergy and the landowners. The Templars are to lose their mantle, and their property passes to the Knights Hospitaller.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1313-templars-dissolved",
     "enc-1313-templars-dissolved"
    ],
    "place": {
@@ -1367,6 +1381,7 @@
    "text": "Peter I, born in Nicosia in 1328, is crowned King of Cyprus in the cathedral of St Sophia on 24 November 1359 by Guy of Ibelin, bishop of Limassol.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-n-1359-peter1-crowned",
     "fact-n-1359-peter1-crowned"
    ],
    "place": {
@@ -1393,11 +1408,12 @@
    "history_id": null,
    "year_from": 1360,
    "year_to": 1360,
-   "title": "Rioters damage the inside of St Sophia",
-   "short": "Riot damages cathedral",
-   "text": "Rioters damage the interior of St Sophia in 1360 (Jeffery). Turkish Wikipedia mentions bloody clashes in the city in 1313 and 1360. Who rioted, and why, our sources do not establish.",
-   "status": "single-source",
+   "title": "The people break into St Sophia",
+   "short": "The doors of St Sophia",
+   "text": "The pope's legate, Pierre de Thomas, calls the Greek bishops and priests into St Sophia and has the doors shut, to win them for the Roman Church. The people beat down the doors with a heavy beam and try to set the building on fire. The king's brother drives them out. The legate's biographer and the Cypriot chroniclers tell it very differently.",
+   "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-n-1360-riot",
     "fact-n-1360-riot"
    ],
    "place": {
@@ -1429,6 +1445,7 @@
    "text": "Peter I is killed in January 1369 by a group of nobles. English Wikipedia places the murder at the palace of La Cava in Nicosia and the burial in St Dominic's. Jeffery gives 1368 for the plotters' meeting, in a Famagusta church. The place is not confirmed.",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-n-1369-peter1-murder",
     "fact-n-1369-peter1-murder"
    ],
    "place": {
@@ -1457,9 +1474,10 @@
    "year_to": 1372,
    "title": "Peter II is crowned in Nicosia",
    "short": "Peter II crowned",
-   "text": "Peter II is crowned king of Cyprus at St Sophia on 6 January 1372. In October he is crowned king of Jerusalem at Famagusta, where the quarrel with the Genoese begins.",
+   "text": "Peter II is crowned king of Cyprus at St Sophia on 6 January 1372. In October he is crowned king of Jerusalem at Famagusta. There the Genoese and the Venetians quarrel over who may hold the right rein of the king's horse, and a war with Genoa begins.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1372-peter2-crowned",
     "enc-1372-peter2-crowned"
    ],
    "place": {
@@ -1679,6 +1697,7 @@
    "text": "Janus becomes king after his father's death on 9 September 1398 and is crowned in St Sophia, Nicosia, on 11 November. Jeffery notes that after the Genoese took Famagusta the royal coronation was moved to Nicosia.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-n-1398-janus-crowned",
     "fact-n-1398-janus-crowned"
    ],
    "place": {
@@ -1804,6 +1823,7 @@
    "text": "Helena Palaiologina, a Byzantine princess born at Mistras, marries King John II at St Sophia in Nicosia.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1442-helena-wedding",
     "enc-1442-helena-wedding"
    ],
    "place": {
@@ -1833,9 +1853,10 @@
    "year_to": 1453,
    "title": "Queen Helena founds St George of Mangana",
    "short": "Mangana monastery built",
-   "text": "Queen Helena Palaiologina, wife of King John II, builds the monastery of St George of Mangana in 1453 for Orthodox monks who fled Constantinople after its fall. Its site is not known.",
-   "status": "single-source",
+   "text": "Queen Helena Palaiologina, wife of King John II, builds the monastery of St George of Mangana in 1453 for Orthodox monks who fled Constantinople after its fall. It stands outside the town; the exact place is not known.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1453-mangana",
     "fact-n-1453-mangana"
    ],
    "place": {
@@ -1864,9 +1885,10 @@
    "year_to": 1457,
    "title": "An archbishop of sixteen",
    "short": "Archbishop aged 16",
-   "text": "King John II gives the archbishopric of Nicosia to his son James, aged 16. On 1 April 1457 James kills the royal chamberlain Iacopo Urri, loses the office and flees to Rhodes. His father later pardons him.",
-   "status": "single-source",
+   "text": "King John II gives the archbishopric of Nicosia to his son James, aged 16. One night in 1457 James has the royal chamberlain killed; he loses the office and flees to Rhodes. He soon comes back and has the viscount of Nicosia killed too, yet his father pardons him. Which of the two men bore the name Urri is told differently.",
+   "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-e-1457-james-chamberlain",
     "enc-1457-james-chamberlain"
    ],
    "place": {
@@ -1897,8 +1919,9 @@
    "title": "Queen Helena dies in the fortress",
    "short": "Queen Helena dies",
    "text": "Helena dies on 11 April 1458 in the fortress of Nicosia. She and the king had shut themselves in during a rising led by James. John II dies in the same year and his daughter Charlotte becomes queen.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1458-helena-dies",
     "enc-1458-helena-dies"
    ],
    "place": {
@@ -1960,8 +1983,9 @@
    "title": "James II takes the kingdom",
    "short": "James II takes power",
    "text": "James, backed by the Mamluk sultan of Egypt, challenges Queen Charlotte and shuts her up in the castle of Kyrenia. She leaves for Rome in 1463, and James is crowned king.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1460-james2-claims",
     "enc-1460-james2-claims"
    ],
    "place": {
@@ -2054,9 +2078,10 @@
    "year_to": 1489,
    "title": "Caterina Cornaro leaves Nicosia",
    "short": "Caterina leaves Nicosia",
-   "text": "On 15 February 1489 Queen Caterina Cornaro rides out of Nicosia towards Famagusta, to leave Cyprus. Venice takes over the island. A chronicle says that the people wept as she passed.",
-   "status": "single-source",
+   "text": "On 15 February 1489 Queen Caterina Cornaro rides out of Nicosia towards Famagusta, to leave Cyprus, in a black silk cloak, with her ladies and knights. The chronicler Boustronios writes that she wept all the way, and the people with her. Venice takes over the island.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1489-cornaro-departs",
     "fact-n-1489-cornaro-departs"
    ],
    "place": {
@@ -2689,8 +2714,9 @@
    "title": "Armenians receive Notre Dame de Tyre and a gate",
    "short": "Armenian church granted",
    "text": "After the conquest Sultan Selim II grants the church of Notre Dame de Tyre to the Armenians, together with the keeping of the Paphos Gate.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1570-armenian-grant",
     "fact-n-1570-armenian-grant"
    ],
    "place": {
@@ -2719,9 +2745,10 @@
    "year_to": 1571,
    "title": "Omeriye mosque on the site of St Mary",
    "short": "Omeriye mosque",
-   "text": "Lala Mustafa Pasha orders a mosque on the site of the Augustinian church of St Mary, damaged in the siege. A popular belief said that the caliph Umar was buried there.",
+   "text": "Lala Mustafa Pasha orders a mosque on the site of the Augustinian church of St Mary, damaged in the siege. One popular belief said that the caliph Umar was buried there; another, that he had stayed there for a night.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-n-1571-omeriye",
     "fact-n-1571-omeriye"
    ],
    "place": {
@@ -2751,8 +2778,9 @@
    "title": "A soldiers' mosque at Sarayonu",
    "short": "Sarayonu mosque",
    "text": "The Ottoman army camps at the square in front of the palace. The Carmelite church there becomes a mosque for the soldiers.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1571-sarayonu",
     "enc-1571-sarayonu"
    ],
    "place": {
@@ -2783,8 +2811,9 @@
    "title": "Yeni Cami, the New Mosque",
    "short": "Yeni Cami",
    "text": "A Gothic church of the 14th century is turned into a mosque, later called Yeni Cami, the New Mosque.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1571-yeni-cami",
     "enc-1571-yeni-cami"
    ],
    "place": {
@@ -3129,9 +3158,10 @@
    "year_to": 1668,
    "title": "Church council held in Nicosia",
    "short": "Church council",
-   "text": "Archbishop Nikephoros assembled a council of the Church of Cyprus in Nicosia in 1668 to denounce the doctrines of the Protestants, according to George Jeffery. The place of meeting is not stated; the archbishop's church was then St John's.",
-   "status": "single-source",
+   "text": "On 8 April 1668 Archbishop Nikephoros assembles a council of the Church of Cyprus in the Church of the Archangel in Nicosia. The chief churchmen of the island reject the doctrines of the Protestants.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1668-council",
     "fact-n-1668-council"
    ],
    "place": {
@@ -3415,9 +3445,10 @@
    "year_to": 1736,
    "title": "Ayios Antonios church",
    "short": "Ayios Antonios church",
-   "text": "The church of Ayios Antonios is founded in the south-east of the town. Its walls contain parts of earlier churches. It has a single aisle and a tall bell tower.",
-   "status": "single-source",
+   "text": "The church of Ayios Antonios is founded in the south-east of the town: in 1736 according to Wikipedia; an inscription in the church gives 1743 (Jeffery). Its walls contain parts of earlier churches. It has a single aisle and a tall bell tower.",
+   "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-e-1736-antonios",
     "enc-1736-antonios"
    ],
    "place": {
@@ -3515,6 +3546,7 @@
    "text": "Haci Ismail Agha dreams that treasure lies under the old mosque, once a Latin church, and pulls it down. The people complain to Constantinople, and he is executed. A new mosque, Yeni Cami, is built some twenty metres away.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1740-yeni-cami",
     "enc-1740-yeni-cami"
    ],
    "place": {
@@ -3672,8 +3704,9 @@
    "title": "Ayios Loukas church",
    "short": "Ayios Loukas church",
    "text": "The church of Ayios Loukas is built of dressed limestone, where a medieval church had stood. The fair of St Luke on 18 October becomes the most famous within the walls.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1758-loukas",
     "enc-1758-loukas"
    ],
    "place": {
@@ -3893,8 +3926,9 @@
    "title": "Dervish Pasha mansion dated 1801",
    "short": "Dervish Pasha mansion",
    "text": "A house now called the Dervish Pasha Mansion has the date 1801 on its front door, which suggests when it was built. It stands on an older Gothic building and was repaired in 1869.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1801-dervish-pasha",
     "dervish-pasha-built"
    ],
    "place": {
@@ -4183,9 +4217,10 @@
    "year_to": 1825,
    "title": "Turunclu mosque",
    "short": "Turunclu mosque",
-   "text": "The governor Seyyit Mehmed Agha has the Turunclu mosque built in the place of a small prayer house.",
-   "status": "single-source",
+   "text": "The governor Seyyit Mehmed Agha has the Turunclu mosque, the mosque of the orange tree, built in the place of a small prayer house. Jeffery took the building for a work of the 18th century.",
+   "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-e-1825-turunclu",
     "enc-1825-turunclu"
    ],
    "place": {
@@ -4218,6 +4253,7 @@
    "text": "The governor pays for a mosque in the bazaar of the thread makers, as its inscription of 1826 says. The present building replaced it in 1898.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-n-1826-iplik-pazari",
     "iplik-pazari-mosque-built"
    ],
    "place": {
@@ -4404,8 +4440,9 @@
    "title": "Ayios Savvas church",
    "short": "Ayios Savvas church",
    "text": "The church of Ayios Savvas is built on the foundations of an older church, probably a Byzantine one. The belfry follows about 1900.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1851-savvas",
     "enc-1851-savvas"
    ],
    "place": {
@@ -4562,9 +4599,10 @@
    "year_to": 1860,
    "title": "Bell tower added to the Armenian church",
    "short": "Armenian church belfry",
-   "text": "The Armenian church of Notre Dame de Tyre gets a bell tower in 1860, one of the first in Ottoman Cyprus.",
-   "status": "single-source",
+   "text": "The Armenian church of Notre Dame de Tyre gets a bell tower in 1860, one of the first in Ottoman Cyprus. An Armenian of Constantinople named Nevrouzian pays for it.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1860-belfry",
     "fact-n-1860-belfry"
    ],
    "place": {
@@ -4784,9 +4822,10 @@
    "year_to": 1878,
    "title": "British administration begins",
    "short": "British administration",
-   "text": "Britain takes over the administration of Cyprus in 1878. The British commander takes control at the barracks above the Paphos Gate on 12 July (Wikipedia on the gate; Turkish Wikipedia gives the same day); the English article on Nicosia says 5 July.",
-   "status": "disputed",
+   "text": "Britain takes over the administration of Cyprus in 1878. On 12 July the Turkish governor hands over at Nicosia to Admiral Lord John Hay, before sailors and marines of the British fleet. One article places this at the barracks above the Paphos Gate; another gives 5 July.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-1878-british",
     "fact-e-1878a",
     "fact-e-1878b"
    ],
@@ -4815,9 +4854,10 @@
    "year_to": 1878,
    "title": "Prefabricated Government House",
    "short": "Government House (wooden)",
-   "text": "A prefabricated wooden Government House is erected in November 1878 on Snake Hill. It had been shipped from England for Ceylon; from Larnaca it travels to Nicosia in boxes on the backs of camels.",
+   "text": "A prefabricated wooden Government House is erected in November 1878 on Snake Hill, about 1.7 km from the town. It had been shipped from England for Ceylon; from Larnaca it travels to Nicosia in boxes on the backs of camels. It forms three sides of a courtyard.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-1878-govhouse",
     "old-government-house-built"
    ],
    "place": {
@@ -4941,8 +4981,9 @@
    "title": "Municipal council elected",
    "short": "Municipal council, 1882",
    "text": "The Nicosia municipal council is elected under the Municipal Ordinance of 1882.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-1882-municipal",
     "q-municipal-1882"
    ],
    "place": {
@@ -5002,8 +5043,9 @@
    "title": "Wooden Hajisavvas Opening cut in the walls",
    "short": "Hajisavvas Opening, 1882",
    "text": "A wooden bridge, the Hajisavvas Opening, is built in 1882 through the Venetian walls, at what is now Eleftheria Square. A concrete one replaces it later. Kitchener's survey calls the place 'Limassol Gate'.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1882-hajisavvas-opening",
     "eleftheria-square-built"
    ],
    "place": {
@@ -5033,8 +5075,9 @@
    "title": "Sourp Boghos chapel",
    "short": "Sourp Boghos chapel",
    "text": "The Armenian chapel of Sourp Boghos (St Paul) is built in the old Armenian cemetery, outside the Paphos Gate.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1892-sourp-boghos",
     "enc-1892-sourp-boghos"
    ],
    "place": {
@@ -5192,8 +5235,9 @@
    "title": "A new church of the Holy Cross",
    "short": "New Holy Cross church",
    "text": "A new Catholic church of the Holy Cross, paid for by the Spanish royal family and the Franciscans, is begun in April 1900 and inaugurated in 1902.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1902-holy-cross-new",
     "enc-1902-holy-cross-new"
    ],
    "place": {
@@ -5226,6 +5270,7 @@
    "text": "A stadium for 12,000 people is built outside the walls with gifts from Greek Cypriots of Nicosia.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1902-gsp",
     "enc-1902-gsp"
    ],
    "place": {
@@ -5257,8 +5302,9 @@
    "title": "Akkavuk mosque",
    "short": "Akkavuk mosque",
    "text": "The Akkavuk mosque is built where a small medieval chapel seems to have stood.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1902-akkavuk",
     "enc-1902-akkavuk"
    ],
    "place": {
@@ -5320,8 +5366,9 @@
    "title": "Law Courts built",
    "short": "Law Courts built",
    "text": "The Law Courts, designed in 1899 by Charles Bellamy, are built from 14 June 1900 to 1904. The courts, the post office, the land registry and the police move in.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1900-law-courts",
     "law-courts-built"
    ],
    "place": {
@@ -5353,6 +5400,7 @@
    "text": "The Famagusta-Nicosia section of the Cyprus Government Railway opens on 21 October 1905; the last train leaves Nicosia on 31 December 1951 (1955 in another source).",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-1905-railway",
     "fact-e-1905a",
     "fact-e-1905b",
     "railway-station-built",
@@ -5446,9 +5494,10 @@
    "year_to": 1915,
    "title": "The Venetian column stands again",
    "short": "Venetian column moved",
-   "text": "The granite column from Venetian times, until then in a fenced courtyard near the Serai, is restored and set up in the middle of Saray Square.",
-   "status": "single-source",
+   "text": "In the summer of 1915 the granite column from Venetian times is restored and set up again in Saray Square, a few yards from its old place. A shopkeeper of the square, Kemalettin Ali Seyyah, notes the work in his diary. A copper ball takes the place of the lion of St Mark.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1915-column",
     "enc-1915-column"
    ],
    "place": {
@@ -5573,9 +5622,10 @@
    "year_to": 1926,
    "title": "Melkonian Institute built and opened",
    "short": "Melkonian Institute opens",
-   "text": "The Melkonian Institute, begun on 15 February 1924 as a home for Armenian orphans, opens in 1926. It becomes a boarding school for Armenian pupils from many countries.",
-   "status": "single-source",
+   "text": "The Melkonian Institute, a gift of the brothers Krikor and Garabed Melkonian, is begun in February 1924 as a home for about 500 Armenian orphans of the Genocide. It opens on 13 February 1926 with 80 pupils and becomes a boarding school for Armenian pupils from many countries.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1924-melkonian",
     "fact-n-1926-melkonian"
    ],
    "place": {
@@ -5669,8 +5719,9 @@
    "title": "The first football championship",
    "short": "First football champions",
    "text": "The first championship and the first cup of Cyprus are played in 1934-35. A Nicosia club, Trust, wins both.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1935-football",
     "enc-1935-football"
    ],
    "place": {
@@ -5766,6 +5817,7 @@
    "text": "The Nicosia General Hospital, decided in 1936, is opened on 14 April 1939 by the British governor, Richard Palmer. It was the city's chief hospital until 2006.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-n-1939-general-hospital",
     "fact-n-1939-hospital"
    ],
    "place": {
@@ -6051,6 +6103,7 @@
    "text": "Ioannis Gregoriou founds Cyprus College in Nicosia as a business school. The European University Cyprus later grows out of it and begins in 2007.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-1961-cyprus-college",
     "enc-1961-cyprus-college"
    ],
    "place": {
@@ -6363,8 +6416,9 @@
    "title": "A new Armenian school",
    "short": "Armenian school, 1972",
    "text": "The new building of the Armenian elementary school, named Nareg after a medieval saint, is inaugurated by Archbishop Makarios III and Catholicos Khoren I of Cilicia.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1972-nareg",
     "enc-1972-nareg"
    ],
    "place": {
@@ -6646,8 +6700,9 @@
    "title": "The Armenian Genocide Monument",
    "short": "Armenian monument, 1992",
    "text": "A monument to the martyrs and survivors of the Armenian genocide of 1915-1923 is unveiled in Nicosia on 24 April 1992.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1992-armenian-monument",
     "enc-1992-armenian-monument"
    ],
    "place": {
@@ -6709,8 +6764,9 @@
    "title": "Ancient Ledra comes to light",
    "short": "Ancient Ledra found",
    "text": "Builders clear a plot for a new parliament on the hill of Ayios Georgios, and archaeologists find the ancient town under it. They have dug there ever since.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1996-ledra-dig",
     "enc-1996-ledra-dig"
    ],
    "place": {
@@ -6838,9 +6894,10 @@
    "year_to": 2003,
    "title": "First crossing opens",
    "short": "First crossing opens, 2003",
-   "text": "The first crossing of the Green Line opens at Ledra Palace in 2003 (23 April in English Wikipedia; another article says 2004).",
+   "text": "On 23 April 2003 the first crossing of the Green Line opens at Ledra Palace. Hundreds of Greek and Turkish Cypriots cross that day, for the first time in nearly 30 years; some show their children the other side of their city. (One article gives 2004.)",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-2003",
     "fact-e-2003"
    ],
    "place": {
@@ -6991,9 +7048,10 @@
    "year_to": 2010,
    "title": "Pope Benedict XVI in Nicosia",
    "short": "Pope Benedict visits",
-   "text": "Benedict XVI, the first pope to visit Cyprus, comes to the Catholic cathedral of Nicosia.",
-   "status": "single-source",
+   "text": "Benedict XVI, the first pope to visit Cyprus, comes to the Maronite cathedral of Our Lady of Graces in Nicosia on 6 June 2010.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-2010-pope",
     "enc-2010-pope"
    ],
    "place": {
@@ -7026,6 +7084,7 @@
    "text": "The General Hospital of 1939 moves to a new building in 2006. The old one is demolished in 2010, amid a dispute over whether it should be preserved.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-e-2010-old-hospital",
     "enc-2010-old-hospital"
    ],
    "place": {
@@ -7122,6 +7181,7 @@
    "text": "The building of the Cyprus Theatre Organisation (THOC, founded in 1970) is completed in 2013 on the western side of the old GSP stadium, according to the English Wikipedia. The Turkish edition only says 'in the 2000s'.",
    "status": "disputed",
    "fact_ids": [
+    "fact-s2-ev-n-2012-state-theatre",
     "state-theatre-new-built",
     "state-theatre-new-organisation"
    ],

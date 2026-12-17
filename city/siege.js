@@ -7,7 +7,7 @@
 // Budget: 7 draw calls (4 instanced tent meshes, 1 merged props mesh, 1 merged earthworks mesh, 1 particle quad mesh).
 // Nothing is drawn and nothing but two comparisons runs while the year is outside the window.
 // Never drawn: bodies, fighting figures, ladders, flags, standards, banners, blood. Positions marked unknown in the data are not drawn.
-import { GeoBuilder, makeEventMaterial, createParticleSystem, mulberry, smooth, win, extrude, stations, vnoise, cartTemplate } from './effects.js?v=2612171131';
+import { GeoBuilder, makeEventMaterial, createParticleSystem, mulberry, smooth, win, extrude, stations, vnoise, cartTemplate } from './effects.js?v=2612171138';
 
 export const SIEGE_START = 1570 + 206 / 365; // 26 July (Julian year of 365 days, as the data uses)
 export const SIEGE_END = 1570.71;            // the camp breaks up (data: camps year_to)
