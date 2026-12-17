@@ -1,10 +1,10 @@
 // Round 18: people act the events out. For every event that is not a flood, a siege scene or a building site there is a short act: travellers at a gate, a procession, a market,
 // riders on the square, smoke over the roofs, a line drawn across the city, a train. What the sources say is in the card; who walks where is an illustration and the label says so.
 // Never shown: fighting, killing, weapons, flags, portraits of real people. Contested events get no people at all.
-import { SUK } from './suk.js?v=2612171839';
+import { SUK } from './suk.js?v=2612171917';
 const ILL = 'the people are an illustration';
 
-import { addReenactments } from './reenact.js?v=2612171839';
+import { addReenactments } from './reenact.js?v=2612171917';
 export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates, medGates, landmarks, greenline, puffs, guns, groundAt, battle, treeNear, cutter, stood, roofAt, sight, sophia }) {
   const R = Math.random, gate = (id) => gates.find((g) => g.id === id), now = () => performance.now() / 1000, lm = (id) => landmarks.filter((l) => l.id === id && l.box).sort((a, b) => b.r - a.r)[0];
   const free = (x, n, Y) => { const L = getLife(); return (!L || L.free(x, n, Y)) && !(wet && wet(x, n, Y)); }, route = (a, b, Y) => { const L = getLife(), r = L && L.route(a[0], a[1], b[0], b[1], Y); if (!r || r.length < 2) return [a, b]; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return s > 3 * Math.hypot(a[0] - b[0], a[1] - b[1]) + 150 ? [a, b] : r; }; /* round 33: never a long way round: the camera looked at the middle of a detour */
@@ -161,7 +161,7 @@ export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates,
   // ---- round 29: fights, drawn as in a history atlas (city/battle.js). Arrows show the way an army took, a ring the place of the fighting, men walk in formation along the arrows.
   // What is never shown: killing, the dead, flags. Where the way or the field is not recorded, the label says so. Events of 1955 to 1974 are not touched here.
   const AMB = '#f2a22e', CYA = '#46b4d8', OCH = '#b98a3c', BLU = '#4d7ea8';
-  const fight = (base, draw) => Object.assign(base, { start: () => { if (base.start0) base.start0(); if (battle) draw(); }, play: (t, dt) => { if (base.play0) base.play0(t, dt); if (battle) battle.update(t); }, stop: () => { if (base.stop0) base.stop0(); if (battle) battle.clear(); } });
+  const fight = (base, draw) => Object.assign(base, { show: battle && !base.full ? battle.collect(draw).concat([base.at]) : null }, { start: () => { if (base.start0) base.start0(); if (battle) draw(); }, play: (t, dt) => { if (base.play0) base.play0(t, dt); if (battle) battle.update(t); }, stop: () => { if (base.stop0) base.stop0(); if (battle) battle.clear(); } });
   const ranks = (P, n, kind, col, wait, v, ahead) => { const L = []; for (let i = 0; i < n; i++) L.push({ k: kind, col, path: P, at: Math.floor(i / 4) * (kind === 'rider' ? 3.4 : 2.3) - (ahead || 0), side: (i % 4 - 1.5) * (kind === 'rider' ? 2.2 : 1.5), v: v || 1.6, hold: true, wait: wait || 0 }); return L; };
   Object.assign(ACT, {
     'ev-e-1229-ibelins-nicosia': () => { const c = [540, -762], A = [[900, -640], [700, -730], [575, -760]], B = [[180, -830], [380, -790], [505, -765]]; return fight({ at: c, dist: 300, height: 150, heading: 0, label: 'A field by the town', sub: 'where they fought is not recorded; field, arrows and riders are an illustration; the fighting is not shown', crowd: 0.2, actors: () => ranks(A, 16, 'rider', BLU, 0.5, 3.2).concat(ranks(B, 16, 'rider', OCH, 0.5, 3.2)) }, () => { battle.arrow(A, { col: CYA, w: 14, at: 0.5, dur: 4 }); battle.arrow(B, { col: AMB, w: 14, at: 0.5, dur: 4 }); battle.ring(c[0], c[1], 34, { at: 4.2 }); }); },
@@ -209,7 +209,7 @@ export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates,
   const campLife = (c, Y) => crowd(c, 46, 4, 60, Y).concat(crowd(c, 12, 20, 70, Y).map((a, i) => Object.assign(a, { k: i % 3 === 0 ? 'camel' : 'donkey' })), column([[c[0] + 170, c[1] - 60], [c[0] + 20, c[1] - 8]], Array.from({ length: 24 }, (_, i) => (i % 4 === 3 ? 'camel' : i % 3 === 1 ? 'rider' : i % 8 === 4 ? 'cart' : 'person')), 5, 1.4).map((a, i) => Object.assign(a, { at: i * 5 - 120 })));
   const sortie = (Y) => { const E = way(Y, 0), P = E.P.slice().reverse(), L = len(P); return Array.from({ length: 22 }, (_, i) => ({ k: 'rider', path: P, at: Math.floor(i / 2) * 4.4 - (L - E.s) + 8, side: i % 2 ? 1 : -1, v: 2.4, hold: false })); };
   addReenactments(ACT, { THREE, R, prop, propG, withProps, spot, crowd, route, cut, len, pointAt, way, door, toDoor, lm, free, wet, puffs, groundAt, now, palace, square, centre, ledraHill, treeNear, ranks, battle, cutter, stood, roofAt, sight, sophia, propsOf: (f, level) => { const n = propG.children.length; LEVEL = level == null ? null : level; try { f(); } finally { LEVEL = null; } const g = new THREE.Group(); for (const m of propG.children.slice(n)) g.add(m); return g; } });
-  return { cutter, campLife, sortie, has: (id) => !!ACT[id], get: (id, Y, at) => { const f = ACT[id]; return f ? f(Y, at) : null; }, door, toDoor, crowd, column, route, smoke,
+  return { cutter, treeNear, campLife, sortie, has: (id) => !!ACT[id], get: (id, Y, at) => { const f = ACT[id]; return f ? f(Y, at) : null; }, door, toDoor, crowd, column, route, smoke,
     workers(b, Y) { // people and a cart at a building site: from the stone heap to the walls and back
       const c = Math.cos(b.rot), s = Math.sin(b.rot), W = (x, z) => [b.x + x * c + z * s, b.n + x * s - z * c], X = b.w / 2 + 2, Z = b.d / 2 + 2, L = []; for (let i = 0; i < 12; i++) { const z0 = (R() - 0.5) * Z * 1.4, side = i % 3 === 0 ? [-X * 0.4 + R() * X, Z + 1.6] : [X + 0.8, (R() - 0.5) * 2 * Z]; L.push({ k: 'person', path: [W(X + 6 + R() * 2, z0), W(side[0], side[1])], back: true, at: R() * 40, v: 0.8 + R() * 0.3, tool: i % 3 === 1 ? 'bundle' : i % 5 === 2 ? 'jar' : null }); }
       // round 37: masons at the stone heap and at the foot of the wall, a master with a measuring rod

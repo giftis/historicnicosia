@@ -1228,10 +1228,10 @@
    "history_id": null,
    "year_from": 1229,
    "year_to": 1229,
-   "title": "The Ibelins defeat the emperor's bailiffs at Nicosia",
-   "short": "Ibelins win at Nicosia",
-   "text": "Bailiffs set over the kingdom in the name of the emperor Frederick II are defeated by the Ibelins near Nicosia in 1229: on 23 June according to Hackett, in July according to Wikipedia. They retire to the castles of Dieudamour (St Hilarion), Kyrenia and Kantara.",
-   "status": "disputed",
+   "title": "The battle before Nicosia",
+   "short": "The battle before Nicosia",
+   "text": "The five governors of the emperor Frederick II drive even the townspeople out of Nicosia, against John of Ibelin and his men. Monks stand between the two lines and ask for peace, in vain. On ploughed land, in a strong west wind, the horsemen clash in dust so thick that nobody can see; the governors flee to the mountain castles.",
+   "status": "verified",
    "fact_ids": [
     "fact-s2-ev-e-1229-ibelins-nicosia",
     "enc-1229-ibelins-nicosia"
@@ -1253,7 +1253,7 @@
     "heading_deg": 20
    },
    "visual": "",
-   "date_label": "July 1229",
+   "date_label": "14 July 1229",
    "fx": "caption"
   },
   {
@@ -1295,8 +1295,8 @@
    "year_to": 1232,
    "title": "Battle of Agridi",
    "short": "Battle of Agridi",
-   "text": "King Henry I and the Ibelins defeat the army of the emperor Frederick II at Agridi, in the hills north of Nicosia. The war over who rules Cyprus turns in the king's favour.",
-   "status": "single-source",
+   "text": "The emperor’s men have left Nicosia; King Henry I and the Ibelins find bread in the town, and they are hungry. On 15 June 1232 they ride north, a small army with few horses. From the pass above the village of Agridi the enemy charges downhill, but the king’s men hold, and win the kingdom back.",
+   "status": "verified",
    "fact_ids": [
     "fact-s2-ev-e-1232-agridi",
     "enc-1232-agridi"
@@ -2094,10 +2094,10 @@
    "history_id": null,
    "year_from": 1369,
    "year_to": 1369,
-   "title": "King Peter I is assassinated",
-   "short": "Peter I assassinated",
-   "text": "Peter I is killed in January 1369 by a group of nobles. English Wikipedia places the murder at the palace of La Cava in Nicosia and the burial in St Dominic's. Jeffery gives 1368 for the plotters' meeting, in a Famagusta church. The place is not confirmed.",
-   "status": "disputed",
+   "title": "King Peter I is murdered",
+   "short": "King Peter I is murdered",
+   "text": "On the evening of 16 January 1369 King Peter sits angry at supper: there is no oil for the asparagus. At dawn the barons he has humiliated ride to the royal palace with his own brothers, and the prince knocks at his door. The king is murdered in his bedroom. A trumpet sounds, and the royal banner is hung out towards the river.",
+   "status": "verified",
    "fact_ids": [
     "fact-s2-ev-n-1369-peter1-murder",
     "fact-n-1369-peter1-murder"
@@ -2119,7 +2119,8 @@
     "heading_deg": 20
    },
    "visual": "Caption with both dates; no scene drawn.",
-   "fx": "caption"
+   "fx": "caption",
+   "date_label": "17 January 1369"
   },
   {
    "id": "ev-e-1372-peter2-crowned",

@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612171839';
+//   import { createHorizon } from './city/horizon.js?v=2612171917';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -72,7 +72,7 @@ vec3 plainLit(vec2 p, float px){
   return a * 1.18;
 }
 `;
-import { knownAt } from './isles.js?v=2612171839';
+import { knownAt } from './isles.js?v=2612171917';
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
@@ -86,7 +86,7 @@ void hzApply(inout vec3 rgb, vec2 xz){
   #endif
   } else if (e > 0.999) discard;
   #ifdef GROUND
-  if (uHzRadius > 1600.0) { float k_ = smoothstep(uHzRadius - 700.0, uHzRadius - 260.0, length(xz)); if (k_ > 0.0) rgb = mix(rgb, plainLit(xz, gPX) * mix(0.73, 1.0, (hzCloud(xz, uTime) - 0.70) / 0.30), k_); } // the fields run on without a seam
+  if (uHzRadius > 1600.0) { float tr_ = uYear < 1192.0 ? mix(230.0, 330.0, clamp((uYear - 900.0) / 290.0, 0.0, 1.0)) : uYear < 1567.0 ? mix(430.0, 1050.0, clamp((uYear - 1192.0) / 183.0, 0.0, 1.0)) : 1120.0; float k_ = smoothstep(min(uHzRadius - 700.0, tr_), min(uHzRadius - 260.0, tr_ + 330.0), length(xz) + 90.0 * (plN(xz * 0.006) - 0.5)); if (k_ > 0.0) rgb = mix(rgb, plainLit(xz, gPX) * mix(0.73, 1.0, (hzCloud(xz, uTime) - 0.70) / 0.30), k_); } // the fields run on without a seam
   #endif
   if (uHzRadius < 1600.0) { // only while the opening builds the city: squares of light at its edge
     vec2 f = fract(xz / HZ_TILE); float rim = 1.0 - smoothstep(0.0, 0.06, min(min(f.x, f.y), min(1.0 - f.x, 1.0 - f.y)));

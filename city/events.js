@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612171839';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612171839';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612171917';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612171917';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -93,7 +93,7 @@ function injectetyle() {
   document.head.appendChild(s);
 }
 
-export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra, frag, records, director }) { // director (round 16): plays an event as a sequence and then moves the camera itself
+export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearToPos, groundHeight, windows, extra, frag, records, director, where }) { // director (round 16): plays an event as a sequence and then moves the camera itself
   injectetyle(); windows = windows || {};
   const evs = events.slice().sort((a, b) => a.show_year - b.show_year), el = (tag, cls, attrs) => { const e = document.createElement(tag); if (cls) e.className = cls; if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const bar = el('div', 'ev-bar', { role: 'group', 'aria-label': 'Events on the timeline' }), card = el('div', 'ev-card', { role: 'region', 'aria-label': 'Event' }), nav = el('div', 'ev-nav');
@@ -140,7 +140,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
     const idx = evs.indexOf(e), when = e.date_label || (fmtYear(e.year_from) + (e.year_to != null && Math.floor(e.year_to) > Math.floor(e.year_from) ? ' to ' + fmtYear(e.year_to) : ''));
     card.style.setProperty('--k', kc(e)); card.hidden = false; document.body.classList.add('ev-open');
     const w = windows[e.id], scrub = w && w[1] - w[0] > 0.01;
-    card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-kind">' + esc((KIND[e.kind] || KIND.political)[1]) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span>' + fid(e) + '</div><p>' + esc(e.text) + '</p>'
+    card.innerHTML = '<button type="button" class="ev-x" aria-label="Close">&times;</button><h3>' + esc(e.title) + '</h3><div class="ev-when"><span>' + esc(when) + '</span><span class="ev-kind">' + esc((KIND[e.kind] || KIND.political)[1]) + '</span><span class="ev-badge ev-b-' + esc(e.status) + '">' + esc(STATUS[e.status] || STATUS.unverified) + '</span>' + fid(e) + '</div><p>' + esc(e.text) + '</p>' + (where && where[e.id] ? '<div class="ev-where"><b>' + esc(where[e.id][0]) + '</b> ' + esc(where[e.id][1]) + '</div>' : '')
       + (e.id === 'ev-siege-fall' && !/Venetian/.test(e.text || '') ? '<p class="ev-line">' + esc(SIEGE_LINE) + '</p>' : '')
       + (scrub ? '<label>Move through the event<input type="range" aria-label="Move through the event" min="0" max="1000" value="' + Math.round(Math.min(1, Math.max(0, (held - w[0]) / (w[1] - w[0]))) * 1000) + '"></label>' : '')
       + '<div class="ev-row"><button type="button" class="ev-src">Sources</button><span class="ev-count">Memory ' + (idx + 1) + ' of ' + evs.length + '</span></div><div class="ev-srcs" hidden></div>';

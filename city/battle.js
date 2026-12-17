@@ -13,7 +13,10 @@ export function createBattle({ THREE, scene, groundAt }) {
       for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; o.push([0, 1].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3))); } }
     o.push(P[P.length - 1]); return o; };
   // arrow(path, { col, w (width in metres), at (second it starts), dur (seconds it takes to grow), dash (an account that is one of several), lift })
+  let dry = null; // round 48: the points of everything that will be drawn, so that the camera has all of it in the picture
+  const collect = (draw) => { dry = []; try { draw(); } finally { const d = dry; dry = null; return d; } };
   function arrow(P, o = {}) {
+    if (dry) { for (const p of smooth(P, 40)) dry.push([p[0], p[1], 4]); return null; }
     const pts = smooth(P), w = o.w || 12, lift = o.lift == null ? 5 : o.lift, S = [0]; for (let i = 1; i < pts.length; i++) S.push(S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const L = S[S.length - 1] || 1, head = Math.min(L * 0.4, w * 2.4), pos = [], aU = [], aV = [], idx = [];
     for (let i = 0; i < pts.length; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, u = S[i] / L, d = L - S[i];
@@ -26,11 +29,12 @@ export function createBattle({ THREE, scene, groundAt }) {
   }
   // ring(x, north, radius, { col, at }): where the fighting was
   function ring(x, n, r, o = {}) {
+    if (dry) { for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dry.push([x + a * r, n + b * r, 4]); return null; }
     const m = new THREE.MeshBasicMaterial({ color: o.col || PALE, transparent: true, opacity: 0, depthTest: false, depthWrite: false, side: THREE.DoubleSide }), mesh = new THREE.Mesh(new THREE.RingGeometry(r * 0.8, r, 56), m);
     mesh.rotation.x = -Math.PI / 2; mesh.position.set(x, groundAt(x, n) + 6, -n); mesh.frustumCulled = false; mesh.renderOrder = 31; G.add(mesh);
     const t0 = o.at || 0; items.push({ mesh, set: (t) => { const k = Math.min(1, Math.max(0, (t - t0) / 0.8)), p = 0.5 + 0.5 * Math.sin((t - t0) * 3.2); m.opacity = k * (0.45 + 0.4 * p); mesh.scale.setScalar(0.85 + 0.2 * p); } }); return mesh;
   }
   const update = (t) => { for (const it of items) it.set(t); };
   const clear = () => { for (const it of items) { G.remove(it.mesh); it.mesh.geometry.dispose(); it.mesh.material.dispose(); } items.length = 0; };
-  return { arrow, ring, update, clear };
+  return { arrow, ring, update, clear, collect };
 }

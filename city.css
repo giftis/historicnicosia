@@ -403,3 +403,6 @@ body.ev-hold.chron-on #evcard::after { content: "Paused while the pointer is on 
 #evcard .ev-steps { min-height: 0; } #evcard .ev-steps span { color: var(--muted); opacity: .72; cursor: pointer; transition: color .5s, opacity .5s; } #evcard .ev-steps span.on { color: var(--ink); opacity: 1; } body.day #evcard .ev-steps span.on { color: #f3ead6; }
 #evcard > p, #evcard .ev-steps, #evcard .ev-frag { transition: opacity .45s; } #evcard.ev-wait > p, #evcard.ev-wait .ev-frag { opacity: .28; } #evcard.ev-wait .ev-row { visibility: hidden; }
 body.chron-on #evcard { min-height: 104px; }
+
+/* round 48: where it happened and how we know */
+#evcard .ev-where { order: 5; width: 100%; margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); } #evcard .ev-where b { font-weight: 600; color: #1f7fa3; text-transform: uppercase; letter-spacing: .08em; font-size: 10.5px; margin-right: 4px; }
