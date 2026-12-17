@@ -1,6 +1,6 @@
 // Walled gardens and ruined plots (round 7). Plots come from data/gardens_1882.json ([x0, y0, x1, y1, t] metres from the centre; t = year built over)
 // and from the houses thinned out before 1878. Output: low mud walls and beds into Builders, and tree specs ({x, y, sp, a, b, s}) for the scatter system.
-import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612171203';
+import { hash, gardenSpecies, T_SPECIES_SHIFT, T_VENICE, T_BRITISH } from './period.js?v=2612171212';
 
 const P3 = (x, y, h) => [x, h, -y];
 export function wallBox(bd, A, B, th, h, c, f, t, h2) { // a low wall slab from A to B (x, north), thickness th, height h (h2 at B end if given)
@@ -97,25 +97,13 @@ export function buildRuin(ring, f, o, key) {
   const trees = [], tt = T_BRITISH; if (tt <= f) return trees;
   const n = ring.length, rub = [];
   const tintC = (c, m) => c.clone().multiplyScalar(m);
-  for (let i = 0; i < n; i++) {
-    const a = ring[i], b = ring[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1.5) continue;
-    const ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, nx = -uy, ny = ux;
-    if (hash(key + i * 1.3, 4.4) < 0.28) { for (let r = 0; r < 2; r++) rub.push([a[0] + ux * l * hash(key + i, 60 + r), a[1] + uy * l * hash(key + i, 70 + r)]); continue; } // this wall is gone: only a line of rubble
-    let s = 0, h0 = 0.7 + 1.3 * hash(key + i, 2.2), wob = (hash(key + i, 9.1) - 0.5) * 0.3, pi = 0;
-    while (s < l - 0.2) {
-      const len = Math.min(l - s, 0.8 + 1.5 * hash(key + i * 7 + pi, 3.3)), e = s + len; pi++;
-      const h1 = Math.min(2.5, Math.max(0.12, h0 + (hash(key + i * 5 + pi, 6.6) - 0.5) * 1.5)), w1 = wob + (hash(key + i * 3 + pi, 7.7) - 0.5) * 0.14;
-      if (hash(key + i * 11 + pi, 8.8) < 0.2) { rub.push([a[0] + ux * (s + len / 2), a[1] + uy * (s + len / 2)]); } // a gap, with rubble
-      else {
-        const A = [a[0] + ux * s + nx * wob, a[1] + uy * s + ny * wob], B = [a[0] + ux * e + nx * w1, a[1] + uy * e + ny * w1];
-        const stone = hash(key + i * 13 + pi, 1.9) < 0.25, cc = stone ? tintC(o.cWall, 0.88).lerp(o.cWall.clone().set(0.78, 0.76, 0.72), 0.5) : tintC(o.cWall, 0.82 + 0.25 * hash(key + i * 17 + pi, 2.9));
-        wallBox(o.bdWall, A, B, 0.36 + 0.26 * hash(key + i * 19 + pi, 4.1), h0, cc, f, tt, h1);
-        if (h1 < 0.5) rub.push([B[0] + nx * 0.5, B[1] + ny * 0.5]);
-      }
-      s = e; h0 = h1; wob = w1;
-    }
-    if (hash(key + i, 12.2) < 0.55) { const A = [a[0] - ux * 0.3, a[1] - uy * 0.3], B = [a[0] + ux * 0.3, a[1] + uy * 0.3]; wallBox(o.bdWall, A, B, 0.6, 1.6 + 1.0 * hash(key + i, 14.4), tintC(o.cWall, 0.9), f, tt, 1.2 + 0.8 * hash(key + i, 15.5)); } // a corner stub standing higher
-  }
+  const best = ring[Math.floor(hash(key, 1.7) * n) % n]; let far = 1; for (const p of ring) far = Math.max(far, Math.hypot(p[0] - best[0], p[1] - best[1])); // round 39: walls broken at random looked like scraps of a fence
+  const top = 2.6 + 0.9 * hash(key, 5.9), hAt = (x, y, k) => Math.max(0.22, top * Math.pow(Math.max(0, 1 - 0.92 * Math.hypot(x - best[0], y - best[1]) / far), 0.85) + (hash(key + k, 6.6) - 0.5) * 0.55);
+  const wallLine = (a, b, k0) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 1.2) return; const m = Math.max(1, Math.round(l / 1.7)); let h0 = hAt(a[0], a[1], k0);
+    for (let s = 0; s < m; s++) { const A = [a[0] + (b[0] - a[0]) * s / m, a[1] + (b[1] - a[1]) * s / m], B = [a[0] + (b[0] - a[0]) * (s + 1) / m, a[1] + (b[1] - a[1]) * (s + 1) / m], h1 = hAt(B[0], B[1], k0 + s + 1); if (h0 < 0.5 && h1 < 0.5 && hash(k0 + s, 8.8) < 0.4) rub.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]); else wallBox(o.bdWall, A, B, 0.52, h0, tintC(o.cWall, 0.86 + 0.2 * hash(k0 + s, 2.9)), f, tt, h1); h0 = h1; } };
+  for (let i = 0; i < n; i++) wallLine(ring[i], ring[(i + 1) % n], key * 3.1 + i * 17);
+  { const e = ring[(ring.indexOf(best) + 1) % n], w = ring[(ring.indexOf(best) + n - 1) % n], mid = [(best[0] + e[0]) / 2, (best[1] + e[1]) / 2], L = Math.hypot(w[0] - best[0], w[1] - best[1]), q = Math.min(1, 7 / (L || 1)); wallLine(mid, [mid[0] + (w[0] - best[0]) * q, mid[1] + (w[1] - best[1]) * q], key * 5.3 + 400); } // a wall between two rooms
+  { let gx = 0, gy = 0; for (const p of ring) { gx += p[0] / n; gy += p[1] / n; } for (let k = 0; k < 4; k++) { const an = hash(key + k, 31) * 6.28, d = far * 0.16 * hash(key + k, 32), x = gx + Math.cos(an) * d, y = gy + Math.sin(an) * d, sz = Math.min(3.4, far * (0.12 + 0.12 * hash(key + k, 33))), t2 = hash(key + k, 34) * 3.14; wallBox(o.bdWall, [x - Math.cos(t2) * sz, y - Math.sin(t2) * sz], [x + Math.cos(t2) * sz, y + Math.sin(t2) * sz], sz * 1.3, 0.16 + 0.22 * hash(key + k, 35), tintC(o.cWall, 1.02 + 0.12 * hash(key + k, 36)), f, tt, 0.1 + 0.2 * hash(key + k, 37)); } }
   let cx = 0, cy = 0; for (const p of ring) { cx += p[0]; cy += p[1]; } cx /= n; cy /= n;
   for (let r = 0; r < Math.min(8, rub.length); r++) { const q = rub[r], k = 1 + Math.floor(hash(key, 80 + r) * 2); for (let m = 0; m < k; m++) { const ang = hash(key + r, 90 + m) * 6.28, d = 0.35 * hash(key + r, 95 + m), cxx = q[0] + Math.cos(ang) * d, cyy = q[1] + Math.sin(ang) * d, sx = 0.25 + 0.35 * hash(key + r, 100 + m), a2 = hash(key + r, 105 + m) * 3.14; wallBox(o.bdWall, [cxx - Math.cos(a2) * sx / 2, cyy - Math.sin(a2) * sx / 2], [cxx + Math.cos(a2) * sx / 2, cyy + Math.sin(a2) * sx / 2], 0.22 + 0.25 * hash(key + r, 110 + m), 0.12 + 0.3 * hash(key + r, 115 + m), tintC(o.cWall, 0.7 + 0.3 * hash(key + r, 120 + m)), f, tt); } } // rubble: small broken blocks
   if (hash(key, 12.1) < 0.65) { const k = hash(key, 13.3) < 0.5 ? 1 : 2; for (let i = 0; i < k; i++) pushTree(trees, cx + (hash(key, 20 + i) - 0.5) * 6, cy + (hash(key, 30 + i) - 0.5) * 6, f, tt, hash(key, 40 + i), hash(key, 50 + i)); }
