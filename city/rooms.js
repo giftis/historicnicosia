@@ -1,8 +1,8 @@
 // rooms.js (rounds 38, 39): what happened indoors is shown inside a building of the map: its roof and near walls open (cutaway.js) and the room is seen in its place.
 // Every label says first what is recorded, then what is our assumption. Sources: J. Hackett, History of the Orthodox Church of Cyprus (1901); Martoni, d'Anglure,
 // Jacobus of Verona, Van Bruyn in Excerpta Cypria (1908); C. W. J. Orr, Cyprus under British Rule (1918); Georgios Boustronios; the prism of Esarhaddon.
-import { addOlder } from './older.js?v=2612172056';
-import { addOutside } from './outside.js?v=2612172056'; import { addDrama } from './drama.js?v=2612172056'; import { addDrama2 } from './drama2.js?v=2612172056';
+import { addOlder } from './older.js?v=2612172112';
+import { addOutside } from './outside.js?v=2612172112'; import { addDrama } from './drama.js?v=2612172112'; import { addDrama2 } from './drama2.js?v=2612172112'; import { addDrama3 } from './drama3.js?v=2612172112';
 export function addIndoor(ACT, H, K) {
   const { THREE, R, propG, route, cut, len, pointAt, way, door, lm, free, palace, square, centre, ledraHill, crowd, cutter, stood, roofAt, sight, sophia, propsOf, treeNear, groundAt } = H;
   const { U, P, man, grid, arc, walk, scene, proc, lined, inAt, along, OT, stool, bench, table, paper, chest, throne, jars, sacks, shelf, easel, carried, pick, turnTo, col } = K;
@@ -137,5 +137,5 @@ export function addIndoor(ACT, H, K) {
   void seat; void chest; void jars; void sacks; void inAt; void along; void crowd; void R;
   addOlder(ACT, H, K, { indoor, houseAt, room, altar, KING, RANGE, CHOIR, battle: H.battle });
   addOutside(ACT, H, K, { indoor, houseAt, room, battle: H.battle });
-  const I9 = { indoor, houseAt, room, altar, KING, RANGE, CHOIR, CASTLE }, T9 = addDrama(ACT, H, K, I9); addDrama2(ACT, H, K, I9, T9);
+  const I9 = { indoor, houseAt, room, altar, KING, RANGE, CHOIR, CASTLE, CHURCH, inside, rides, guards, DIGN, king }, T9 = addDrama(ACT, H, K, I9), T10 = addDrama2(ACT, H, K, I9, T9); addDrama3(ACT, H, K, I9, T9, T10);
 }
