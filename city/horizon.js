@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612172237';
+//   import { createHorizon } from './city/horizon.js?v=2612172249';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -72,7 +72,7 @@ vec3 plainLit(vec2 p, float px){
   return a * 1.18;
 }
 `;
-import { knownAt } from './isles.js?v=2612172237';
+import { knownAt } from './isles.js?v=2612172249';
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
@@ -199,6 +199,7 @@ ${PLAIN}
 void main(){
   vec2 p = vW.xz; float e = hzEdge(p); if (e > 0.999) discard; float dist = length(vW - cameraPosition), px = max(length(dFdx(p)), length(dFdy(p)));
   vec3 col = plainLit(p, px);
+  { float rl = length(p - vec2(-766.0, 1028.0)), nl = plN(p * 0.028 + 5.0) * 0.6 + plN(p * 0.12) * 0.4; col = mix(col, vec3(0.30, 0.31, 0.12) * (0.8 + 0.4 * plN(p * 0.45)), 0.78 * smoothstep(0.40, 0.60, nl) * (1.0 - smoothstep(430.0, 680.0, rl)) * (1.0 - smoothstep(1905.0, 1945.0, uYear)) * (1.0 - smoothstep(2.0, 14.0, px) * 0.5)); } // round 58: weeds and dry grass round the hill of Ledra
   vec4 tn = texture2D(uTown, vec2(p.x, -p.y) / 11000.0 + 0.5); // r: how built up the ground is, g: the year by which half of it was
   float yr = 1850.0 + tn.g * 180.0, k = smoothstep(yr - 14.0, yr + 14.0, uYear) * smoothstep(0.02, 0.30, tn.r);
   vec3 town = mix(vec3(0.40, 0.36, 0.29), vec3(0.30, 0.30, 0.30), plN(p * 0.02)) * (0.85 + 0.3 * plN(p * 0.06));
