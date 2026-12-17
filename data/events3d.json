@@ -1196,9 +1196,10 @@
    "year_to": 1225,
    "title": "Henry I is crowned in Nicosia",
    "short": "Henry I crowned",
-   "text": "The archbishop of Nicosia, Eustorge of Montaigu, crowns the young king Henry I at St Sophia. The Ibelin family hurries the ceremony, because they fear that the emperor Frederick II will claim the regency.",
-   "status": "single-source",
+   "text": "Henry I is only eight years old when the archbishop of Nicosia, Eustorge of Montaigu, crowns him at St Sophia. The Ibelin family hurries the ceremony, because they fear that the emperor Frederick II will claim to rule the island in the child's name.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1225-henry1-crowned",
     "enc-1225-henry1-crowned"
    ],
    "place": {
@@ -1387,9 +1388,10 @@
    "year_to": 1285,
    "title": "Henry II is crowned at St Sophia",
    "short": "Henry II crowned",
-   "text": "Henry II is crowned king at the Cathedral of St Sophia on 24 June 1285. In his reign the last crusader towns on the mainland fall, and many of their people come to Cyprus.",
-   "status": "single-source",
+   "text": "King John I, crowned at Nicosia in May 1284, dies after barely a year. His brother Henry II, a boy of fourteen, is crowned at St Sophia on 24 June 1285. In his reign the last crusader towns on the mainland fall, and many of their people come to Cyprus.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1285-henry2-crowned",
     "enc-1285-henry2-crowned"
    ],
    "place": {
@@ -1710,8 +1712,9 @@
    "title": "Hugh IV is crowned",
    "short": "Hugh IV crowned",
    "text": "Two weeks after the death of Henry II, his nephew Hugh IV is crowned king of Cyprus at St Sophia in Nicosia.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1324-hugh4-crowned",
     "enc-1324-hugh4-crowned"
    ],
    "place": {
@@ -1807,6 +1810,7 @@
    "text": "After heavy rain in the night of 10 November 1330 the river comes down with such force that it tears out trees. They block the Bridge of the Seneschal in the middle of the town, and the water spreads through the streets. Many houses fall and many people drown (Machairas); Wikipedia gives 3,000 dead. A nail at St George's marked the height of the water, and a procession was held every year in memory.",
    "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-1330",
     "fact-r-flood-1330-machairas"
    ],
    "place": {
@@ -1994,8 +1998,8 @@
    "year_to": 1359,
    "title": "Peter I is crowned in St Sophia",
    "short": "Peter I crowned",
-   "text": "Peter I, born in Nicosia in 1328, is crowned King of Cyprus in the cathedral of St Sophia on 24 November 1359 by Guy of Ibelin, bishop of Limassol.",
-   "status": "single-source",
+   "text": "Peter I, born in Nicosia, is crowned King of Cyprus in the cathedral of St Sophia by Guy of Ibelin, bishop of Limassol, on 24 November: in 1359 according to the chronicler Machairas, in 1358, while his father still lived, according to the historian Hill. Machairas says that it was a Sunday: that fits 1359.",
+   "status": "disputed",
    "fact_ids": [
     "fact-s2-ev-n-1359-peter1-crowned",
     "fact-n-1359-peter1-crowned"
@@ -2052,6 +2056,38 @@
    "fx": "caption"
   },
   {
+   "id": "ev-e-1368-margarita",
+   "history_id": null,
+   "year_from": 1368,
+   "year_to": 1369,
+   "title": "The tower Margarita",
+   "short": "The tower Margarita",
+   "text": "King Peter I builds a strong tower in Nicosia: in the upper part a church called Misericordia, below the ground a prison. He calls it Margarita, says the chronicler Machairas, and wants a moat round it. The nobles fear it. A few years after the king’s death it is pulled down to make room for the new city wall.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1368-margarita"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "construction",
+   "show_year": 1368.5,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1368",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1369-peter1-murder",
    "history_id": null,
    "year_from": 1369,
@@ -2090,8 +2126,8 @@
    "year_to": 1372,
    "title": "Peter II is crowned in Nicosia",
    "short": "Peter II crowned",
-   "text": "Peter II is crowned king of Cyprus at St Sophia on 6 January 1372. In October he is crowned king of Jerusalem at Famagusta. There the Genoese and the Venetians quarrel over who may hold the right rein of the king's horse, and a war with Genoa begins.",
-   "status": "single-source",
+   "text": "Peter II is crowned king of Cyprus at St Sophia on 6 January 1372. In October he is crowned king of Jerusalem at Famagusta, where the quarrel with the Genoese begins.",
+   "status": "verified",
    "fact_ids": [
     "fact-s2-ev-e-1372-peter2-crowned",
     "enc-1372-peter2-crowned"
@@ -2182,11 +2218,12 @@
    "history_id": null,
    "year_from": 1382,
    "year_to": 1382,
-   "title": "Peter II dies at La Cava",
+   "title": "Peter II dies",
    "short": "Peter II dies",
-   "text": "Peter II dies at the palace of La Cava in Nicosia and is buried at St Dominic's. He had improved the fortifications of the city.",
-   "status": "single-source",
+   "text": "Peter II dies on 3 October 1382, not yet twenty-nine years old and so heavy that people call him Peter the Fat. He is buried at St Dominic's. In his short reign Nicosia got its wall, finished within a year, and the palace of La Cava outside the town was begun.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1382-peter2-dies",
     "enc-1382-peter2-dies"
    ],
    "place": {
@@ -2217,8 +2254,9 @@
    "title": "James I comes home from Genoa",
    "short": "James I crowned",
    "text": "James I, held for years in Genoa, returns to Nicosia in April 1385 and is welcomed with great enthusiasm. In May he is crowned at St Sophia. His son Janus stays behind in Genoa as a hostage.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1385-james1-crowned",
     "enc-1385-james1-crowned"
    ],
    "place": {
@@ -2240,6 +2278,38 @@
    "visual": "",
    "date_label": "April-May 1385",
    "fx": "arrival"
+  },
+  {
+   "id": "ev-e-1393-plague-strovolos",
+   "history_id": null,
+   "year_from": 1392,
+   "year_to": 1393,
+   "title": "The king comes back to the plague",
+   "short": "Back into the plague",
+   "text": "The plague returns. Barefoot, the people carry all the icons of Nicosia in a circle round the city; it does not help. King James and the queen flee to the monastery of Machairas. After a few days they turn back: if all our people die, they say, let us die with them. In Strovolos the archbishop comes to meet them in procession.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1393-plague-strovolos"
+   ],
+   "place": {
+    "x": -2137,
+    "y": -3095,
+    "certainty": "surveyed"
+   },
+   "kind": "disaster",
+   "show_year": 1393.4,
+   "view": {
+    "target": [
+     -2137,
+     -3095
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 35
+   },
+   "visual": "",
+   "date_label": "1392-1393",
+   "fx": "caption"
   },
   {
    "id": "ev-n-1394-martoni",
@@ -2280,8 +2350,9 @@
    "title": "French pilgrims are received at the Nicosia court",
    "short": "Pilgrims at the court",
    "text": "The pilgrim party of Ogier d'Anglure reaches Nicosia on 4 January 1396, lodges with the Franciscans and is received by King James I. He notes the king lives in Nicosia more than anywhere else. A member of the party dies and is buried in the Franciscan church.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1396-anglure",
     "fact-n-1396-anglure"
    ],
    "place": {
@@ -2310,8 +2381,8 @@
    "year_to": 1398,
    "title": "Janus is crowned in St Sophia",
    "short": "Janus crowned",
-   "text": "Janus becomes king after his father's death on 9 September 1398 and is crowned in St Sophia, Nicosia, on 11 November. Jeffery notes that after the Genoese took Famagusta the royal coronation was moved to Nicosia.",
-   "status": "single-source",
+   "text": "Janus becomes king after his father's death on 9 September 1398 and is crowned in St Sophia on 11 November. The chronicler Machairas, who knew him, writes 1399, but also that the day was a Monday: that fits 1398. He calls the king wise and very learned.",
+   "status": "verified",
    "fact_ids": [
     "fact-s2-ev-n-1398-janus-crowned",
     "fact-n-1398-janus-crowned"
@@ -2340,11 +2411,12 @@
    "history_id": null,
    "year_from": 1419,
    "year_to": 1420,
-   "title": "Epidemic and locusts",
+   "title": "The plague comes back",
    "short": "Epidemic, 1419-20",
-   "text": "A new epidemic strikes the island in 1419-1420, after years of disease and raids of locusts that destroy the crops. No figures for Nicosia are known to us.",
-   "status": "single-source",
+   "text": "In 1419 and 1420 the plague is on the island again, ten years after the last time. Between the two, locusts had eaten the fields bare for years. The constable of Cyprus, Hugh de la Baume, is among the dead. How many died in Nicosia nobody wrote down.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-e-1419-epidemic",
     "enc-1419-epidemic"
    ],
    "place": {
@@ -2403,11 +2475,12 @@
    "history_id": null,
    "year_from": 1427,
    "year_to": 1427,
-   "title": "Rebel leader executed in Nicosia",
+   "title": "The peasants' king is hanged",
    "short": "Rebel leader executed",
-   "text": "According to Wikipedia, after the Mamluk raid of 1426 the leader of a rebellion that broke out while King Janus was held in Cairo is arrested, tortured and executed in Nicosia on 12 May 1427, the day Janus reached Paphos. No second source was found.",
-   "status": "single-source",
+   "text": "While King Janus is a prisoner in Cairo, hungry peasants open the cellars and granaries of the rich. In Lefkoniko they call one of their own, Alexis, king. He is caught by a trick, brought to Nicosia and hanged on 12 May 1427: the day on which the news comes that Janus has landed at Paphos.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1427-alexis-executed",
     "fact-n-1427-alexis"
    ],
    "place": {
@@ -3587,9 +3660,10 @@
    "year_to": 1572,
    "title": "Büyük Han built",
    "short": "Büyük Han built",
-   "text": "The Büyük Han is built in 1572 according to English and Greek Wikipedia, in the 1570s according to Turkish Wikipedia.",
-   "status": "single-source",
+   "text": "Soon after the conquest a great inn for travelling merchants is built, the Büyük Han. It is said that Muzaffer Pasha, the first governor, had it built about 1572; no inscription gives the date. In 1571 he had asked Istanbul for an architect, and a certain Bostan was sent: he may have built it.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-1572-han",
     "fact-e-1572"
    ],
    "place": {
@@ -4895,8 +4969,9 @@
    "title": "The Silihtar aqueduct brings water",
    "short": "Silihtar aqueduct",
    "text": "The Silihtar aqueduct, built between 1801 and 1803, brings water into Nicosia, as the Arab Ahmet aqueduct already does.",
-   "status": "single-source",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1803-silihtar",
     "fact-n-1803-silihtar"
    ],
    "place": {
@@ -5288,6 +5363,7 @@
    "text": "In 1827 the governor Ali Ruhi Efendi paid for a minaret, pulpit, prayer niche and porch for the Laleli chapel, making it a full mosque. The minaret was replaced in 1978-79.",
    "status": "single-source",
    "fact_ids": [
+    "fact-s2-ev-n-1827-laleli",
     "laleli-mosque-converted"
    ],
    "place": {
@@ -5310,15 +5386,48 @@
    "fx": "rebuild"
   },
   {
+   "id": "ev-e-1829-library",
+   "history_id": null,
+   "year_from": 1829,
+   "year_to": 1829,
+   "title": "A library under a small dome",
+   "short": "The sultan’s library",
+   "text": "The governor Ali Ruhi builds a library beside St Sophia for the students of the great medrese: one square room under a dome, named after Sultan Mahmud II. It holds about two thousand books in Arabic, Persian and Turkish. The school is gone; the little house still stands.",
+   "status": "verified",
+   "fact_ids": [
+    "enc-1829-library"
+   ],
+   "place": {
+    "x": 102,
+    "y": 204,
+    "certainty": "surveyed"
+   },
+   "kind": "culture",
+   "show_year": 1829.5,
+   "view": {
+    "target": [
+     102,
+     204
+    ],
+    "distance_m": 180,
+    "height_m": 100,
+    "heading_deg": 205
+   },
+   "visual": "",
+   "date_label": "1829",
+   "fx": "caption"
+  },
+  {
    "id": "ev-n-1831-census",
    "history_id": null,
    "year_from": 1831,
    "year_to": 1831,
-   "title": "Ottoman census of 1831 counts the quarters",
+   "title": "Every man is counted",
    "short": "Census of 1831",
-   "text": "An Ottoman census of 1831 counted people in each quarter of Nicosia, males only. Wikipedia reports the Ayia Sophia quarter as wholly Muslim and the Chrysaliniotissa quarter as wholly Christian. Totals for the city were not found.",
-   "status": "single-source",
+   "text": "Scribes of the sultan write down every man and boy of Nicosia, quarter by quarter; women are not counted. In the Muslim quarter round St Sophia they find 396, a few years later 436, with 53 different trades: cavalrymen, shoemakers, printers of cloth, one shepherd. The quarter of Chrysaliniotissa is wholly Christian.",
+   "status": "verified",
    "fact_ids": [
+    "fact-s2-ev-n-1831-census",
     "fact-n-1831-census"
    ],
    "place": {
@@ -5977,6 +6086,38 @@
     "heading_deg": 80
    },
    "visual": "A gap in the rampart beside the old gate with a new road."
+  },
+  {
+   "id": "ev-e-1881-kitchener",
+   "history_id": null,
+   "year_from": 1878,
+   "year_to": 1885,
+   "title": "Kitchener measures the town",
+   "short": "Kitchener’s map",
+   "text": "A young British officer, Horatio Kitchener, is sent to measure the island; the government wants a fair land tax. Men with chains and a telescope on three legs go through every lane of Nicosia. His plan of the town, printed in 1882, is the first exact one. The streets of this reconstruction are checked against it.",
+   "status": "single-source",
+   "fact_ids": [
+    "enc-1881-kitchener"
+   ],
+   "place": {
+    "x": null,
+    "y": null,
+    "certainty": "unknown"
+   },
+   "kind": "culture",
+   "show_year": 1881.2,
+   "view": {
+    "target": [
+     0,
+     0
+    ],
+    "distance_m": 1500,
+    "height_m": 1100,
+    "heading_deg": 20
+   },
+   "visual": "",
+   "date_label": "1878-1885",
+   "fx": "caption"
   },
   {
    "id": "ev-1881-riverbed",

@@ -1,7 +1,7 @@
 // isles.js (round 41): a village beyond the known land (Strovolos, Aglandjia, the racecourse). In the years we can tell something about it opens as an island in the mist (city/horizon.js);
 // in all other years only its wireframe floats there: thin blue lines round its houses and its church, a memory with data missing. The outlines are those of today's map.
 export const KNOWN = { // the years with something on record: [from, to]
-  'Strovolos': [[1305.8, 1307.2], [1323.6, 1325.4], [1764, 1767], [1818, 1821], [1986, 9999]], // Amalric and Henry II; Kyprianos; St George 1819; municipality (today's map)
+  'Strovolos': [[1305.8, 1307.2], [1323.6, 1325.4], [1392.6, 1394.2], [1764, 1767], [1818, 1821], [1986, 9999]], // Amalric and Henry II; the plague of 1393; Kyprianos; St George 1819; municipality (today's map)
   'Eylenja (Aglandjia)': [[1570.3, 1570.8], [1851.2, 1853.2], [1986, 9999]], // the camp; the church of 1852; municipality (today's map)
   'Nicosia Racecourse': [[1934, 1936], [2000, 9999]],
 };
