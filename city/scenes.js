@@ -1,7 +1,7 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { nameAt } from './names.js?v=2612172112';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612172112';
+import { nameAt } from './names.js?v=2612172132';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612172132';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -81,7 +81,7 @@ export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks,
 
 // ---- events at a building, and all the others: the sentences of the event itself, one at a time, with a camera that keeps moving a little
 const sentences = (s) => String(s).split(/(?<=[.!?])\s+(?=[A-Z0-9'"(])/);
-function inParts(text, max) { const S = sentences(text); if (S.length <= max) return S; const out = [], per = text.length / max; let cur = ''; for (const s of S) { if (cur && out.length < max - 1 && cur.length + s.length * 0.5 > per) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; } out.push(cur); return out; }
+function inParts(text, max) { const S = sentences(text); if (S.length === 1 && /; /.test(text) && text.length > 60) return text.split(/(?<=;) /).slice(0, max); if (S.length <= max) return S; const out = [], per = text.length / max; let cur = ''; for (const s of S) { if (cur && out.length < max - 1 && cur.length + s.length * 0.5 > per) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; } out.push(cur); return out; }
 const readTime = (s) => Math.max(6.5, 2.8 + s.split(/\s+/).length * 0.42); // round 30: time to read at an easy pace (about two and a half words a second), after the text has typed itself out; it was set for a fast adult reader
 
 // how each building event is shown: built from the ground, rebuilt from what was left, only scaffolded (a repair or an addition), or taken down
@@ -126,6 +126,7 @@ export function addBuildingScenes({ lens, bestView, heart, director, events, lan
     else if (SITES[e.id]) { L = SITES[e.id]; mode = 'build'; }
     else if ((known || FORCE[e.id]) && e.id in BUILD) { L = FORCE[e.id] ? landmarks.filter((l) => l.id === FORCE[e.id] && l.box && l.f <= e.show_year + 7 && l.t > e.show_year).sort((a, b) => b.r - a.r)[0] : near(7); if (L) { mode = 'build'; from = BUILD[e.id]; if (e.id === 'ev1209') L = Object.assign({}, L, { h: 2.4 }); } else if (e.id === 'ev-n-1324-hugh4-dominican') { L = CONVENT; mode = 'build'; } else if (e.id === 'ev-n-1211-castle') { L = { box: { x: P.x, n: P.y, w: 52, d: 52, rot: 0 }, h: 13, f: 1211, t: 1375, info: { name: 'The castle' } }; mode = 'build'; } }
     else if (known && REPAIR.has(e.id)) { L = near(1); mode = L ? 'restore' : null; if (L && e.id === 'ev-n-1821-gates') L = Object.assign({}, L, { box: Object.assign({}, L.box, { w: 21, d: 13 }), h: 10 }); if (L && e.id === 'ev-n-1874-aziziye') { const b = L.box, c = Math.cos(b.rot), s = Math.sin(b.rot), q = c < 0 ? -1 : 1; L = { box: { x: b.x + c * q * (b.w / 2 + 3), n: b.n + s * q * (b.w / 2 + 3), w: 9, d: 9, rot: b.rot }, h: 7, f: L.f, t: L.t, info: { name: 'Aziziye Gate' } }; } } else if (known && quake) { L = near(1); mode = L ? 'quake' : null; } else if (known) L = near(1);
+    if (acts && acts.first && acts.first(e.id)) mode = null;
     const dur = Math.max(T + 1.5, mode === 'build' ? 16 : grow ? 14 : 12); let A = null, t0 = 0;
     const act = () => (A = !grow && !mode && acts && acts.has(e.id) ? acts.get(e.id, e.show_year, known ? [P.x, P.y] : null) : null);
     const cams = () => { // the side from which the thing is seen best

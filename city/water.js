@@ -1,7 +1,7 @@
 // The Pedieos stream (round 6): a narrow meandering ribbon of animated water inside the broad gravel bed (the bed is in the terrain).
 // Custom shader: scrolling multi-octave ripple normals, fresnel reflection of the HDRI sky, slight transparency, soft foam / wet edge.
 import * as THREE from 'three';
-import { T_VENICE, sstep } from './fields.js?v=2612172112';
+import { T_VENICE, sstep } from './fields.js?v=2612172132';
 
 export function buildWater(W, U, hdrTex, sunDir, glsl) {
   // round 15: the river is shown in the RAINY SEASON: full water over the flat floor of the channel, bank to bank (the edge is found by walking out
@@ -57,13 +57,13 @@ export function buildWater(W, U, hdrTex, sunDir, glsl) {
   g.setIndex(idx); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9000);
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, fog: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), { uYear: U.uYear, uGs: U.uGs, uSim: U.uSim, uTime: U.uTime, uRad: U.uRad, uWash: U.uWash, uVoidAll: U.uVoidAll, sunDir: { value: sunDir }, tHdr: { value: hdrTex } }),
+    uniforms: Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.fog]), { uYear: U.uYear, uGs: U.uGs, uSim: U.uSim, uTime: U.uTime, uRad: U.uRad, uWash: U.uWash, uVoidAll: U.uVoidAll, sunDir: { value: sunDir }, tHdr: { value: hdrTex }, uDry: (U.uDry = U.uDry || { value: 0 }) }),
     vertexShader: `attribute vec2 aUV; attribute vec2 aDir; attribute vec2 aWin; attribute float aHW; attribute vec2 aM; varying vec2 vUv; varying vec2 vDir; varying vec2 vWin; varying float vHW; varying vec3 vWp; varying vec2 vM;
 #include <fog_pars_vertex>
 void main(){ vUv = aUV; vDir = aDir; vWin = aWin; vHW = aHW; vM = aM; vec4 w = modelMatrix * vec4(position, 1.0); vWp = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`,
-    fragmentShader: `uniform float uYear, uGs, uSim, uTime, uRad, uWash, uVoidAll; uniform vec3 sunDir; uniform sampler2D tHdr; varying vec2 vUv; varying vec2 vDir; varying vec2 vWin; varying float vHW; varying vec3 vWp; varying vec2 vM;
+    fragmentShader: `uniform float uYear, uGs, uSim, uTime, uRad, uWash, uVoidAll, uDry; uniform vec3 sunDir; uniform sampler2D tHdr; varying vec2 vUv; varying vec2 vDir; varying vec2 vWin; varying float vHW; varying vec3 vWp; varying vec2 vM;
 #include <fog_pars_fragment>
 ${glsl}
 float hf(float a, float c, float t){ return 0.5 * vn(vec2(a * 0.22 - t * 1.6, c * 0.5)) + 0.3 * vn(vec2(a * 0.6 - t * 2.4 + 7.0, c * 1.2)) + 0.2 * vn(vec2(a * 1.7 - t * 3.2, c * 2.6 + 3.0)); }
@@ -90,6 +90,7 @@ void main(){
 #include <fog_fragment>
     return;
   }
+  if (uDry > 0.99) discard;
   float e = 0.4, h0 = hf(a, c, t), dA = hf(a + e, c, t) - h0, dC = hf(a, c + e, t) - h0;
   vec3 T = normalize(vec3(vDir.x, 0.0, vDir.y)), Cx = vec3(-T.z, 0.0, T.x);
   float amp = 0.5 / (1.0 + length(cameraPosition - vWp) / 110.0); // calmer ripples with distance (no shimmer)
@@ -108,7 +109,7 @@ void main(){
   float foam = smoothstep(0.62, 0.95, edge) * (0.3 + 0.7 * vn(vec2(a * 1.6 - t * 0.5, c * 3.1))) + 0.3 * smoothstep(0.9, 0.99, edge);
   col = mix(col, vec3(0.58, 0.55, 0.45), clamp(foam, 0.0, 0.55));
   float alpha = mix(0.86, 0.95, deep) * (1.0 - smoothstep(0.86, 1.0, edge));
-  alpha = clamp(alpha, 0.0, 0.95) * win;
+  alpha = clamp(alpha, 0.0, 0.95) * win * (1.0 - uDry);
   float vAmt = voidAmt(vWp.xz); col = mix(col, vec3(0.78, 0.88, 0.96), vAmt);
   gl_FragColor = vec4(col, alpha);
 #include <tonemapping_fragment>
