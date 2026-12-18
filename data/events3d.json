@@ -1004,7 +1004,7 @@
    "year_to": 1196,
    "title": "A Latin cathedral chapter at Nicosia",
    "short": "Cathedral chapter endowed",
-   "text": "A papal bull of 13 December 1196, cited by Jeffery, names the village of Peristerona as property of the Nicosia Cathedral Chapter: the earliest dated sign in our sources of the Latin church in the city.",
+   "text": "A papal bull of 13 December 1196 is cited by Jeffery. It names the village of Peristerona as property of the Nicosia Cathedral Chapter. It is the earliest dated sign in our sources of the Latin church in the city.",
    "status": "single-source",
    "fact_ids": [
     "fact-n-1196-chapter"
@@ -1035,7 +1035,7 @@
    "year_to": 1210,
    "title": "Two small churches side by side",
    "short": "Church A",
-   "text": "A few steps to the west two small churches with one aisle each grow together into one building: the northern one in the 12th century, the southern one around 1200. Archaeologists call them Church A.",
+   "text": "A few steps to the west stands a small church with one aisle, built in the 12th century. Around 1200 a second one is built to the south of it, and the two grow together into one building. Archaeologists call them Church A.",
    "status": "single-source",
    "fact_ids": [
     "enc-1200-demarcheion-a"
@@ -1068,7 +1068,7 @@
    "year_to": 1209,
    "title": "Cathedral of St Sophia founded",
    "short": "St Sophia begun",
-   "text": "Foundation of the Cathedral of St Sophia: 1209 (commonly cited) or 1193 (earlier attribution).",
+   "text": "The Cathedral of St Sophia is founded. The year commonly cited is 1209; an earlier attribution gives 1193. The work goes on for more than a hundred years, until the consecration of 1326.",
    "status": "disputed",
    "fact_ids": [
     "fact-e-1209"
@@ -1358,7 +1358,7 @@
    "year_to": 1267,
    "title": "Hugh III is crowned: Nicosia or Famagusta?",
    "short": "Hugh III crowned",
-   "text": "Hugh III is crowned at Christmas 1267: in St Sophia in Nicosia according to Wikipedia, probably at Famagusta according to Jeffery (1918).",
+   "text": "Hugh III is crowned king at Christmas 1267. Wikipedia places the coronation in St Sophia in Nicosia. Jeffery (1918) thinks it was probably at Famagusta.",
    "status": "disputed",
    "fact_ids": [
     "fact-n-1267-hugh3-coronation"
@@ -1551,7 +1551,7 @@
    "year_to": 1310,
    "title": "Notre Dame de Tyre nunnery rebuilt",
    "short": "Tyre nunnery rebuilt",
-   "text": "The Benedictine nunnery of Notre Dame de Tyre, wrecked by the earthquake of 1303, is rebuilt between 1308 and 1310 by Henry II. Jeffery doubts that today's Armenian church is this building.",
+   "text": "The earthquake of 1303 has wrecked the Benedictine nunnery of Notre Dame de Tyre. King Henry II rebuilds it between 1308 and 1310. Jeffery doubts that today’s Armenian church is this building.",
    "status": "verified",
    "fact_ids": [
     "fact-s2-ev-n-1308-tyre-rebuilt",
@@ -1713,7 +1713,7 @@
    "year_to": 1324,
    "title": "Hugh IV is crowned",
    "short": "Hugh IV crowned",
-   "text": "Two weeks after the death of Henry II, his nephew Hugh IV is crowned king of Cyprus at St Sophia in Nicosia.",
+   "text": "King Henry II dies. Two weeks later his nephew Hugh IV is crowned king of Cyprus. The coronation is held at St Sophia in Nicosia.",
    "status": "verified",
    "fact_ids": [
     "fact-s2-ev-e-1324-hugh4-crowned",
@@ -1746,7 +1746,7 @@
    "year_to": 1326,
    "title": "Cathedral of St Sophia consecrated",
    "short": "St Sophia consecrated",
-   "text": "The cathedral of St Sophia is solemnly consecrated on 5 November 1326.",
+   "text": "The nave of St Sophia is built from 1319 to 1326. On 5 November 1326 the cathedral is solemnly consecrated. More than a hundred years have passed since its foundation.",
    "status": "verified",
    "fact_ids": [
     "fact-e-1326"
@@ -1776,7 +1776,7 @@
    "year_to": 1329,
    "title": "The Latin archbishop's palace",
    "short": "Latin archbishop's palace",
-   "text": "The earliest parts of the palace of the Latin archbishop are built in 1329. Rebuilt in the 16th century, it later became an Ottoman residence, known today as the Kadi Mentes mansion.",
+   "text": "The earliest parts of the palace of the Latin archbishop are built in 1329. It is rebuilt in the 16th century. Later it becomes an Ottoman residence, known today as the Kadi Mentes mansion.",
    "status": "verified",
    "fact_ids": [
     "fact-s2-ev-e-1329-archbishops-palace",
@@ -2739,7 +2739,7 @@
    "year_to": 1460,
    "title": "A German duke sees Nicosia's walls in ruins",
    "short": "Walls seen in ruins",
-   "text": "Duke Otto of the Palatinate visits Nicosia in 1460 and notes the crumbling ruins of the medieval city walls, useless for defence. Jeffery reports this from the account of one of his companions.",
+   "text": "Duke Otto of the Palatinate visits Nicosia in 1460. He notes the crumbling ruins of the medieval city walls, useless for defence. Jeffery reports this from the account of one of his companions.",
    "status": "single-source",
    "fact_ids": [
     "fact-n-1460-otto"
@@ -2930,7 +2930,7 @@
    "year_to": 1489,
    "title": "Venice takes over Cyprus",
    "short": "Venice takes Cyprus",
-   "text": "Queen Caterina Cornaro cedes Cyprus to Venice: 1489, though one traveller gives 1473.",
+   "text": "Queen Caterina Cornaro, the last queen of Cyprus, cedes the island to Venice. The year is 1489, though one traveller gives 1473. The royal palace in Nicosia becomes the palace of the Venetian governors.",
    "status": "disputed",
    "fact_ids": [
     "fact-e-1489"
@@ -3054,7 +3054,7 @@
    "year_to": 1570,
    "title": "A small church with a dome",
    "short": "Stavros tou Missirikou",
-   "text": "The church called Stavros tou Missirikou mixes three worlds: a Byzantine dome, Gothic buttresses and Venetian ornament. It later becomes the Arablar mosque.",
+   "text": "The church called Stavros tou Missirikou is built in the 16th century. It mixes three worlds: a Byzantine dome, Gothic buttresses and Venetian ornament. It later becomes the Arablar mosque.",
    "status": "single-source",
    "fact_ids": [
     "enc-1540-missirikou"
@@ -3148,7 +3148,7 @@
    "year_to": 1564,
    "title": "St Sophia is restored for service",
    "short": "St Sophia restored",
-   "text": "The cathedral of St Sophia, ruined by the earthquake of 1547 and deserted by its clergy, is restored for service in 1564.",
+   "text": "The earthquake of 1547 has ruined the cathedral of St Sophia. Its clergy have deserted it. In 1564 it is restored for service.",
    "status": "single-source",
    "fact_ids": [
     "fact-n-1564-sophia-restored"
@@ -3242,7 +3242,7 @@
    "year_to": 1567,
    "title": "Venetians demolish the Mangana monastery",
    "short": "Mangana demolished",
-   "text": "For the new fortifications the Venetians also pull down the Orthodox monastery of St George of Mangana, founded in 1453.",
+   "text": "The Orthodox monastery of St George of Mangana was founded in 1453. For the new fortifications the Venetians pull it down as well.",
    "status": "single-source",
    "fact_ids": [
     "fact-n-1567-mangana-demolished"
