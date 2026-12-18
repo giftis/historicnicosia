@@ -150,7 +150,7 @@ const WIND_VS = `
  float g1_ = sin(tt_ * 1.05 + ph_) * 0.65 + sin(tt_ * 1.9 + ph_ * 1.7 + 0.8) * 0.35;
  float g2_ = cos(tt_ * 0.85 + ph_ * 1.3) * 0.7 + sin(tt_ * 1.6 + ph_) * 0.3;
  transformed.x += aWind.x * uWindAmp * g1_ * 0.30; transformed.z += aWind.x * uWindAmp * g2_ * 0.22;
- transformed *= gap_(ip_.xz); // round 52: a tree that stands in front of what is told draws back softly
+ transformed *= aTWin.x < -1.5e5 ? 1.0 : gap_(ip_.xz); // round 52: a tree that stands in front of what is told draws back softly; round 69: not one a scene planted
  transformed += aWind.y * uWindAmp * 0.05 * vec3(sin(tt_ * 4.7 + position.x * 5.0 + position.y * 3.0 + ph_), sin(tt_ * 3.9 + position.z * 6.0 + ph_ * 2.0) * 0.6, cos(tt_ * 4.3 + position.y * 5.0 + position.x * 3.0));
  transformed *= step(aTWin.x, uTreeYear) * step(uTreeYear, aTWin.y);`;
 const IMP_COMMON = `#include <common>
@@ -164,7 +164,7 @@ const IMP_UV = `#include <uv_vertex>
  #endif`;
 const IMP_BEGIN = `#include <begin_vertex>
  vec2 rgt_ = normalize(vec2(toCam_.z, -toCam_.x));
- transformed = vec3(rgt_.x * position.x * aImpSize.x, position.y * aImpSize.y + aImpSize.z, rgt_.y * position.x * aImpSize.x) * gap_(ipB_.xz);
+ transformed = vec3(rgt_.x * position.x * aImpSize.x, position.y * aImpSize.y + aImpSize.z, rgt_.y * position.x * aImpSize.x) * (aTWin.x < -1.5e5 ? 1.0 : gap_(ipB_.xz));
  transformed *= step(aTWin.x, uTreeYear) * step(uTreeYear, aTWin.y);`;
 const NORMAL_FIX = `#include <normal_fragment_begin>
  #ifndef FLAT_SHADED
@@ -455,14 +455,16 @@ export async function createTrees({ THREE, renderer, scene, sunDirection, qualit
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, cap) * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.count = 0; m.visible = false; const at = instAttrs(geo, Math.max(1, cap), extra); group.add(m); return { mesh: m, cap, n: 0, at };
   }
+  const SC = []; /* round 69: hidden trees kept for the scenes, [index, species] */
+  function sceneTrees(list) { if (!inst.n) return 0; for (const [i] of SC) { inst.from[i] = 1e6; inst.to[i] = 1e6 + 1; } const used = new Set(); let n = 0; for (const q of list) { const k = SC.find(([i, sp]) => sp === q.species && !used.has(i)); if (!k) continue; const i = k[0]; used.add(i); inst.x[i] = q.x; inst.y[i] = q.y || 0; inst.z[i] = q.z; inst.s[i] = q.scale || 1; inst.rot[i] = (q.x * 1.7 + q.z * 0.3) % 6.283; inst.from[i] = -2e5; inst.to[i] = 1e5; n++; } dirty = true; return n; }
   function setInstances(list) {
     disposeMeshes();
     const arr = []; for (const q of list) { let sp = ALIAS[q.species] || q.species; if (!SPECIES[sp]) continue; arr.push([q, sp]); }
-    const N = arr.length; inst = { n: N, x: new Float32Array(N), y: new Float32Array(N), z: new Float32Array(N), s: new Float32Array(N), rot: new Float32Array(N), from: new Float32Array(N), to: new Float32Array(N), tint: new Float32Array(N * 3), v: new Uint8Array(N), dist: new Float32Array(N) };
+    const N = arr.length; SC.length = 0; inst = { n: N, x: new Float32Array(N), y: new Float32Array(N), z: new Float32Array(N), s: new Float32Array(N), rot: new Float32Array(N), from: new Float32Array(N), to: new Float32Array(N), tint: new Float32Array(N * 3), v: new Uint8Array(N), dist: new Float32Array(N) };
     for (const v of variants) v.cnt = 0;
     arr.forEach(([q, sp], i) => {
       const h = hash2(q.x, q.z), vi = q.variant != null ? q.variant % SPECIES[sp] : Math.floor(h * SPECIES[sp] * 0.9999), v = variants[vid[sp + vi]]; v.cnt++;
-      inst.x[i] = q.x; inst.y[i] = q.y || 0; inst.z[i] = q.z; inst.s[i] = q.scale ?? 1; inst.rot[i] = q.rotation ?? h * 6.283; inst.from[i] = sp === 'eucalyptus' ? Math.max(q.from ?? -1e5, 1880) : (q.from ?? -1e5); inst.to[i] = q.to ?? 1e5; inst.v[i] = v.id;
+      inst.x[i] = q.x; inst.y[i] = q.y || 0; inst.z[i] = q.z; inst.s[i] = q.scale ?? 1; inst.rot[i] = q.rotation ?? h * 6.283; inst.from[i] = sp === 'eucalyptus' ? Math.max(q.from ?? -1e5, 1880) : (q.from ?? -1e5); inst.to[i] = q.to ?? 1e5; inst.v[i] = v.id; if (q.scene) SC.push([i, sp]);
       const h2 = hash2(q.z * 1.7, q.x * 0.9), k = 0.84 + 0.3 * h2, dh = (hash2(q.x * 0.3, q.z * 1.3) - 0.5) * 0.24;
       inst.tint[i * 3] = k * (1 + dh); inst.tint[i * 3 + 1] = k * (1 + dh * 0.15); inst.tint[i * 3 + 2] = k * (1 - dh * 0.9);
     });
@@ -524,7 +526,7 @@ export async function createTrees({ THREE, renderer, scene, sunDirection, qualit
   function stats() { st.drawCalls = renderer.info.render.calls; return Object.assign({ loadMs: Math.round(loadMs), variants: variants.length, triPerVariant: variants.map((v) => `${v.sp}${v.vi}:${v.tri0}/${v.tri1}`) }, st); }
   const loadMs = performance.now() - tStart;
   return {
-    setInstances, update, stats, variants, atlasTexture: atlas.tex, impostorTexture: rt.texture, barkLoaded: atlas.barkLoaded, group,
+    setInstances, sceneTrees, update, stats, variants, atlasTexture: atlas.tex, impostorTexture: rt.texture, barkLoaded: atlas.barkLoaded, group,
     /* from (x, z) with radius R to (bx, bz) with radius r, k: 0 all trees stand, 1 free */ clearing(x, z, R, bx, bz, r, k) { freeA.value.set(x, z, R, 0); freeB.value.set(bx, bz, r, k); }, clearK(k) { freeB.value.w = k; return k; },
     setWind(a) { windU.value = a; }, setImpostorTint(c) { impTint.set(c); }, setShadows(on) { shadowsOn = !!on; for (const s of slots.lod0) if (s) { s.mesh.castShadow = shadowsOn; if (shadowsOn) s.mesh.customDepthMaterial = mkDepth(variants[slots.lod0.indexOf(s)].sp); } },
     setRanges(r0, r1) { cfg.r0 = r0; cfg.r1 = r1; dirty = true; }, setBudget(t) { cfg.budget = t; dirty = true; },
