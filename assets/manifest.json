@@ -303,6 +303,78 @@
    "licence": "CC0",
    "source_url": "https://polyhaven.com/a/wild_rooibos_bush",
    "file": "assets/models/wild_rooibos_bush/wild_rooibos_bush_1k.gltf"
+  },
+  {
+   "id": "Barrel_01",
+   "name": "Barrel 01",
+   "role": "prop_barrel",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/Barrel_01",
+   "file": "assets/models/Barrel_01/Barrel_01_1k.gltf"
+  },
+  {
+   "id": "planter_pot_clay",
+   "name": "Planter Pot Clay",
+   "role": "prop_pot",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/planter_pot_clay",
+   "file": "assets/models/planter_pot_clay/planter_pot_clay_1k.gltf"
+  },
+  {
+   "id": "jug_01",
+   "name": "Jug 01",
+   "role": "prop_jug",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/jug_01",
+   "file": "assets/models/jug_01/jug_01_1k.gltf"
+  },
+  {
+   "id": "antique_ceramic_vase_01",
+   "name": "Antique Ceramic Vase 01",
+   "role": "prop_vase",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/antique_ceramic_vase_01",
+   "file": "assets/models/antique_ceramic_vase_01/antique_ceramic_vase_01_1k.gltf"
+  },
+  {
+   "id": "wooden_crate_01",
+   "name": "Wooden Crate 01",
+   "role": "prop_crate",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/wooden_crate_01",
+   "file": "assets/models/wooden_crate_01/wooden_crate_01_1k.gltf"
+  },
+  {
+   "id": "wicker_basket_01",
+   "name": "Wicker Basket 01",
+   "role": "prop_basket",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/wicker_basket_01",
+   "file": "assets/models/wicker_basket_01/wicker_basket_01_1k.gltf"
+  },
+  {
+   "id": "WoodenTable_01",
+   "name": "Wooden Table 01",
+   "role": "prop_table",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/WoodenTable_01",
+   "file": "assets/models/WoodenTable_01/WoodenTable_01_1k.gltf"
+  },
+  {
+   "id": "folding_wooden_stool",
+   "name": "Folding Wooden Stool",
+   "role": "prop_stool",
+   "category": "model",
+   "licence": "CC0",
+   "source_url": "https://polyhaven.com/a/folding_wooden_stool",
+   "file": "assets/models/folding_wooden_stool/folding_wooden_stool_1k.gltf"
   }
  ],
  "total_bytes": 53939023
