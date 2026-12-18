@@ -7,7 +7,7 @@ const A = {}, B = {}, turn = (a, b) => { let d = (b - a) % (2 * Math.PI); if (d 
 const CEIL = 1300; // metres: above this the town is lost in the mist
 function zoomPan(w0, w1, pan, k, o) { // o.u: how much of the way is done (0..1), o.w: distance of the camera
   const lin = Math.exp(Math.log(w0) + (Math.log(w1) - Math.log(w0)) * k); if (pan < 1) { o.u = k; o.w = lin; return o; }
-  const q = Math.max(0, Math.min(1, (pan / ((w0 + w1) / 2) - 0.7) / 2)), r2 = Math.min(0.12 + 1.0 * q * q * (3 - 2 * q), 2 * CEIL / pan), rho = Math.sqrt(r2), r4 = r2 * r2;
+  const q = Math.max(0, Math.min(1, (pan / ((w0 + w1) / 2) - 1.5) / 5)), r2 = Math.min(0.12 + 0.8 * q * q * (3 - 2 * q), 2 * CEIL / pan), /* round 78: rises only on long trips */ rho = Math.sqrt(r2), r4 = r2 * r2;
   const b0 = (w1 * w1 - w0 * w0 + r4 * pan * pan) / (2 * w0 * r2 * pan), b1 = (w1 * w1 - w0 * w0 - r4 * pan * pan) / (2 * w1 * r2 * pan), s0 = -Math.asinh(b0), s1 = -Math.asinh(b1), S = (s1 - s0) / rho, s = S * k;
   o.u = Math.max(0, Math.min(1, w0 / r2 * (Math.cosh(s0) * Math.tanh(rho * s + s0) - Math.sinh(s0)) / pan)); o.w = w0 * Math.cosh(s0) / Math.cosh(rho * s + s0); if (k >= 1) { o.u = 1; o.w = w1; } return o;
 }
