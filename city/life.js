@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612181854';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612181854';
-import { createPoses } from './poses.js?v=2612181854';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612182020';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612182020';
+import { createPoses } from './poses.js?v=2612182020';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -136,11 +136,11 @@ export function createLife(opts) {
   // ---------------------------------------------------------------- obstacles
   const BC = 16, bkey = (cx, cz) => (cx + 512) * 2048 + (cz + 512);
   const bgrid = new Map(), B = [];
-  for (const b of city.b) {
+  for (const b of (opts.drawn ? opts.drawn.map((q) => ({ r: q.r.flat(), f: q.f, t: q.t, k: q.k })) : city.b)) { /* round 81: the buildings as city.js draws them (split plots, later houses), not the raw list */
     const r = b.r, n = r.length >> 1; if (n < 3) continue;
     const poly = new Float32Array(n * 2); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (let i = 0; i < n; i++) { const x = r[i * 2], z = -r[i * 2 + 1]; poly[i * 2] = x; poly[i * 2 + 1] = z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-    const bi = B.length; B.push({ poly, f: b.f, t: b.t, x0, x1, z0, z1 });
+    const bi = B.length; B.push({ poly, f: b.f, t: b.t, x0, x1, z0, z1, k: b.k });
     for (let cx = Math.floor(x0 / BC); cx <= Math.floor(x1 / BC); cx++) for (let cz = Math.floor(z0 / BC); cz <= Math.floor(z1 / BC); cz++) {
       const k = bkey(cx, cz); let l = bgrid.get(k); if (!l) bgrid.set(k, l = []); l.push(bi);
     }
@@ -730,7 +730,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     const ux = e.ux * a.dir, uz = e.uz * a.dir; _tp[0] = (a.dir > 0 ? e.x0 : e.x1) + ux * a.s + uz * a.lat; _tp[1] = (a.dir > 0 ? e.z0 : e.z1) + uz * a.s - ux * a.lat; _tp[2] = ux; _tp[3] = uz; return _tp;
   }
   function update(dt, camera, year) {
-    if (!enabled) return;
+    camRef = camera; if (!enabled) return;
     const t0 = performance.now();
     dt = Math.min(dt, 0.1); frame++;
     const Y = year != null ? year : (opts.yearUniform ? opts.yearUniform.value : 2026);
@@ -880,6 +880,9 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   const WOMEN = [V.rdress, V.rcasual, V.wdress, V.wcasual, V.woman, V.wtank];
   function actorVariant(k, q) { if (q.model && V[q.model] != null) return V[q.model]; if (q.horse) return q.sex === 'w' ? (k === WROBE ? V.rdress : V.wdress) : k === WROBE ? (Math.random() < 0.5 ? V.rman : V.rmancap) : V.man; // round 37: man or woman where the scene says so; only models that know the movement asked for
     const need = [q.pose, q.gait].filter(Boolean); for (let i = 0; i < 40; i++) { const v = pickVariant(k, true); if (q.sex && (q.sex === 'w') !== WOMEN.includes(v)) continue; if (poses.ready() > 5 && need.some((p) => !poses.can(v, p))) continue; return v; } return k === WROBE ? (q.sex === 'w' ? V.rdress : V.rman) : q.sex === 'w' ? V.wdress : V.man; }
+  /* round 81: a check for the tests: how many people or vehicles of the scene stand in a wall now */
+  let camRef = null; const whichB = (x, z, Y) => { const l = bgrid.get(bkey(Math.floor(x / BC), Math.floor(z / BC))) || []; for (const i of l) { const b = B[i]; if (b.f > Y || Y >= b.t || x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue; const p = b.poly, n = p.length >> 1; let c = false; for (let u = 0, j = n - 1; u < n; j = u++) { const zi = p[u * 2 + 1], zj = p[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (p[j * 2] - p[u * 2]) * (z - zi) / (zj - zi) + p[u * 2]) c = !c; } if (c) return (OPENK.has(b.k) ? 'open:' : 'b') + (b.k || i) + ':' + b.f + '-' + b.t; } return 'o'; }; const OPENK = new Set(['lusignan-castle-1211', 'st-dominic', 'old-gsp']); /* drawn by their own modules round open courts */
+  window.__stageCheck = () => { if (!stage) return { n: 0, wall: 0 }; let n = 0, w = 0; const at = []; for (const a of stage.L) { if (!a.ini || a.f < 0.5 || a.y >= 0.5 || a.leave) continue; n++; if (blocked(a.x, a.z, Yc, a.inside)) { const why = a.inside || (!inBuilding(a.x, a.z, Yc)) ? 'o' : whichB(a.x, a.z, Yc); if (why.startsWith('open:')) continue; w++; if (at.length < 3) { const e = [+a.x.toFixed(1), +(-a.z).toFixed(1), a.k, why]; if (camRef) { const v = new THREE.Vector3(a.x, 1, a.z).project(camRef); e.push(Math.round((v.x + 1) * 640), Math.round((1 - v.y) * 340), v.z < 1 ? 1 : 0); } at.push(e); } } } return { n, wall: w, at }; };
   function playStage(dt, Y, cnt, pvCnt) {
     stage.t += dt; const T = stage.t;
     for (const a of stage.L) {
@@ -888,7 +891,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       else { let dir = 1; if (a.back) { const c = ((s % (2 * a.len)) + 2 * a.len) % (2 * a.len); if (c > a.len) { s = 2 * a.len - c; dir = -1; } else s = c; } else if (a.loop) s = ((s % a.len) + a.len) % a.len; else if (s >= a.len) { if (a.hold) { s = a.len; v = 0; } else continue; } let pre = 0; if (s < 0) { if (s < -160) continue; pre = -s; s = 0; } // round 47: who has not reached the way yet walks towards it
         let m = 1; while (m < a.S.length - 1 && a.S[m] < s) m++; const p = a.P[m - 1], q = a.P[m], l = a.S[m] - a.S[m - 1] || 1, u = (s - a.S[m - 1]) / l, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; const sd = a.offs && a.offs[m - 1] != null ? (a.side < 0 ? -1 : 1) * a.offs[m - 1] : a.side; x = p[0] + (q[0] - p[0]) * u + uz * sd * dir; z = p[1] + (q[1] - p[1]) * u - ux * sd * dir; if (pre) { x -= ux * pre; z -= uz * pre; if (inBuilding(x, z, Y)) continue; }
         if (v && a.y < 0.5 && !(a.into && s > a.len - 8)) { const px = uz * dir, pz = -ux * dir, ah = a.k === BUS ? 5.2 : a.k === VAN ? 2.7 : a.k === CAR || a.k === CAROLD ? 2.1 : a.k === HCART || a.k === CARRIAGE ? 2.2 : a.horse || a.k === RIDER || a.k === CAMEL ? 1.3 : a.k > WMOD ? 0.9 : 0, bl = (X, Z) => blocked(X, Z, Y, a.inside) || (ah && (blocked(X + ux * dir * ah, Z + uz * dir * ah, Y, a.inside) || blocked(X - ux * dir * ah, Z - uz * dir * ah, Y, a.inside))); let d0 = a.dg || 0, ok = !bl(x + px * d0, z + pz * d0); if (!ok) { for (const k of [0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.2, -3.2, 4.2, -4.2]) if (!bl(x + px * (d0 + k), z + pz * (d0 + k))) { d0 += k; ok = true; break; } } else if (d0) { const d = d0 * 0.97; if (!bl(x + px * d, z + pz * d)) d0 = Math.abs(d) < 0.05 ? 0 : d; } if (ok) { a.dg = d0; x += px * d0; z += pz * d0; a.lx = x; a.lz = z; } else if (a.lx != null) { x = a.lx; z = a.lz; v = 0; if (a.leave) a.f = Math.min(a.f, 0.98) - 0.05; } else if (a.leave) continue; } /* round 77: round a wall, never through it */ hd = v ? Math.atan2(ux * dir, uz * dir) : a.face ? Math.atan2(a.face[0] - x, a.face[1] - z) : a.hd; }
-      if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; } const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; if (!a.leave) a.f = Math.min(1, a.f + dt * 1.2); S *= Math.max(0, a.f) * a.sc * a.size * (a.leave ? Math.max(0, Math.min(1, (a.len - s) / 5)) : 1); if (S <= 0.01) continue;
+      if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; } const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; if (!a.leave) a.f = Math.min(1, a.f + dt * 1.2); S *= Math.max(0, a.f) * a.sc * a.size * (a.leave ? Math.max(0, Math.min(1, (a.len - s) / 5)) : !a.hold && !a.loop && !a.back && a.len > 0.5 ? Math.max(0, Math.min(1, (a.len - s) / 3)) : 1); /* round 81: who walks out of the scene fades over the last steps, never vanishes at once */ if (S <= 0.01) continue;
       const k = a.k, pc = k <= WMOD, dx = a.x - camX, dz = a.z - camZ, d2 = dx * dx + dz * dz + camY * camY * 0.25; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
       if (pc && d2 < 22500) { // round 37: who stands still rests, sits, claps or works; who walks may carry something
         if (a.alive && v === 0 && T > a.turnT) { a.turnT = T + 3 + Math.random() * 6; const r = Math.random(); a.pose = r < 0.56 ? 'idle' : r < 0.9 ? 'talk' : 'point'; } /* round 52: nobody in a crowd stands still for long */ const pose = a.horse ? 'sit' : v === 0 ? a.pose || 'idle' : a.gait || (a.tool ? 'walk' : null), M9 = pose && poses.get(a.vr, pose); if (M9 && M9.mesh && M9.n < 150) { const put = (Q, up = 0, hc = null) => { const c = Q.n++, g = Q.mesh.geometry.attributes, G3 = g.aG.array, C3 = Q.mesh.instanceColor.array; if (Q.skin) { g.aSk.array[c * 2] = a.sk; g.aSk.array[c * 2 + 1] = a.hr; C3[c * 3] = hc ? hc.r : a.cr; C3[c * 3 + 1] = hc ? hc.g : a.cg; C3[c * 3 + 2] = hc ? hc.b : a.cb; } else C3[c * 3] = C3[c * 3 + 1] = C3[c * 3 + 2] = 1; writeM(Q.mesh.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y + up * S, a.z, a.hd, S, a.wx); G3[c * 3] = a.ph; G3[c * 3 + 1] = 6.2832 / Q.dur * (v === 0 ? (pose === 'work' ? 0.62 : pose === 'clap' ? 0.9 : 1) * (0.85 + a.sk * 0.3) : v / (pose === 'run' ? 3.4 : 1.35)); G3[c * 3 + 2] = 0; }; const up = a.horse ? 0.93 + (v ? Math.abs(Math.sin(uT.value * 3.4 + a.ph)) * 0.03 : 0) : 0; if (a.horse && steedN < 320) { const c = steedN++, G3 = steed.geometry.attributes.aG.array; writeM(steed.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y, a.z, a.hd, S, 1); G3[c * 3] = a.ph; G3[c * 3 + 1] = v ? Math.min(9, 2.1 + v * 1.15) : 0; G3[c * 3 + 2] = 0; } put(M9, up); if (a.tool) for (const tl of a.tool) { const T9 = poses.get(a.vr, pose, tl); if (T9 && T9.mesh && T9.n < 150) put(T9, up); } continue; } }
