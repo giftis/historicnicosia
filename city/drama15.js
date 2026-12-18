@@ -93,7 +93,7 @@ export function addDrama15(ACT, H, K, I, T, T2, T3, D) {
       (Y) => { const q = D9(Y); if (!q) return null; return part({ at: [q.l.box.x, q.l.box.n], show: wide([q.l.box.x, q.l.box.n], 90), heading: 20, pitch: 34, least: 220, label: 'The burial place of kings', sub: 'Recorded: later kings are buried in its church', crowd: 0.4, marks: [[q.l.box.x, q.l.box.n, 'St Dominic', 'site uncertain', 16]] }, () => []); })); }
 
   // ---- 1368: the tower Margarita
-  { const f = old('ev-e-1368-margarita'), TW = (Y) => { const c = spot([-560, -120], Y, 9); return { c, b: { x: c[0] + 4, n: c[1] + 5, w: 9, d: 9, rot: 0, h: 16 }, F: asF([c[0] + 4, c[1] - 0.5], [0, -1]) }; };
+  { const f = old('ev-e-1368-margarita'), TW = (Y) => { const c = spot([-560, -120], Y, 9); return { c, b: { x: c[0], n: c[1] + 6.4, w: 8, d: 8, rot: 0, h: 8.4 }, F: asF([c[0] + 4, c[1] - 0.5], [0, -1]) }; }; /* round 81: the site has the size and place of the tower of the middle sentence (outside.js), so the tower does not change between sentences */
     def('ev-e-1368-margarita', seq(
       (Y) => { const t = TW(Y); return withSite(part({ at: t.c, show: yardBox([t.c[0] + 4, t.c[1] + 2], 12, 10), heading: 200, pitch: 26, least: 40, label: 'King Peter I builds a strong tower', sub: 'Recorded: a church in the upper part, a prison below the ground, after the chronicler Machairas. Assumed: the place and the shape' }, () => crew(t.F, 10, { col: CRIMSON, tool: 'crown' })), t.b, 'build', { T: 14 }); },
       ...(f ? [f] : []),
