@@ -1,10 +1,10 @@
 // Round 18: people act the events out. For every event that is not a flood, a siege scene or a building site there is a short act: travellers at a gate, a procession, a market,
 // riders on the square, smoke over the roofs, a line drawn across the city, a train. What the sources say is in the card; who walks where is an illustration and the label says so.
 // Never shown: fighting, killing, weapons, flags, portraits of real people. Contested events get no people at all.
-import { SUK } from './suk.js?v=2612182043';
+import { SUK } from './suk.js?v=2612182115';
 const ILL = 'the people are an illustration';
 
-import { addReenactments } from './reenact.js?v=2612182043';
+import { addReenactments } from './reenact.js?v=2612182115';
 export function createActs({ THREE, scene, getLife, wet, sites, gardenAt, gates, medGates, landmarks, greenline, puffs, guns, groundAt, battle, treeNear, cutter, stood, roofAt, sight, sophia, bed, surfaces, trees }) {
   const R = Math.random, gate = (id) => gates.find((g) => g.id === id), now = () => performance.now() / 1000, lm = (id) => landmarks.filter((l) => l.id === id && l.box).sort((a, b) => b.r - a.r)[0];
   const free = (x, n, Y) => { const L = getLife(); return (!L || L.free(x, n, Y)) && !(wet && wet(x, n, Y)) && !(Y < 1567 && Y > 700 && bed && bed(x, n, Y)); }, route = (a, b, Y) => { const L = getLife(), r = L && L.route(a[0], a[1], b[0], b[1], Y); if (!r || r.length < 2) return [a, b]; let s = 0; for (let i = 1; i < r.length; i++) s += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); return s > 3 * Math.hypot(a[0] - b[0], a[1] - b[1]) + 150 ? [a, b] : r; }; /* round 33: never a long way round: the camera looked at the middle of a detour */
