@@ -1,6 +1,7 @@
 // Round 12: the "Credits" button. The bottom bar keeps one short line; this box lists everything that used to crowd it:
 // the data credits (kept hidden in #credit-full in city.html, filled by city.js), the textures and HDRI (assets/manifest.json),
 // the people and vehicle models (assets/life/manifest.json), the picture licences (data/photos.json) and the Sentinel text.
+import { SOUND_CREDITS } from './sound.js?v=2612180934';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const link = (u, t) => (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t));
 
@@ -17,6 +18,7 @@ export function createCredits({ button, textsEl, manifest, lifeManifest, photos 
     h += '</ul><h3>3D models</h3><p style="margin:0 0 4px">' + esc(lm.note || '') + '</p><ul>';
     for (const x of lm.models || []) h += '<li>' + link(x.url, x.name) + ', ' + esc(x.author) + ' (' + esc(x.licence) + ')</li>';
     h += '</ul>' + (lm.own_geometry ? '<p style="margin:4px 0 0">Own geometry: ' + esc(lm.own_geometry) + '</p>' : '');
+    h += '<h3>Music and sounds</h3><ul>'; for (const [w, by, u, l] of SOUND_CREDITS) h += '<li>' + esc(w) + ': ' + link(u, by) + ' (' + (l === 'CC BY 4.0' ? link('https://creativecommons.org/licenses/by/4.0/', l) : esc(l)) + ')</li>'; h += '</ul>';
     h += '<h3>Pictures (' + ph.length + ')</h3><ul>';
     for (const p of ph) h += '<li>' + link(p.source_url, p.title) + ', ' + esc(p.date_label || p.year_from) + '. ' + esc(p.author || 'author unknown') + ', ' + link(p.licence_url, p.licence) + '</li>';
     h += '</ul>';

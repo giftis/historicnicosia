@@ -2,23 +2,28 @@
 // Files live in assets/sound. Every recording must be free to use and named in the credits line. No call to prayer, no music from games or films.
 // Button and key M: sound on and off (remembered). Everything fades slowly; a piece of music is followed by a long rest with only the place to hear.
 
-// music of each period, by last year; the owner picks the pieces (listening page, 2026-12-17). Empty list = no music
+// music of each period, by last year. Chosen from the listening page (2026-12-18; the owner left the choice to us). Empty list = no music
 export const MUSIC = [
-  { to: 1192, files: [] },
-  { to: 1571, files: [] },
-  { to: 1878, files: [] },
-  { to: 1960, files: [] },
-  { to: 1e9, files: [] }];
+  { to: 1192, files: ['shadows-and-dust.mp3', 'virtutes-instrumenti.mp3'] },
+  { to: 1571, files: ['teller-of-the-tales.mp3', 'angevin.mp3', 'suonatore-di-liuto.mp3'] },
+  { to: 1878, files: ['mystery-bazaar.mp3', 'heavy-heart.mp3'] },
+  { to: 1960, files: ['hiraeth.mp3', 'heavy-heart.mp3'] },
+  { to: 1e9, files: ['skyward.mp3', 'hiraeth.mp3'] }];
+// named in the Credits box (credits.js)
+export const SOUND_CREDITS = [
+  ['Hiraeth, Shadows and Dust and Skyward', 'Scott Buckley', 'https://www.scottbuckley.com.au', 'CC BY 4.0'],
+  ['Heavy Heart, Teller of the Tales, Virtutes Instrumenti, Angevin, Suonatore di Liuto and Mystery Bazaar', 'Kevin MacLeod (incompetech.com)', 'https://incompetech.com', 'CC BY 4.0'],
+  ['Birds at dawn, crickets, distant thunder, a wood fire, horses and a wagon', 'Yellowstone National Park sound library, U.S. National Park Service', 'https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm', 'public domain']];
 // the place: a recording, repeated with a soft overlap, and how loud it is (0 to 1) in the present view. s = soundState() of city.js
 const near = (s) => Math.max(0, Math.min(1, 1 - (s.camY - 20) / 300)); // high above the city one hears almost nothing of it
 const FIRE = /chil-osman|demarcheion-fire|1931-fire|govhouse-burnt/;
 export const PLACE = {
-  birds: { file: null, vol: (s) => (s.dusk > 0.3 || s.storm > 0.2 ? 0 : (0.25 + 0.75 * near(s)) * (s.green || 0.5) * 0.3) },
-  crickets: { file: null, vol: (s) => (s.dusk > 0.3 && !s.storm ? 0.2 * (0.3 + 0.7 * near(s)) : 0) },
+  birds: { file: 'birds-dawn.mp3', vol: (s) => (s.dusk > 0.3 || s.storm > 0.2 ? 0 : (0.25 + 0.75 * near(s)) * (s.green || 0.5) * 0.3) },
+  crickets: { file: 'crickets.mp3', vol: (s) => (s.dusk > 0.3 && !s.storm ? 0.2 * (0.3 + 0.7 * near(s)) : 0) },
   stream: { file: null, vol: (s) => (s.dry ? 0 : 0.35 * s.river * near(s)) },
-  thunder: { file: null, vol: (s) => 0.5 * Math.min(1, s.storm || 0) },
-  fire: { file: null, vol: (s) => (s.ev && FIRE.test(s.ev.id) ? 0.4 : 0) },
-  horses: { file: null, vol: (s) => (s.heard && s.heard.riders ? 0.3 * near(s) : 0) } };
+  thunder: { file: 'thunder.mp3', vol: (s) => 0.5 * Math.min(1, s.storm || 0) },
+  fire: { file: 'fire.mp3', vol: (s) => (s.ev && FIRE.test(s.ev.id) ? 0.4 : 0) },
+  horses: { file: 'horses.mp3', vol: (s) => (s.heard && s.heard.riders ? 0.3 * near(s) : 0) } };
 const LEVEL = 0.42, WAR = /rhapsomates|1156-raid|ibelins|agridi|ev-1373|ev-1426|siege-|dandolo|khalil/; // music stays in the background, and lower still in the hard memories
 
 const CSS = `#snd{position:fixed;z-index:5;right:12px;bottom:calc(var(--tlh,90px) + 74px);width:34px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.6);border:1px solid var(--line);color:var(--ink);cursor:pointer;border-radius:0;box-shadow:none}
