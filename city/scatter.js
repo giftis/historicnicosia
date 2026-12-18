@@ -1,6 +1,6 @@
 // One 2D scatter mask for ALL scattered objects (round 6). Built once at load from the ground model (river bed, ditch, rampart, by state) plus
 // roads and building footprints. check() returns the year window in which a tree / shrub may stand at (x, north), or null.
-import { T_VENICE, hash, vn1 } from './fields.js?v=2612181730';
+import { T_VENICE, hash, vn1 } from './fields.js?v=2612181829';
 
 export const F = { BEDA: 1, BEDB: 2, MOAT: 4, RAMP: 8, ROAD: 16, BLDG: 32 };
 
