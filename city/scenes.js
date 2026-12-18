@@ -1,8 +1,8 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { siegePlay } from './siegeplay.js?v=2612181847';
-import { nameAt } from './names.js?v=2612181847';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612181847';
+import { siegePlay } from './siegeplay.js?v=2612181854';
+import { nameAt } from './names.js?v=2612181854';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612181854';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
@@ -97,7 +97,7 @@ export const SITES = { 'ev-e-1894-prison': { box: { x: -1936, n: 671, w: 112, d:
 const REPAIR = new Set(['ev-e-1915-column', 'ev-n-1821-gates', 'ev-n-1827-laleli', 'ev-n-1860-belfry', 'ev-n-1874-aziziye', 'ev-n-1980-famagusta-gate-restored', 'ev-n-2009-bedestan-restored']);
 export const DOWN = { 'ev-n-1904-saray-demolished': 'lusignan-palace', 'ev-n-1567-dominic-demolished': CONVENT, 'ev-e-2010-old-hospital': 'old-hospital', 'ev-e-1740-yeni-cami': 'yeni-cami-church', 'ev-e-1220-demarcheion-fire': 'dem-church-b' };
 // works that are part of the city model itself: their own years pass while the scene is open: [from, to, how many years one part takes, where, distance, height, heading, label, note]
-const GROW = { 'ev-e-bc310-ledra-grid': [-313.5, -300.5, 5, [-766, -1030], 190, 120, 12, 'Ledra, rebuilt on a grid', 'the streets were excavated; the houses are an illustration'], 'ev-e-1902-gsp': [1902.36, 1902.68, 0.3, [-742, -751], 230, 100, 20, 'The GSP stadium', 'its form is read off the aerial photo of 1963'], 'ev-e-1999-gsp-gone': [1998.3, 2000.6, 1, [-742, -751], 230, 100, 20, 'The old GSP stadium', 'pulled down in 1999'],
+const GROW = { 'ev-e-bc310-ledra-grid': [-313.5, -300.5, 5, [-766, -1030], 190, 120, 12, 'Ledra, rebuilt on a grid', 'the streets were excavated; the houses are an illustration'], 'ev-e-1902-gsp': [1902.36, 1902.68, 0.06, [-742, -751], 230, 100, 20, 'The GSP stadium', 'its form is read off the aerial photo of 1963'], 'ev-e-1999-gsp-gone': [1998.3, 2000.6, 1, [-742, -751], 230, 100, 20, 'The old GSP stadium', 'pulled down in 1999'],
   'ev-1375': [1374.6, 1377.2, 1.6, [-330, 0], 1150, 560, 25, 'The medieval wall', 'its line is our reconstruction'], 'ev-1567-works': [1566.95, 1570.1, 0.9, [130, -470], 560, 250, 340, 'Banks of earth, one bastion after another', 'the order of the work is an illustration'], 'ev-1879-cutting': [1879.12, 1880, 0.8, [-676, -92], 120, 54, 62, 'The cutting beside the Paphos Gate', 'the old gate stands on the right'],
   'ev-n-1882-hajisavvas-opening': [1882.505, 1883.2, 0.6, [-304, -536], 140, 64, 62, 'Hajisavvas Opening', 'today Eleftheria Square'], 'ev-1881-riverbed': [1880.7, 1882.45, 0.6, [-120, -20], 210, 105, 75, 'The old riverbed', 'filled in: Hermes Street'], 'ev1969': [1968.85, 1970.4, 1.1, [-560, -345], 170, 84, 20, 'The municipal gardens', 'in the old ditch; their exact extent is an illustration'], 'ev-n-1769-bastion-garden': [1768.6, 1770.4, 1, [130, -624], 150, 70, 10, 'Costanza bastion', 'the garden is an illustration'] };
 

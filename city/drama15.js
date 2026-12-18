@@ -62,8 +62,8 @@ export function addDrama15(ACT, H, K, I, T, T2, T3, D) {
 
   // ---- 1308: the nunnery of Tyre rebuilt
   { const T8 = Q('armenian-church'); def('ev-n-1308-tyre-rebuilt', seq(
-      (Y) => { const q = T8(Y); if (!q) return null; return withSite(part(Object.assign(view(q.l, q.F, { least: 40, pitch: 26 }), { label: 'Wrecked by the earthquake of 1303', sub: 'Recorded: the Benedictine nunnery of Notre Dame de Tyre. Assumed: the nuns before the ruin', crowd: 0 }), () => group(q.F, 7, 0, 8, NUN)), q.l.b, 'restore', { p: 0.12 }); },
-      (Y) => { const q = T8(Y); if (!q) return null; return withSite(part(Object.assign(view(q.l, q.F, { least: 40, turn: -26, pitch: 26 }), { label: 'King Henry II rebuilds it', sub: 'Recorded: between 1308 and 1310. Assumed: the builders and the king’s visit' }), () => crew(q.F, 9, { col: CRIMSON, tool: 'crown' })), q.l.b, 'restore', { from: 0.12, T: 15 }); },
+      (Y) => { const q = T8(Y); if (!q) return null; return withSite(part(Object.assign(view(q.l, q.F, { least: 40, pitch: 26 }), { label: 'Wrecked by the earthquake of 1303', sub: 'Recorded: the Benedictine nunnery of Notre Dame de Tyre. Assumed: the nuns before the ruin', crowd: 0 }), () => group(q.F, 7, 0, 8, NUN)), q.l.b, 'quake', { p: 0.55 }); }, /* round 79: the ruin is seen, not a whole church */
+      (Y) => { const q = T8(Y); if (!q) return null; return withSite(part(Object.assign(view(q.l, q.F, { least: 40, turn: -26, pitch: 26 }), { label: 'King Henry II rebuilds it', sub: 'Recorded: between 1308 and 1310. Assumed: the builders and the king’s visit' }), () => crew(q.F, 9, { col: CRIMSON, tool: 'crown' })), q.l.b, 'build', { from: 0.35, T: 15 }); },
       (Y) => { const q = T8(Y); if (!q) return null; return part(Object.assign(view(q.l, q.F, { least: 60, turn: -30, pitch: 30 }), { label: 'Is it this building?', sub: 'Recorded: Jeffery doubts that today’s Armenian church is the nunnery of Tyre', crowd: 0.4, marks: [[q.l.box.x, q.l.box.n, 'Armenian church', 'Notre Dame de Tyre?', 14]] }), () => []); })); }
 
   // ---- 1324: Hugh IV crowned, two weeks after Henry II's death
