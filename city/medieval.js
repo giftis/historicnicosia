@@ -3,7 +3,7 @@
 // (stone, pale and slightly desaturated, drawn with the "recon" material) plus one list of water quads for the wet stretches of the ditch.
 // Coordinates: x east, n north; 3D z = -n. Cheap by design: no per-tower meshes, merlons are 5-face boxes, about 60k triangles in all.
 
-import { buildRoyal } from './royal.js?v=2612181310';
+import { buildRoyal } from './royal.js?v=2612181320';
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 const P3 = (x, y, n) => [x, y, -n];
