@@ -3,7 +3,7 @@
 // (stone, pale and slightly desaturated, drawn with the "recon" material) plus one list of water quads for the wet stretches of the ditch.
 // Coordinates: x east, n north; 3D z = -n. Cheap by design: no per-tower meshes, merlons are 5-face boxes, about 60k triangles in all.
 
-import { buildRoyal } from './royal.js?v=2612181320';
+import { buildRoyal } from './royal.js?v=2612181332';
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 const P3 = (x, y, n) => [x, y, -n];
@@ -97,8 +97,12 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
   }
 
   // ---- curtain wall along a polyline of (x, n) points: pieces of at most 5 m, mitred, with a stone skirt below ground and merlons outside
-  function curtain(pts, closed, thick, H, f, t, skip, outward) {
-    const m = pts.length, segs = closed ? m : m - 1;
+  // ---- round 75: the ring after 1460. Recorded: Duke Otto of the Palatinate finds crumbling ruins, useless for defence (Jeffery). Assumed: where and how far it
+  // had fallen. Heights rise and fall along the wall, with breaches; merlons only where it still stands to full height; mounds of fallen stone at the low places.
+  const RUIN = med.ruin_from || 1460, rh = (i) => { const q = Math.sin(i * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); }, vn = (x, k) => { const i = Math.floor(x), f = x - i, s = f * f * (3 - 2 * f); return rh(i + k) * (1 - s) + rh(i + 1 + k) * s; };
+  const ruinH = (d, H) => H * Math.min(1, Math.max(0.1, 0.42 + 0.8 * vn(d / 26, 0) - 0.85 * sstep(0.7, 0.92, vn(d / 47, 500))));
+  function curtain(pts, closed, thick, H, f, t, skip, outward, ruin) {
+    const m = pts.length, segs = closed ? m : m - 1; let acc = 0;
     // mitred normals per input vertex, then interpolated along each edge
     const nrm = pts.map((p, i) => {
       const pa = closed ? pts[(i + m - 1) % m] : pts[Math.max(0, i - 1)], pb = closed ? pts[(i + 1) % m] : pts[Math.min(m - 1, i + 1)];
@@ -115,18 +119,29 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
         const n0 = [na[0] + (nb[0] - na[0]) * t0, na[1] + (nb[1] - na[1]) * t0], n1 = [na[0] + (nb[0] - na[0]) * t1, na[1] + (nb[1] - na[1]) * t1];
         const h = thick / 2, ga = gy(ax, ay), gb = gy(bx, by), col = stone(mx, my, 1);
         const oa = [ax + n0[0] * h, ay + n0[1] * h], ob = [bx + n1[0] * h, by + n1[1] * h], ia = [ax - n0[0] * h, ay - n0[1] * h], ib = [bx - n1[0] * h, by - n1[1] * h];
-        const y0a = ga - 1.5, y0b = gb - 1.5, y1a = ga + H, y1b = gb + H;
-        const u0 = (e * 40 + s * 5), u1 = u0 + L / k;
-        face([P3(oa[0], y0a, oa[1]), P3(ob[0], y0b, ob[1]), P3(ob[0], y1b, ob[1]), P3(oa[0], y1a, oa[1])], [nn[0], 0, -nn[1]], col, f, t, [[u0, y0a], [u1, y0b], [u1, y1b], [u0, y1a]]);
-        face([P3(ib[0], y0b, ib[1]), P3(ia[0], y0a, ia[1]), P3(ia[0], y1a, ia[1]), P3(ib[0], y1b, ib[1])], [-nn[0], 0, nn[1]], col, f, t, [[u1, y0b], [u0, y0a], [u0, y1a], [u1, y1b]]);
-        face([P3(ia[0], y1a, ia[1]), P3(ib[0], y1b, ib[1]), P3(ob[0], y1b, ob[1]), P3(oa[0], y1a, oa[1])], [0, 1, 0], tint(col, 0.3, 0.06), f, t);
-        // merlons on the outer edge: two per 5 m piece
-        for (let q = 0; q < 2; q++) {
-          const tt = (q + 0.5) / 2, cx = ax + (bx - ax) * tt, cy = ay + (by - ay) * tt, nx_ = n0[0] + (n1[0] - n0[0]) * tt, ny_ = n0[1] + (n1[1] - n0[1]) * tt, ll = Math.hypot(nx_, ny_) || 1;
-          const nxu = [nx_ / ll, ny_ / ll], tg = [-nxu[1], nxu[0]], yb = ga + (gb - ga) * tt + H;
-          box(cx + nxu[0] * (h - 0.4), cy + nxu[1] * (h - 0.4), tg, nxu, 0.78 * (L / k) / 5, 0.4, yb, yb + 1.15, col, f, t); out.merlons++;
+        const y0a = ga - 1.5, y0b = gb - 1.5;
+        const u0 = (e * 40 + s * 5), u1 = u0 + L / k, dA = acc + L * t0, dB = acc + L * t1;
+        const piece = (f2, t2, hA, hB, mer) => { const y1a = ga + hA, y1b = gb + hB;
+          face([P3(oa[0], y0a, oa[1]), P3(ob[0], y0b, ob[1]), P3(ob[0], y1b, ob[1]), P3(oa[0], y1a, oa[1])], [nn[0], 0, -nn[1]], col, f2, t2, [[u0, y0a], [u1, y0b], [u1, y1b], [u0, y1a]]);
+          face([P3(ib[0], y0b, ib[1]), P3(ia[0], y0a, ia[1]), P3(ia[0], y1a, ia[1]), P3(ib[0], y1b, ib[1])], [-nn[0], 0, nn[1]], col, f2, t2, [[u1, y0b], [u0, y0a], [u0, y1a], [u1, y1b]]);
+          face([P3(ia[0], y1a, ia[1]), P3(ib[0], y1b, ib[1]), P3(ob[0], y1b, ob[1]), P3(oa[0], y1a, oa[1])], [0, 1, 0], tint(col, 0.3, 0.06), f2, t2);
+          // merlons on the outer edge: two per 5 m piece
+          for (let q = 0; q < 2; q++) {
+            if (mer !== true && !(mer && rh(dA * 0.37 + q * 3.1) > 0.3)) continue;
+            const tt = (q + 0.5) / 2, cx = ax + (bx - ax) * tt, cy = ay + (by - ay) * tt, nx_ = n0[0] + (n1[0] - n0[0]) * tt, ny_ = n0[1] + (n1[1] - n0[1]) * tt, ll = Math.hypot(nx_, ny_) || 1;
+            const nxu = [nx_ / ll, ny_ / ll], tg = [-nxu[1], nxu[0]], yb = ga + (gb - ga) * tt + hA + (hB - hA) * tt;
+            box(cx + nxu[0] * (h - 0.4), cy + nxu[1] * (h - 0.4), tg, nxu, 0.78 * (L / k) / 5, 0.4, yb, yb + 1.15, col, f2, t2); out.merlons++;
+          } };
+        if (!ruin || RUIN <= f || RUIN >= t) { piece(f, t, H, H, true); continue; }
+        piece(f, RUIN, H, H, true);
+        const hA = ruinH(dA, H), hB = ruinH(dB, H), hm = (hA + hB) / 2; piece(RUIN, t, hA, hB, Math.min(hA, hB) > H * 0.93 ? 'some' : false);
+        if (hm < H * 0.72) { // fallen stone heaped against both faces
+          const mh = Math.min(2.4, (H - hm) * 0.32), w = 2.2 + mh * 1.6, rc = tint(col, 0.12, 0.14);
+          face([P3(ia[0], ga + mh, ia[1]), P3(ib[0], gb + mh, ib[1]), P3(ib[0] - n1[0] * w, gb - 0.3, ib[1] - n1[1] * w), P3(ia[0] - n0[0] * w, ga - 0.3, ia[1] - n0[1] * w)], [-nn[0] * 0.6, 0.8, nn[1] * 0.6], rc, RUIN, t);
+          face([P3(ob[0], gb + mh, ob[1]), P3(oa[0], ga + mh, oa[1]), P3(oa[0] + n0[0] * w, ga - 0.3, oa[1] + n0[1] * w), P3(ob[0] + n1[0] * w, gb - 0.3, ob[1] + n1[1] * w)], [nn[0] * 0.6, 0.8, -nn[1] * 0.6], rc, RUIN, t);
         }
       }
+      acc += L;
     }
   }
   const edgeN = (a, b, outward) => outward(a, b);
@@ -142,7 +157,7 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
   // the old river passes through the wall: leave a water gate there (a low arch over the channel)
   const oldQ = (x, y) => world.oldIdx.nearest(x, y, 30);
   const skipRing = (x, y) => { for (const g of gatesSnap) if (Math.hypot(x - g.x, y - g.n) < 8.2) return true; const q = oldQ(x, y); return !!q && q.d < 7; };
-  curtain(ring, true, THICK, WALL_H, F, T, skipRing, (p, q) => edgeNormal(p, q));
+  curtain(ring, true, THICK, WALL_H, F, T, skipRing, (p, q) => edgeNormal(p, q), true);
   // water-gate lintels: where pieces were skipped for the river, close the top with a lintel so the wall reads as continuous
   for (let e = 0; e < n; e++) {
     const a = ring[e], b = ring[(e + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 5));
@@ -159,7 +174,7 @@ export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
     if (gatesSnap.some((g) => Math.hypot(x - g.x, y - g.n) < 22)) continue;
     const q = nearestOnRing(x, y); if (!q) continue;
     const cx = q.fx + q.nrm[0] * 0.5, cn = q.fy + q.nrm[1] * 0.5;
-    tower(cx, cn, TOWER_R, gy(cx, cn) - 1.5, gy(cx, cn) + TOWER_H, stone(cx, cn, 7), F, T, 9, true); out.towers++;
+    const kk = rh(cx * 0.31 + cn * 0.17); tower(cx, cn, TOWER_R, gy(cx, cn) - 1.5, gy(cx, cn) + TOWER_H, stone(cx, cn, 7), F, RUIN, 9, true); tower(cx, cn, TOWER_R, gy(cx, cn) - 1.5, gy(cx, cn) + TOWER_H * (0.5 + 0.4 * kk), stone(cx, cn, 7), RUIN, T, 9, kk > 0.75); out.towers++;
   }
   for (const g of gatesSnap) gatehouse(g.x, g.n, g.nx, g.ny, g.tx, g.ty, 1, F, T, g.name || 'gate');
   world.medGates.push(...out.gates); world.still = out.still; world.stillWin = [F, T];
