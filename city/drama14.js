@@ -2,8 +2,8 @@
 // the restored gates and markets, the digs, the new town hall, the cathedral, the square, the museum, one municipality. The agreed memories of 1960, 1963, 1964,
 // 1973, 1974 and 1983 are not touched here, nor the burial of 2012.
 export function addDrama14(ACT, H, K, I, T, T2, T3, D) {
-  const { crowd, spot, lm, battle } = H, { P, table, pick, col } = K, { seq } = T, { M, go } = T2, { yardBox, asF, part } = T3;
-  const { lmb, FR, view, near, withSite, crew, enter, tree } = D;
+  const { crowd, spot, lm, battle, sites, now } = H, { P, table, pick, col } = K, { seq } = T, { M, go } = T2, { yardBox, asF, part } = T3;
+  const { lmb, FR, view, near, withSite, crew, enter, tree, bothP } = D;
   const { DARKW } = col, MODC = ['#2b2622', '#3a4a5a', '#7c2630', '#e9e2d0', '#4f6b34', '#c9a24a', '#5a5a5a', '#b0683f'], MD = (i, o) => Object.assign({ k: 'modern', col: pick(MODC, i), sex: i % 3 === 1 ? 'w' : 'm' }, o);
   const FIRST = [], def = (id, f) => { ACT[id] = f; FIRST.push(id); }, Q = (id) => (Y) => { const l = lmb(id); return l ? { l, F: FR(l, Y) } : null; }, wide = (c, r) => [[c[0] - r, c[1] - r * 0.8, 3], [c[0] + r, c[1] + r * 0.8, 3]];
   const old = (id) => ACT[id] || (() => null), WCREW = (F, n) => Array.from({ length: n }, (_, i) => M(F, 2 + (i % 3) * 1.4, -4 + (i % 4) * 2.6, 0, -4 + (i % 4) * 2.6, MD(i, { pose: 'work', col: i % 2 ? '#e8892b' : '#d9c94a' })));
@@ -102,9 +102,10 @@ export function addDrama14(ACT, H, K, I, T, T2, T3, D) {
       (Y) => { const q = B9(Y); if (!q) return null; return part(Object.assign(near(q.F, 16, 8, { turn: 24 }), { label: 'November 2009', sub: 'Recorded: it is shown to the public; it wins a Europa Nostra award. Assumed: the visitors' }), () => enter(q.F, 18, (i) => MD(i))); })); }
 
   // ---- 2010: the old hospital comes down
-  { const O9 = Q('old-hospital'); void (seq(
-      (Y) => { const q = O9(Y); if (!q) return null; return part(Object.assign(view(q.l, q.F, { least: 60 }), { label: 'Empty since 2006', sub: 'Recorded: the General Hospital of 1939 moves to a new building in 2006. Assumed: the empty forecourt', crowd: 0 }), () => []); },
-      (Y) => { const q = O9(Y); if (!q) return null; return withSite(part(Object.assign(view(q.l, q.F, { least: 60, turn: -26 }), { label: 'Pulled down in 2010', sub: 'Recorded: amid a dispute over whether it should be kept. Assumed: the people who watch' }), () => crowd(q.F.at(24, 0), 22, 3, 10, Y, q.F.p)), q.l.b, 'ruin', { T: 14 }); })); }
+  { const O9 = Q('old-hospital'), HOS = (q) => { const b = q.l.box, c = [b.x, b.n], m = P(c, 'box', 0, 0, 0, b.w, 10, b.d, '#e9e2d0', b.rot); for (let k = 0; k < 2; k++) for (const s of [-1, 1]) { const o = s * (b.d / 2 + 0.03), e = s * (b.w / 2 + 0.03); P(c, 'box', -o * Math.sin(b.rot), o * Math.cos(b.rot), 2.2 + k * 3.6, b.w * 0.92, 1.3, 0.06, '#3a4a54', b.rot); P(c, 'box', e * Math.cos(b.rot), e * Math.sin(b.rot), 2.2 + k * 3.6, 0.06, 1.3, b.d * 0.9, '#3a4a54', b.rot); } P(c, 'box', 0, 0, 10, b.w + 0.4, 0.5, b.d + 0.4, '#d9d2c2', b.rot); return m; }; /* round 71: the building has left the model by 2010 (gone by 15 June 2010), so the scene draws it */
+    def('ev-e-2010-old-hospital', seq(
+      (Y) => { const q = O9(Y); if (!q) return null; return part(Object.assign(view(q.l, q.F, { least: 120, pitch: 32 }), { label: 'Empty since 2006', sub: 'Recorded: the General Hospital of 1939 moves to a new building in 2006. Assumed: the empty forecourt; its outline is read off the aerial photo of 1963', crowd: 0 }), () => [], { put: () => HOS(q) }); },
+      (Y) => { const q = O9(Y); if (!q) return null; let m = null, g0 = 0; return bothP(part(Object.assign(view(q.l, q.F, { least: 120, turn: -26, pitch: 30 }), { label: 'Pulled down in 2010', sub: 'Recorded: amid a dispute over whether it should be kept; the work is done by 15 June 2010. Assumed: the people who watch' }), () => crowd(q.F.at(24, 0), 22, 3, 10, Y, q.F.p), { put: () => { m = HOS(q); g0 = m.position.y - 5; } }), (t) => { if (!m) return; const h = Math.max(0.4, 10 * (1 - Math.min(1, t / 16))); m.scale.y = h; m.position.y = g0 + h / 2; }); })); }
 
   // ---- 2011: the Home for Cooperation
   { const f = old('ev-n-2011-home-for-cooperation'), c = [-760, 372]; def('ev-n-2011-home-for-cooperation', seq(f,
