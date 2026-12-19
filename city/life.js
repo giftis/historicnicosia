@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612191736';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612191736';
-import { createPoses } from './poses.js?v=2612191736';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612191912';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612191912';
+import { createPoses } from './poses.js?v=2612191912';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -123,7 +123,9 @@ export function createLife(opts) {
   const dirOf = (e, Y) => (e.ow && Y >= T_ONEWAY ? e.ow : Y >= 1878 ? e.nar : 0); // the only direction vehicles may take, or 0
   const lanesOf = (e, Y) => (e.ow && Y >= T_ONEWAY ? Math.max(1, e.ln || (e.w > 6 ? 2 : 1)) : dirOf(e, Y) ? 1 : Math.max(1, Math.floor(e.ln / 2)));
   const dirOk = (e, dir, k, Y) => { if (!VEHICLE.has(k)) return true; const d = dirOf(e, Y); return !d || d === dir; };
-  function placeOn(a, e, Y) {
+  function placeOn(a, e, Y) { const r9 = placeOn0(a, e, Y); if (VEHICLE.has(a.k)) return r9; const m9 = edgeSafe(e, Y); return Math.max(-m9, Math.min(m9, r9)); } /* round 91: people walk only as far from the middle of a lane as the houses leave room */
+  function edgeSafe(e, Y) { const b = Math.floor(Y / 10); if (!e._sf) e._sf = {}; if (e._sf[b] != null) return e._sf[b]; const W = widthAt(e, Y); let r = 0; for (const off of [W / 2 + 0.8, W / 2 - 0.1, W * 0.36, W * 0.22, 0.5]) { if (off <= 0) continue; let hit = false; for (let s = 1; s < e.len - 1 && !hit; s += 1.2) for (const g of [-1, 1]) { const v = g * (off + 0.25); if (inBuilding(e.x0 + e.ux * s - e.uz * v, e.z0 + e.uz * s + e.ux * v, Y, null, null, true)) { hit = true; break; } } if (!hit) { r = off; break; } } return (e._sf[b] = r); }
+  function placeOn0(a, e, Y) {
     const W = widthAt(e, Y), k = a.k;
     if (VEHICLE.has(k)) { const n = lanesOf(e, Y), lw = dirOf(e, Y) ? W / n : W / 2 / n; return W / 2 - ((a.id % n) + 0.5) * lw; } // the middle of a lane; they drive on the left
     if (k === BIKE) return W / 2 - 0.55;
@@ -827,7 +829,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
         }
         let tv = a.hide || a.wait || !a.ini ? 0 : Math.max(0, Math.min(1, a.f));
         if (tv > 0 && !a.dying && !a.nxt && e.len - a.s < 3) tv *= Math.max(0, (e.len - a.s) / 3);
-        a.vv = a.vv == null ? tv : a.vv + (tv - a.vv) * Math.min(1, dt * 5); /* round 88: fade, never shrink, never blink */
+        a.vv = a.vv == null ? tv : a.vv + (tv - a.vv) * Math.min(1, dt * (tv > a.vv ? 1.4 : 5)); /* round 91: who comes into the picture fades in over about 1.5 s */ /* round 88: fade, never shrink, never blink */
         const S = a.ini && a.vv > 0.02 ? a.sc : 0;
         const py = a.ini ? Math.max(a.up ? 0.27 : 0.14, groundHeight(a.px, a.pz, Y)) : 0; // the street surface, or the pavement
         const dx = a.px - camX, dz = a.pz - camZ, d2 = dx * dx + dz * dz + (camY * camY) * 0.25;
@@ -904,7 +906,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
   window.__inB = (x, n, Y) => inBuilding(x, -n, Y, null, null, true); window.__bInfo = (x, n, Y) => { const i = bIdx(x, -n, Y); return i < 0 ? null : [B[i].k || '', Math.round(B[i].f), Math.round(B[i].t)]; }; /* for the tests */ window.__streetCheck = () => { let n = 0; const ex = []; for (let k = 0; k < NK; k++) for (const a of lists[k]) { if (!a.ini || !(a.vv > 0.05) || a.hide || a.dying) continue; if (inBuilding(a.px, a.pz, Yc, null, null, true)) { n++; if (ex.length < 3) ex.push([k, Math.round(a.px), Math.round(-a.pz)]); } } let st = 0, hid = 0; if (stage) for (const a of stage.L) { if (a.f < -1000) hid++; else if (a.ini && a.f > 0.5 && a.lx != null && a.len > 0.5 && !a.leave && blocked(a.x, a.z, Yc, a.inside)) st++; } return [n, ex, st, hid]; }; /* for the tests */ window.__stageSet = (L) => setStage(L, 0.4, {}); window.__lifeRoute = (a, b, Y) => route(a[0], a[1], b[0], b[1], Y); window.__lifeYc = () => Yc; window.__bIdx = (x, n, Y) => bIdx(x, -n, Y); window.__stagePaths = () => (stage ? stage.L.map((a) => [a.k, Array.isArray(a.inside) ? a.inside : a.inside ? 1 : 0, a.into ? 1 : 0, +a.len.toFixed(1), a.P.map((p) => [+p[0].toFixed(1), +(-p[1]).toFixed(1)]), a.at || 0, a.v0, (a.back || a.loop) ? 1 : 0, a.wait || 0]) : []); /* for the tests */ window.__stageCheck = () => { const cp = camRef ? [+camRef.position.x.toFixed(1), +camRef.position.y.toFixed(1), +camRef.position.z.toFixed(1)] : null; if (!stage) return { n: 0, wall: 0, v: 0, cp }; let n = 0, w = 0, vis = 0; const at = []; for (const a of stage.L) if (a.ini && a.f >= 0.5 && (a.hv == null || a.hv > 0.5)) vis++; for (const a of stage.L) { if (!a.ini || a.f < 0.5 || a.y >= 0.5 || a.leave || (a.into && a.dist > a.len - 8)) continue; n++; if (blocked(a.x, a.z, Yc, a.inside)) { const why = (inBuilding(a.x, a.z, Yc, Array.isArray(a.inside) ? a.inside : null, null, true) ? whichB(a.x, a.z, Yc) : 'o') + (a.inside ? '+in' : '') + (a.len > 0.5 ? '+walk' : '') + (a.firm ? '+firm' : '') + (a.pose ? '+' + a.pose : ''); if (why.startsWith('open:')) continue; w++; if (at.length < 3) { const e = [+a.x.toFixed(1), +(-a.z).toFixed(1), a.k, why]; if (camRef) { const v = new THREE.Vector3(a.x, 1, a.z).project(camRef); e.push(Math.round((v.x + 1) * 640), Math.round((1 - v.y) * 340), v.z < 1 ? 1 : 0); } at.push(e); } } } return { n, wall: w, at, v: vis, cp, tot: stage.L.length, lv: stage.L.filter((a) => a.leave).length, ini: stage.L.filter((a) => a.ini).length, t: +stage.t.toFixed(2) }; };
   /* round 88: in sight or not (from the camera; beyond 180 m a person is a few pixels), and the fade written into the instance (aG.z: 7 x steps of 1/16 + wheel angle) */
   const _pv = new THREE.Vector3(), seen = (x, z, r = 180) => { if (!camRef) return true; const dx = x - camRef.position.x, dz = z - camRef.position.z; if (dx * dx + dz * dz + camRef.position.y * camRef.position.y > r * r) return false; _pv.set(x, 1, z).project(camRef); return _pv.z < 1 && Math.abs(_pv.x) < 1.08 && Math.abs(_pv.y) < 1.08; }, DZ = (v) => 7 * Math.round(16 * (1 - Math.max(0, Math.min(1, v)))); window.__seen = seen;
-  window.__popProbe = () => { const o = []; if (!camRef) return o; for (let k = 0; k < NK; k++) for (const a of lists[k]) { if (!a.ini || !(a.vv > 0.05)) continue; _pv.set(a.px, 1, a.pz).project(camRef); if (_pv.z < 1 && Math.abs(_pv.x) < 1 && Math.abs(_pv.y) < 1 && (a.px - camRef.position.x) ** 2 + (a.pz - camRef.position.z) ** 2 < 32400) o.push([a.id, +_pv.x.toFixed(2), +_pv.y.toFixed(2), +a.vv.toFixed(2), a.dying ? 1 : 0]); } return o; }; /* for the tests: street people in sight */
+  window.__popProbe = () => { const o = []; if (!camRef) return o; for (let k = 0; k < NK; k++) for (const a of lists[k]) { if (!a.ini || !(a.vv > 0.05)) continue; _pv.set(a.px, 1, a.pz).project(camRef); if (_pv.z < 1 && Math.abs(_pv.x) < 1 && Math.abs(_pv.y) < 1 && (a.px - camRef.position.x) ** 2 + (a.pz - camRef.position.z) ** 2 < 32400) o.push([a.id, +_pv.x.toFixed(2), +_pv.y.toFixed(2), +a.vv.toFixed(2), a.dying ? 1 : 0]); } return o; }; /* for the tests: street people in sight */ window.__popProbe2 = () => { const o = []; if (!camRef) return o; for (let k = 0; k < NK; k++) for (const a of lists[k]) { if (!a.ini) continue; _pv.set(a.px, 1, a.pz).project(camRef); const d2 = (a.px - camRef.position.x) ** 2 + (a.pz - camRef.position.z) ** 2; if (_pv.z < 1 && Math.abs(_pv.x) < 1.15 && Math.abs(_pv.y) < 1.15 && d2 < 62500) o.push([a.id, +_pv.x.toFixed(2), +_pv.y.toFixed(2), +(a.vv || 0).toFixed(2), a.dying ? 1 : 0, Math.round(Math.sqrt(d2)), a.hide ? 1 : 0, k]); } return o; }; /* for the tests: wider, with distance, hidden and kind */
   function playStage(dt, Y, cnt, pvCnt) {
     stage.t += dt; const T = stage.t;
     for (const a of stage.L) {

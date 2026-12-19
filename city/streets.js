@@ -1,7 +1,7 @@
 // Unpaved earth streets (round 7): a narrow, slightly uneven ribbon, worn lighter in the middle, with soft edges that fade into the plots.
 // uv = (distance along, lateral -1..1); the material (EARTHROAD define in city.js) turns |lateral| into alpha and a worn centre.
 import * as THREE from 'three';
-import { hash } from './period.js?v=2612191736';
+import { hash } from './period.js?v=2612191912';
 
 function stations(pts) {
   const nl = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; };
