@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612190148';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612190148';
-import { createPoses } from './poses.js?v=2612190148';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612190946';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612190946';
+import { createPoses } from './poses.js?v=2612190946';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -355,7 +355,7 @@ export function createLife(opts) {
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uT = uT; sh.uniforms.uLeg = { value: o.leg || 0 }; sh.uniforms.uAmp = { value: o.amp || 0 }; sh.uniforms.uZmin = { value: o.zmin == null ? -99 : o.zmin }; sh.uniforms.uZmid = { value: o.zmid || 0 };
       if (o.baked) { sh.uniforms.uPose = { value: o.baked.tex }; sh.uniforms.uP = { value: o.baked.P }; sh.uniforms.uRows = { value: o.baked.rows }; }
-      sh.vertexShader = `attribute vec3 aG; attribute vec3 aWh;
+      sh.vertexShader = `attribute vec3 aG; attribute vec3 aWh; varying float vDis;
 #ifdef TINT
 attribute float aTint; attribute vec2 aSk;
 #endif
@@ -380,6 +380,7 @@ else if (aPart > 0.5) vColor *= instanceColor.xyz;
 #endif`).replace('#include <begin_vertex>', `
 vec3 transformed = vec3(position);
 float gp = uT * aG.y + aG.x;
+vDis = floor(aG.z / 7.0) / 16.0; float wa = aG.z - 7.0 * floor(aG.z / 7.0);
 #ifdef BAKED
 { float f = fract(gp / 6.2831853) * uP; float i0 = floor(f); float i1 = mod(i0 + 1.0, uP); int vi = int(aVid + 0.5);
   int w9 = textureSize(uPose, 0).x; ivec2 t0 = ivec2(vi % w9, int(i0) * uRows + vi / w9), t1 = ivec2(vi % w9, int(i1) * uRows + vi / w9);
@@ -392,13 +393,15 @@ if (position.y < uLeg && position.z > uZmin) { float k = (uLeg - position.y) / u
 #elif defined(GAIT) && GAIT == 3
 transformed.y += sin(gp) * abs(position.x) * 0.9;
 #endif
-if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - aWh.y, zz = position.z - aWh.z; transformed.y = aWh.y + yy * c - zz * s; transformed.z = aWh.z + yy * s + zz * c; }
+if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y, zz = position.z - aWh.z; transformed.y = aWh.y + yy * c - zz * s; transformed.z = aWh.z + yy * s + zz * c; }
 `);
     };
     // round 9: lit like the scene: the same sky and bounce lift the buildings get (Lambert does not see the environment map), stronger in the shade
     const ob = m.onBeforeCompile;
     m.onBeforeCompile = (sh) => {
       ob(sh);
+      /* round 88: people and vehicles fade in and out (fine screen pattern) instead of growing out of the ground or shrinking into it */
+      sh.fragmentShader = 'varying float vDis;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vDis > 0.001) { float h9 = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); if (h9 < vDis) discard; }\n#include <clipping_planes_fragment>');
       sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 { vec3 nWo = inverseTransformDirection(normal, viewMatrix);
   vec3 skyL = vec3(0.50, 0.62, 0.82) * (0.5 + 0.5 * nWo.y), grdL = vec3(0.70, 0.55, 0.38) * (0.5 - 0.5 * nWo.y);
@@ -749,7 +752,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     camX = cp.x; camZ = cp.z; camY = cp.y;
     const dist = _dirV.y < -0.03 ? Math.min(ht / -_dirV.y, 700) : 60;
     focusX = cp.x + _dirV.x * dist; focusZ = cp.z + _dirV.z * dist;
-    crowdNow += ((stage ? stage.crowd : 1) - crowdNow) * Math.min(1, dt * 1.4); let target = MAXN * popF * crowdNow * (Math.hypot(camera.position.x, camera.position.z) > 1650 ? 0.1 : 1); /* round 41: a village has few people on its lanes */ if (stage && stage.crowd < 1) for (let k = 0; k < 2; k++) for (const a of lists[k]) if (total > target + 2 && !a.dying && Math.random() < dt * 0.8) a.dying = true;
+    crowdNow += ((stage ? stage.crowd : 1) - crowdNow) * Math.min(1, dt * 1.4); let target = MAXN * popF * crowdNow * (Math.hypot(camera.position.x, camera.position.z) > 1650 ? 0.1 : 1); /* round 41: a village has few people on its lanes */ if (stage && stage.crowd < 1) for (let k = 0; k < 2; k++) for (const a of lists[k]) if (total > target + 2 && !a.dying && Math.random() < dt * 0.8 && (stage.crowd < 0.05 || !a.ini || !seen(a.px, a.pz))) { a.dying = true; if (!a.ini || !seen(a.px, a.pz)) a.f = 0; } /* round 88: a scene thins the street crowd only where the camera does not look (scenes without people still clear at once, fading) */
     if (Y >= 2020 && cams.length) target *= clamp(medTot[h] / maxMedTot, 0.25, 1);
     target = Math.floor(target);
     const deficit = target - total;
@@ -763,14 +766,14 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
     const cnt = []; for (let k = 0; k < NK; k++) cnt.push([0, 0, 0]);
     const pvCnt = pvar.map(() => 0);
     for (let k = 0; k < NK; k++) {
-      const lst = lists[k], laned = LANED.has(k), killKind = Y >= 2020 && cams.length ? false : kw[k] === 0, cn = cnt[k];
+      const clear = !!stage && stage.crowd < 0.05, lst = lists[k], laned = LANED.has(k), killKind = Y >= 2020 && cams.length ? false : kw[k] === 0, cn = cnt[k];
       const m0 = lod[k][0], arrs = [m0 && m0.instanceMatrix.array, lod[k][1].instanceMatrix.array, lod[k][2].instanceMatrix.array];
       const cols = [m0 && m0.instanceColor.array, lod[k][1].instanceColor.array, lod[k][2].instanceColor.array];
       const gs = [m0 && m0.geometry.attributes.aG.array, lod[k][1].geometry.attributes.aG.array, lod[k][2].geometry.attributes.aG.array];
       const rate0 = GAITRATE[k] ? (6.2832 / (animInfo[k] || 1)) / REFSPD[k] : 0;
       for (let i = lst.length - 1; i >= 0; i--) {
         const a = lst[i], ed = E[a.e];
-        if (!a.dying && (killKind || !edgeOk(ed, k, Y) || ((focusX - a.px) ** 2 + (focusZ - a.pz) ** 2 > R2 && a.ini) || (total > target + 40 && (i & 7) === 0))) { a.dying = true; if (snap && (killKind || !edgeOk(ed, k, Y))) a.f = 0; }
+        if (!a.dying && (killKind || !edgeOk(ed, k, Y) || ((focusX - a.px) ** 2 + (focusZ - a.pz) ** 2 > R2 && a.ini) || (total > target + 40 && (i & 7) === 0 && (clear || !a.ini || !seen(a.px, a.pz))))) { a.dying = true; if ((snap && (killKind || !edgeOk(ed, k, Y))) || !a.ini || !seen(a.px, a.pz)) a.f = 0; } /* round 88: who goes out of sight goes at once, who is seen fades */
         if (a.dying) { a.f -= dt * 1.5; if (a.f <= 0) { removeAgent(k, i); continue; } }
         else if (a.f < 1) a.f = Math.min(1, a.f + dt * a.fr);
         let e = ed, lod_ = 2;
@@ -811,14 +814,16 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
           }
           { const d = a.goal - a.lat, m = (laned ? 1.2 : 0.8) * dtS; a.lat = a.ini ? a.lat + clamp(d, -m, m) : a.goal; }
           const tp = place(a, e, Y, laned), ux = tp[2], uz = tp[3], tx = tp[0], tz = tp[1];
-          if (!a.ini) { a.px = tx; a.pz = tz; a.hd = Math.atan2(ux, uz) + a.hoff; a.ini = true; }
+          if (!a.ini) { a.px = tx; a.pz = tz; a.hd = Math.atan2(ux, uz) + a.hoff; a.ini = true; if (!seen(tx, tz)) { a.f = 1; a.vv = 1; } else a.fr = Math.min(a.fr, 1.5); } /* round 88: who starts out of sight is simply there */
           else { const kf = 1 - Math.exp(-(k === BUS ? 9 : 12) * dtS); a.px += (tx - a.px) * kf; a.pz += (tz - a.pz) * kf; }
           if (!a.stand) { let dh = Math.atan2(ux, uz) - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 7 * dtS); }
           { const ddx = a.px - camX, ddz = a.pz - camZ; a.up = Math.abs(a.lat) > widthAt(e, Y) / 2 && Y >= T_PAVE; if (ddx * ddx + ddz * ddz < 40000 || ((a.id + frame) & 1) === 1) { const hl = k === BUS ? 5 : k === VAN ? 2.5 : k === HCART || k === CARRIAGE || k === CAR || k === CAROLD ? 1.9 : 0, sx = Math.sin(a.hd) * hl, sz = Math.cos(a.hd) * hl; a.hide = inBuilding(a.px, a.pz, Y) || (hl > 0 && (inBuilding(a.px + sx, a.pz + sz, Y) || inBuilding(a.px - sx, a.pz - sz, Y))) || (!!stage && stage.veh && VEHICLE.has(k) && (a.px - stage.cx) ** 2 + (a.pz - stage.cz) ** 2 < 3600); } }
         }
         }
-        let S = a.hide || a.wait || !a.ini ? 0 : a.sc * a.f;
-        if (S > 0 && !a.dying && !a.nxt && e.len - a.s < 3) S *= Math.max(0, (e.len - a.s) / 3);
+        let tv = a.hide || a.wait || !a.ini ? 0 : Math.max(0, Math.min(1, a.f));
+        if (tv > 0 && !a.dying && !a.nxt && e.len - a.s < 3) tv *= Math.max(0, (e.len - a.s) / 3);
+        a.vv = a.vv == null ? tv : a.vv + (tv - a.vv) * Math.min(1, dt * 5); /* round 88: fade, never shrink, never blink */
+        const S = a.ini && a.vv > 0.02 ? a.sc : 0;
         const py = a.ini ? Math.max(a.up ? 0.27 : 0.14, groundHeight(a.px, a.pz, Y)) : 0; // the street surface, or the pavement
         const dx = a.px - camX, dz = a.pz - camZ, d2 = dx * dx + dz * dz + (camY * camY) * 0.25;
         const pc = k <= WMOD; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
@@ -830,7 +835,7 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
         writeM(arr, c, a.px, py + bob, a.pz, a.hd, S, pc ? a.wx : 1);
         const bs = lod_ === 0 ? (BOOST[k] || 1) : 1;
         col[c * 3] = a.cr * bs; col[c * 3 + 1] = a.cg * bs; col[c * 3 + 2] = a.cb * bs;
-        const rt = pc && lod_ === 0 ? 6.2832 / pvar[a.vr].dur / REFSPD[k] : rate0, gi = c * 3; g[gi] = a.ph; g[gi + 1] = rt ? rt * a.v : (GAITRATE[k] || 0) * a.v / ((SPEED[k][0] + SPEED[k][1]) / 2); g[gi + 2] = (a.dist / (WHEELR[k] || 1)) % 6.2832;
+        const rt = pc && lod_ === 0 ? 6.2832 / pvar[a.vr].dur / REFSPD[k] : rate0, gi = c * 3; g[gi] = a.ph; g[gi + 1] = rt ? rt * a.v : (GAITRATE[k] || 0) * a.v / ((SPEED[k][0] + SPEED[k][1]) / 2); g[gi + 2] = (a.dist / (WHEELR[k] || 1)) % 6.2832 + DZ(a.vv);
         if (lod_ === 2) { /* impostor stands on the ground: half height offset is built into the box base */ }
       }
     }
@@ -891,6 +896,9 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
   /* round 81: a check for the tests: how many people or vehicles of the scene stand in a wall now */
   let camRef = null; const whichB = (x, z, Y) => { const l = bgrid.get(bkey(Math.floor(x / BC), Math.floor(z / BC))) || []; for (const i of l) { const b = B[i]; if (b.f > Y || Y >= b.t || x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue; const p = b.poly, n = p.length >> 1; let c = false; for (let u = 0, j = n - 1; u < n; j = u++) { const zi = p[u * 2 + 1], zj = p[j * 2 + 1]; if ((zi > z) !== (zj > z) && x < (p[j * 2] - p[u * 2]) * (z - zi) / (zj - zi) + p[u * 2]) c = !c; } if (c) return (OPENK.has(b.k) ? 'open:' : 'b') + (b.k || i) + ':' + b.f + '-' + b.t; } return 'o'; }; const OPENK = new Set(['lusignan-castle-1211', 'st-dominic', 'old-gsp', 'famagusta-gate', 'kyrenia-gate', 'paphos-gate']); /* drawn by their own modules round open courts */
   window.__stageCheck = () => { const cp = camRef ? [+camRef.position.x.toFixed(1), +camRef.position.y.toFixed(1), +camRef.position.z.toFixed(1)] : null; if (!stage) return { n: 0, wall: 0, v: 0, cp }; let n = 0, w = 0, vis = 0; const at = []; for (const a of stage.L) if (a.ini && a.f >= 0.5 && (a.hv == null || a.hv > 0.5)) vis++; for (const a of stage.L) { if (!a.ini || a.f < 0.5 || a.y >= 0.5 || a.leave) continue; n++; if (blocked(a.x, a.z, Yc, a.inside)) { const why = a.inside || (!inBuilding(a.x, a.z, Yc)) ? 'o' : whichB(a.x, a.z, Yc); if (why.startsWith('open:')) continue; w++; if (at.length < 3) { const e = [+a.x.toFixed(1), +(-a.z).toFixed(1), a.k, why]; if (camRef) { const v = new THREE.Vector3(a.x, 1, a.z).project(camRef); e.push(Math.round((v.x + 1) * 640), Math.round((1 - v.y) * 340), v.z < 1 ? 1 : 0); } at.push(e); } } } return { n, wall: w, at, v: vis, cp, tot: stage.L.length, lv: stage.L.filter((a) => a.leave).length, ini: stage.L.filter((a) => a.ini).length, t: +stage.t.toFixed(2) }; };
+  /* round 88: in sight or not (from the camera; beyond 180 m a person is a few pixels), and the fade written into the instance (aG.z: 7 x steps of 1/16 + wheel angle) */
+  const _pv = new THREE.Vector3(), seen = (x, z, r = 180) => { if (!camRef) return true; const dx = x - camRef.position.x, dz = z - camRef.position.z; if (dx * dx + dz * dz + camRef.position.y * camRef.position.y > r * r) return false; _pv.set(x, 1, z).project(camRef); return _pv.z < 1 && Math.abs(_pv.x) < 1.08 && Math.abs(_pv.y) < 1.08; }, DZ = (v) => 7 * Math.round(16 * (1 - Math.max(0, Math.min(1, v)))); window.__seen = seen;
+  window.__popProbe = () => { const o = []; if (!camRef) return o; for (let k = 0; k < NK; k++) for (const a of lists[k]) { if (!a.ini || !(a.vv > 0.05)) continue; _pv.set(a.px, 1, a.pz).project(camRef); if (_pv.z < 1 && Math.abs(_pv.x) < 1 && Math.abs(_pv.y) < 1 && (a.px - camRef.position.x) ** 2 + (a.pz - camRef.position.z) ** 2 < 32400) o.push([a.id, +_pv.x.toFixed(2), +_pv.y.toFixed(2), +a.vv.toFixed(2), a.dying ? 1 : 0]); } return o; }; /* for the tests: street people in sight */
   function playStage(dt, Y, cnt, pvCnt) {
     stage.t += dt; const T = stage.t;
     for (const a of stage.L) {
@@ -899,16 +907,16 @@ if (aWh.x > 0.5) { float c = cos(aG.z), s = sin(aG.z); float yy = position.y - a
       else { let dir = 1; if (a.back) { const c = ((s % (2 * a.len)) + 2 * a.len) % (2 * a.len); if (c > a.len) { s = 2 * a.len - c; dir = -1; } else s = c; } else if (a.loop) s = ((s % a.len) + a.len) % a.len; else if (s >= a.len) { if (a.hold) { s = a.len; v = 0; } else continue; } let pre = 0; if (s < 0) { if (s < -160) continue; pre = -s; s = 0; } // round 47: who has not reached the way yet walks towards it
         let m = 1; while (m < a.S.length - 1 && a.S[m] < s) m++; const p = a.P[m - 1], q = a.P[m], l = a.S[m] - a.S[m - 1] || 1, u = (s - a.S[m - 1]) / l, ux = (q[0] - p[0]) / l, uz = (q[1] - p[1]) / l; const sd = a.offs && a.offs[m - 1] != null ? (a.side < 0 ? -1 : 1) * a.offs[m - 1] : a.side; x = p[0] + (q[0] - p[0]) * u + uz * sd * dir; z = p[1] + (q[1] - p[1]) * u - ux * sd * dir; if (pre) { x -= ux * pre; z -= uz * pre; if (inBuilding(x, z, Y)) continue; }
         if (v && a.y < 0.5 && !(a.into && s > a.len - 8)) { const px = uz * dir, pz = -ux * dir, ah = a.k === BUS ? 5.2 : a.k === VAN ? 2.7 : a.k === CAR || a.k === CAROLD ? 2.1 : a.k === HCART || a.k === CARRIAGE ? 2.2 : a.horse || a.k === RIDER || a.k === CAMEL ? 1.3 : a.k > WMOD ? 0.9 : 0, bl = (X, Z) => blocked(X, Z, Y, a.inside) || (ah && (blocked(X + ux * dir * ah, Z + uz * dir * ah, Y, a.inside) || blocked(X - ux * dir * ah, Z - uz * dir * ah, Y, a.inside))); let d0 = a.dg || 0, ok = !bl(x + px * d0, z + pz * d0); if (!ok) { for (const k of [0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.2, -3.2, 4.2, -4.2]) if (!bl(x + px * (d0 + k), z + pz * (d0 + k))) { d0 += k; ok = true; break; } } else if (d0) { const d = d0 * 0.97; if (!bl(x + px * d, z + pz * d)) d0 = Math.abs(d) < 0.05 ? 0 : d; } if (ok) { a.dg = d0; x += px * d0; z += pz * d0; a.lx = x; a.lz = z; } else if (a.lx != null) { x = a.lx; z = a.lz; v = 0; } else if (a.leave) { a.gone = 1; continue; } } /* round 77: round a wall, never through it */ hd = v ? Math.atan2(ux * dir, uz * dir) : a.face ? Math.atan2(a.face[0] - x, a.face[1] - z) : a.hd; }
-      if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; } const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; if (!a.leave) a.f = Math.min(1, a.f + dt * 1.2); S *= Math.max(0, a.f) * a.sc * a.size; if (a.leave && camRef) { const p9 = new THREE.Vector3(a.x, 1, a.z).project(camRef); if (p9.z > 1 || Math.abs(p9.x) > 1.15 || Math.abs(p9.y) > 1.15) { a.gone = 1; } if (a.gone) continue; } /* round 86: nobody shrinks; who walks off is taken away only out of sight */ /* round 81: who walks out of the scene fades over the last steps, never vanishes at once */ if (a.k <= WMOD && !a.horse) { const inW = a.y < 0.5 && !(a.into && s > a.len - 8) && blocked(a.x, a.z, Y, a.inside), h0 = a.hv == null ? 1 : a.hv; a.hv = h0 + ((inW ? 0 : 1) - h0) * Math.min(1, dt * 7); S *= a.hv; } /* round 84: whoever stands in a wall or a thing of the scene is not shown there */ if (S <= 0.01) continue;
+      if (!a.ini) { a.x = x; a.z = z; a.hd = hd; a.ini = true; if (a.f > -1 && !seen(x, z)) a.f = 1; } /* round 88: who starts out of sight is simply there */ const kf = 1 - Math.exp(-6 * dt); a.x += (x - a.x) * kf; a.z += (z - a.z) * kf; let dh = hd - a.hd; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); a.hd += dh * Math.min(1, 4 * dt); a.dist += v * dt; if (!a.leave) a.f = Math.min(1, a.f + dt * 1.2); S *= a.sc * a.size; let vis = Math.max(0, Math.min(1, a.f)); if (a.leave && camRef) { const p9 = new THREE.Vector3(a.x, 1, a.z).project(camRef); if (p9.z > 1 || Math.abs(p9.x) > 1.15 || Math.abs(p9.y) > 1.15) { a.gone = 1; } if (a.gone) continue; } /* round 86: nobody shrinks; who walks off is taken away only out of sight */ /* round 81: who walks out of the scene fades over the last steps, never vanishes at once */ if (a.k <= WMOD && !a.horse) { const inW = a.y < 0.5 && !(a.into && s > a.len - 8) && blocked(a.x, a.z, Y, a.inside), h0 = a.hv == null ? 1 : a.hv; a.hv = h0 + ((inW ? 0 : 1) - h0) * Math.min(1, dt * 7); vis *= a.hv; } /* round 84: whoever stands in a wall or a thing of the scene is not shown there */ if (a.into && s > a.len - 2.5) vis *= Math.max(0, (a.len - s) / 2.5); if (S <= 0.01 || vis <= 0.02) continue; const DZ9 = DZ(vis);
       const k = a.k, pc = k <= WMOD, dx = a.x - camX, dz = a.z - camZ, d2 = dx * dx + dz * dz + camY * camY * 0.25; let m0 = lod[k][0]; if (pc) { const pv = pvar[a.vr]; m0 = pv && pv.mesh; }
       if (pc && d2 < 22500) { // round 37: who stands still rests, sits, claps or works; who walks may carry something
-        if (a.alive && v === 0 && T > a.turnT) { a.turnT = T + 3 + Math.random() * 6; const r = Math.random(); a.pose = r < 0.56 ? 'idle' : r < 0.9 ? 'talk' : 'point'; } /* round 52: nobody in a crowd stands still for long */ const pose = a.horse ? 'sit' : v === 0 ? a.pose || 'idle' : a.gait || (a.tool ? 'walk' : null), M9 = pose && poses.get(a.vr, pose); if (M9 && M9.mesh && M9.n < 150) { const put = (Q, up = 0, hc = null) => { const c = Q.n++, g = Q.mesh.geometry.attributes, G3 = g.aG.array, C3 = Q.mesh.instanceColor.array; if (Q.skin) { g.aSk.array[c * 2] = a.sk; g.aSk.array[c * 2 + 1] = a.hr; C3[c * 3] = hc ? hc.r : a.cr; C3[c * 3 + 1] = hc ? hc.g : a.cg; C3[c * 3 + 2] = hc ? hc.b : a.cb; } else C3[c * 3] = C3[c * 3 + 1] = C3[c * 3 + 2] = 1; writeM(Q.mesh.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y + up * S, a.z, a.hd, S, a.wx); G3[c * 3] = a.ph; G3[c * 3 + 1] = 6.2832 / Q.dur * (v === 0 ? (pose === 'work' ? 0.62 : pose === 'clap' ? 0.9 : 1) * (0.85 + a.sk * 0.3) : v / (pose === 'run' ? 3.4 : 1.35)); G3[c * 3 + 2] = 0; }; const up = a.horse ? 0.93 + (v ? Math.abs(Math.sin(uT.value * 3.4 + a.ph)) * 0.03 : 0) : 0; if (a.horse && steedN < 320) { const c = steedN++, G3 = steed.geometry.attributes.aG.array; writeM(steed.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y, a.z, a.hd, S, 1); G3[c * 3] = a.ph; G3[c * 3 + 1] = v ? Math.min(9, 2.1 + v * 1.15) : 0; G3[c * 3 + 2] = 0; } put(M9, up); if (a.tool) for (const tl of a.tool) { const T9 = poses.get(a.vr, pose, tl); if (T9 && T9.mesh && T9.n < 150) put(T9, up); } continue; } }
-      if (a.horse) { const M = lod[RIDER][1], c = cnt[RIDER][1]++; if (c < M.instanceMatrix.count) { const g = M.geometry.attributes.aG.array, col = M.instanceColor.array; writeM(M.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y, a.z, a.hd, S, 1); col[c * 3] = a.cr; col[c * 3 + 1] = a.cg; col[c * 3 + 2] = a.cb; g[c * 3] = a.ph; g[c * 3 + 1] = v ? Math.min(9, 2.1 + v * 1.15) : 0; g[c * 3 + 2] = 0; } continue; }
+        if (a.alive && v === 0 && T > a.turnT) { a.turnT = T + 3 + Math.random() * 6; const r = Math.random(); a.pose = r < 0.56 ? 'idle' : r < 0.9 ? 'talk' : 'point'; } /* round 52: nobody in a crowd stands still for long */ const pose = a.horse ? 'sit' : v === 0 ? a.pose || 'idle' : a.gait || (a.tool ? 'walk' : null), M9 = pose && poses.get(a.vr, pose); if (M9 && M9.mesh && M9.n < 150) { const put = (Q, up = 0, hc = null) => { const c = Q.n++, g = Q.mesh.geometry.attributes, G3 = g.aG.array, C3 = Q.mesh.instanceColor.array; if (Q.skin) { g.aSk.array[c * 2] = a.sk; g.aSk.array[c * 2 + 1] = a.hr; C3[c * 3] = hc ? hc.r : a.cr; C3[c * 3 + 1] = hc ? hc.g : a.cg; C3[c * 3 + 2] = hc ? hc.b : a.cb; } else C3[c * 3] = C3[c * 3 + 1] = C3[c * 3 + 2] = 1; writeM(Q.mesh.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y + up * S, a.z, a.hd, S, a.wx); G3[c * 3] = a.ph; G3[c * 3 + 1] = 6.2832 / Q.dur * (v === 0 ? (pose === 'work' ? 0.62 : pose === 'clap' ? 0.9 : 1) * (0.85 + a.sk * 0.3) : v / (pose === 'run' ? 3.4 : 1.35)); G3[c * 3 + 2] = DZ9; }; const up = a.horse ? 0.93 + (v ? Math.abs(Math.sin(uT.value * 3.4 + a.ph)) * 0.03 : 0) : 0; if (a.horse && steedN < 320) { const c = steedN++, G3 = steed.geometry.attributes.aG.array; writeM(steed.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y, a.z, a.hd, S, 1); G3[c * 3] = a.ph; G3[c * 3 + 1] = v ? Math.min(9, 2.1 + v * 1.15) : 0; G3[c * 3 + 2] = DZ9; } put(M9, up); if (a.tool) for (const tl of a.tool) { const T9 = poses.get(a.vr, pose, tl); if (T9 && T9.mesh && T9.n < 150) put(T9, up); } continue; } }
+      if (a.horse) { const M = lod[RIDER][1], c = cnt[RIDER][1]++; if (c < M.instanceMatrix.count) { const g = M.geometry.attributes.aG.array, col = M.instanceColor.array; writeM(M.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + a.y, a.z, a.hd, S, 1); col[c * 3] = a.cr; col[c * 3 + 1] = a.cg; col[c * 3 + 2] = a.cb; g[c * 3] = a.ph; g[c * 3 + 1] = v ? Math.min(9, 2.1 + v * 1.15) : 0; g[c * 3 + 2] = DZ9; } continue; }
       const l0 = d2 < 6400 && m0 && (pc ? pvCnt[a.vr] : cnt[k][0]) < CAP0 ? 0 : 1, M = l0 === 0 ? m0 : lod[k][1], c = l0 === 0 ? (pc ? pvCnt[a.vr]++ : cnt[k][0]++) : cnt[k][1]++; if (c >= M.instanceMatrix.count) continue;
       if (l0 === 0 && pc) { const sa = m0.geometry.attributes.aSk.array; sa[c * 2] = a.sk; sa[c * 2 + 1] = a.hr; }
       const rate0 = GAITRATE[k] ? (6.2832 / (animInfo[k] || 1)) / REFSPD[k] : 0, bs = l0 === 0 ? (BOOST[k] || 1) : 1, bob = pc && l0 === 1 ? Math.abs(Math.sin(uT.value * rate0 * v * 0.5 + a.ph)) * 0.03 : 0, g = M.geometry.attributes.aG.array, col = M.instanceColor.array;
       writeM(M.instanceMatrix.array, c, a.x, Math.max(0.14, groundHeight(a.x, a.z, Y)) + bob + a.y, a.z, a.hd, S, pc ? a.wx : 1); col[c * 3] = a.cr * bs; col[c * 3 + 1] = a.cg * bs; col[c * 3 + 2] = a.cb * bs;
-      const rt = pc && l0 === 0 ? 6.2832 / pvar[a.vr].dur / REFSPD[k] : rate0; g[c * 3] = a.ph; g[c * 3 + 1] = rt ? rt * v : (GAITRATE[k] || 0) * v / ((SPEED[k][0] + SPEED[k][1]) / 2); g[c * 3 + 2] = (a.dist / (WHEELR[k] || 1)) % 6.2832;
+      const rt = pc && l0 === 0 ? 6.2832 / pvar[a.vr].dur / REFSPD[k] : rate0; g[c * 3] = a.ph; g[c * 3 + 1] = rt ? rt * v : (GAITRATE[k] || 0) * v / ((SPEED[k][0] + SPEED[k][1]) / 2); g[c * 3 + 2] = (a.dist / (WHEELR[k] || 1)) % 6.2832 + DZ9;
     }
   }
   function route(x0, n0, x1, n1, Y) { // the way along the streets of that year; [[x, n], ...] or null
