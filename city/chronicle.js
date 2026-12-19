@@ -1,13 +1,13 @@
 // Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
 // time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
-import { KIND } from './events.js?v=2612190946';
+import { KIND } from './events.js?v=2612191214';
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 const TRAVEL = 1.5, SPEEDS = [1, 2, 4, 0.5], SPEED_NAME = ['\u00d71', '\u00d72', '\u00d74', '\u00d7\u00bd'];
 export const holdSeconds = (e) => Math.min(40, Math.max(8, 3 + 0.42 * String(e.text || '').split(/\s+/).length)); // about five words a second, and time for the flight
 
-export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor, prepare, pass }) {
+export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos, select, clear, selected, onEnd, holdFor, prepare, pass, holding }) {
   const colour = (e) => (KIND[e.kind] || KIND.political)[0], glow = (e) => (KIND[e.kind] || KIND.political)[2];
   // ---- marks under the slider
   const ticks = el('div'); ticks.id = 'evticks'; ticks.setAttribute('aria-hidden', 'true');
@@ -58,7 +58,7 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
   state.update = (dt) => {
     if (!state.playing) return; dt *= phase === 'run' ? Math.min(TRAVEL, SPEEDS[sp]) : SPEEDS[sp]; // round 46: at x2 and x4 the texts get shorter, the journey does not: before, the card was gone when the camera arrived
     
-    if (phase === 'hold') { if (document.body.classList.contains('ev-hold')) return; hold -= dt; if (hold <= 0) goNext(); return; } // round 30: Play waits while the pointer rests on the text
+    if (phase === 'hold') { if (document.body.classList.contains('ev-hold') || (holding && holding())) return; /* round 88: the story waits while the camera is still on its way */ hold -= dt; if (hold <= 0) goNext(); return; } // round 30: Play waits while the pointer rests on the text
     if (phase !== 'run') return;
     k = Math.min(1, k + dt / dur); setPos(p0 + (p1 - p0) * ease(k));
     if (k < 1) return;
