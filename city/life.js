@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612201546';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612201546';
-import { createPoses } from './poses.js?v=2612201546';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612201851';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612201851';
+import { createPoses } from './poses.js?v=2612201851';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -608,6 +608,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
     } else if (k === CAMEL && (e.inW || e.cls !== 0)) return false;
     return true;
   }
+  function hasCont9(ei, dir, k) { const e1 = E[ei], nd = nodes[dir > 0 ? e1.b : e1.a]; for (const ej of nd.adj) { if (ej === ei) continue; const e2 = E[ej]; if (!edgeOk(e2, k, Yc)) continue; const d2 = e2.a === (dir > 0 ? e1.b : e1.a) ? 1 : -1; if (dirOk(e2, d2, k, Yc)) return true; } return false; } /* round 93d: does a road go on after this one (a vehicle sees a dead end coming) */
   function pickNext(a) {
     const ed = E[a.e], node = nodes[a.dir > 0 ? ed.b : ed.a];
     if (a.leader) { const r = a.grp.route[a.gi]; if (r && edgeOk(E[r.e], a.k, Yc)) return r; return null; }
@@ -791,8 +792,8 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
         // speed: lane followers keep a gap to the vehicle ahead; others walk at their own pace
         let vt = a.sp;
         if (laned) {
-          const gap = gapAhead(a, ed, Y), want = 2.2 + a.v * 0.9;
-          if (gap < want + 6) { const lv = a.lead ? a.lead.v : 0; vt = clamp(Math.min(a.sp, lv + (gap - 2.0) * 0.9), 0, a.sp); if (gap < 1.2) vt = 0; }
+          let gap = gapAhead(a, ed, Y), lv0 = a.lead ? a.lead.v : 0; if (a.fo9 != null && a.rm9 != null && a.rm9 + 2 < gap) { gap = a.rm9 + 2; lv0 = 0; } /* round 93d: slows to a stop at a dead end */ const want = 2.2 + a.v * 0.9;
+          if (gap < want + 6) { const lv = lv0; vt = clamp(Math.min(a.sp, lv + (gap - 2.0) * 0.9), 0, a.sp); if (gap < 1.2) vt = 0; }
           a.v += clamp(vt - a.v, -7 * dtS, 2.5 * dtS);
         } else a.v = a.stand ? 0 : a.sp;
         a.s += a.v * dtS; a.dist += a.v * dtS;
@@ -828,7 +829,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
         }
         }
         let tv = a.hide || a.wait || !a.ini ? 0 : Math.max(0, Math.min(1, a.f));
-        { const lf9 = laned ? Math.max(3, (a.v || 0) * 1.6) : 3; if (tv > 0 && !a.dying && e.len - a.s < lf9 && (laned ? a.nxtSet && (!a.nxt || !edgeOk(E[a.nxt.e], k, Y)) : !a.nxt)) tv *= Math.max(0, (e.len - a.s) / lf9); } /* round 93c: a vehicle at the end of its road (or where the next road is not open yet) fades over about 1.6 s, never in a blink */
+        { if (laned) { if (a.dc9 !== a.nxt) { a.dc9 = a.nxt; a.dl9 = a.nxt && edgeOk(E[a.nxt.e], k, Y) && !hasCont9(a.nxt.e, a.nxt.dir, k) ? E[a.nxt.e].len : -1; } const dead9 = a.nxtSet && (!a.nxt || !edgeOk(E[a.nxt.e], k, Y)), rem9 = dead9 ? e.len - a.s : a.dl9 >= 0 ? e.len - a.s + a.dl9 : 1e9; a.rm9 = rem9; if (a.fo9 == null && a.ini && !a.dying && rem9 < Math.max(3, a.sp * 1.6)) a.fo9 = 1; if (a.fo9 != null) { a.fo9 = Math.max(0, a.fo9 - dt / 1.6); tv *= a.fo9; if (a.fo9 <= 0 && !a.dying) a.dying = true; } } else if (tv > 0 && !a.dying && !a.nxt && e.len - a.s < 3) tv *= Math.max(0, (e.len - a.s) / 3); if (a.dying && a.vv != null && tv > a.vv) tv = a.vv; } /* round 93d: a vehicle sees a dead end one road ahead and fades out over 1.6 s by the clock, slowing to a stop (93c faded by distance: on the short last pieces it still blinked); who is going never brightens again */
         a.vv = a.vv == null ? tv : a.vv + (tv - a.vv) * Math.min(1, dt * (tv > a.vv ? 1.4 : a.hide || a.dying ? 1.6 : 5)); /* round 93: who brushes a house dims softly and comes back, never blinks out */ /* round 91: who comes into the picture fades in over about 1.5 s */ /* round 88: fade, never shrink, never blink */
         const S = a.ini && a.vv > 0.02 ? a.sc : 0;
         const py = a.ini ? Math.max(a.up ? 0.27 : 0.14, groundHeight(a.px, a.pz, Y)) : 0; // the street surface, or the pavement
@@ -881,7 +882,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
     if (!list) { stage = null; return; } const Y = Yc, tC = new THREE.Color();
     /* round 77: the next sentence of the same memory: who stands where somebody already stands is that same person (same clothes, no growing out of the ground); the others walk off, and newcomers walk in */
     const T9 = stage ? stage.t : 0, going = stage && opt && opt.keep ? stage.L.filter((a) => a.leave && a.ini && a.f > 0.3 && T9 >= a.wait && (T9 - a.wait) * a.v0 - a.at < a.len - 0.5) : []; /* round 85: who is still walking off keeps walking off when the next sentence comes; before, they vanished at once */
-    const old = stage && opt && opt.keep ? stage.L.filter((a) => a.ini && a.f > 0.3 && !a.leave) : [], took = new Set(), twin = (q) => { if (!old.length || (q.wait || 0) > 0.5) return null; const p = q.stand || (q.path && q.path[0]); if (!p) return null; const x = p[0], z = -p[1], hq = !!(q.horse || q.k === 'rider'), vq = ['bus', 'van', 'car', 'oldcar', 'cart', 'carriage'].includes(q.k); let best = null, bd = vq ? 36 : 1.44; for (const a of old) { if (took.has(a) || !!a.horse !== hq || VEHICLE.has(a.k) !== vq) continue; const d = (a.x - x) ** 2 + (a.z - z) ** 2; if (d < bd) { bd = d; best = a; } } if (best) took.add(best); return best; };
+    const old = stage && opt && opt.keep ? stage.L.filter((a) => a.ini && a.f > 0.3 && !a.leave && !((a.into || !a.inside) && blocked(a.x, a.z, Y, null))) : [] /* round 93d: who has gone into a house is not the same person in the next sentence */, took = new Set(), twin = (q) => { if (!old.length || (q.wait || 0) > 0.5) return null; const p = q.stand || (q.path && q.path[0]); if (!p) return null; const x = p[0], z = -p[1], hq = !!(q.horse || q.k === 'rider'), vq = ['bus', 'van', 'car', 'oldcar', 'cart', 'carriage'].includes(q.k); let best = null, bd = vq ? 36 : 1.44; for (const a of old) { if (took.has(a) || !!a.horse !== hq || VEHICLE.has(a.k) !== vq) continue; const d = (a.x - x) ** 2 + (a.z - z) ** 2; if (d < bd) { bd = d; best = a; } } if (best) took.add(best); return best; };
     let pre = list.slice(0, 260).map(twin);
     if (old.length) { list = list.slice(); for (let i = 0; i < Math.min(260, list.length); i++) { if (pre[i]) continue; const q = list[i]; if (!q || !q.stand || q.path || q.col || q.horse || (q.k && !['person', 'robe', 'modern'].includes(q.k)) || (q.wait || 0) > 0.5) continue; const x = q.stand[0], z = -q.stand[1]; let best = null, bd = 18 * 18; for (const a of old) { if (took.has(a) || a.horse || a.k > WMOD) continue; if (q.sex && (q.sex === 'w') !== WOMEN.includes(a.vr)) continue; const d = (a.x - x) ** 2 + (a.z - z) ** 2; if (d < bd) { bd = d; best = a; } } if (best) { took.add(best); pre[i] = best; const r = Object.assign({}, q, { path: [[best.x, -best.z], q.stand], hold: true }); delete r.stand; list[i] = r; } } } /* round 85: one cast for the memory: who is needed in the next sentence walks there from where they stand */ const near0 = (() => { if (!old.length) return false; let ox = 0, oz = 0, nx = 0, nz = 0, k = 0; for (const a of old) { ox += a.x; oz += a.z; } ox /= old.length; oz /= old.length; for (const q of list) { const p = q.stand || (q.path && q.path[0]); if (p) { nx += p[0]; nz -= p[1]; k++; } } return !k || Math.hypot(nx / k - ox, nz / k - oz) < 45; })();
     if (opt && opt.enter) list = comeIn(list, Y); else if (old.length && near0) list = comeIn(list, Y, pre, true);
