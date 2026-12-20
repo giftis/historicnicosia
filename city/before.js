@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201710';
-import { buildGlyph } from './before-glyphs.js?v=2612201710';
-import { createKit } from './before-kit.js?v=2612201710';
-import { SCENES } from './before-scenes.js?v=2612201710';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201750';
+import { buildGlyph } from './before-glyphs.js?v=2612201750';
+import { createKit } from './before-kit.js?v=2612201750';
+import { SCENES } from './before-scenes.js?v=2612201750';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -35,12 +35,16 @@ const hAt = (lon, lat) => { const v = grid(META.island, HI, lon, lat); if (v != 
 
 // ---- the picture ---------------------------------------------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+// A graphics card that cannot keep up gets a smaller picture, stretched to the window: fewer dots to colour, and the story keeps a steady pace
+// (governor, called every frame). ?pr=1 fixes the size, for tests.
+const PR_TOP = Math.min(devicePixelRatio || 1, 1.5), PR_FIX = +Q.get('pr') || 0; let prNow = PR_FIX || PR_TOP, prSlow = 0, prFast = 0, prHold = 4;
+renderer.setPixelRatio(prNow);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef4fa);
 const camera = new THREE.PerspectiveCamera(35, 1, 1, 4000);
 const U = {
   uSea: { value: 0 }, uSalt: { value: 0 }, uTime: { value: 0 }, uDeep: { value: 0 }, uEx: { value: EX },
-  uPatch: { value: Array.from({ length: NP }, () => new THREE.Vector4(0, 0, 1, 0)) }, uScan: { value: new THREE.Vector4(0, 0, 0, 0) },
+  // the unlocked blocks as a small picture (one dot per block, see buildMask), the ring of a memory that unlocks, the ring round the place the camera comes down to
+  uMask: { value: null }, uMaskBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uScan: { value: new THREE.Vector4(0, 0, 0, 0) }, uRing: { value: new THREE.Vector4(0, 0, 1, 0) },
   uCamP: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector2(400, 1200) },
   uDropN: { value: 0 }, uDiv: { value: DIVIDE.map(() => new THREE.Vector2()) },
   uShoreOn: { value: 0 }, uShoreLv: { value: SHORES.map((s) => s[1]) }, uShoreCol: { value: SHORES.map((s) => new THREE.Color(s[2])) },
@@ -69,7 +73,7 @@ void main() { vUv = uv; vH = aH; vec3 p = position;
   vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
 const FRAG = /* glsl */`
 precision highp float;
-uniform float uSea, uSalt, uTime, uDeep; uniform vec4 uPatch[NP]; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
+uniform float uSea, uSalt, uTime, uDeep; uniform sampler2D uMask; uniform vec4 uMaskBox, uRing; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
 uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
 uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2;
 varying vec3 vW; varying float vH; varying vec2 vUv;
@@ -80,9 +84,16 @@ ${NORTH}
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { return vnoise(p) * .5 + vnoise(p * 2.03 + 3.1) * .3 + vnoise(p * 4.1 + 7.7) * .2; }
-// 1 on the lines at every multiple of "period"; w = width in pixels. Fades where the lines would crowd or where the ground is level.
-float lineAA(float v, float period, float w) {
-  float g = max(fwidth(v), 1e-6), f = abs(fract(v / period - .5) - .5) * period;
+// 1 on the lines at every multiple of "period"; w = width in pixels; g0 = how much v changes from one dot of the screen to the next (fwidth).
+// Fades where the lines would crowd or where the ground is level. The slope is handed in, so the lines can be drawn inside a branch:
+// a slope taken inside a branch makes the graphics card work out both sides of it.
+#if __VERSION__ >= 300
+#define TEXG(s, uv, dx, dy) textureGrad(s, uv, dx, dy)
+#else
+#define TEXG(s, uv, dx, dy) texture2D(s, uv)
+#endif
+float lineG(float v, float g0, float period, float w) {
+  float g = max(g0, 1e-6), f = abs(fract(v / period - .5) - .5) * period;
   return (1. - smoothstep(g * w * .5, g * (w * .5 + 1.), f)) * (1. - smoothstep(period / 7., period / 3., g)) * smoothstep(period * .0004, period * .002, g);
 }
 void main() {
@@ -105,23 +116,35 @@ void main() {
 #endif
   vec3 n = normalize(vec3(-g.x * 6., 1., -g.y * 6.));
   float shade = clamp(dot(n, normalize(vec3(-.52, .72, -.46))), 0., 1.);
-  float land = h - uSea, gw = max(fwidth(h), 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw;
+  // every slope of the picture is taken here, before the branches below
+  float fwH = fwidth(h), fwH0 = fwidth(h0), fwX = fwidth(vW.x), fwZ = fwidth(vW.z), fwD = fwidth(vW.x + vW.z);
+#ifdef ISLAND
+  vec2 gm = vW.xz * 1000., gmx = dFdx(gm), gmy = dFdy(gm);
+#endif
+  float land = h - uSea, gw = max(fwH, 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw;
   vec3 mist = vec3(.933, .957, .980), cyan = vec3(.27, .70, .86);
 
+  // which blocks of the picture are unlocked: one dot of a small picture per block of 0.7 km (kept up to date by stepPatches)
+  const float CS = .7; float m = texture2D(uMask, (floor(vW.xz / CS) - uMaskBox.xy + .5) * uMaskBox.zw).r;
+  float gr = max(lineG(vW.x, fwX, 20., 1.), lineG(vW.z, fwZ, 20., 1.)) * .55 + max(lineG(vW.x, fwX, 100., 1.3), lineG(vW.z, fwZ, 100., 1.3)) * .7;
+  vec3 lk = vec3(0.), un = vec3(0.); // each of the two is worked out only where it shows
+
+  if (m < .998) {
   // locked: white land with fine height lines, a pale sea with a grid, the coast as a line of light
   vec3 lockLand = mix(vec3(.74, .83, .91), vec3(1.), .30 + .70 * shade);
-  float c1 = lineAA(h, 100., 1.), c5 = lineAA(h, 500., 1.5);
+  float c1 = lineG(h, fwH, 100., 1.), c5 = lineG(h, fwH, 500., 1.5);
   lockLand = mix(lockLand, vec3(.40, .68, .85), clamp(.36 * c1 + .55 * c5, 0., .6));
-  lockLand = mix(lockLand, mix(mist, vec3(.62, .80, .92), lineAA(vW.x + vW.z, 3., 1.) * .8), uDeep * .45);
+  lockLand = mix(lockLand, mix(mist, vec3(.62, .80, .92), lineG(vW.x + vW.z, fwD, 3., 1.) * .8), uDeep * .45);
   vec3 lockSea = mix(vec3(.885, .928, .966), vec3(.948, .968, .988), smoothstep(0., 320., depth));
-  float gr = max(lineAA(vW.x, 20., 1.), lineAA(vW.z, 20., 1.)) * .55 + max(lineAA(vW.x, 100., 1.3), lineAA(vW.z, 100., 1.3)) * .7;
   lockSea = mix(lockSea, vec3(.52, .76, .90), clamp(gr, 0., 1.) * .42);
   float crack = 1. - smoothstep(.0, .035, abs(vnoise(vW.xz * .16) - .5)) ;
   lockSea = mix(lockSea, mix(vec3(.975, .96, .925), vec3(.80, .78, .72), crack * .6), uSalt);
-  vec3 lk = mix(lockSea, lockLand, isLand);
+  lk = mix(lockSea, lockLand, isLand);
   lk = mix(lk, vec3(.45, .80, .93), exp(-cd * .2) * (1. - isLand) * .5);
   lk = mix(lk, vec3(.13, .52, .73), (1. - smoothstep(.7, 1.9, cd)) * .95);
+  }
 
+  if (m > .002) {
   // unlocked: the land in its colours (height and slope; the plants are illustration), the sea blue, a white line of surf
   float nz = fbm(vW.xz * .9), nz2 = fbm(vW.xz * 4.3 + 7.), slope = length(g);
   vec3 col = mix(vec3(.76, .71, .50), vec3(.55, .62, .36), smoothstep(.25, .75, nz + land * .0012));
@@ -134,8 +157,7 @@ void main() {
   // close to the ground the colour comes from two photographed ground textures of the city (dry grass, dry earth), mixed in patches
   float nearK = uNear * (1. - smoothstep(1.2, 6., length(vW - uCamP)));
   if (nearK > .002) {
-    vec2 gm = vW.xz * 1000.;
-    vec3 t1 = texture2D(uG1, gm / 7.3).rgb, t2 = texture2D(uG2, gm / 5.1 + .37).rgb; float big = texture2D(uG1, gm / 67.).g;
+    vec3 t1 = TEXG(uG1, gm / 7.3, gmx / 7.3, gmy / 7.3).rgb, t2 = TEXG(uG2, gm / 5.1 + .37, gmx / 5.1, gmy / 5.1).rgb; float big = TEXG(uG1, gm / 67., gmx / 67., gmy / 67.).g;
     vec3 det = mix(t1, t2, smoothstep(.38, .62, vnoise(gm / 21.) * .65 + vnoise(gm / 2.7) * .35)) * (.72 + .6 * big);
     col = mix(col, det * vec3(1.06, 1.0, .9) * (.74 + .34 * shade), nearK);
   }
@@ -143,27 +165,21 @@ void main() {
   vec3 sea = mix(vec3(.43, .75, .79), vec3(.14, .38, .57), smoothstep(0., 260., depth));
   sea = mix(sea, vec3(.09, .27, .47), smoothstep(260., 1500., depth));
   sea += .035 * sin(vW.x * 2.3 + vW.z * 1.7 + uTime * .8 + nz * 9.) * (1. - smoothstep(0., 400., depth));
-  vec3 un = mix(sea, col, isLand);
+  un = mix(sea, col, isLand);
   un = mix(un, vec3(.98), (1. - smoothstep(.5, 2.4, cd)) * (1. - isLand * .5) * .8);
-
-  // which blocks of the picture are unlocked
-  const float CS = .7; vec2 cell = floor(vW.xz / CS), cc = (cell + .5) * CS; float hc = hash(cell), m = 0.;
-  for (int i = 0; i < NP; i++) {
-    vec4 P = uPatch[i]; if (P.w <= .001) continue;
-    float R = P.z * (.3 + .7 * P.w), d = distance(cc, P.xy);
-    m = max(m, (1. - smoothstep(R * .72, R, d + (hc - .5) * R * .36)) * smoothstep(0., .3, P.w - hc * .55));
   }
+
   vec3 colr = mix(lk, un, m);
-  float bl = max(lineAA(vW.x, CS, 1.), lineAA(vW.z, CS, 1.)) * smoothstep(0., .12, m) * (1. - smoothstep(.85, 1., m));
+  float bl = max(lineG(vW.x, fwX, CS, 1.), lineG(vW.z, fwZ, CS, 1.)) * smoothstep(0., .12, m) * (1. - smoothstep(.85, 1., m));
   colr = mix(colr, cyan, bl * .55);
 
   // today's coast as a dashed line while the sea stands at another level
   float dash = abs(step(.5, fract(vW.x / 2.6)) - step(.5, fract(vW.z / 2.6)));
-  colr = mix(colr, vec3(.10, .40, .58), (1. - smoothstep(.5, 1.7, abs(h0) / max(fwidth(h0), 1e-3))) * dash * smoothstep(2., 6., abs(uSea) + uDropN) * .9);
+  colr = mix(colr, vec3(.10, .40, .58), (1. - smoothstep(.5, 1.7, abs(h0) / max(fwH0, 1e-3))) * dash * smoothstep(2., 6., abs(uSea) + uDropN) * .9);
 
 #ifdef ISLAND
   // the coasts of earlier times as lines, each in its colour (only round the island, where the sea floor is surveyed finely)
-  if (uShoreOn > .01) { float gs = max(fwidth(h0), 1e-3); for (int i = 0; i < 4; i++) colr = mix(colr, uShoreCol[i], (1. - smoothstep(.7, 1.9, abs(h0 - uShoreLv[i]) / gs)) * uShoreOn * .95 * smoothstep(-1.5, 1.5, uSea - uShoreLv[i])); } // a line shows once the sea has passed that coast
+  if (uShoreOn > .01) { float gs = max(fwH0, 1e-3); for (int i = 0; i < 4; i++) colr = mix(colr, uShoreCol[i], (1. - smoothstep(.7, 1.9, abs(h0 - uShoreLv[i]) / gs)) * uShoreOn * .95 * smoothstep(-1.5, 1.5, uSea - uShoreLv[i])); } // a line shows once the sea has passed that coast
 #endif
 #ifdef REGION
   // the mainland does not end at an edge: towards the border of the data it dissolves into the empty grid
@@ -172,6 +188,10 @@ void main() {
 #endif
   float ds = distance(vW.xz, uScan.xy), ring = exp(-pow((ds - uScan.z) / (.5 + uScan.z * .05), 2.)) * uScan.w;
   colr = mix(colr, vec3(.34, .82, .97), clamp(ring, 0., 1.) * .85);
+  // the ring round the place the camera is coming down to, or climbing away from: a thin line of the same light, with a little glow
+  float rd = distance(vW.xz, uRing.xy), rg = max(fwidth(rd), 1e-6);
+  float lr = (1. - smoothstep(rg * .8, rg * 2.2, abs(rd - uRing.z))) + .28 * exp(-abs(rd - uRing.z) / (uRing.z * .10 + 1e-6));
+  colr = mix(colr, vec3(.34, .82, .97), clamp(lr, 0., 1.) * uRing.w * .9);
   colr = mix(colr, mist, smoothstep(uFog.x, uFog.y, length(vW - uCamP)));
   gl_FragColor = vec4(colr, 1.);
 }`;
@@ -227,7 +247,8 @@ function stepCamera(dt) {
       // down to a place, or up and away from one: the whole flight is used, at an even pace (the height changes by the same factor each second).
       // The ground is covered while the camera is high, and the camera stays high enough for the place it goes to, or leaves, to be in the
       // picture: nothing whips past close to the ground, and the screen is never an empty piece of land
-      const down = b.dist < a.dist, curve = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), smooth(t)));
+      // (going down the camera first sets off towards the place and then descends; going up it is at its full height four fifths of the way)
+      const down = b.dist < a.dist, curve = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), down ? smooth((t - .1) / .9) : smooth(t / .8)));
       kp = down ? smooth(t / .55) : smooth((t - .45) / .55);
       const keep = down ? 1.6 * flight.travel * (1 - kp) * smooth(t / .15) : Math.min(1.6 * flight.travel * kp, .7 * b.dist);
       dist = Math.pow(curve ** 8 + keep ** 8, 1 / 8);
@@ -242,6 +263,9 @@ function stepCamera(dt) {
   if (closeup && flat.own !== closeup && (fo <= 0 || !flat.own || !flight)) { flat.x = closeup.fx; flat.z = closeup.fz; flat.h = closeup.h; flat.own = closeup; }
   if (!closeup && flat.own && fo <= 0) flat.own = null;
   flat.on = flat.own ? fo : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
+  // a ring of light on the ground round that place, always the same size in the picture: between the map (above 10 km) and the place itself
+  // (below 350 m) the picture would otherwise be bare ground, and the ring says where the place is
+  U.uRing.value.set(flat.x, flat.z, cam.dist * .11, flat.own ? smooth((cam.dist - .1) / .25) * (1 - smooth((cam.dist - 5) / 5)) : 0);
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0;
   const ty = Math.max(groundH(lon, lat), seaNow) * ex() * .001 + (cam.look || 0), p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
   const fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * .075 : 0; // the card covers the lower part: look a little "below" the place
@@ -290,7 +314,7 @@ function placeLabels() {
     if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
     V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < 0 || y > cardTop - 26;
-    if (out || L.hide || (L.world ? cam.dist > .25 || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < 3 && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; }
+    if (out || L.hide || (L.world ? cam.dist > .25 || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
     x = Math.round(x - L.w / 2); y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
@@ -338,8 +362,38 @@ function buildPatches() {
     if (!P) { P = { lon: p.lon, lat: p.lat, x: toX(p.lon), z: toZ(p.lat), r: p.r, w: 0, target: 0, wait: 0, mems: [] }; patches.push(P); }
     P.r = Math.max(P.r, p.r); P.mems.push({ mi, pi, name: p.name }); p.patch = P;
   }));
-  if (patches.length > NP) console.warn('more patches than the picture can show', patches.length);
+  buildMask();
   for (const P of patches) { const first = Math.min(...P.mems.map((k) => k.mi)), L = addLabel(P.lon, P.lat, '', 'lock', 'lock', () => go(first, 0)); L.lock = P; L.hide = true; L.pr = 4; L.el.title = 'A locked memory'; }
+}
+// The unlocked blocks are kept as a small picture, one dot per block of 0.7 km. The fragment program reads one dot of it, where it used to go
+// through every patch for every dot of the screen. A dot is worked out again only while a patch that reaches it opens or closes.
+const CSK = .7, mask = { x0: 0, z0: 0, w: 1, h: 1, data: null, tex: null }, fr = Math.fround, fract = (v) => v - Math.floor(v);
+function cellHash(ix, iz) { // hash() of the fragment program, in the same single-precision steps
+  let a = fr(fract(fr(ix * fr(123.34)))), b = fr(fract(fr(iz * fr(456.21))));
+  const d = fr(fr(a * fr(a + fr(45.32))) + fr(b * fr(b + fr(45.32)))); a = fr(a + d); b = fr(b + d); return fract(fr(a * b));
+}
+function buildMask() {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; // a patch reaches 1.18 times its radius (the ragged edge)
+  for (const P of patches) { const R = P.r * 1.2 + CSK; x0 = Math.min(x0, P.x - R); x1 = Math.max(x1, P.x + R); z0 = Math.min(z0, P.z - R); z1 = Math.max(z1, P.z + R); }
+  mask.x0 = Math.floor(x0 / CSK) - 1; mask.z0 = Math.floor(z0 / CSK) - 1; mask.w = Math.floor(x1 / CSK) + 2 - mask.x0; mask.h = Math.floor(z1 / CSK) + 2 - mask.z0;
+  mask.data = new Uint8Array(mask.w * mask.h);
+  mask.tex = new THREE.DataTexture(mask.data, mask.w, mask.h, THREE.RedFormat, THREE.UnsignedByteType); mask.tex.magFilter = mask.tex.minFilter = THREE.NearestFilter; mask.tex.needsUpdate = true;
+  U.uMask.value = mask.tex; U.uMaskBox.value.set(mask.x0, mask.z0, 1 / mask.w, 1 / mask.h);
+  for (const P of patches) { P.drawn = 0; P.near = patches.filter((q) => Math.abs(q.x - P.x) < (q.r + P.r) * 1.2 + CSK && Math.abs(q.z - P.z) < (q.r + P.r) * 1.2 + CSK); } // P itself is among them
+}
+function paintPatch(P) { // the blocks this patch can reach: each gets the strongest of the patches that reach it
+  const R0 = P.r * 1.2 + CSK, act = P.near.filter((q) => q.w > .001);
+  const i0 = Math.max(0, Math.floor((P.x - R0) / CSK) - mask.x0), i1 = Math.min(mask.w - 1, Math.floor((P.x + R0) / CSK) - mask.x0);
+  const j0 = Math.max(0, Math.floor((P.z - R0) / CSK) - mask.z0), j1 = Math.min(mask.h - 1, Math.floor((P.z + R0) / CSK) - mask.z0);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const ix = i + mask.x0, iz = j + mask.z0, cx = (ix + .5) * CSK, cz = (iz + .5) * CSK, hc = cellHash(ix, iz); let m = 0;
+    for (const q of act) {
+      const R = q.r * (.3 + .7 * q.w), d = Math.hypot(cx - q.x, cz - q.z) + (hc - .5) * R * .36; if (d >= R) continue;
+      const v = (1 - smooth((d - R * .72) / (R * .28))) * smooth((q.w - hc * .55) / .3); if (v > m) m = v;
+    }
+    mask.data[j * mask.w + i] = Math.round(m * 255);
+  }
+  P.drawn = P.w;
 }
 function setPatchTargets(cur, upto) {
   let order = 0;
@@ -354,8 +408,9 @@ function stepPatches(dt) {
   patches.forEach((P, i) => {
     if (P.wait > 0) { P.wait -= dt; if (P.wait <= 0 && P.target > P.w) { scanFrom = P; scanT = 0; } }
     else P.w = P.target > P.w ? Math.min(P.target, P.w + dt / 2.6) : Math.max(P.target, P.w - dt / 1.2);
-    if (i < NP) U.uPatch.value[i].set(P.x, P.z, P.r, P.w);
   });
+  let dirty = false; for (const P of patches) if (P.w !== P.drawn && (Math.abs(P.w - P.drawn) > .003 || P.w === P.target)) { paintPatch(P); dirty = true; }
+  if (dirty) mask.tex.needsUpdate = true;
   if (scanT >= 0 && scanFrom) { scanT += dt; const k = scanT / 2.4; U.uScan.value.set(scanFrom.x, scanFrom.z, scanFrom.r * 2.4 * k, Math.max(0, 1 - k)); if (k >= 1) { scanT = -1; scanFrom = null; U.uScan.value.w = 0; } }
 }
 
@@ -396,7 +451,7 @@ function openScene(m) {
 // The place is left: it is not taken away at once. Its people fade, its ground closes, it sinks back into white (stepScene), and then it goes.
 function leaveScene() {
   if (!closeup) return; dropScene(ghost); ghost = closeup; closeup = null; ghost.si = si; dropLabels('scene');
-  ghost.d0 = Math.max(cam.dist * 2.5, .04); ghost.d1 = Math.max(.5, ghost.d0 * 8); // it sinks while the camera climbs from d0 to d1 (km): seen going, not gone at once
+  ghost.d0 = Math.max(cam.dist * 2.5, .15); ghost.d1 = 2.4; // it sinks while the camera climbs from d0 to d1 (km): seen going, until it is too small to see
 }
 function dropScene(c) { if (!c) return; if (c === ghost) ghost = null; scene.remove(c.K.group); c.K.dispose(); }
 function drawScene(c, dt) {
@@ -416,7 +471,7 @@ function stepScene(dt) {
     g.form = Math.max(0, Math.min(flight ? g.form : g.form - dt / 1.6, k)); if (drawScene(g, dt)) open = g;
   }
   if (closeup) {
-    if (cam.dist < 1.5 && !ghost) closeup.form = Math.min(1, closeup.form + dt / 3.2); // it forms as the camera comes down to it
+    if (cam.dist < 2.4 && !ghost) closeup.form = Math.min(1, closeup.form + dt / 3.6); // it forms as the camera comes down to it, from the moment it can be seen
     if (drawScene(closeup, dt) && !open) open = closeup;
     closeup.showLabels = !closeup.S.cut || closeup.cut > .9;
   }
@@ -517,6 +572,11 @@ const yearsAt = (lv) => { let i = 0; while (i < SEA_YEARS.length - 2 && SEA_YEAR
 function frame(now) {
   requestAnimationFrame(frame); const real = (now - last) / 1000, dt = Math.min(.25, real); last = now; U.uTime.value += dt; // on a slow machine the story keeps real time (up to 4 pictures a second)
   if (real > 0 && real < 2) fps = fps * .95 + .05 / real;
+  if (!PR_FIX && started && !document.hidden && real > 0 && real < 1) { // under 27 pictures a second for 1.5 s: a fifth smaller, down to 0.6; over 50 for 6 s: larger again, but not for 30 s after a step down
+    prHold -= real; prSlow = fps < 27 ? prSlow + real : 0; prFast = fps > 50 ? prFast + real : 0; let next = prNow;
+    if (prSlow > 1.5 && prHold <= 26 && prNow > .6) { next = Math.max(.6, prNow * .8); prHold = 30; } else if (prFast > 6 && prHold <= 0 && prNow < PR_TOP) { next = Math.min(PR_TOP, prNow * 1.15); prHold = 6; }
+    if (next !== prNow) { prNow = next; prSlow = prFast = 0; renderer.setPixelRatio(prNow); renderer.setSize(innerWidth, innerHeight, false); }
+  }
   if (rise) { // the sea is shown coming up again from an earlier coast: first back to that coast, then slowly up, the date running with it
     rise.t += dt; const k = clamp((rise.t - 1.6) / rise.secs, 0, 1);
     seaNow = rise.t < 1.6 ? lerp(seaNow, rise.from, 1 - Math.exp(-dt / .3)) : lerp(rise.from, seaTarget, k * k * (3 - 2 * k));
@@ -570,7 +630,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612201710')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612201750')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
@@ -583,7 +643,7 @@ async function start() {
   Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: -90 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
   status('Ready', 1); paintTicks(); requestAnimationFrame(frame);
   window.__beforeStarted = true;
-  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps) }), cam, MEMORIES };
+  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps), pr: +prNow.toFixed(2) }), cam, MEMORIES, renderer, U };
   const first = Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')));
   // for building scenes: ?m=<memory>&scene=<name> shows that scene at the memory's place; then __before.near(dx, dz, distance m, pitch, heading, look m, open ground 0/1) sets a close view
   if (Q.get('scene')) MEMORIES[first].scene = Q.get('scene');
