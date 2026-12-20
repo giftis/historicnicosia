@@ -228,16 +228,16 @@ export const MEMORIES = [
   {
     id: 'khirokitia', year: -7000, when: '7000 to about 6000 BC', era: 'farmers', kind: 'settle', status: 'verified',
     title: 'Khirokitia, a village of round houses', short: 'Khirokitia',
-    places: [{ name: 'Khirokitia', lon: 33.3437, lat: 34.7967, r: 10 }, { name: 'Tenta', lon: 33.3031, lat: 34.7525, r: 6 }], glyph: 'village',
+    places: [{ name: 'Khirokitia', lon: 33.3437, lat: 34.7967, r: 10 }, { name: 'Tenta', lon: 33.3031, lat: 34.7525, r: 6 }], glyph: 'village', scene: 'khirokitia',
     where: ['Khirokitia', 'On a steep hillside inland from the south coast, where the houses still stand as ruins. A World Heritage Site since 1998.'],
     steps: [
       { text: 'About 7000 BC a village grows on a steep hillside inland from the south coast: Khirokitia. Another stands 6 km away at Tenta.', cam: c(33.34, 34.9, 170, 54), sea: -26 },
-      { text: 'Its houses are round, 2 to 9 m across, of stone and mud, packed close together behind a stone wall 2.5 m thick.', cam: c(33.335, 34.81, 58, 50), sea: -22 },
-      { text: 'The dead are buried crouched under the floors of the houses. At Tenta a wall is painted with two people holding up their hands.', cam: c(33.335, 34.81, 58, 50, 22), sea: -18 },
+      { text: 'Its houses are round, 2 to 9 m across, of stone and mud, packed close together behind a stone wall 2.5 m thick.', cam: n(-2, 1, 62, 34, 24, 1.5), sea: -22 },
+      { text: 'The dead are buried crouched under the floors of the houses. At Tenta a wall is painted with two people holding up their hands.', cam: n(2, 4.6, 17, 36, 8, .6), sea: -18, cut: 1 },
       { text: 'About 6000 BC the village is left empty, and nobody knows why. The sources differ on how long it takes before new villages appear: from 500 to 1,500 years.', cam: c(33.3, 34.95, 260, 54), sea: -12 },
     ],
     recorded: 'the founding about 7000 BC (radiocarbon), the round houses of 2 to 9 m, the wall 2.5 m thick and still 3 m high, the burials under the floors, the wall painting at Tenta, the abandonment about 6000 BC.',
-    assumed: SIGN + ' How long the island\'s villages lay empty is disputed (500 years in one account, 1,500 in another).',
+    assumed: 'in the close view: flat roofs (as rebuilt at the site), the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people and their clothes. The grave is shown as its pit only. ' + SIGN + ' How long the island\'s villages lay empty is disputed (500 years in one account, 1,500 in another).',
     sources: [
       { title: 'Khirokitia', by: 'A. Le Brun (the excavator since 1977)', year: 1993, where: 'in Kinyras, p. 65; as cited in Wikipedia, "Khirokitia"', url: 'https://en.wikipedia.org/wiki/Khirokitia', tier: 2, quote: 'round structures huddled close together, called tholoi, between 2 and 9 m (6.6 and 29.5 ft) in diameter' },
       { title: 'The Archaeology of Cyprus', by: 'A. B. Knapp', year: 2013, where: 'Cambridge University Press, p. 125; as cited in Wikipedia, "Khirokitia"', url: 'https://en.wikipedia.org/wiki/Khirokitia', tier: 2, quote: 'a strong wall of stones 2.5 m (8.2 ft) thick and 3 m (9.8 ft) at its highest preserved level.' },

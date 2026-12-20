@@ -4,7 +4,54 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
+// a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
+// (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
+function arcWall(K, r, t, y0, y1, a0, a1, material, x = 0, z = 0) {
+  const T = K.THREE, s = new T.Shape(); s.moveTo(Math.cos(a0) * r, Math.sin(a0) * r); s.absarc(0, 0, r, a0, a1, false); s.lineTo(Math.cos(a1) * (r - t), Math.sin(a1) * (r - t)); s.absarc(0, 0, r - t, a1, a0, true); s.closePath();
+  const g = new T.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false, curveSegments: 28 }); g.rotateX(-Math.PI / 2);
+  return K.mesh(g, material, x, y0, z);
+}
+
 export const SCENES = {
+  // Khirokitia, about 7000 to 6000 BC. Recorded: round houses 2 to 9 m across, of stone and mud, packed close together; a village wall 2.5 m thick,
+  // still 3 m high; the dead buried crouched under the house floors; no pottery yet. Assumed: flat roofs (as in the reconstruction at the site),
+  // the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people.
+  khirokitia(K) {
+    const T = K.THREE, TAU = Math.PI * 2, stone = () => K.mat('rubble', 1, 1, { tile: 1.6 }), mud = () => K.mat('earth', 1, 1, { tile: 3.4, color: 0xeedcba }), roofM = () => K.mat('earth', 1, 1, { tile: 2.6, color: 0xcdb590 }), dark = K.plain(0x241c14, { rough: 1 });
+    const lift = []; // the parts of the opened house that are taken away to look inside
+    function house(x, z, d, open) {
+      const r = d / 2, t = Math.min(.55, r * .3), hs = .9 + K.rnd() * .4, h = 2.3 + r * .12, parts = open ? [[0, Math.PI, 0], [Math.PI, TAU, 1]] : [[0, TAU, 0]];
+      for (const [a0, a1, up] of parts) { const a = arcWall(K, r, t, 0, hs, a0, a1, stone(), x, z), b = arcWall(K, r - .04, t - .06, hs, h, a0, a1, mud(), x, z); if (up) lift.push(a, b); }
+      const roof = K.mesh(new T.CylinderGeometry(r + .12, r + .08, .24, 30), roofM(), x, h + .12, z); if (open) lift.push(roof);
+      const door = K.mesh(new T.BoxGeometry(.8, 1.35, .5), dark, x + Math.sin(.5) * (r - .2), .68, z + Math.cos(.5) * (r - .2)); door.rotation.y = .5; if (open) lift.push(door);
+      K.mesh(new T.CircleGeometry(r - t, 26), K.mat('earth', d, d, { tile: 5, color: 0xf3e6cc, normal: false }), x, .04, z).rotation.x = -Math.PI / 2; // the floor, plastered with mud
+      K.shadow(x, z, r * 1.45, .36);
+    }
+    house(2, 4, 6.4, true);
+    for (const [x, z, d] of [[-6, -2, 8.6], [1, -6, 5.2], [8, -3, 7], [-3, 6, 4.4], [10, 5, 5.6], [-11, 6, 6], [4, -13, 6.8], [-5, -11, 4.8], [13, -10, 5], [-13, -7, 5.4], [16, 1, 4.2], [-9, 13, 5], [7, 12, 4.6]]) house(x, z, d, false);
+    // inside the opened house: a hearth, and a grave under the floor, shown as the pit only
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; K.mesh(new T.DodecahedronGeometry(.11, 0), stone(), 2 + .9 + Math.cos(a) * .32, .1, 4 + .7 + Math.sin(a) * .32); }
+    K.mesh(new T.CircleGeometry(.24, 12), K.plain(0x2b2019, { rough: 1 }), 2.9, .06, 4.7).rotation.x = -Math.PI / 2;
+    const pit = K.mesh(new T.CircleGeometry(.7, 20), K.plain(0x3a2b1e, { rough: 1 }), 1, .055, 3.4); pit.rotation.x = -Math.PI / 2; pit.scale.set(1, .62, 1);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; K.mesh(new T.DodecahedronGeometry(.09, 0), stone(), 1 + Math.cos(a) * .78, .09, 3.4 + Math.sin(a) * .5); }
+    // the village wall on the west side: 2.5 m thick, drawn 3 m high as it still stands; built in courses of rough stone, its top uneven
+    for (let i = 0; i < 10; i++) { const h = 2.7 + K.rnd() * .5, s = K.mesh(new T.BoxGeometry(2.5 + K.rnd() * .16, h, 4.02), K.mat('rubble', 4, h, { tile: 2.8, color: 0xf2ece0 }), -19.5 + (i - 4.5) * .24, h / 2, 1 + (i - 4.5) * 4); s.rotation.y = .06; }
+    K.shadow(-19.5, 1, 9, .25);
+    // people (assumed): two walk between the houses, two stand talking, one sits at a grinding stone, one stands by the wall
+    K.person({ at: [-1, 0], walk: [[-1, 0], [5, 1.2], [6, 8.2], [1, 10]], woman: true }); K.person({ at: [-7.5, 4.5], walk: [[-7.5, 4.5], [-6.5, 9.5], [-3, 11.5], [2, 10.5]], speed: .9 });
+    K.person({ at: [4.5, -1], face: -120 }); K.person({ at: [3.5, -1.7], face: 55, woman: true });
+    K.person({ at: [-1.5, 9.2], face: 160, clip: 'Sitting', woman: true }); K.mesh(new T.DodecahedronGeometry(.3, 0), stone(), -1.5, .16, 9.18).scale.set(1.2, .7, 1); K.mesh(new T.BoxGeometry(.6, .12, .34), stone(), -1.45, .08, 9.85); // her grinding stone
+    K.person({ at: [-16.6, 3], face: 80 });
+    K.prop('wicker_basket_01', 5.2, -.4, 1.1, .6); K.prop('wicker_basket_01', -.7, 9.9, 1, 2.1); K.prop('wicker_basket_01', 9.2, 1.4, 1.2, 1.2);
+    for (const [x, z, s] of [[-26, -8, 2], [-28, 9, 1.7], [22, -14, 2.1], [24, 9, 1.8], [-2, -22, 2], [10, 21, 1.9], [-14, 22, 2.2], [20, 18, 1.6]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 3.2, cut: null,
+      labels: [[-19.5, 3.4, 1, 'The village wall: 2.5 m thick', 'note'], [-6, 3.6, -2, 'Stone below, mud above', 'note'], [1, .5, 3.4, 'A grave under the floor', 'note']],
+      note: { recorded: 'round houses 2 to 9 m across of stone and mud, close together; a wall 2.5 m thick and still 3 m high; graves under the house floors.', assumed: 'flat roofs (as rebuilt at the site), the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people. The grave is shown as its pit only.' },
+      update(dt, form, step, cut) { for (const o of lift) o.visible = cut < .5; },
+    };
+  },
+
   // The well of Mylouthkia, about 8400 BC. Recorded: a round shaft through the limestone to the water at 8 m, with holds for hands and feet.
   // Assumed: the width of the shaft (0.9 m), the low ring of upcast stones at its mouth, the people, the baskets, the plants.
   well(K) {
