@@ -1,8 +1,8 @@
 // Round 16: the scenes the director plays. Floods first; the siege and the building sites follow the same pattern.
 // Every sentence here comes from the facts of its event (data/curated/facts_*.json). What is our estimate is said on the labels.
-import { siegePlay } from './siegeplay.js?v=2612201032';
-import { nameAt } from './names.js?v=2612201032';
-import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612201032';
+import { siegePlay } from './siegeplay.js?v=2612201248';
+import { nameAt } from './names.js?v=2612201248';
+import { solveFlood, floodMesh, floodDebris } from './flood.js?v=2612201248';
 
 export function addFloodScenes({ THREE, scene, director, world, scat, F, blocks, hdrTex, sunDir, uTime, oldRiver, gates }) {
   const tmp = world.res(), hAt = (x, n, st) => world.sample(x, n, st, tmp).h;
