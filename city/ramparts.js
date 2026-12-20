@@ -2,8 +2,8 @@
 // The earth terreplein (grass/earth top, sloping down to the city) and the ditch are in the terrain heightfield (fields.js); this file adds the
 // masonry on top of that, plus the three gatehouses (arched passage) and the causeway bridge across the dry ditch.
 import * as THREE from 'three';
-import { hash } from './fields.js?v=2612201851';
-import { buildGates, archBridge, earthBank } from './gates.js?v=2612201851';
+import { hash } from './fields.js?v=2612202116';
+import { buildGates, archBridge, earthBank } from './gates.js?v=2612202116';
 
 const C = (h) => new THREE.Color(h);
 function stations(pts, outward) { // mitred outward offset vectors per point
@@ -73,13 +73,13 @@ export function buildRamparts(W, bd, f, tAll, earth, bare, grass, plaster, tile)
       const S = []; for (let i = 0; i < pc.length - 1; i++) { const p = pc[i], q = pc[i + 1], a = st[i], b = st[i + 1], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 5)); for (let k = i ? 1 : 0; k <= n; k++) { const u = k / n, pp = [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u], aa = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; S.push({ pp, a: aa, bk: W.bank(pp, aa) }); } }
       for (let r = 0; r < 2; r++) { for (let i = 1; i < S.length; i++) S[i].bk = Math.min(S[i].bk, S[i - 1].bk + 1.6); for (let i = S.length - 2; i >= 0; i--) S[i].bk = Math.min(S[i].bk, S[i + 1].bk + 1.6); }
       for (const q of S) { q.p = [q.pp[0] - q.a[0] * q.bk, q.pp[1] - q.a[1] * q.bk]; q.o = [q.pp[0] + q.a[0] * (CR - 0.4), q.pp[1] + q.a[1] * (CR - 0.4)]; }
-      for (let i = 1; i < S.length; i++) { const A = S[i - 1], B = S[i], qd = [A.o, B.o, B.p, A.p]; if (t < tAll) qd.t = t; tops.push(qd); if (low(A) || low(B)) bankFace(A, B, f + 0.5, t); }
+      for (let i = 1; i < S.length; i++) { const A = S[i - 1], B = S[i], qd = [A.o, B.o, B.p, A.p]; if (t < tAll) qd.t = t; tops.push(qd); if (low(A) || low(B)) bankFace(A, B, f, t); } /* round 94: with the terrain (before: f + 0.5) */
     }
     for (let i = 0; i < pc.length - 1; i++) {
       const p = pc[i], q = pc[i + 1], a = st[i], b = st[i + 1], len = Math.hypot(q[0] - p[0], q[1] - p[1]); if (len < 0.05) continue;
       const jit = hash(p[0] * 0.31, p[1] * 0.17);
       const fS = 1571 + 29 * ((Math.atan2(p[1], p[0]) / Math.PI + 1) / 2); // round 11: the Venetians left bare earth (1567-1570); the stone facing is an Ottoman addition of unknown date, shown spreading round the ring from 1571 to 1600 (an estimate)
-      const fE = f + 1.6 * Math.pow(hash(Math.floor(p[0] / 30), Math.floor(p[1] / 30)), 0.8); // the earth banks are raised section by section, some still unfinished in 1570
+      const fE = f; // round 94: the earth faces come with the earth of the terrain, which grows in as a whole at 1567 (before: f + up to 1.6 years, so the tops stood there for a while without their sides, like an open shell)
       const Wv = (pp, aa, s, y) => [pp[0] + aa[0] * s, y, -(pp[1] + aa[1] * s)];
       const face = (s0, y0, s1, y1, col) => { // profile segment from (s0,y0) to (s1,y1), normal = left of travel in (s, y)
         const ds = s1 - s0, dy = y1 - y0, nl = Math.hypot(ds, dy) || 1, ns = -dy / nl, ny = ds / nl;
