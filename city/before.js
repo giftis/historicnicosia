@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201546';
-import { buildGlyph } from './before-glyphs.js?v=2612201546';
-import { createKit } from './before-kit.js?v=2612201546';
-import { SCENES } from './before-scenes.js?v=2612201546';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201657';
+import { buildGlyph } from './before-glyphs.js?v=2612201657';
+import { createKit } from './before-kit.js?v=2612201657';
+import { SCENES } from './before-scenes.js?v=2612201657';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -203,34 +203,45 @@ function buildTerrain() {
 
 // ---- the camera: a point looked at, a distance, a pitch and a heading; flights between such views ------------------------------
 const cam = { x: 0, z: 0, dist: 400, pitch: 52, head: 0 };
-let flight = null, free = false, seaNow = 0, closeup = null; // closeup: the close-up scene that is open, if any
+let flight = null, free = false, seaNow = 0, closeup = null, ghost = null; // closeup: the close-up scene that is open, if any; ghost: the one just left, sinking back into white
 const ex = () => U.uEx.value; // heights are drawn 2.5 times too high from far away and true to scale close to the ground
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // the ground as it is drawn: near an open scene the land is levelled to the height of the place (uFlat), so the scene stands on it
-const flat = { x: 0, z: 0, h: 0, on: 0 };
+const flat = { x: 0, z: 0, h: 0, on: 0, own: null };
 function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
 // a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
 const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + c.near[0] / 1000, z: toZ(closeup.lat) + c.near[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (c.look || 0) / 1000 }
   : { x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head, look: 0 });
 function flyTo(v, dur) {
-  const a = { ...cam }, travel = Math.hypot(v.x - a.x, v.z - a.z), zoom = Math.abs(Math.log(v.dist / a.dist));
+  const a = { ...cam }, travel = Math.hypot(v.x - a.x, v.z - a.z), zoom = Math.abs(Math.log(v.dist / a.dist)), dive = zoom > 2.5;
   let dh = ((v.head - a.head) % 360 + 540) % 360 - 180;
-  const d = dur != null ? dur : clamp(2.4 + travel / 85 + Math.min(zoom, 2.2) * 1.9 + Math.max(0, zoom - 2.2) * .9 + Math.abs(dh) / 40, 2.4, 10);
-  if (travel < .5 && zoom < .02 && Math.abs(dh) < .5 && Math.abs(v.pitch - a.pitch) < .5) { flight = null; return 0; }
-  const hop = Math.max(0, travel * 1.25 - Math.max(a.dist, v.dist)); // a far place: rise a little on the way, never dive and climb again
-  flight = { a, b: { ...v, head: a.head + dh }, t: 0, d, hop }; free = false; return d;
+  const d = dur != null ? dur : clamp(2.4 + travel / 85 + Math.min(zoom, 2.2) * 1.9 + Math.max(0, zoom - 2.2) * .9 + Math.abs(dh) / 30, 2.4, dive ? 12 : 10);
+  if (travel < Math.min(.5, a.dist * .02) && zoom < .02 && Math.abs(dh) < .5 && Math.abs(v.pitch - a.pitch) < .5) { flight = null; return 0; }
+  const hop = dive ? 0 : Math.max(0, travel * 1.25 - Math.max(a.dist, v.dist)); // a far place: rise a little on the way, never dive and climb again
+  flight = { a, b: { ...v, head: a.head + dh }, t: 0, d, hop, dive, travel }; free = false; return d;
 }
 function stepCamera(dt) {
   if (flight) {
-    flight.t = Math.min(1, flight.t + dt / flight.d); const k = ease(flight.t), { a, b } = flight;
-    // coming down to a place, the camera first travels and then descends; going up, it rises first: the place stays in the picture
-    const kd = Math.abs(Math.log(b.dist / a.dist)) > 2.5 ? (b.dist < a.dist ? smooth(k * 1.6) : smooth(k * 1.6 - .6)) : k, kp = Math.abs(Math.log(b.dist / a.dist)) > 2.5 ? (b.dist < a.dist ? smooth(k * 1.9) : smooth(k * 1.9 - .9)) : k;
+    flight.t = Math.min(1, flight.t + dt / flight.d); const t = flight.t, k = ease(t), { a, b } = flight; let kp = k, dist;
+    if (flight.dive) {
+      // down to a place, or up and away from one: the whole flight is used, at an even pace (the height changes by the same factor each second).
+      // The ground is covered while the camera is high, and the camera stays high enough for the place it goes to, or leaves, to be in the
+      // picture: nothing whips past close to the ground, and the screen is never an empty piece of land
+      const down = b.dist < a.dist, curve = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), smooth(t)));
+      kp = down ? smooth(t / .55) : smooth((t - .45) / .55);
+      const keep = down ? 1.6 * flight.travel * (1 - kp) * smooth(t / .15) : Math.min(1.6 * flight.travel * kp, .7 * b.dist);
+      dist = Math.pow(curve ** 8 + keep ** 8, 1 / 8);
+    } else dist = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), k)) + flight.hop * Math.sin(Math.PI * k);
     cam.x = lerp(a.x, b.x, kp); cam.z = lerp(a.z, b.z, kp); cam.pitch = lerp(a.pitch, b.pitch, k); cam.head = lerp(a.head, b.head, k); cam.look = lerp(a.look || 0, b.look || 0, k);
-    cam.dist = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), kd)) + flight.hop * Math.sin(Math.PI * k);
-    if (flight.t >= 1) flight = null;
+    cam.dist = dist;
+    if (flight.t >= 1) { cam.dist = b.dist; flight = null; }
   }
   U.uEx.value = 1 + (EX - 1) * smooth((cam.dist - 2.5) / 22);
-  flat.on = closeup ? 1 - smooth((cam.dist - 6) / 8) : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
+  // the levelled ground belongs to the place the camera is at: it changes hands only where it does not show (camera high) or once the camera has stopped
+  const fo = 1 - smooth((cam.dist - 6) / 8);
+  if (closeup && flat.own !== closeup && (fo <= 0 || !flat.own || !flight)) { flat.x = closeup.fx; flat.z = closeup.fz; flat.h = closeup.h; flat.own = closeup; }
+  if (!closeup && flat.own && fo <= 0) flat.own = null;
+  flat.on = flat.own ? fo : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0;
   const ty = Math.max(groundH(lon, lat), seaNow) * ex() * .001 + (cam.look || 0), p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
   const fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * .075 : 0; // the card covers the lower part: look a little "below" the place
@@ -366,28 +377,44 @@ function stepGlyphs(dt) {
 // It belongs to one memory. Seen from far away it does not exist; when the camera comes down to the place the land is levelled there,
 // the scene forms out of white from the ground up, then its people appear. Where a scene asks for it, a rectangle of ground is opened.
 function openScene(m) {
-  if (closeup && closeup.id === m.id) return; closeScene();
-  if (!m.scene || !SCENES[m.scene] || !m.places) return;
-  const p = m.places[0], K = createKit(), S = SCENES[m.scene](K), h = Math.max(hAt(p.lon, p.lat), m.steps[0].sea || 0); // a scene at sea floats on the water
+  const p = m.places && m.places[0], want = !!(m.scene && SCENES[m.scene] && p);
+  if (closeup && want && closeup.key === m.scene && closeup.lon === p.lon && closeup.lat === p.lat) { closeup.id = m.id; return; } // the next memory is at the same place: the place stays as it is
+  leaveScene();
+  if (!want) return;
+  const K = createKit(), S = SCENES[m.scene](K), h = Math.max(hAt(p.lon, p.lat), m.steps[0].sea || 0); // a scene at sea floats on the water
   K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
-  closeup = { id: m.id, lon: p.lon, lat: p.lat, h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
-  flat.x = toX(p.lon); flat.z = toZ(p.lat); flat.h = h;
+  closeup = { id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
   for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; closeup.labels.push(L); }
 }
-function closeScene() {
-  if (!closeup) return; const c = closeup; closeup = null; dropLabels('scene'); U.uCut.value.set(1, 1, 0, 0);
-  scene.remove(c.K.group); c.K.dispose();
+// The place is left: it is not taken away at once. Its people fade, its ground closes, it sinks back into white (stepScene), and then it goes.
+function leaveScene() {
+  if (!closeup) return; dropScene(ghost); ghost = closeup; closeup = null; ghost.si = si; dropLabels('scene');
+  ghost.d0 = Math.max(cam.dist * 2.5, .04); ghost.d1 = Math.max(.5, ghost.d0 * 8); // it sinks while the camera climbs from d0 to d1 (km): seen going, not gone at once
+}
+function dropScene(c) { if (!c) return; if (c === ghost) ghost = null; scene.remove(c.K.group); c.K.dispose(); }
+function drawScene(c, dt) {
+  const y0 = c.h * ex() * .001, near = cam.dist < 2.5;
+  c.K.group.position.set(c.fx, y0, c.fz); c.K.group.visible = near; c.K.form.uBase.value = y0; c.K.form.uTop.value = c.S.top || 4;
+  c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
+  c.K.form.uFade.value = 1; c.K.update(dt, c.form); if (c.S.update) c.S.update(dt, c.form, c.si != null ? c.si : si, c.cut);
+  c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; }); // what lies under the ground shows only while it is open
+  for (const L of c.labels) L.world.set(c.fx + L.at[0] / 1000, y0 + L.at[1] / 1000, c.fz + L.at[2] / 1000);
+  return near && c.S.cut && c.cut > 0;
 }
 function stepScene(dt) {
-  if (!closeup) return; const c = closeup, y0 = c.h * ex() * .001, near = cam.dist < 2.5;
-  c.K.group.position.set(flat.x, y0, flat.z); c.K.group.visible = near; c.K.form.uBase.value = y0; c.K.form.uTop.value = c.S.top || 4;
-  if (cam.dist < .6) c.form = Math.min(1, c.form + dt / 3.2); // it forms when the camera has arrived
-  c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
-  if (c.S.cut && c.cut > 0 && near) { const [x0, z0, x1, z1] = c.S.cut, k = smooth(c.cut), xm = (x0 + x1) / 2; U.uCut.value.set(flat.x + lerp(xm, x0, k) / 1000, flat.z + z0 / 1000, flat.x + lerp(xm, x1, k) / 1000, flat.z + lerp(z0, z1, k) / 1000); } else U.uCut.value.set(1, 1, 0, 0);
-  c.K.form.uFade.value = 1; c.K.update(dt, c.form); if (c.S.update) c.S.update(dt, c.form, si, c.cut);
-  c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; }); // what lies under the ground shows only while it is open
-  for (const L of c.labels) L.world.set(flat.x + L.at[0] / 1000, y0 + L.at[1] / 1000, flat.z + L.at[2] / 1000);
-  c.showLabels = !c.S.cut || c.cut > .9;
+  let open = null; // the one rectangle of opened ground: the place being left keeps it until it has closed
+  if (ghost) { // by the camera's height while it flies away; by the clock if the camera stays
+    const g = ghost, k = 1 - smooth(Math.log(cam.dist / g.d0) / Math.log(g.d1 / g.d0));
+    if (k < 1 || !flight) g.cutOn = false; // its opened ground stays open until it starts to sink
+    g.form = Math.max(0, Math.min(flight ? g.form : g.form - dt / 1.6, k)); if (drawScene(g, dt)) open = g;
+  }
+  if (closeup) {
+    if (cam.dist < 1.5 && !ghost) closeup.form = Math.min(1, closeup.form + dt / 3.2); // it forms as the camera comes down to it
+    if (drawScene(closeup, dt) && !open) open = closeup;
+    closeup.showLabels = !closeup.S.cut || closeup.cut > .9;
+  }
+  if (open) { const c = open, [x0, z0, x1, z1] = c.S.cut, k = smooth(c.cut), xm = (x0 + x1) / 2; U.uCut.value.set(c.fx + lerp(xm, x0, k) / 1000, c.fz + z0 / 1000, c.fx + lerp(xm, x1, k) / 1000, c.fz + lerp(z0, z1, k) / 1000); } else U.uCut.value.set(1, 1, 0, 0);
+  if (ghost && (ghost.form <= 0 || cam.dist >= 2.5)) dropScene(ghost);
 }
 
 // ---- the story -----------------------------------------------------------------------------------------------------------------
@@ -536,7 +563,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612201546')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612201657')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

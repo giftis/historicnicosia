@@ -78,7 +78,7 @@ export function createKit() {
 
   let fadeT = 0;
   function update(dt, formK) {
-    form.uForm.value = formK; fadeT = formK >= 1 ? Math.min(1, fadeT + dt / 1.2) : 0; // people and plants come once the place has formed
+    form.uForm.value = formK; fadeT = formK >= 1 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / .5); // people and plants come once the place has formed, and fade first when it is left
     for (const P of people) {
       P.g.visible = fadeT > 0; if (!P.mixer) continue; P.mixer.update(dt);
       P.model.traverse((c) => { if (c.isMesh) for (const mm of [].concat(c.material)) mm.opacity = fadeT; });
