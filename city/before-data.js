@@ -175,7 +175,7 @@ export const MEMORIES = [
     places: [{ name: 'Akanthou Arkosykos', lon: 33.75, lat: 35.395, r: 8 }], glyph: 'blade',
     where: ['Arkosykos, Akanthou (Tatlısu)', 'On the north coast, facing Anatolia. Placed here on the shore below the village of Akanthou.'],
     steps: [
-      { text: 'On the north coast, at Akanthou, farmers leave behind more than 4,000 pieces of obsidian, a black volcanic glass that takes the sharpest edge of any stone. No other place in Cyprus has so many.', cam: c(33.7, 35.5, 190, 54), sea: -42 },
+      { text: 'On the north coast, at Akanthou, farmers leave behind more than 4,000 pieces of obsidian, a black volcanic glass that breaks to a razor edge. No other place in Cyprus has so many.', cam: c(33.7, 35.5, 190, 54), sea: -42 },
       { text: 'Cyprus has no obsidian. This comes from central Anatolia, and it arrives as finished blades: somebody brings them over the sea, again and again.', cam: c(33.7, 35.75, 330, 56), sea: -42, arrows: [{ from: [33.95, 36.3], to: [33.77, 35.45], bend: 0.06, label: 'Obsidian blades from central Anatolia' }] },
     ],
     recorded: 'the dates (8200 to 7700 BC), more than 4,000 pieces of obsidian (the largest number from any site in Cyprus), their origin in central Anatolia, and that they came as finished pieces.',
@@ -234,7 +234,7 @@ export const MEMORIES = [
     steps: [
       { text: 'After the empty centuries new villages appear. At Sotira, in the hills above the south coast, people make pottery: bowls and jugs with combed patterns.', cam: c(32.95, 34.85, 180, 54), sea: -5 },
       { text: 'Their houses stand close together, some round, some square with rounded corners. About thirty villages of this kind are known.', cam: c(32.863, 34.735, 60, 50), sea: -4 },
-      { text: 'By now the sea has almost reached today\'s level. The coloured lines are the coasts it passed on its way up: 21,000, 12,000, 10,000 and 8,000 years ago.', cam: c(33.3, 35.0, 360, 60), sea: -4, shores: 1 },
+      { text: 'By now the sea has almost reached today\'s level. Watch it come up once more from the coast of the ice age: each coloured line is a coast it leaves behind, 21,000, 12,000, 10,000 and 8,000 years ago.', cam: c(33.3, 35.0, 360, 60), sea: -4, shores: 1, rise: { from: -134, secs: 11 } },
       { text: 'Since the height of the ice age the island has lost about a fifth of its land to the sea, most of it in the wide bays of the east and the south.', cam: c(33.85, 34.98, 150, 62), sea: -4, shores: 1 },
     ],
     recorded: 'the Sotira villages of 5000 to 4000 BC, the combed pottery, the house shapes, the thirty villages; the sea levels of each date.',

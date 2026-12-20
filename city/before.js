@@ -2,8 +2,8 @@
 // The whole island is drawn in white lines; only round the places where something was found and recorded does the land take its colours.
 // The sea level follows the time (real sea-floor data), so the coast moves. Memories and sources: before-data.js. Notes: docs/BEFORE-LEDRA.md.
 import * as THREE from 'three';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612200904';
-import { buildGlyph } from './before-glyphs.js?v=2612200904';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612200917';
+import { buildGlyph } from './before-glyphs.js?v=2612200917';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -140,7 +140,7 @@ void main() {
 
 #ifdef ISLAND
   // the coasts of earlier times as lines, each in its colour (only round the island, where the sea floor is surveyed finely)
-  if (uShoreOn > .01) { float gs = max(fwidth(h0), 1e-3); for (int i = 0; i < 4; i++) colr = mix(colr, uShoreCol[i], (1. - smoothstep(.7, 1.9, abs(h0 - uShoreLv[i]) / gs)) * uShoreOn * .95); }
+  if (uShoreOn > .01) { float gs = max(fwidth(h0), 1e-3); for (int i = 0; i < 4; i++) colr = mix(colr, uShoreCol[i], (1. - smoothstep(.7, 1.9, abs(h0 - uShoreLv[i]) / gs)) * uShoreOn * .95 * smoothstep(-1.5, 1.5, uSea - uShoreLv[i])); } // a line shows once the sea has passed that coast
 #endif
 #ifdef REGION
   // the mainland does not end at an edge: towards the border of the data it dissolves into the empty grid
@@ -368,9 +368,10 @@ function go(i, s, opt) {
   }
   for (const a of st.arrows || []) addArrow(a, 'step');
   $('year').textContent = st.when || m.when; $('era-name').textContent = (ERAS.find((e) => e.id === m.era) || {}).name || '';
+  rise = st.rise ? { from: st.rise.from, secs: st.rise.secs, t: 0, label: st.when || m.when } : null;
   const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
   // a sentence stays for its reading time, counted from the camera's arrival; half of the flight (3 s at most) counts as reading, the text is already there
-  waitCam = flyTo(view(st.cam), opt && opt.fast ? 1.2 : null); stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5));
+  waitCam = flyTo(view(st.cam), opt && opt.fast ? 1.2 : null); stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0);
   seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
 }
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
@@ -407,10 +408,19 @@ function drawMini() {
 }
 
 // ---- frame ---------------------------------------------------------------------------------------------------------------------
-let hover = false, cardTop = 1e4, last = performance.now(), roT = 0, shoresStep = false, shoresUser = false;
+let hover = false, cardTop = 1e4, last = performance.now(), roT = 0, shoresStep = false, shoresUser = false, rise = null, fps = 30;
+// years before today for a sea level, read back from the same curve as the memories (SEA_NOTE): for the running date while the sea comes up
+const SEA_YEARS = [[-134, 21000], [-62, 12000], [-40, 10000], [-13, 8000], [-4, 6500], [0, 2500]];
+const yearsAt = (lv) => { let i = 0; while (i < SEA_YEARS.length - 2 && SEA_YEARS[i + 1][0] < lv) i++; const a = SEA_YEARS[i], b = SEA_YEARS[i + 1]; return lerp(a[1], b[1], clamp((lv - a[0]) / (b[0] - a[0]), 0, 1)); };
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; U.uTime.value += dt;
-  const ks = 1 - Math.exp(-dt / (Math.abs(seaTarget - seaNow) > 300 ? 1.6 : 1.1)); seaNow = Math.abs(seaTarget - seaNow) < .05 ? seaTarget : lerp(seaNow, seaTarget, ks);
+  requestAnimationFrame(frame); const real = (now - last) / 1000, dt = Math.min(.25, real); last = now; U.uTime.value += dt; // on a slow machine the story keeps real time (up to 4 pictures a second)
+  if (real > 0 && real < 2) fps = fps * .95 + .05 / real;
+  if (rise) { // the sea is shown coming up again from an earlier coast: first back to that coast, then slowly up, the date running with it
+    rise.t += dt; const k = clamp((rise.t - 1.6) / rise.secs, 0, 1);
+    seaNow = rise.t < 1.6 ? lerp(seaNow, rise.from, 1 - Math.exp(-dt / .3)) : lerp(rise.from, seaTarget, k * k * (3 - 2 * k));
+    $('year').textContent = nf(Math.round(yearsAt(seaNow) / 100) * 100) + ' years ago';
+    if (k >= 1) { $('year').textContent = rise.label; rise = null; }
+  } else { const ks = 1 - Math.exp(-dt / (Math.abs(seaTarget - seaNow) > 300 ? 1.6 : 1.1)); seaNow = Math.abs(seaTarget - seaNow) < .05 ? seaTarget : lerp(seaNow, seaTarget, ks); }
   U.uSea.value = seaNow; U.uDeep.value = lerp(U.uDeep.value, deepTarget, 1 - Math.exp(-dt / .8)); U.uSalt.value = lerp(U.uSalt.value, saltTarget, 1 - Math.exp(-dt / 1.2));
   U.uDropN.value = Math.abs(dropTarget - U.uDropN.value) < .5 ? dropTarget : lerp(U.uDropN.value, dropTarget, 1 - Math.exp(-dt / 1.5));
   const shores = (shoresStep || shoresUser) && deepTarget < .5 ? 1 : 0; U.uShoreOn.value = lerp(U.uShoreOn.value, shores, 1 - Math.exp(-dt / .7)); $('shores').hidden = !shores;
@@ -458,7 +468,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612200904')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612200917')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
@@ -468,7 +478,7 @@ async function start() {
   Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: -90 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
   status('Ready', 1); paintTicks(); requestAnimationFrame(frame);
   window.__beforeStarted = true;
-  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2) }), cam, MEMORIES };
+  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps) }), cam, MEMORIES };
   const first = Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')));
   setTimeout(() => { $('loading').classList.add('done'); go(first, +Q.get('s') || 0, { fast: Q.has('m') }); started = true; if (Q.get('play') !== '0') setPlaying(true); }, 500);
 }
