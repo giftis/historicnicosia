@@ -30,6 +30,7 @@ export function createCredits({ button, textsEl, manifest, lifeManifest, photos 
     bb.onclick = () => {
       const v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:5000;background:#f1f6fb;opacity:0;transition:opacity 1.1s ease;display:flex;align-items:center;justify-content:center;text-align:center;color:#35516b;font-family:"Segoe UI",system-ui,sans-serif';
       v.innerHTML = '<div><b style="display:block;font-size:11px;letter-spacing:.5em;font-weight:400;color:#4a8fb0">SYNCHRONISING OLDER MEMORY</b><span style="display:block;font-size:34px;font-weight:200;letter-spacing:.4em;margin-top:8px">CYPRUS</span></div>';
+      try { sessionStorage.setItem('nicosia-before', '1'); } catch (e) { /* private window */ } // the older memory opens only with this mark: the button is the one way in
       document.body.appendChild(v); requestAnimationFrame(() => { v.style.opacity = '1'; }); setTimeout(() => { location.href = 'before.html'; }, 1300);
     };
     box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.cx')) close(); });
