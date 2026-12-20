@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612201248';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612201248';
-import { createPoses } from './poses.js?v=2612201248';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612201546';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612201546';
+import { createPoses } from './poses.js?v=2612201546';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -799,7 +799,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
         let guard = 0;
         while (a.s >= ed.len && guard++ < 4) {
           const nx = a.nxtSet ? a.nxt : pickNext(a);
-          if (!nx || !edgeOk(E[nx.e], k, Y)) { if (!laned && edgeOk(ed, k, Y)) { a.dir = -a.dir; a.s = Math.max(0, ed.len - Math.min(a.s, ed.len)); if (a.lat != null) a.lat = -a.lat; a.goal = null; a.pe = null; a.nxt = null; a.nxtSet = false; a.grp = null; a.leader = false; break; } a.s = Math.min(a.s, ed.len); if (!laned || a.v < 0.2) a.dying = true; else a.s = ed.len; break; } // round 47: at the end of a way people turn round
+          if (!nx || !edgeOk(E[nx.e], k, Y)) { if (!laned && edgeOk(ed, k, Y)) { a.dir = -a.dir; a.s = Math.max(0, ed.len - Math.min(a.s, ed.len)); if (a.lat != null) a.lat = -a.lat; a.goal = null; a.pe = null; a.nxt = null; a.nxtSet = false; a.grp = null; a.leader = false; break; } a.s = Math.min(a.s, ed.len); if (!laned || a.v < 0.2 || !(a.vv > 0.05)) a.dying = true; else a.s = ed.len; break; } /* round 93c: a faded vehicle at a road end is taken away (before: one could stand there) */ // round 47: at the end of a way people turn round
           if (laned && !clearEntry(a, nx)) { a.s = Math.min(a.s, ed.len - 0.01); a.v = 0; break; }
           a.pe = a.e; a.pdir = a.dir; a.plat = a.lat; a.lat = null; a.s -= E[a.e].len; occ(E[a.e], a, -1); a.e = nx.e; a.dir = nx.dir; a.gi++; occ(E[a.e], a, 1);
           a.nxt = pickNext(a); a.nxtSet = true;
@@ -828,7 +828,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
         }
         }
         let tv = a.hide || a.wait || !a.ini ? 0 : Math.max(0, Math.min(1, a.f));
-        if (tv > 0 && !a.dying && !a.nxt && e.len - a.s < 3) tv *= Math.max(0, (e.len - a.s) / 3);
+        { const lf9 = laned ? Math.max(3, (a.v || 0) * 1.6) : 3; if (tv > 0 && !a.dying && e.len - a.s < lf9 && (laned ? a.nxtSet && (!a.nxt || !edgeOk(E[a.nxt.e], k, Y)) : !a.nxt)) tv *= Math.max(0, (e.len - a.s) / lf9); } /* round 93c: a vehicle at the end of its road (or where the next road is not open yet) fades over about 1.6 s, never in a blink */
         a.vv = a.vv == null ? tv : a.vv + (tv - a.vv) * Math.min(1, dt * (tv > a.vv ? 1.4 : a.hide || a.dying ? 1.6 : 5)); /* round 93: who brushes a house dims softly and comes back, never blinks out */ /* round 91: who comes into the picture fades in over about 1.5 s */ /* round 88: fade, never shrink, never blink */
         const S = a.ini && a.vv > 0.02 ? a.sc : 0;
         const py = a.ini ? Math.max(a.up ? 0.27 : 0.14, groundHeight(a.px, a.pz, Y)) : 0; // the street surface, or the pavement
