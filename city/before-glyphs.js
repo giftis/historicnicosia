@@ -4,7 +4,7 @@
 // the communal building of Klimonas is 10 m across among dwellings; the houses of Khirokitia are round, of several sizes, behind a thick wall.
 const TAU = Math.PI * 2;
 
-export function buildGlyph(kind, THREE) {
+export function buildGlyph(kind, THREE, FAT) {
   const seg = [], fills = [];
   const L = (a, b, c, d, e, f) => seg.push(a, b, c, d, e, f);
   const poly = (pts, close) => { for (let i = 0; i < pts.length - 1; i++) L(...pts[i], ...pts[i + 1]); if (close) L(...pts[pts.length - 1], ...pts[0]); };
@@ -38,7 +38,21 @@ export function buildGlyph(kind, THREE) {
   };
   const INGOT = [[-.3, .2], [0, .14], [.3, .2], [.22, 0], [.3, -.2], [0, -.14], [-.3, -.2], [-.22, 0]]; // a slab of copper cast in the shape of an ox hide
 
-  if (kind === 'quern') { // a grinding slab with its hand stone, a heap of red ochre, and a small figure of a person
+  if (kind === 'camp') { // a hunters' camp: a fire, a windbreak of branches, worked flints on the ground, two people
+    ring(0, 0, 0, .64, 40); ring(0, 0, .05, .08, 12); for (const [x, z] of [[-.05, .05], [.05, .05], [0, 0]]) L(x, 0, z + .05, 0, .2, .05);
+    for (let i = 0; i <= 8; i++) { const a = Math.PI * 1.15 + i / 8 * Math.PI * .7; L(Math.cos(a) * .4, 0, Math.sin(a) * .4, Math.cos(a) * .3, .34, Math.sin(a) * .3); if (i) L(Math.cos(a) * .35, .17, Math.sin(a) * .35, Math.cos(a - Math.PI * .0875) * .35, .17, Math.sin(a - Math.PI * .0875) * .35); }
+    for (const [x, z, a] of [[.3, .2, .4], [.38, .05, 1.5], [.22, .34, 2.4], [.42, .28, .9], [-.36, .3, 2.0]]) { const c2 = Math.cos(a), s2 = Math.sin(a), P = (u, v) => [x + c2 * u - s2 * v, .002, z + s2 * u + c2 * v]; poly([P(-.05, 0), P(0, .018), P(.05, 0), P(0, -.018)], true); }
+    person(-.2, .16, .2); person(.16, .12, .2);
+  } else if (kind === 'pithouse') { // a house dug down into the ground: the pit, the wall standing in it, a roof of branches over part of it
+    ring(0, 0, 0, .66, 40); ring(0, 0, 0, .34, 28); ring(0, -.26, 0, .31, 26); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; L(Math.cos(a) * .34, 0, Math.sin(a) * .34, Math.cos(a) * .31, -.26, Math.sin(a) * .31); }
+    ring(0, -.26, 0, .12, 14); L(0, -.26, 0, 0, .12, 0); for (let i = 0; i < 7; i++) { const a = Math.PI + i / 6 * Math.PI; L(0, .12, 0, Math.cos(a) * .36, .02, Math.sin(a) * .36); }
+    person(.2, .08, .19, -.26); person(.48, .1, .19);
+    fills.push(['c', 0, 0, .31, -.262, -.25, 2]);
+  } else if (kind === 'roundhouse') { // one round house of stone and mud with a flat roof, a doorway, a yard wall
+    ring(0, 0, 0, .64, 40); cyl(0, 0, .27, 0, .26, 8); ring(0, .26, 0, .22, 22); L(-.05, 0, .268, -.05, .15, .268); L(.05, 0, .268, .05, .15, .268); L(-.05, .15, .268, .05, .15, .268);
+    const w = []; for (let i = 0; i <= 10; i++) { const a = -.5 + i / 10 * 2.2; w.push([Math.cos(a) * .5, Math.sin(a) * .5]); } for (const y of [0, .07]) poly(w.map((p) => [p[0], y, p[1]])); for (const i of [0, 5, 10]) L(w[i][0], 0, w[i][1], w[i][0], .07, w[i][1]);
+    person(.38, .34, .15); person(-.36, .3, .15);
+  } else if (kind === 'quern') { // a grinding slab with its hand stone, a heap of red ochre, and a small figure of a person
     ring(0, 0, 0, .66, 40);
     for (const y of [0, .05]) ring(0, y, 0, .3, 26, .17); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; L(Math.cos(a) * .3, 0, Math.sin(a) * .17, Math.cos(a) * .3, .05, Math.sin(a) * .17); }
     for (const y of [.055, .1]) ring(.04, y, 0, .1, 16, .07); ring(0, .052, 0, .2, 20, .1);
@@ -120,7 +134,7 @@ export function buildGlyph(kind, THREE) {
     ring(0, 0, 0, .66, 40); ring(-.14, 0, 0, .3, 30, .2); ring(.36, 0, .05, .11, 18, .09);
     ring(-.3, 0, -.02, .04, 10); poly([[-.26, 0, -.01], [-.16, 0, .06], [-.04, 0, .08], [.04, 0, .03]]); poly([[.04, 0, .03], [-.04, 0, -.07], [.06, 0, -.11]]); poly([[-.2, 0, .03], [-.12, 0, -.05], [-.2, 0, -.09]]);
     const cat = [[-.10, 0], [-.12, .22], [-.10, .30], [-.17, .32], [-.20, .37], [-.17, .44], [-.16, .52], [-.12, .46], [-.07, .53], [-.04, .44], [0, .36], [.10, .24], [.15, .12], [.14, .02], [.24, .01], [.30, .06], [.31, .14], [.28, .08], [.22, .05], [.14, .06], [.12, 0]];
-    poly(cat.map((p) => [.36 + p[0] * .8, p[1] * .8, .05]), true);
+    poly(cat.map((p) => [.4 + p[0] * 1.3, p[1] * 1.3, .05]), true); L(.4 - .2 * 1.3, .37 * 1.3, .05, .4 - .26 * 1.3, .36 * 1.3, .05); L(.4 - .2 * 1.3, .37 * 1.3, .05, .4 - .26 * 1.3, .39 * 1.3, .05); // the cat, with its whiskers
   } else if (kind === 'village') { // round houses of several sizes packed together, behind a thick wall
     ring(0, 0, 0, .68, 40);
     for (const [x, z, r, h] of [[0, .02, .16, .2], [-.3, .12, .11, .16], [.28, -.1, .12, .17], [.1, .32, .09, .14], [-.12, -.26, .1, .15], [.4, .22, .07, .12], [-.42, -.14, .08, .12], [.14, -.34, .07, .11], [-.2, .4, .06, .1]]) { cyl(x, z, r, 0, h, 5); ring(x, h, z, r * .78, 16); }
@@ -166,10 +180,11 @@ export function buildGlyph(kind, THREE) {
   }
 
   const root = new THREE.Group(), spin = new THREE.Group(); spin.position.y = .34; root.add(spin);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(seg, 3));
-  const lineMat = new THREE.LineBasicMaterial({ color: 0x0b4a68, transparent: true, opacity: 0, depthTest: false }), glowMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
-  const lines = new THREE.LineSegments(geo, lineMat); lines.renderOrder = 9; spin.add(lines);
-  const halo = new THREE.LineSegments(geo, glowMat); halo.position.set(.004, -.004, 0); halo.renderOrder = 8; spin.add(halo); // a second, pale copy a hair aside: the lines stand out on dark ground
+  // lines with a real width (2.4 pixels, dark) over a wider white copy: the sign reads on white ground and on coloured ground alike
+  const geo = new FAT.LineSegmentsGeometry(); geo.setPositions(seg);
+  const lineMat = new FAT.LineMaterial({ color: 0x0b4a68, linewidth: 2.4, transparent: true, opacity: 0, depthTest: false }), glowMat = new FAT.LineMaterial({ color: 0xffffff, linewidth: 5.6, transparent: true, opacity: 0, depthTest: false, depthWrite: false });
+  const halo = new FAT.LineSegments2(geo, glowMat); halo.renderOrder = 8; spin.add(halo);
+  const lines = new FAT.LineSegments2(geo, lineMat); lines.renderOrder = 9; spin.add(lines);
   const mats = { 1: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }), 2: new THREE.MeshBasicMaterial({ color: 0x9ad6ee, transparent: true, opacity: 0, depthWrite: false }), 3: new THREE.MeshBasicMaterial({ color: 0x3aa3d6, transparent: true, opacity: 0, depthWrite: false }) };
   const base = { 1: .34, 2: .5, 3: .62 }, meshes = [];
   for (const f of fills) {
@@ -178,10 +193,11 @@ export function buildGlyph(kind, THREE) {
   }
   const bg = new THREE.BufferGeometry(); const bp = [0, 0, 0, 0, .34, 0]; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, b = (i + 1) / 24 * TAU; bp.push(Math.cos(a) * .1, .004, Math.sin(a) * .1, Math.cos(b) * .1, .004, Math.sin(b) * .1); }
   bg.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); const beamMat = new THREE.LineBasicMaterial({ color: 0x1c84b8, transparent: true, opacity: 0, depthTest: false }); const beam = new THREE.LineSegments(bg, beamMat); beam.renderOrder = 6; root.add(beam);
-  const total = seg.length / 3;
+  const total = seg.length / 6; // line pieces
   return {
     root, spin,
-    update(form, alpha) { const k = form * form * (3 - 2 * form); geo.setDrawRange(0, Math.floor(total * k / 2) * 2); lineMat.opacity = alpha; glowMat.opacity = alpha * .7; beamMat.opacity = alpha * .8; for (const key in mats) mats[key].opacity = base[key] * alpha * Math.max(0, k * 1.6 - .6); },
+    setRes(w, h) { lineMat.resolution.set(w, h); glowMat.resolution.set(w, h); },
+    update(form, alpha) { const k = form * form * (3 - 2 * form); geo.instanceCount = Math.floor(total * k); lineMat.opacity = alpha; glowMat.opacity = alpha * .85; beamMat.opacity = alpha * .8; for (const key in mats) mats[key].opacity = base[key] * alpha * Math.max(0, k * 1.6 - .6); },
     dispose() { geo.dispose(); bg.dispose(); lineMat.dispose(); glowMat.dispose(); beamMat.dispose(); for (const me of meshes) me.geometry.dispose(); for (const key in mats) mats[key].dispose(); },
   };
 }

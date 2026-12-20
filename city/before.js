@@ -2,8 +2,11 @@
 // The whole island is drawn in white lines; only round the places where something was found and recorded does the land take its colours.
 // The sea level follows the time (real sea-floor data), so the coast moves. Memories and sources: before-data.js. Notes: docs/BEFORE-LEDRA.md.
 import * as THREE from 'three';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201032';
-import { buildGlyph } from './before-glyphs.js?v=2612201032';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201059';
+import { buildGlyph } from './before-glyphs.js?v=2612201059';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -310,7 +313,7 @@ function setGlyph(m) {
   const cur = glyphs.find((g) => !g.out); if (cur && cur.id === (m && m.id)) return;
   if (cur) cur.out = true;
   if (!m || !m.glyph || !m.places) return;
-  const p = m.places[0], g = buildGlyph(m.glyph, THREE); g.id = m.id; g.lon = p.lon; g.lat = p.lat; g.t = -1.6; g.out = false; g.fade = 0; g.root.position.set(toX(p.lon), 0, toZ(p.lat)); g.update(0, 0); scene.add(g.root); glyphs.push(g);
+  const p = m.places[0], g = buildGlyph(m.glyph, THREE, { LineSegments2, LineSegmentsGeometry, LineMaterial }); g.id = m.id; g.lon = p.lon; g.lat = p.lat; g.t = -1.6; g.out = false; g.fade = 0; g.root.position.set(toX(p.lon), 0, toZ(p.lat)); g.update(0, 0); scene.add(g.root); glyphs.push(g);
 }
 function stepGlyphs(dt) {
   for (let i = glyphs.length - 1; i >= 0; i--) {
@@ -319,7 +322,8 @@ function stepGlyphs(dt) {
     if (near > .5) g.t += dt;
     if (g.out) g.fade += dt / .8;
     if (g.fade >= 1) { scene.remove(g.root); g.dispose(); glyphs.splice(i, 1); continue; }
-    g.root.scale.setScalar(clamp(cam.dist * .125, 3, 15)); g.root.position.y = Math.max(hAt(g.lon, g.lat), seaNow) * EX * .001; g.spin.rotation.y += dt * .22;
+    g.root.scale.setScalar(clamp(cam.dist * .14, 3, 17)); g.root.position.y = Math.max(hAt(g.lon, g.lat), seaNow) * EX * .001;
+    g.spin.rotation.y = -cam.head * Math.PI / 180 + Math.sin(g.t * .45) * .55; g.setRes(innerWidth, innerHeight); // the sign keeps its face towards the viewer and sways a little, so it is never seen edge-on
     g.update(clamp(g.t / 2.6, 0, 1), (1 - g.fade) * near * near * (3 - 2 * near));
   }
 }
@@ -468,7 +472,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612201032')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612201059')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
