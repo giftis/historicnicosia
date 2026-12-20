@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Before Ledra: the island before Nicosia</title>
+<link rel="stylesheet" href="before.css?v=2612200824">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+} }
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="modulepreload" href="city/before.js?v=2612200824">
+<link rel="modulepreload" href="city/before-data.js?v=2612200824">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="loading">
+  <div class="lgrid"></div><div class="lmist"></div>
+  <div class="lbox">
+    <div class="l1">SYNCHRONISING OLDER MEMORY</div>
+    <div class="l2">CYPRUS</div>
+    <div class="l3">before Ledra</div>
+    <div class="lbarwrap"><div id="load-bar"></div></div>
+    <div id="load-status">Reading the relief of the island</div>
+  </div>
+</div>
+<div id="veil" aria-hidden="true"><div><b></b><span></span></div></div>
+<div id="errors" hidden></div>
+<div id="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div id="labels" aria-hidden="true"></div>
+
+<div id="hud">
+  <div id="arch"><b>Archive of Cyprus</b><span>before Ledra</span></div>
+  <div id="hud-top"><div id="year">&nbsp;</div><h2 id="era-name"></h2></div>
+</div>
+<div id="where" hidden><b></b><span></span></div>
+
+<div id="readout" aria-hidden="true"></div>
+<div id="tools">
+  <button id="snd" type="button" aria-pressed="true" hidden>Music</button>
+  <button id="recentre" type="button" title="Show the whole island (C)">Whole island</button>
+</div>
+<div id="mini" hidden><canvas id="mini-c" width="232" height="150"></canvas><div id="mini-t"></div></div>
+
+<div id="card" hidden>
+  <div class="c-top">
+    <span class="c-when"></span><span class="c-kind"></span><span class="c-status"></span><span class="c-fid"></span>
+    <h3></h3>
+    <span class="c-count"></span><button type="button" class="c-src">Sources</button>
+  </div>
+  <p class="c-steps"></p>
+  <div class="c-bars"></div>
+  <div class="c-srcs" hidden></div>
+</div>
+
+<div id="timeline">
+  <div id="controls">
+    <button id="play" type="button" title="Play or pause (space)"><span class="ic">&#9654;</span> <span class="tx">Play</span></button>
+    <button id="prev" type="button" title="One sentence back (left arrow)">&#9664;</button>
+    <button id="next" type="button" title="One sentence on (right arrow)">&#9654;</button>
+    <div id="ticks"></div>
+    <button id="return" type="button" title="Leave this older memory and go back to Nicosia">Return to Nicosia</button>
+  </div>
+  <div id="credit"><span id="unlocked"></span> <span id="credit-line">Relief: Terrain Tiles (USGS SRTM, NOAA ETOPO1). Music: "Shadows and Dust", Scott Buckley (CC BY 4.0)</span> <button id="about-btn" type="button">How this is drawn</button></div>
+</div>
+
+<div id="about" hidden role="dialog" aria-modal="true" aria-label="How this is drawn">
+  <div class="ab">
+    <button type="button" class="ax" aria-label="Close">&times;</button>
+    <h2>How this is drawn</h2>
+    <p>This is the memory of the island before the name Ledra is written down. Most of it is locked: the archive only shows in full colour the places where something was found and recorded. Everything else stays as white lines.</p>
+    <h3>The shape of the island</h3>
+    <p id="ab-relief"></p>
+    <p id="ab-sea"></p>
+    <p>Heights are drawn two and a half times too high, so the mountains can be read from far away.</p>
+    <h3>What is illustration</h3>
+    <p>The colours of the land inside an unlocked patch (woods, grass, rock) follow height and slope, not a record of the plants of that time. The signs that float above a place are symbols and are not to scale. Arrows show from where something came, not the course a boat took. The size of each patch is our choice.</p>
+    <h3>Music</h3>
+    <p>"Shadows and Dust" by <a href="https://www.scottbuckley.com.au" target="_blank" rel="noopener">Scott Buckley</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The key M turns it off and on.</p>
+    <h3>Sources</h3>
+    <p>Each memory lists its sources under "Sources", with the words copied from them, and says what is recorded and what is assumed. Found a mistake? <a href="https://github.com/giftis/historicnicosia/issues" target="_blank" rel="noopener">Tell us, with your source</a>.</p>
+  </div>
+</div>
+
+<script>
+setTimeout(function () { if (window.__beforeStarted || window.__beforeBoot) return; var e = document.getElementById('errors'); if (!e) return; e.hidden = false; e.innerHTML = '<b>The island could not be shown.</b><br>The 3D part did not start. Most often the 3D library (three.js, from cdn.jsdelivr.net) could not be reached: check the network connection and reload the page. <a href="city.html">Back to Nicosia</a>'; var l = document.getElementById('loading'); if (l) l.classList.add('done'); }, 25000);
+</script>
+<script type="module" src="city/before.js?v=2612200824"></script>
+</body>
+</html>
