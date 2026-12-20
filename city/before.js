@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201127';
-import { buildGlyph } from './before-glyphs.js?v=2612201127';
-import { createKit } from './before-kit.js?v=2612201127';
-import { SCENES } from './before-scenes.js?v=2612201127';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201145';
+import { buildGlyph } from './before-glyphs.js?v=2612201145';
+import { createKit } from './before-kit.js?v=2612201145';
+import { SCENES } from './before-scenes.js?v=2612201145';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -368,7 +368,7 @@ function stepGlyphs(dt) {
 function openScene(m) {
   if (closeup && closeup.id === m.id) return; closeScene();
   if (!m.scene || !SCENES[m.scene] || !m.places) return;
-  const p = m.places[0], K = createKit(), S = SCENES[m.scene](K), h = hAt(p.lon, p.lat);
+  const p = m.places[0], K = createKit(), S = SCENES[m.scene](K), h = Math.max(hAt(p.lon, p.lat), m.steps[0].sea || 0); // a scene at sea floats on the water
   K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
   closeup = { id: m.id, lon: p.lon, lat: p.lat, h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
   flat.x = toX(p.lon); flat.z = toZ(p.lat); flat.h = h;
@@ -412,7 +412,8 @@ function fillCard(m) {
   c.querySelector('.c-steps').innerHTML = m.steps.map((x, i) => '<span data-i="' + i + '">' + esc(x.text) + '</span>').join(' ');
   c.querySelector('.c-bars').innerHTML = m.steps.map(() => '<i><b></b></i>').join('');
   for (const sp of c.querySelectorAll('.c-steps span')) sp.onclick = () => go(mi, +sp.dataset.i);
-  let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed) + '</p><h4>Sources</h4><ol>';
+  const sn = closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? ' In the close view: ' + closeup.S.note.assumed : ''; // what a scene adds of its own is said too
+  let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed + sn) + '</p><h4>Sources</h4><ol>';
   for (const x of m.sources) h += '<li>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '. ' + esc(x.by || '') + (x.year ? ', ' + x.year : '') + (x.where ? '. <small>' + esc(x.where) + '</small>' : '') + (x.quote ? '<q>' + esc(x.quote) + '</q>' : '') + '</li>';
   h += '</ol>' + (m.steps.some((x) => x.sea && !x.deep) ? '<p><small>' + esc(SEA_NOTE) + '</small></p>' : '');
   c.querySelector('.c-srcs').innerHTML = h; c.hidden = false; cardOpen = true;
@@ -535,7 +536,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612201127')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612201145')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

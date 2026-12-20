@@ -135,11 +135,11 @@ export const MEMORIES = [
   {
     id: 'klimonas', year: -8850, when: '9100 to 8600 BC', era: 'farmers', kind: 'settle', status: 'single-source',
     title: 'The first village', short: 'The first village',
-    places: [{ name: 'Klimonas', lon: 33.145, lat: 34.735, r: 9 }], glyph: 'klimonas',
+    places: [{ name: 'Klimonas', lon: 33.145, lat: 34.735, r: 9 }], glyph: 'klimonas', scene: 'klimonas',
     where: ['Klimonas, Ayios Tychonas', 'Above the south coast east of Limassol. The village name is from the excavation report; the exact spot is placed by us within the village lands.'],
     steps: [
       { text: 'Between 11,100 and 10,600 years ago villagers live at Klimonas, above the south coast. It is the earliest village known on Cyprus.', cam: c(33.15, 34.86, 170, 54), sea: -52 },
-      { text: 'In its middle stands a round building 10 m across, sunk partly into the ground, for the whole community. The dwellings stand round it.', cam: c(33.145, 34.76, 62, 50), sea: -52 },
+      { text: 'In its middle stands a round building 10 m across, sunk partly into the ground, for the whole community. The dwellings stand round it.', cam: n(0, 2, 36, 38, 20, 0), sea: -52, cut: 1 },
       { text: 'They grow cereals brought from the Levant and hunt the island\'s only large animal, a small wild boar. Cats and small dogs have come with them from the mainland.', cam: c(34.5, 34.9, 440, 56), sea: -52, arrows: [{ from: [35.85, 34.55], to: [33.3, 34.66], bend: 0.1, label: 'Cereals from the Levant; cats and small dogs' }] },
     ],
     recorded: 'the dates, the 10 m communal building, the cereals from the Levant, the wild boar, the cats and small dogs.',
@@ -341,11 +341,11 @@ export const MEMORIES = [
   {
     id: 'philia', year: -2400, when: 'About 2400 BC', era: 'bronze', kind: 'crossing', status: 'verified',
     title: 'Ploughs, cattle and square houses', short: 'Ploughs and cattle',
-    places: [{ name: 'Marki Alonia', lon: 33.315, lat: 35.02, r: 9 }], glyph: 'houses',
+    places: [{ name: 'Marki Alonia', lon: 33.315, lat: 35.02, r: 9 }], glyph: 'houses', scene: 'marki',
     where: ['Marki, south of Nicosia', 'A village of this time dug by archaeologists between 1990 and 2000. It is placed here at today\'s village of Marki.'],
     steps: [
       { text: 'About 2400 BC life on the island changes quickly. Houses are now square-cornered, of mud brick on stone footings, with yards between them.', cam: c(33.3, 35.12, 200, 54), sea: -1 },
-      { text: 'With them come the plough, the loom with hanging weights, the donkey, and cattle again after five thousand years without them.', cam: c(33.315, 35.045, 62, 50), sea: -1 },
+      { text: 'With them come the plough, the loom with hanging weights, the donkey, and cattle again after five thousand years without them.', cam: n(-1, 2, 38, 33, -18, 1), sea: -1 },
       { text: 'Most archaeologists link all this to newcomers from Anatolia. They soon move towards the copper in the foothills of Troodos.', cam: c(33.2, 35.5, 420, 56), sea: -1, arrows: [{ from: [33.4, 36.25], to: [33.1, 35.4], bend: 0.08, label: 'Newcomers from Anatolia' }] },
       { text: 'At Marki, a short way south of Nicosia, such a village lasts for several centuries.', cam: c(33.33, 35.08, 110, 52), sea: -1, labels: [[33.364, 35.175, 'Nicosia', 'pin']] },
     ],
@@ -435,11 +435,11 @@ export const MEMORIES = [
   {
     id: 'enkomi', year: -1500, when: '1550 to 1200 BC', era: 'alashiya', kind: 'trade', status: 'verified',
     title: 'Enkomi, a town built on copper', short: 'Enkomi, town of copper',
-    places: [{ name: 'Enkomi', lon: 33.8883, lat: 35.1597, r: 10 }], glyph: 'town',
+    places: [{ name: 'Enkomi', lon: 33.8883, lat: 35.1597, r: 10 }], glyph: 'town', scene: 'enkomi',
     where: ['Enkomi', 'Near the east coast, north-west of Famagusta, at the place of the excavations.'],
     steps: [
       { text: 'From about 1550 BC a town grows at Enkomi, near the east coast. Copper is smelted here and shipped overseas.', cam: c(33.75, 35.2, 200, 54), sea: 0 },
-      { text: 'In time it has a wall of huge stone slabs, some 3.5 m long, at least three gates, and streets that are thought to cross at right angles.', cam: c(33.888, 35.185, 62, 50), sea: 0 },
+      { text: 'In time it has a wall of huge stone slabs, some 3.5 m long, at least three gates, and streets that are thought to cross at right angles.', cam: n(0, 2, 56, 36, 16, 1.5), sea: 0 },
       { text: 'Here, about 1500 BC, someone writes three lines on clay in a script of the island. It is the oldest dated writing found in Cyprus.', cam: c(33.888, 35.185, 62, 50, -22), sea: 0 },
       { text: 'About 250 things with this writing are known, from all over the island and from Ugarit, Greece and Sicily. Nobody can read it yet.', cam: c(33.7, 35.2, 240, 54), sea: 0 },
     ],
@@ -472,6 +472,24 @@ export const MEMORIES = [
     ],
   },
   {
+    id: 'maroni', year: -1290, when: '1650 to 1200 BC', era: 'alashiya', kind: 'trade', status: 'single-source',
+    title: 'Maroni: a house of cut stone and a working harbour', short: 'Maroni',
+    places: [{ name: 'Maroni', lon: 33.372, lat: 34.752, r: 6 }], glyph: 'harbour',
+    where: ['Maroni', 'In the valley of the Maroni river on the south coast, about 7 km from Kalavasos. Placed here at the village; Vournes and Tsaroukkas lie close by.'],
+    steps: [
+      { text: 'Seven kilometres from Kalavasos, in the valley where the Maroni river reaches the south coast, another cluster of places grows between about 1650 and 1200 BC.', cam: c(33.37, 34.86, 170, 54), sea: 0 },
+      { text: 'At Vournes stands a great building of cut stone. Olive oil is pressed and stored in it.', cam: c(33.372, 34.775, 60, 50), sea: 0 },
+      { text: 'Down at the shore, at Tsaroukkas, lies its working harbour, with tombs beside it.', cam: c(33.372, 34.775, 60, 50, 22), sea: 0 },
+    ],
+    recorded: 'the Late Bronze Age places of the Maroni valley (about 1650 to 1200 BC), the cut-stone building of Vournes with its oil pressing and storage, the industrial port and the tombs of Tsaroukkas.',
+    assumed: 'the exact spots of Vournes and Tsaroukkas, shown as one patch at the village. ' + SIGN,
+    sources: [
+      { title: 'Maroni', by: 'Kalavasos and Maroni Built Environments Project (University of British Columbia, Cornell)', url: 'https://kambe.amne.ubc.ca/?p=2318', tier: 2 },
+      { title: 'Maroni Tsaroukkas', by: 'Shelby White and Leon Levy Program, Harvard (S. Manning)', url: 'https://whitelevy.fas.harvard.edu/maroni-tsaroukkas', tier: 2 },
+      WP('Prehistoric_Cyprus', 'Some of these buildings contain facilities for processing and storing olive oil, like at Maroni-Vournes and "building X" at Kalavassos-Ayios Dhimitrios.'),
+    ],
+  },
+  {
     id: 'alashiya', year: -1350, when: 'About 1350 BC', era: 'alashiya', kind: 'writing', status: 'verified',
     title: 'The king of Alashiya writes to the king of Egypt', short: 'Letters to Egypt',
     places: [{ name: 'Kalavasos', lon: 33.3, lat: 34.757, r: 8 }, { name: 'Alassa', lon: 32.9275, lat: 34.7642, r: 8 }, { name: 'Maroni', lon: 33.372, lat: 34.752, r: 5 }], glyph: 'tablet',
@@ -497,11 +515,11 @@ export const MEMORIES = [
   {
     id: 'uluburun', year: -1320, when: 'About 1320 BC', era: 'alashiya', kind: 'trade', status: 'verified',
     title: 'Ten tons of Cypriot copper on the sea floor', short: 'The copper ship',
-    places: [{ name: 'Uluburun', lon: 29.686, lat: 36.129, r: 10 }, { name: 'Cape Gelidonya', lon: 30.41, lat: 36.19, r: 8 }], glyph: 'ingot',
+    places: [{ name: 'Uluburun', lon: 29.686, lat: 36.129, r: 10 }, { name: 'Cape Gelidonya', lon: 30.41, lat: 36.19, r: 8 }], glyph: 'ingot', scene: 'uluburun',
     where: ['Uluburun, off Lycia', 'Two wrecks on the south coast of Anatolia, on the sea road from Cyprus to the Aegean, at the places where divers found them.'],
     steps: [
       { text: 'About 1320 BC a merchant ship sinks at Uluburun, on the coast of Lycia, some 230 km west of Cyprus.', cam: WEST, sea: 0, arrows: [{ from: [32.3, 35.05], to: [29.85, 36.05], bend: -0.1, label: 'A ship loaded with Cypriot copper' }] },
-      { text: 'In its hold lie 354 ingots of copper, about ten tons, most of them cast in the shape of an ox hide with four handles. The copper comes from Cyprus.', cam: c(29.9, 36.0, 110, 50), sea: 0 },
+      { text: 'In its hold lie 354 ingots of copper, about ten tons, most of them cast in the shape of an ox hide with four handles. The copper comes from Cyprus.', cam: n(0, 0, 30, 32, 40, 1.5), sea: 0 },
       { text: 'About 1200 BC a second ship goes down close by, at Cape Gelidonya, with 34 whole ingots and scrap copper. In 1960 it becomes the first ancient wreck dug out completely under water.', cam: c(30.2, 36.05, 150, 52), sea: 0 },
     ],
     recorded: 'the wreck of Uluburun (late 14th century BC; tree rings and radiocarbon point to about 1320 BC), its 354 copper ingots of about ten tons and their Cypriot origin; the wreck of Cape Gelidonya (about 1200 BC), its 34 whole ingots, its excavation in 1960.',
@@ -628,11 +646,11 @@ export const MEMORIES = [
   {
     id: 'kition', year: -850, when: '1200s to 800s BC', era: 'kingdoms', kind: 'settle', status: 'single-source',
     title: 'Kition: temples, ships and Phoenicians', short: 'Phoenicians at Kition',
-    places: [{ name: 'Kition', lon: 33.6306, lat: 34.9233, r: 8 }], glyph: 'temple',
+    places: [{ name: 'Kition', lon: 33.6306, lat: 34.9233, r: 8 }], glyph: 'temple', scene: 'kition',
     where: ['Kition (Larnaca)', 'Under today\'s Larnaca, at the place of the excavations.'],
     steps: [
       { text: 'At Kition, where Larnaca is today, a town wall goes up in the 1200s BC, and temples of large cut blocks. Five have been found; the largest measures 35 by 22 m.', cam: c(33.63, 35.02, 170, 54), sea: 0 },
-      { text: 'On the wall of one temple somebody scratches pictures of ships.', cam: c(33.63, 34.945, 60, 50), sea: 0 },
+      { text: 'On the wall of one temple somebody scratches pictures of ships.', cam: n(-3.6, 14, 19, 12, 0, 2.2), sea: 0 },
       { text: 'After about 850 BC settlers from Phoenicia, on the coast opposite, rebuild the temples for their own gods. One becomes a sanctuary of Astarte.', cam: c(34.5, 34.8, 420, 56), sea: 0, arrows: [{ from: [35.65, 34.05], to: [33.75, 34.88], bend: 0.09, label: 'Settlers from Phoenicia' }] },
     ],
     recorded: 'the defensive wall of the 13th century BC, the five temples, the ship pictures on the wall of temple 1, the Phoenician rebuilding after about 850 BC, the sanctuary of Astarte.',
@@ -647,12 +665,12 @@ export const MEMORIES = [
   {
     id: 'salamis', year: -700, when: 'The 700s and 600s BC', era: 'kingdoms', kind: 'political', status: 'single-source',
     title: 'Kings buried like the heroes of Homer', short: 'The royal tombs of Salamis',
-    places: [{ name: 'Salamis', lon: 33.9, lat: 35.185, r: 8 }], glyph: 'chariot',
+    places: [{ name: 'Salamis', lon: 33.9, lat: 35.185, r: 8 }], glyph: 'chariot', scene: 'salamis',
     where: ['Salamis', 'The tombs lie outside the town of Salamis, on the east coast north of Famagusta.'],
     steps: [
       { text: 'In the 700s and 600s BC the rulers of Salamis are buried in great tombs with rich gifts, some brought from Egypt and Syria.', cam: c(33.85, 35.25, 170, 54), sea: 0 },
-      { text: 'The dead are brought to the grave on a chariot, and the horses are killed there in their honour.', cam: c(33.9, 35.21, 60, 50), sea: 0 },
-      { text: 'In one tomb stand thrones decorated with ivory and a bronze cauldron ringed with the heads of griffins. These are the funerals that Homer describes.', cam: c(33.9, 35.21, 60, 50, 22), sea: 0 },
+      { text: 'The dead are brought to the grave on a chariot, and the horses are killed there in their honour.', cam: n(1, -3, 27, 24, -18, 1.2), sea: 0 },
+      { text: 'In one tomb stand thrones decorated with ivory and a bronze cauldron ringed with the heads of griffins. These are the funerals that Homer describes.', cam: n(0, -7, 13, 26, 28, .9), sea: 0 },
     ],
     recorded: 'the royal tombs with chariots and rich gifts, some from Egypt and Syria; the sacrifice of horses; the ivory furniture and the bronze cauldron of tomb 79; the likeness to the burials in Homer.',
     assumed: 'the form of the chariot in the sign. ' + SIGN,

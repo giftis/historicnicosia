@@ -57,15 +57,16 @@ export function createKit() {
     const g = new THREE.Group(); g.position.set(o.at[0], o.y || 0, o.at[1]); g.rotation.y = (o.face || 0) * Math.PI / 180; g.visible = false; add(g);
     const P = { g, o, mixer: null, s: (o.wait || 0) * -1, len: 0, segs: null }, skin = SKIN[Math.floor(rnd() * SKIN.length)], hair = HAIR[Math.floor(rnd() * HAIR.length)], cloth = o.cloth != null ? o.cloth : CLOTH[Math.floor(rnd() * CLOTH.length)];
     if (o.walk) { P.segs = []; for (let i = 0; i < o.walk.length - 1; i++) { const a = o.walk[i], b = o.walk[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); P.segs.push([a, b, l]); P.len += l; } }
-    model('assets/life/' + (o.woman ? 'woman' : 'man') + '.glb').then((gltf) => {
+    model('assets/life/' + (o.model || (o.woman ? 'woman' : 'man')) + '.glb').then((gltf) => {
       const m = SkeletonUtils.clone(gltf.scene), col = (n) => (/skin|socks|shoes|pants/i.test(n) ? (/pants/i.test(n) && o.legs != null ? o.legs : skin) : /hair|brow/i.test(n) ? hair : /eye/i.test(n) ? 0x1a1410 : cloth);
-      m.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; const one = (mm) => new THREE.MeshStandardMaterial({ color: col(mm.name || ''), roughness: .92, metalness: 0, transparent: true }); c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); } });
+      // people are recoloured into plain cloth; animals (o.keep) keep their own colours
+      m.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; const one = (mm) => { if (o.keep) { const k = mm.clone(); k.transparent = true; return k; } return new THREE.MeshStandardMaterial({ color: col(mm.name || ''), roughness: .92, metalness: 0, transparent: true }); }; c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); } });
       m.updateMatrixWorld(true); let lo = 1e9, hi = -1e9; const v = new THREE.Vector3(); m.traverse((c) => { if (c.isBone) { c.getWorldPosition(v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } });
       const s = (o.h || (o.woman ? 1.5 : 1.6)) / Math.max(1e-6, (hi - lo) * 1.08); m.scale.multiplyScalar(s); m.position.y = -lo * s; g.add(m);
-      P.mixer = new THREE.AnimationMixer(m); const want = o.walk ? 'Walk' : (o.clip || 'Idle'), clip = gltf.animations.find((a) => a.name.endsWith('_' + want)) || gltf.animations.find((a) => /Idle/.test(a.name)) || gltf.animations[0];
+      P.mixer = new THREE.AnimationMixer(m); const want = o.walk ? 'Walk' : (o.clip || 'Idle'), clip = gltf.animations.find((a) => a.name === want || a.name.endsWith('_' + want) || a.name.endsWith('|' + want)) || gltf.animations.find((a) => /Idle/.test(a.name)) || gltf.animations[0];
       P.mixer.clipAction(clip).play(); P.mixer.setTime(rnd() * 4); P.model = m;
     }).catch((e) => console.error('person', e));
-    shadow(o.at[0], o.at[1], .42, .34).userData.follow = g;
+    const sh = shadow(o.at[0], o.at[1], o.keep ? .8 : .42, .34); sh.userData.follow = g; sh.position.y = (o.y || 0) + .03;
     people.push(P); return P;
   }
   // a plant, a basket or a jar of the city's models (Poly Haven, CC0): name = folder in assets/models, s = size factor
@@ -90,5 +91,7 @@ export function createKit() {
     for (const f of movers) f(dt);
   }
   function dispose() { group.traverse((c) => { if (c.geometry) c.geometry.dispose(); for (const mm of [].concat(c.material || [])) { if (mm.map) mm.map.dispose(); if (mm.normalMap) mm.normalMap.dispose(); mm.dispose(); } }); }
-  return { THREE, group, form, mat, plain, formed, add, mesh, shadow, person, prop, rnd, each: (f) => movers.push(f), update, dispose };
+  // an animal of the city's figures ('donkey', 'horse'): o as for a person, with h = its height in metres
+  const animal = (name, o) => person({ ...o, model: name, keep: true });
+  return { THREE, group, form, mat, plain, formed, add, mesh, shadow, person, animal, prop, rnd, each: (f) => movers.push(f), update, dispose };
 }
