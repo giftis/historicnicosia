@@ -393,7 +393,7 @@ export const MEMORIES = [
       { text: 'In another letter he complains of raiders from the Lukka lands, on the coast of Anatolia to the north-west: "men of Lukki, year by year, seize villages in my own country."', cam: WEST, sea: 0, arrows: [{ from: [30.3, 36.25], to: [32.35, 35.1], bend: 0.1, label: 'Raiders from the Lukka lands, year by year' }] },
       { text: 'The clay of these letters was traced to the Troodos foothills, most likely near Kalavasos or Alassa. In the 1200s BC both have great buildings of cut stone: at Kalavasos a hall with more than fifty huge jars of olive oil, at Alassa a house of 1,410 m² with its own wine press.', cam: c(33.12, 34.84, 130, 52, 18), sea: 0 },
     ],
-    recorded: 'the letters (Amarna letters EA 35 and EA 38, in the British Museum and Berlin) and their words in W. Moran\'s translation; the tracing of the clay; the buildings of Alassa (about 1340 to 1100 BC) and Kalavasos.',
+    recorded: 'the letters (Amarna letter EA 35, in the British Museum, and EA 38) and their words in W. Moran\'s translation; the tracing of the clay; the buildings of Alassa (about 1340 to 1100 BC) and Kalavasos.',
     assumed: 'which of the two places, if either, was the king\'s seat; that the Lukka lands are Lycia, as most scholars hold; the line of the arrows. ' + SIGN,
     sources: [
       { title: 'The Amarna Letters: EA 35, "The Hand of Nergal"', by: 'translated by W. L. Moran', year: 1992, where: 'Johns Hopkins University Press, pp. 107-109; as given in Wikipedia, "Amarna letter EA 35"', url: 'https://en.wikipedia.org/wiki/Amarna_letter_EA_35', tier: 1, quote: 'Behold, the Hand of Nergal is now in my country; he has slain all the men of my country, and there is not a (single) copper-worker.' },

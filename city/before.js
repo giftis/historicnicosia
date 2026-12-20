@@ -2,8 +2,8 @@
 // The whole island is drawn in white lines; only round the places where something was found and recorded does the land take its colours.
 // The sea level follows the time (real sea-floor data), so the coast moves. Memories and sources: before-data.js. Notes: docs/BEFORE-LEDRA.md.
 import * as THREE from 'three';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612200917';
-import { buildGlyph } from './before-glyphs.js?v=2612200917';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612200918';
+import { buildGlyph } from './before-glyphs.js?v=2612200918';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -468,7 +468,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612200917')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612200918')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
