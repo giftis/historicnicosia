@@ -22,7 +22,79 @@ export function buildGlyph(kind, THREE) {
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, b = (i + 1) / 10 * TAU, r = h * .07; L(x + Math.cos(a) * r, y + h * .93 + Math.sin(a) * r, z, x + Math.cos(b) * r, y + h * .93 + Math.sin(b) * r, z); }
   };
 
-  if (kind === 'shelter') { // a rock overhang open to the sea, a hearth, bones on the floor
+  const ringV = (x, y, z, r, n = 20) => { for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (i + 1) / n * TAU; L(x + Math.cos(a) * r, y + Math.sin(a) * r, z, x + Math.cos(b) * r, y + Math.sin(b) * r, z); } }; // a ring standing upright
+  const flatH = (pts, y, close = true) => poly(pts.map((p) => [p[0], y, p[1]]), close); // an outline lying flat
+  const ship = (ox, oy, s) => { // a ship of the time: curved hull, high posts fore and aft, one mast with its sail tied up
+    const side = (z) => { const k = [], g = []; for (let i = 0; i <= 20; i++) { const t = i / 20 * 2 - 1; k.push([ox + t * .6 * s, oy + (.16 + Math.pow(Math.abs(t), 2.6) * .34) * s, z * s * (1 - t * t * .96)]); g.push([ox + t * .6 * s, oy + (.3 + Math.pow(Math.abs(t), 2.2) * .28) * s, z * s * 1.25 * (1 - t * t * .96)]); } poly(k); poly(g); for (const i of [2, 5, 8, 10, 12, 15, 18]) L(...k[i], ...g[i]); };
+    side(.1); side(-.1); const P = (x, y) => [ox + x * s, oy + y * s, 0];
+    L(...P(.6, .5), ...P(.62, .66)); L(...P(-.6, .5), ...P(-.63, .7)); L(...P(0, .2), ...P(0, .96)); L(...P(-.36, .86), ...P(.36, .86)); L(...P(0, .96), ...P(.6, .58)); L(...P(0, .96), ...P(-.6, .6));
+    for (let i = 0; i <= 6; i++) { const x = -.33 + i * .11; L(...P(x, .86), ...P(x + .02, .8)); }
+    poly([P(-.36, .86), P(-.3, .79), P(-.1, .77), P(.1, .77), P(.3, .79), P(.36, .86)]);
+    for (let i = 0; i < 9; i++) { const x = -.5 + i * .125; L(...P(x - .06, .07), ...P(x + .06, .07)); } // the water line
+  };
+  const cow = (x, z, a, s = 1) => { // a head of cattle, a few strokes: back, four legs, head and horns
+    const cx = Math.cos(a), sz = Math.sin(a), P = (u, y) => [x + cx * u * s, y * s, z + sz * u * s];
+    L(...P(-.04, .05), ...P(.04, .05)); for (const u of [-.035, -.02, .02, .035]) L(...P(u, .05), ...P(u, 0)); L(...P(.04, .05), ...P(.06, .065)); L(...P(.06, .065), ...P(.055, .09)); L(...P(.06, .065), ...P(.072, .088));
+  };
+  const INGOT = [[-.3, .2], [0, .14], [.3, .2], [.22, 0], [.3, -.2], [0, -.14], [-.3, -.2], [-.22, 0]]; // a slab of copper cast in the shape of an ox hide
+
+  if (kind === 'quern') { // a grinding slab with its hand stone, a heap of red ochre, and a small figure of a person
+    ring(0, 0, 0, .66, 40);
+    for (const y of [0, .05]) ring(0, y, 0, .3, 26, .17); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; L(Math.cos(a) * .3, 0, Math.sin(a) * .17, Math.cos(a) * .3, .05, Math.sin(a) * .17); }
+    for (const y of [.055, .1]) ring(.04, y, 0, .1, 16, .07); ring(0, .052, 0, .2, 20, .1);
+    ring(.44, 0, .1, .09, 14); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; L(.44 + Math.cos(a) * .09, 0, .1 + Math.sin(a) * .09, .44, .11, .1); }
+    slab([[-.05, 0], [.05, 0], [.075, .15], [.045, .24], [.065, .3], [.045, .39], [0, .42], [-.045, .39], [-.065, .3], [-.045, .24], [-.075, .15]].map((p) => [p[0] - .44, p[1]]), .02);
+    person(.2, .4, .11);
+  } else if (kind === 'blade') { // long blades of obsidian, struck from one core
+    ring(0, 0, 0, .5, 32);
+    for (let k = 0; k < 5; k++) { const a = (k - 2) * .32, w = .045, P = (u, v) => [Math.sin(a) * v + Math.cos(a) * u + (k - 2) * .04, Math.cos(a) * v - Math.sin(a) * u + .04]; slab([P(-w, 0), P(w, 0), P(w * 1.1, .6), P(0, .84), P(-w * 1.1, .6)], .008); L(...P(0, 0), .009, ...P(0, .84), .009); }
+  } else if (kind === 'bowl') { // the bowl of Vounous: a round wall with a doorway, 18 people and four cattle in pens inside, one figure looking in over the wall
+    const r = .5; for (const y of [0, .13]) { for (let i = 2; i < 40; i++) { const a = i / 40 * TAU + Math.PI / 2, b = (i + 1) / 40 * TAU + Math.PI / 2; if (i < 39) L(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(b) * r, y, Math.sin(b) * r); } }
+    for (let i = 2; i <= 39; i += 3) { const a = i / 40 * TAU + Math.PI / 2; L(Math.cos(a) * r, 0, Math.sin(a) * r, Math.cos(a) * r, .13, Math.sin(a) * r); }
+    ring(0, 0, 0, r * .96, 36); box(-.1, 0, -.44, .1, .1, -.38, 2); // the bench or shrine against the far wall
+    for (let i = 0; i < 6; i++) { const a = Math.PI * 1.25 + i / 5 * Math.PI * .5; person(Math.cos(a) * .36, Math.sin(a) * .36, .1); if (i) L(Math.cos(a) * .36, .062, Math.sin(a) * .36, Math.cos(a - Math.PI * .1) * .36, .062, Math.sin(a - Math.PI * .1) * .36); } // six with linked arms before the shrine
+    for (const [x, z] of [[-.12, -.1], [0, -.14], [.12, -.1], [-.2, .05], [-.05, .04], [.08, .06], [.22, .04], [.3, -.12]]) person(x, z, .1);
+    for (const [x, z] of [[.02, .22], [.14, .26], [.26, .2], [-.3, -.14]]) person(x, z, .1);
+    box(-.4, 0, .1, -.12, .05, .36, 0); L(-.26, 0, .1, -.26, .05, .1); L(-.26, 0, .1, -.26, 0, .36); L(-.26, .05, .1, -.26, .05, .36);
+    cow(-.33, .17, 1.3); cow(-.33, .29, 1.6); cow(-.19, .17, 1.8); cow(-.19, .29, 1.4);
+    person(.4, .44, .16); // the one outside, looking over the wall
+    fills.push(['c', 0, 0, r, 0, .012, 1]);
+  } else if (kind === 'mine') { // a slice through the hill: a sloping gallery cut into the rock, props across it, ore at the end, a person at the mouth
+    const top = 1.0; poly([[-.5, top, -.3], [.5, top, -.3], [.5, top, .3], [-.5, top, .3]], true); poly([[-.5, top - .14, -.3], [.5, top - .14, -.3], [.5, top - .14, .3], [-.5, top - .14, .3]], true); for (const x of [-.5, .5]) for (const z of [-.3, .3]) L(x, top, z, x, top - .14, z);
+    const A = [-.3, top], B = [.3, .16], d = [B[0] - A[0], B[1] - A[1]], n = Math.hypot(d[0], d[1]), px = -d[1] / n * .055, py = d[0] / n * .055;
+    for (const z of [-.05, .05]) for (const s of [-1, 1]) L(A[0] + px * s, A[1] + py * s, z, B[0] + px * s, B[1] + py * s, z);
+    for (let i = 0; i <= 8; i++) { const t = i / 8, x = A[0] + d[0] * t, y = A[1] + d[1] * t; poly([[x + px, y + py, -.05], [x + px, y + py, .05], [x - px, y - py, .05], [x - px, y - py, -.05]], true); }
+    for (const [x, y, z] of [[.34, .12, 0], [.4, .17, .04], [.3, .08, -.03], [.38, .08, .02]]) { L(x - .03, y, z, x, y + .03, z); L(x, y + .03, z, x + .03, y, z); L(x + .03, y, z, x, y - .03, z); L(x, y - .03, z, x - .03, y, z); }
+    person(-.42, .12, .19, top); L(-.36, top + .1, .12, -.3, top + .16, .12); L(-.33, top + .17, .12, -.27, top + .13, .12); // and a pick
+    fills.push(['b', -.5, top - .14, -.3, .5, top, .3, 1]);
+  } else if (kind === 'fort') { // a walled stronghold: thick walls, towers at the corners and at the gate, long rooms inside
+    box(-.5, 0, -.36, .5, .12, .36, 0); box(-.44, 0, -.3, .44, .12, .3, 0);
+    for (const [x, z] of [[-.5, -.36], [.5, -.36], [.5, .36], [-.5, .36]]) box(x - .08, 0, z - .08, x + .08, .22, z + .08, 2);
+    box(-.09, 0, .3, .09, .2, .42, 2); L(-.03, 0, .42, -.03, .1, .42); L(.03, 0, .42, .03, .1, .42); L(-.03, .1, .42, .03, .1, .42);
+    box(-.4, 0, -.26, -.05, .08, -.1); box(.05, 0, -.26, .4, .08, -.1); box(-.4, 0, .02, -.2, .08, .24);
+    person(.2, .12, .1); ring(0, 0, 0, .72, 40);
+  } else if (kind === 'harbour') { // a ship at the quay of a harbour town, store houses behind
+    ship(-.12, .0, .62); poly([[-.6, .07, .16], [.55, .07, .16], [.55, .07, .5], [-.6, .07, .5]], true); for (const x of [-.6, .55]) L(x, 0, .16, x, .07, .16);
+    box(-.5, .07, .24, -.2, .2, .42); box(-.12, .07, .24, .16, .18, .42); box(.24, .07, .24, .5, .22, .42);
+    person(-.16, .19, .09, .07); person(.2, .19, .09, .07);
+  } else if (kind === 'ingot') { // copper in the shape of an ox hide: one slab upright, a stack lying on the sea floor
+    slab(INGOT.map((p) => [p[0] * .95, p[1] * .95 + .66]), .03);
+    for (let i = 0; i < 5; i++) flatH(INGOT.map((p) => [p[0] * .8 + (i % 2) * .03, p[1] * .8]), .02 + i * .04); for (const p of INGOT) L(p[0] * .8, .02, p[1] * .8, p[0] * .8, .18, p[1] * .8);
+    for (let k = 0; k < 3; k++) { const pts = []; for (let i = 0; i <= 24; i++) pts.push([-.6 + i * .05, .98 + Math.sin(i * .9 + k) * .012, -.2 + k * .2]); poly(pts); } // the surface of the sea, far above
+    ring(0, 0, 0, .5, 32);
+  } else if (kind === 'temple') { // a temple of large cut blocks: a hall with two rows of pillars, a small inner room, a court in front; ships are scratched on its wall
+    box(-.45, 0, -.28, .45, .22, .28, 1); L(-.24, 0, -.28, -.24, .22, -.28); L(-.24, 0, .28, -.24, .22, .28); L(-.24, 0, -.28, -.24, 0, .28); L(-.24, .22, -.28, -.24, .22, .28);
+    for (let i = 0; i < 5; i++) for (const z of [-.1, .1]) cyl(-.14 + i * .13, z, .018, 0, .22, 4, 0);
+    box(.45, 0, -.28, .7, .07, .28, 0); L(.45, 0, -.06, .45, .14, -.06); L(.45, 0, .06, .45, .14, .06); L(.45, .14, -.06, .45, .14, .06);
+    const g = (u, v) => [-.1 + u * .2, .06 + v * .2, .283]; poly([g(-.5, .2), g(-.3, .05), g(.3, .05), g(.55, .25)]); L(...g(0, .05), ...g(0, .55)); L(...g(-.25, .45), ...g(.25, .45)); L(...g(-.5, .2), ...g(-.55, .4)); // a ship, as scratched on the south wall
+    person(.58, .14, .1);
+  } else if (kind === 'chariot') { // a two-wheeled chariot with its pole and yoke, and a horse
+    const o = -.2; for (const z of [-.15, .15]) { ringV(o - .1, .17, z, .17, 22); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; L(o - .1, .17, z, o - .1 + Math.cos(a) * .17, .17 + Math.sin(a) * .17, z); } }
+    L(o - .1, .17, -.15, o - .1, .17, .15); box(o - .2, .2, -.1, o, .36, .1, 1); L(o, .22, 0, o + .46, .32, 0); L(o + .46, .32, -.13, o + .46, .32, .13);
+    const H = [[-.30, 0], [-.28, .18], [-.33, .34], [-.30, .50], [-.05, .47], [.10, .52], [.24, .70], [.25, .76], [.29, .70], [.38, .60], [.39, .56], [.33, .55], [.26, .58], [.18, .40], [.17, .30], [.18, .16], [.17, 0], [.13, 0], [.12, .28], [-.05, .27], [-.20, .30], [-.22, .18], [-.25, 0]];
+    for (const z of [-.13, .13]) { flat2(H.map((p) => [p[0] * .78 + o + .4, p[1] * .78]), z); poly([[-.31, .48], [-.40, .40], [-.42, .22]].map((p) => [p[0] * .78 + o + .4, p[1] * .78, z])); }
+    ring(0, 0, 0, .74, 40);
+  } else if (kind === 'shelter') { // a rock overhang open to the sea, a hearth, bones on the floor
     const r = .46; ring(0, 0, 0, .62, 36);
     for (let k = 0; k <= 6; k++) { const ph = k / 6 * Math.PI, pts = []; for (let i = 0; i <= 10; i++) { const th = i / 10 * Math.PI / 2; pts.push([Math.cos(ph) * r * Math.sin(th), r * .8 * Math.cos(th), -Math.sin(ph) * r * Math.sin(th)]); } poly(pts); }
     for (const th of [Math.PI / 2, Math.PI / 3.2]) { const pts = []; for (let i = 0; i <= 14; i++) { const ph = i / 14 * Math.PI; pts.push([Math.cos(ph) * r * Math.sin(th), r * .8 * Math.cos(th), -Math.sin(ph) * r * Math.sin(th)]); } poly(pts); }
@@ -82,12 +154,8 @@ export function buildGlyph(kind, THREE) {
     box(-.27, .08, -.035, .27, .92, .035, 1);
     for (let row = 0; row < 11; row++) { const y = .85 - row * .068; let x = -.22, k = row * 7 + 3; while (x < .2) { k = (k * 37 + 11) % 97; const w = .025 + (k % 5) * .008; for (const z of [.037, -.037]) { L(x, y, z, x + w, y, z); if (k % 3) L(x, y, z, x + .006, y + .022, z); if (k % 4 === 0) L(x + w, y, z, x + w, y - .02, z); } x += w + .018; } }
     ring(0, 0, 0, .3, 28);
-  } else if (kind === 'ship') { // a ship of the time: curved hull, high posts fore and aft, one mast with its sail tied up
-    const side = (z) => { const k = [], g = []; for (let i = 0; i <= 20; i++) { const t = i / 20 * 2 - 1; k.push([t * .6, .16 + Math.pow(Math.abs(t), 2.6) * .34, z * (1 - t * t * .96)]); g.push([t * .6, .3 + Math.pow(Math.abs(t), 2.2) * .28, z * 1.25 * (1 - t * t * .96)]); } poly(k); poly(g); for (const i of [2, 5, 8, 10, 12, 15, 18]) L(...k[i], ...g[i]); return [k, g]; };
-    side(.1); side(-.1); L(.6, .5, 0, .62, .66, 0); L(-.6, .5, 0, -.63, .7, 0);
-    L(0, .2, 0, 0, .96, 0); L(-.36, .86, 0, .36, .86, 0); L(0, .96, 0, .6, .58, 0); L(0, .96, 0, -.6, .6, 0);
-    for (let i = 0; i <= 6; i++) { const x = -.33 + i * .11; L(x, .86, 0, x + .02, .8, 0); } poly([[-.36, .86, 0], [-.3, .79, 0], [-.1, .77, 0], [.1, .77, 0], [.3, .79, 0], [.36, .86, 0]]);
-    for (let i = 0; i < 9; i++) { const x = -.5 + i * .125; L(x - .06, .07, .001, x + .06, .07, .001); } // the water line
+  } else if (kind === 'ship') {
+    ship(0, 0, 1);
   } else if (kind === 'spit') { // a long bronze roasting spit; five signs are scratched near its socket
     const a = [-.5, .2], b = [.5, .86], d = [(b[0] - a[0]), (b[1] - a[1])], n = Math.hypot(d[0], d[1]), ux = d[0] / n, uy = d[1] / n, px = -uy, py = ux, P = (t, s) => [a[0] + d[0] * t + px * s, a[1] + d[1] * t + py * s];
     for (const z of [.012, -.012]) for (const s of [.012, -.012]) L(...P(0, s), z, ...P(1, s * .2), z);

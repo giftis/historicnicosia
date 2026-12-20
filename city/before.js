@@ -2,15 +2,20 @@
 // The whole island is drawn in white lines; only round the places where something was found and recorded does the land take its colours.
 // The sea level follows the time (real sea-floor data), so the coast moves. Memories and sources: before-data.js. Notes: docs/BEFORE-LEDRA.md.
 import * as THREE from 'three';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612200824';
-import { buildGlyph } from './before-glyphs.js?v=2612200824';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612200904';
+import { buildGlyph } from './before-glyphs.js?v=2612200904';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-const EX = 2.5, NP = 28, SEEN_KEY = 'cyprus-before-seen', TODAY_KM2 = 9251;
+const EX = 2.5, NP = 48, SEEN_KEY = 'cyprus-before-seen', TODAY_KM2 = 9251;
+// The line between the Troodos side and the northern (Kyrenia, Pentadaktylos) range, west to east: in the sketch of the island's making
+// the northern range is held down until its own, later rise (uDropN). Lon, lat of the foot of the range.
+const DIVIDE = [[32.55, 35.27], [33.2, 35.245], [33.7, 35.265], [34.0, 35.31], [34.75, 35.53]];
+// The coasts of earlier times, drawn as lines the way a map shows them: years before today, sea level then (m, after Lambeck 2014), colour.
+const SHORES = [[21000, -134, '#6a4bb0'], [12000, -62, '#2f5fb3'], [10000, -40, '#12a3c8'], [8000, -13, '#2b9a6b']];
 const status = (t, p) => { $('load-status').textContent = t; if (p != null) $('load-bar').style.width = Math.round(p * 100) + '%'; };
 const fail = (e) => { console.error(e); const b = $('errors'); b.hidden = false; b.innerHTML = '<b>The island could not be shown.</b><br>' + esc(e && e.message || e) + '<br><a href="city.html">Back to Nicosia</a>'; $('loading').classList.add('done'); };
 
@@ -32,17 +37,35 @@ const U = {
   uSea: { value: 0 }, uSalt: { value: 0 }, uTime: { value: 0 }, uDeep: { value: 0 }, uEx: { value: EX },
   uPatch: { value: Array.from({ length: NP }, () => new THREE.Vector4(0, 0, 1, 0)) }, uScan: { value: new THREE.Vector4(0, 0, 0, 0) },
   uCamP: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector2(400, 1200) },
+  uDropN: { value: 0 }, uDiv: { value: DIVIDE.map(() => new THREE.Vector2()) },
+  uShoreOn: { value: 0 }, uShoreLv: { value: SHORES.map((s) => s[1]) }, uShoreCol: { value: SHORES.map((s) => new THREE.Color(s[2])) },
 };
+const NORTH = /* glsl */`
+uniform float uDropN; uniform vec2 uDiv[5];
+float northOf(vec2 p) { // 1 on the northern range, 0 south of its foot
+  float z = uDiv[0].y;
+  for (int i = 0; i < 4; i++) { if (p.x >= uDiv[i].x) z = mix(uDiv[i].y, uDiv[i + 1].y, clamp((p.x - uDiv[i].x) / (uDiv[i + 1].x - uDiv[i].x), 0., 1.)); }
+  return smoothstep(-2.5, 2.5, z - p.y) * step(uDiv[0].x - 30., p.x);
+}`;
 const VERT = /* glsl */`
 attribute float aH; uniform float uSea, uEx; varying vec3 vW; varying float vH; varying vec2 vUv;
-void main() { vUv = uv; vH = aH; vec3 p = position; p.y = max(aH, uSea) * uEx * 0.001; vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+${NORTH}
+void main() { vUv = uv; vH = aH; vec3 p = position;
+#ifdef ISLAND
+  p.y = max(aH - uDropN * northOf(position.xz), uSea) * uEx * 0.001;
+#else
+  p.y = max(aH, uSea) * uEx * 0.001;
+#endif
+  vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
 const FRAG = /* glsl */`
 precision highp float;
 uniform float uSea, uSalt, uTime, uDeep; uniform vec4 uPatch[NP]; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
+uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
 varying vec3 vW; varying float vH; varying vec2 vUv;
 #ifdef ISLAND
 uniform sampler2D uHt; uniform vec2 uTexel; uniform vec2 uCell;
 #endif
+${NORTH}
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { return vnoise(p) * .5 + vnoise(p * 2.03 + 3.1) * .3 + vnoise(p * 4.1 + 7.7) * .2; }
@@ -52,19 +75,19 @@ float lineAA(float v, float period, float w) {
   return (1. - smoothstep(g * w * .5, g * (w * .5 + 1.), f)) * (1. - smoothstep(period / 7., period / 3., g)) * smoothstep(period * .0004, period * .002, g);
 }
 void main() {
-  float h; vec2 g;
+  float h, h0; vec2 g;
 #ifdef ISLAND
-  h = texture2D(uHt, vUv).r;
+  h0 = texture2D(uHt, vUv).r; h = h0 - uDropN * northOf(vW.xz);
   g = vec2((texture2D(uHt, vUv + vec2(uTexel.x, 0.)).r - texture2D(uHt, vUv - vec2(uTexel.x, 0.)).r) / (2. * uCell.x),
            (texture2D(uHt, vUv + vec2(0., uTexel.y)).r - texture2D(uHt, vUv - vec2(0., uTexel.y)).r) / (2. * uCell.y));
 #else
   if (vW.x > uHole.x && vW.x < uHole.z && vW.z > uHole.y && vW.z < uHole.w) discard;
   #ifdef REGION
-  h = mix(vH, -3000., uDeep); // the sketch of the island's making says nothing about the mainland: it is left out
+  h = mix(vH, -3000., uDeep); h0 = h; // the sketch of the island's making says nothing about the mainland: it is left out
   vec2 dx = dFdx(vW.xz), dy = dFdy(vW.xz); float hx = dFdx(vH), hy = dFdy(vH), det = dx.x * dy.y - dx.y * dy.x;
   g = abs(det) > 1e-9 ? vec2(hx * dy.y - hy * dx.y, hy * dx.x - hx * dy.x) / det * .001 * (1. - uDeep) : vec2(0.);
   #else
-  h = -3000.; g = vec2(0.);
+  h = -3000.; h0 = h; g = vec2(0.);
   #endif
 #endif
   vec3 n = normalize(vec3(-g.x * 6., 1., -g.y * 6.));
@@ -113,12 +136,16 @@ void main() {
 
   // today's coast as a dashed line while the sea stands at another level
   float dash = abs(step(.5, fract(vW.x / 2.6)) - step(.5, fract(vW.z / 2.6)));
-  colr = mix(colr, vec3(.10, .40, .58), (1. - smoothstep(.5, 1.7, abs(h) / gw)) * dash * smoothstep(2., 6., abs(uSea)) * .9);
+  colr = mix(colr, vec3(.10, .40, .58), (1. - smoothstep(.5, 1.7, abs(h0) / max(fwidth(h0), 1e-3))) * dash * smoothstep(2., 6., abs(uSea) + uDropN) * .9);
 
+#ifdef ISLAND
+  // the coasts of earlier times as lines, each in its colour (only round the island, where the sea floor is surveyed finely)
+  if (uShoreOn > .01) { float gs = max(fwidth(h0), 1e-3); for (int i = 0; i < 4; i++) colr = mix(colr, uShoreCol[i], (1. - smoothstep(.7, 1.9, abs(h0 - uShoreLv[i]) / gs)) * uShoreOn * .95); }
+#endif
 #ifdef REGION
   // the mainland does not end at an edge: towards the border of the data it dissolves into the empty grid
   float ed = min(min(vW.x - uEdge.x, uEdge.z - vW.x), min(vW.z - uEdge.y, uEdge.w - vW.z));
-  colr = mix(mix(vec3(.948, .968, .988), vec3(.52, .76, .90), clamp(gr, 0., 1.) * .42), colr, smoothstep(0., 90., ed));
+  colr = mix(mix(vec3(.948, .968, .988), vec3(.52, .76, .90), clamp(gr, 0., 1.) * .42), colr, smoothstep(0., 60., ed));
 #endif
   float ds = distance(vW.xz, uScan.xy), ring = exp(-pow((ds - uScan.z) / (.5 + uScan.z * .05), 2.)) * uScan.w;
   colr = mix(colr, vec3(.34, .82, .97), clamp(ring, 0., 1.) * .85);
@@ -187,7 +214,7 @@ function bindPointer() {
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { userMove(); cam.dist = clamp(cam.dist * pinch / d, 25, 1100); } pinch = d; return; }
     userMove();
-    if (p.b === 2 || e.shiftKey) { const s = cam.dist / innerHeight * .75, hd = cam.head * Math.PI / 180; cam.x -= (dx * Math.cos(hd) - dy * Math.sin(hd)) * s; cam.z -= (dx * Math.sin(hd) + dy * Math.cos(hd)) * s; cam.x = clamp(cam.x, -230, 290); cam.z = clamp(cam.z, -200, 140); }
+    if (p.b === 2 || e.shiftKey) { const s = cam.dist / innerHeight * .75, hd = cam.head * Math.PI / 180; cam.x -= (dx * Math.cos(hd) - dy * Math.sin(hd)) * s; cam.z -= (dx * Math.sin(hd) + dy * Math.cos(hd)) * s; cam.x = clamp(cam.x, -420, 290); cam.z = clamp(cam.z, -200, 140); }
     else { cam.head -= dx * .25; cam.pitch = clamp(cam.pitch + dy * .2, 18, 88); }
   });
   el.addEventListener('wheel', (e) => { e.preventDefault(); userMove(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * .0012), 25, 1100); }, { passive: false });
@@ -288,7 +315,7 @@ function setGlyph(m) {
 function stepGlyphs(dt) {
   for (let i = glyphs.length - 1; i >= 0; i--) {
     // the sign forms once the camera is close; from far away it would cover its own patch
-    const g = glyphs[i], near = 1 - clamp((cam.dist - 105) / 50, 0, 1);
+    const g = glyphs[i], near = 1 - clamp((cam.dist - 140) / 25, 0, 1);
     if (near > .5) g.t += dt;
     if (g.out) g.fade += dt / .8;
     if (g.fade >= 1) { scene.remove(g.root); g.dispose(); glyphs.splice(i, 1); continue; }
@@ -298,7 +325,7 @@ function stepGlyphs(dt) {
 }
 
 // ---- the story -----------------------------------------------------------------------------------------------------------------
-let mi = -1, si = 0, playing = false, stepT = 0, stepDur = 8, waitCam = 0, cardOpen = false, seaTarget = 0, deepTarget = 0, saltTarget = 0, leaving = false, started = false;
+let mi = -1, si = 0, playing = false, stepT = 0, stepDur = 8, waitCam = 0, cardOpen = false, seaTarget = 0, deepTarget = 0, saltTarget = 0, dropTarget = 0, leaving = false, started = false;
 const fmtArea = (lvl) => { const t = META.areaKm2, ks = Object.keys(t).map(Number).sort((a, b) => a - b); let i = 0; while (i < ks.length - 2 && ks[i + 1] < lvl) i++; const a = lerp(t[ks[i]], t[ks[i + 1]], clamp((lvl - ks[i]) / (ks[i + 1] - ks[i]), 0, 1)) * TODAY_KM2 / t['0']; return Math.round(a / 50) * 50; };
 const nf = (n) => n.toLocaleString('en-GB');
 function buildTicks() {
@@ -329,16 +356,21 @@ function go(i, s, opt) {
   if (leaving) return; i = clamp(i, 0, MEMORIES.length - 1); const m = MEMORIES[i], newMem = i !== mi; s = clamp(s || 0, 0, m.steps.length - 1); const st = m.steps[s];
   if (newMem) { dropLabels('mem'); mi = i; fillCard(m); setGlyph(m); for (const p of m.places || []) addLabel(p.lon, p.lat, p.name, '', 'mem').place = 1; $('card').querySelector('.c-srcs').hidden = true; }
   si = s; dropLabels('step'); dropArrows('step');
-  seaTarget = st.sea || 0; deepTarget = st.deep ? 1 : 0; saltTarget = st.salt || 0;
+  seaTarget = st.sea || 0; deepTarget = st.deep ? 1 : 0; saltTarget = st.salt || 0; dropTarget = st.drop || 0; shoresStep = !!st.shores;
   setPatchTargets(mi, st.upto);
   for (const L of labels) if (L.place) L.hide = st.upto != null && m.places.findIndex((p) => p.name === L.el.textContent) >= st.upto;
   for (const L of labels) if (L.lock) L.hide = !!st.deep || seaTarget > 50 || L.lock.mems.some((k) => k.mi <= mi || seen.has(MEMORIES[k.mi].id)); // places whose memory is still locked show as an empty diamond
   for (const l of st.labels || []) { addLabel(l[0], l[1], l[2], l[3] || 'note', 'step'); for (const L of labels) if (L.place && Math.hypot(L.lon - l[0], L.lat - l[1]) < .03) L.hide = true; }
   if (st.area) addLabel(33.1, 35.02, 'About ' + nf(fmtArea(seaTarget)) + ' km² of land. Today: ' + nf(TODAY_KM2) + ' km²', 'note', 'step');
+  if (st.gap && META.gapKm && META.gapKm[st.gap]) { // the narrowest water to the mainland at this sea level, measured on the map's own data (scripts/build_cyprus.py)
+    const g = META.gapKm[st.gap], t = META.gapKm['0'];
+    addArrow({ from: g.mainland, to: g.island, bend: 0, label: 'Narrowest water: about ' + Math.round(g.km / 5) * 5 + ' km (today ' + t.km + ' km)' }, 'step');
+  }
   for (const a of st.arrows || []) addArrow(a, 'step');
   $('year').textContent = st.when || m.when; $('era-name').textContent = (ERAS.find((e) => e.id === m.era) || {}).name || '';
   const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
-  waitCam = flyTo(view(st.cam), opt && opt.fast ? 1.2 : null); stepT = 0; stepDur = clamp(3 + st.text.split(/\s+/).length * .37, 6.5, 17) + (newMem && m.places ? 1.5 : 0);
+  // a sentence stays for its reading time, counted from the camera's arrival; half of the flight (3 s at most) counts as reading, the text is already there
+  waitCam = flyTo(view(st.cam), opt && opt.fast ? 1.2 : null); stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5));
   seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
 }
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
@@ -360,7 +392,8 @@ function toNicosia() {
 // ---- the small map: where on the island we are ---------------------------------------------------------------------------------
 const mini = { dirty: true, img: null, sea: 1e9 };
 function drawMini() {
-  const cv = $('mini-c'), g = cv.getContext('2d'), W = cv.width, H = cv.height, I = META.island, show = cam.dist < 160 && mi >= 0; $('mini').hidden = !show; if (!show) return;
+  const cv = $('mini-c'), g = cv.getContext('2d'), W = cv.width, H = cv.height, I = META.island, clon = cam.x / META.kmPerDegLon + META.lon0;
+  const show = cam.dist < 160 && mi >= 0 && clon > I.lonW && clon < I.lonW + I.w * I.dLon; $('mini').hidden = !show; if (!show) return; // the small map shows the island only
   if (!mini.img || Math.abs(mini.sea - seaNow) > 1.5) {
     mini.img = g.createImageData(W, H); mini.sea = seaNow; const d = mini.img.data;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const h = HI[Math.min(I.h - 1, Math.floor((y + .5) / H * I.h)) * I.w + Math.min(I.w - 1, Math.floor((x + .5) / W * I.w))], k = (y * W + x) * 4; if (h > seaNow) { d[k] = 255; d[k + 1] = 255; d[k + 2] = 255; d[k + 3] = 225; } else { d[k] = 110; d[k + 1] = 170; d[k + 2] = 205; d[k + 3] = h > seaNow - 200 ? 70 : 34; } }
@@ -374,11 +407,13 @@ function drawMini() {
 }
 
 // ---- frame ---------------------------------------------------------------------------------------------------------------------
-let hover = false, cardTop = 1e4, last = performance.now(), roT = 0;
+let hover = false, cardTop = 1e4, last = performance.now(), roT = 0, shoresStep = false, shoresUser = false;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000); last = now; U.uTime.value += dt;
   const ks = 1 - Math.exp(-dt / (Math.abs(seaTarget - seaNow) > 300 ? 1.6 : 1.1)); seaNow = Math.abs(seaTarget - seaNow) < .05 ? seaTarget : lerp(seaNow, seaTarget, ks);
   U.uSea.value = seaNow; U.uDeep.value = lerp(U.uDeep.value, deepTarget, 1 - Math.exp(-dt / .8)); U.uSalt.value = lerp(U.uSalt.value, saltTarget, 1 - Math.exp(-dt / 1.2));
+  U.uDropN.value = Math.abs(dropTarget - U.uDropN.value) < .5 ? dropTarget : lerp(U.uDropN.value, dropTarget, 1 - Math.exp(-dt / 1.5));
+  const shores = (shoresStep || shoresUser) && deepTarget < .5 ? 1 : 0; U.uShoreOn.value = lerp(U.uShoreOn.value, shores, 1 - Math.exp(-dt / .7)); $('shores').hidden = !shores;
   stepStory(dt); stepCamera(dt); stepPatches(dt); stepArrows(dt); stepGlyphs(dt); placeLabels();
   if ((roT += dt) > .2) { roT = 0; readout(); drawMini(); cardTop = cardOpen ? $('card').getBoundingClientRect().top : innerHeight; }
   renderer.render(scene, camera);
@@ -393,6 +428,8 @@ function bindUi() {
   $('play').onclick = () => { if (mi === MEMORIES.length - 1 && si === MEMORIES[mi].steps.length - 1 && !playing) go(0, 0); setPlaying(!playing); };
   $('next').onclick = () => next(); $('prev').onclick = () => prev(); $('return').onclick = () => toNicosia();
   $('recentre').onclick = () => flyTo(view({ lon: 33.25, lat: 35.02, dist: 400, pitch: 52, head: 0 }));
+  const sb = $('shores-btn'); sb.onclick = () => { shoresUser = !shoresUser; sb.setAttribute('aria-pressed', shoresUser ? 'true' : 'false'); };
+  $('shores').innerHTML = '<b>The coast through time</b>' + SHORES.map((s) => '<span><i style="background:' + s[2] + '"></i>' + nf(s[0]) + ' years ago <em>sea ' + (-s[1]) + ' m lower</em></span>').join('') + '<span><i class="dash"></i>today</span>';
   const card = $('card'); card.querySelector('.c-src').onclick = () => { const b = card.querySelector('.c-srcs'); b.hidden = !b.hidden; };
   card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; }); card.addEventListener('pointerleave', () => { hover = false; });
   const about = $('about'); $('about-btn').onclick = () => { about.hidden = false; }; about.addEventListener('click', (e) => { if (e.target === about || e.target.closest('.ax')) about.hidden = true; });
@@ -421,16 +458,17 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612200824')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612200904')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
   status('Drawing the island in white lines', .55); await new Promise((r) => setTimeout(r, 30));
   buildTerrain(); buildPatches(); buildTicks(); bindPointer(); bindUi(); bindSound(); resize();
-  Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: 0 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
+  DIVIDE.forEach((p, i) => U.uDiv.value[i].set(toX(p[0]), toZ(p[1])));
+  Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: -90 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
   status('Ready', 1); paintTicks(); requestAnimationFrame(frame);
   window.__beforeStarted = true;
-  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight }), cam, MEMORIES };
+  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2) }), cam, MEMORIES };
   const first = Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')));
   setTimeout(() => { $('loading').classList.add('done'); go(first, +Q.get('s') || 0, { fast: Q.has('m') }); started = true; if (Q.get('play') !== '0') setPlaying(true); }, 500);
 }

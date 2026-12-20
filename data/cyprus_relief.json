@@ -1,4 +1,39 @@
 {
+ "gapKm": {
+  "-134": {
+   "km": 59,
+   "island": [
+    32.89,
+    35.45
+   ],
+   "mainland": [
+    32.8,
+    35.98
+   ]
+  },
+  "-60": {
+   "km": 63,
+   "island": [
+    32.9,
+    35.43
+   ],
+   "mainland": [
+    32.8,
+    35.99
+   ]
+  },
+  "0": {
+   "km": 70,
+   "island": [
+    32.96,
+    35.4
+   ],
+   "mainland": [
+    32.81,
+    36.02
+   ]
+  }
+ },
  "lon0": 33.4,
  "lat0": 35.1,
  "kmPerDegLon": 91.0764,
@@ -12,28 +47,28 @@
   "dLat": 0.002
  },
  "region": {
-  "w": 530,
+  "w": 800,
   "h": 310,
-  "lonW": 31.2,
+  "lonW": 28.5,
   "latN": 36.9,
   "dLon": 0.01,
   "dLat": 0.01
  },
  "max": 1935,
- "min": -2851,
+ "min": -2854,
  "areaKm2": {
-  "-134": 11665,
-  "-120": 11508,
-  "-100": 11275,
-  "-80": 11019,
-  "-65": 10804,
-  "-60": 10727,
-  "-50": 10546,
-  "-40": 10336,
-  "-30": 10117,
-  "-20": 9887,
-  "-10": 9638,
-  "-5": 9511,
+  "-134": 11531,
+  "-120": 11397,
+  "-100": 11177,
+  "-80": 10925,
+  "-65": 10697,
+  "-60": 10618,
+  "-50": 10460,
+  "-40": 10288,
+  "-30": 10111,
+  "-20": 9923,
+  "-10": 9584,
+  "-5": 9443,
   "0": 9383,
   "50": 7479,
   "100": 6237,
@@ -41,7 +76,7 @@
   "200": 4013,
   "250": 3449
  },
- "attribution": "Relief and sea floor: Terrain Tiles (Mapzen / Tilezen), AWS Open Data registry.opendata.aws/terrain-tiles. Contains SRTM and GMTED2010 data courtesy of the U.S. Geological Survey and ETOPO1 (NOAA).",
- "licence": "Combined dataset; the inputs for this area (SRTM, GMTED2010, ETOPO1) are US public domain with a request for credit. Source: https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+ "attribution": "Land relief: Terrain Tiles (Mapzen / Tilezen), AWS Open Data registry.opendata.aws/terrain-tiles; contains SRTM and GMTED2010 data courtesy of the U.S. Geological Survey and ETOPO1 (NOAA). Sea floor round the island: EMODnet Bathymetry Consortium, EMODnet Digital Bathymetry (DTM), emodnet-bathymetry.eu, a grid of about 115 m.",
+ "licence": "Combined dataset. SRTM, GMTED2010, ETOPO1: US public domain with a request for credit (https://github.com/tilezen/joerd/blob/master/docs/attribution.md). EMODnet Digital Bathymetry: free to use with the credit above; not to be used for navigation.",
  "built": "2026-12-20"
 }

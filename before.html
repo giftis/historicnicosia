@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Before Ledra: the island before Nicosia</title>
-<link rel="stylesheet" href="before.css?v=2612200824">
+<link rel="stylesheet" href="before.css?v=2612200904">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
 } }
 </script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
-<link rel="modulepreload" href="city/before.js?v=2612200824">
-<link rel="modulepreload" href="city/before-data.js?v=2612200824">
+<link rel="modulepreload" href="city/before.js?v=2612200904">
+<link rel="modulepreload" href="city/before-data.js?v=2612200904">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -37,10 +37,12 @@
   <div id="hud-top"><div id="year">&nbsp;</div><h2 id="era-name"></h2></div>
 </div>
 <div id="where" hidden><b></b><span></span></div>
+<div id="shores" hidden></div>
 
 <div id="readout" aria-hidden="true"></div>
 <div id="tools">
   <button id="snd" type="button" aria-pressed="true" hidden>Music</button>
+  <button id="shores-btn" type="button" aria-pressed="false" title="Draw the coasts of earlier times as lines round the island">Old coasts</button>
   <button id="recentre" type="button" title="Show the whole island (C)">Whole island</button>
 </div>
 <div id="mini" hidden><canvas id="mini-c" width="232" height="150"></canvas><div id="mini-t"></div></div>
@@ -64,7 +66,7 @@
     <div id="ticks"></div>
     <button id="return" type="button" title="Leave this older memory and go back to Nicosia">Return to Nicosia</button>
   </div>
-  <div id="credit"><span id="unlocked"></span> <span id="credit-line">Relief: Terrain Tiles (USGS SRTM, NOAA ETOPO1). Music: "Shadows and Dust", Scott Buckley (CC BY 4.0)</span> <button id="about-btn" type="button">How this is drawn</button></div>
+  <div id="credit"><span id="unlocked"></span> <span id="credit-line">Relief: Terrain Tiles (USGS SRTM, NOAA ETOPO1). Sea floor: EMODnet Bathymetry Consortium. Music: "Shadows and Dust", Scott Buckley (CC BY 4.0)</span> <button id="about-btn" type="button">How this is drawn</button></div>
 </div>
 
 <div id="about" hidden role="dialog" aria-modal="true" aria-label="How this is drawn">
@@ -76,6 +78,8 @@
     <p id="ab-relief"></p>
     <p id="ab-sea"></p>
     <p>Heights are drawn two and a half times too high, so the mountains can be read from far away.</p>
+    <p>The button "Old coasts" draws the coasts of 21,000, 12,000, 10,000 and 8,000 years ago as lines round the island. Each is the line of equal depth on today's surveyed sea floor for the sea level of that date. The narrowest water to the mainland (70 km today, about 60 km at the lowest sea level) is measured on the same data.</p>
+    <p>The making of the island, millions of years ago, is a sketch: today's relief with the sea raised, and the northern range held down until its own, later rise. The order and the dates are the geologists'; the exact outline at each stage is not known.</p>
     <h3>What is illustration</h3>
     <p>The colours of the land inside an unlocked patch (woods, grass, rock) follow height and slope, not a record of the plants of that time. The signs that float above a place are symbols and are not to scale. Arrows show from where something came, not the course a boat took. The size of each patch is our choice.</p>
     <h3>Music</h3>
@@ -88,6 +92,6 @@
 <script>
 setTimeout(function () { if (window.__beforeStarted || window.__beforeBoot) return; var e = document.getElementById('errors'); if (!e) return; e.hidden = false; e.innerHTML = '<b>The island could not be shown.</b><br>The 3D part did not start. Most often the 3D library (three.js, from cdn.jsdelivr.net) could not be reached: check the network connection and reload the page. <a href="city.html">Back to Nicosia</a>'; var l = document.getElementById('loading'); if (l) l.classList.add('done'); }, 25000);
 </script>
-<script type="module" src="city/before.js?v=2612200824"></script>
+<script type="module" src="city/before.js?v=2612200904"></script>
 </body>
 </html>
