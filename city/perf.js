@@ -9,7 +9,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
-const SCALE_MIN = 0.5, SCALE_LOW = 0.6, SCALE_START = 0.8, TARGET_MS = 33, SETTLE_MS = 300, IDLE_MS = 200, EV_MS = 90, CALIB_MS = 2500, FADE_MS = 150;
+const SCALE_MIN = 0.5, SCALE_LOW = 0.6, SCALE_START = 0.8, TARGET_MS = 33, SETTLE_MS = 300, IDLE_MS = 200, EV_MS = 90, CALIB_MS = 2500, FADE_MS = 450; // round 94: FADE_MS 150 -> 450: the sharp still picture comes in gently after a move (it popped)
 
 export function createPerf({ THREE, renderer, scene, camera, composer, grade, aoPass = null, bloomOn, direct, busy, evActive, uYear, uWash, lod, groundMeshes, groundFast, mode = 'auto' }) {
   const P = { lod, mode, minScale: SCALE_MIN, lowScale: SCALE_LOW, scale: SCALE_START, moving: true, rendered: 0, skipped: 0, fullFrames: 0, fastFrames: 0, avgMs: 0, fastGround: true };
