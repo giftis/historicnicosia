@@ -5,8 +5,10 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201059';
-import { buildGlyph } from './before-glyphs.js?v=2612201059';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201117';
+import { buildGlyph } from './before-glyphs.js?v=2612201117';
+import { createKit } from './before-kit.js?v=2612201117';
+import { SCENES } from './before-scenes.js?v=2612201117';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -42,6 +44,9 @@ const U = {
   uCamP: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector2(400, 1200) },
   uDropN: { value: 0 }, uDiv: { value: DIVIDE.map(() => new THREE.Vector2()) },
   uShoreOn: { value: 0 }, uShoreLv: { value: SHORES.map((s) => s[1]) }, uShoreCol: { value: SHORES.map((s) => new THREE.Color(s[2])) },
+  // close to the ground: the land levelled at an open scene (x, z in km, height in m, strength), a rectangle of ground opened for a section (x0, z0, x1, z1 in km),
+  // how near the camera is (0..1), and two ground textures of the city (dry grass, dry earth)
+  uFlat: { value: new THREE.Vector4(0, 0, 0, 0) }, uCut: { value: new THREE.Vector4(1, 1, 0, 0) }, uNear: { value: 0 }, uG1: { value: null }, uG2: { value: null },
 };
 const NORTH = /* glsl */`
 uniform float uDropN; uniform vec2 uDiv[5];
@@ -51,11 +56,13 @@ float northOf(vec2 p) { // 1 on the northern range, 0 south of its foot
   return smoothstep(-2.5, 2.5, z - p.y) * step(uDiv[0].x - 30., p.x);
 }`;
 const VERT = /* glsl */`
-attribute float aH; uniform float uSea, uEx; varying vec3 vW; varying float vH; varying vec2 vUv;
+attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat; varying vec3 vW; varying float vH; varying vec2 vUv;
 ${NORTH}
 void main() { vUv = uv; vH = aH; vec3 p = position;
 #ifdef ISLAND
-  p.y = max(aH - uDropN * northOf(position.xz), uSea) * uEx * 0.001;
+  float hh = aH - uDropN * northOf(position.xz);
+  hh = mix(hh, uFlat.z, uFlat.w * (1. - smoothstep(.7, 2.4, distance(position.xz, uFlat.xy))));
+  p.y = max(hh, uSea) * uEx * 0.001;
 #else
   p.y = max(aH, uSea) * uEx * 0.001;
 #endif
@@ -64,6 +71,7 @@ const FRAG = /* glsl */`
 precision highp float;
 uniform float uSea, uSalt, uTime, uDeep; uniform vec4 uPatch[NP]; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
 uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
+uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2;
 varying vec3 vW; varying float vH; varying vec2 vUv;
 #ifdef ISLAND
 uniform sampler2D uHt; uniform vec2 uTexel; uniform vec2 uCell;
@@ -83,6 +91,8 @@ void main() {
   h0 = texture2D(uHt, vUv).r; h = h0 - uDropN * northOf(vW.xz);
   g = vec2((texture2D(uHt, vUv + vec2(uTexel.x, 0.)).r - texture2D(uHt, vUv - vec2(uTexel.x, 0.)).r) / (2. * uCell.x),
            (texture2D(uHt, vUv + vec2(0., uTexel.y)).r - texture2D(uHt, vUv - vec2(0., uTexel.y)).r) / (2. * uCell.y));
+  if (vW.x > uCut.x && vW.x < uCut.z && vW.z > uCut.y && vW.z < uCut.w) discard; // the ground is opened here: the scene shows what lies below
+  float fl = uFlat.w * (1. - smoothstep(.7, 2.4, distance(vW.xz, uFlat.xy))); h = mix(h, uFlat.z, fl); g *= 1. - fl;
 #else
   if (vW.x > uHole.x && vW.x < uHole.z && vW.z > uHole.y && vW.z < uHole.w) discard;
   #ifdef REGION
@@ -120,6 +130,16 @@ void main() {
   col = mix(col, vec3(.69, .65, .58), smoothstep(.30, .60, slope + nz2 * .12) * .75);
   col = mix(col, vec3(.87, .83, .69), (1. - smoothstep(0., 9., land)) * .8);
   col *= (.9 + .2 * nz2) * (.50 + .74 * shade);
+#ifdef ISLAND
+  // close to the ground the colour comes from two photographed ground textures of the city (dry grass, dry earth), mixed in patches
+  float nearK = uNear * (1. - smoothstep(1.2, 6., length(vW - uCamP)));
+  if (nearK > .002) {
+    vec2 gm = vW.xz * 1000.;
+    vec3 t1 = texture2D(uG1, gm / 7.3).rgb, t2 = texture2D(uG2, gm / 5.1 + .37).rgb; float big = texture2D(uG1, gm / 67.).g;
+    vec3 det = mix(t1, t2, smoothstep(.38, .62, vnoise(gm / 21.) * .65 + vnoise(gm / 2.7) * .35)) * (.72 + .6 * big);
+    col = mix(col, det * vec3(1.06, 1.0, .9) * (.74 + .34 * shade), nearK);
+  }
+#endif
   vec3 sea = mix(vec3(.43, .75, .79), vec3(.14, .38, .57), smoothstep(0., 260., depth));
   sea = mix(sea, vec3(.09, .27, .47), smoothstep(260., 1500., depth));
   sea += .035 * sin(vW.x * 2.3 + vW.z * 1.7 + uTime * .8 + nz * 9.) * (1. - smoothstep(0., 400., depth));
@@ -183,12 +203,19 @@ function buildTerrain() {
 
 // ---- the camera: a point looked at, a distance, a pitch and a heading; flights between such views ------------------------------
 const cam = { x: 0, z: 0, dist: 400, pitch: 52, head: 0 };
-let flight = null, free = false, seaNow = 0;
-const view = (c) => ({ x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head });
+let flight = null, free = false, seaNow = 0, closeup = null; // closeup: the close-up scene that is open, if any
+const ex = () => U.uEx.value; // heights are drawn 2.5 times too high from far away and true to scale close to the ground
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+// the ground as it is drawn: near an open scene the land is levelled to the height of the place (uFlat), so the scene stands on it
+const flat = { x: 0, z: 0, h: 0, on: 0 };
+function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
+// a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
+const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + c.near[0] / 1000, z: toZ(closeup.lat) + c.near[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (c.look || 0) / 1000 }
+  : { x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head, look: 0 });
 function flyTo(v, dur) {
   const a = { ...cam }, travel = Math.hypot(v.x - a.x, v.z - a.z), zoom = Math.abs(Math.log(v.dist / a.dist));
   let dh = ((v.head - a.head) % 360 + 540) % 360 - 180;
-  const d = dur != null ? dur : clamp(2.4 + travel / 85 + zoom * 1.9 + Math.abs(dh) / 40, 2.4, 7.5);
+  const d = dur != null ? dur : clamp(2.4 + travel / 85 + Math.min(zoom, 2.2) * 1.9 + Math.max(0, zoom - 2.2) * .9 + Math.abs(dh) / 40, 2.4, 10);
   if (travel < .5 && zoom < .02 && Math.abs(dh) < .5 && Math.abs(v.pitch - a.pitch) < .5) { flight = null; return 0; }
   const hop = Math.max(0, travel * 1.25 - Math.max(a.dist, v.dist)); // a far place: rise a little on the way, never dive and climb again
   flight = { a, b: { ...v, head: a.head + dh }, t: 0, d, hop }; free = false; return d;
@@ -196,16 +223,21 @@ function flyTo(v, dur) {
 function stepCamera(dt) {
   if (flight) {
     flight.t = Math.min(1, flight.t + dt / flight.d); const k = ease(flight.t), { a, b } = flight;
-    cam.x = lerp(a.x, b.x, k); cam.z = lerp(a.z, b.z, k); cam.pitch = lerp(a.pitch, b.pitch, k); cam.head = lerp(a.head, b.head, k);
-    cam.dist = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), k)) + flight.hop * Math.sin(Math.PI * k);
+    // coming down to a place, the camera first travels and then descends; going up, it rises first: the place stays in the picture
+    const kd = Math.abs(Math.log(b.dist / a.dist)) > 2.5 ? (b.dist < a.dist ? smooth(k * 1.6) : smooth(k * 1.6 - .6)) : k, kp = Math.abs(Math.log(b.dist / a.dist)) > 2.5 ? (b.dist < a.dist ? smooth(k * 1.9) : smooth(k * 1.9 - .9)) : k;
+    cam.x = lerp(a.x, b.x, kp); cam.z = lerp(a.z, b.z, kp); cam.pitch = lerp(a.pitch, b.pitch, k); cam.head = lerp(a.head, b.head, k); cam.look = lerp(a.look || 0, b.look || 0, k);
+    cam.dist = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), kd)) + flight.hop * Math.sin(Math.PI * k);
     if (flight.t >= 1) flight = null;
   }
+  U.uEx.value = 1 + (EX - 1) * smooth((cam.dist - 2.5) / 22);
+  flat.on = closeup ? 1 - smooth((cam.dist - 6) / 8) : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0;
-  const ty = Math.max(hAt(lon, lat), seaNow) * EX * .001, p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
+  const ty = Math.max(groundH(lon, lat), seaNow) * ex() * .001 + (cam.look || 0), p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
   const fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * .075 : 0; // the card covers the lower part: look a little "below" the place
   const tx = cam.x - fwd.x * drop, tz = cam.z - fwd.z * drop;
   camera.position.set(tx - fwd.x * cam.dist * Math.cos(p), ty + cam.dist * Math.sin(p), tz - fwd.z * cam.dist * Math.cos(p));
-  camera.lookAt(tx, ty, tz); camera.near = Math.max(.05, cam.dist * .02); camera.far = cam.dist * 6 + 2500; camera.updateProjectionMatrix();
+  camera.lookAt(tx, ty - (cardOpen ? cam.dist * .14 * (1 - smooth(cam.pitch / 34)) : 0), tz); // in a low, level view the card would cover the subject: look a little lower, so it sits higher in the picture
+  camera.near = Math.max(.0004, cam.dist * .02); camera.far = cam.dist < 6 ? 420 : cam.dist * 6 + 2500; camera.updateProjectionMatrix();
   U.uCamP.value.copy(camera.position); U.uFog.value.set(cam.dist * 1.15 + 40, cam.dist * 2.7 + 160);
 }
 function bindPointer() {
@@ -215,12 +247,12 @@ function bindPointer() {
   el.addEventListener('pointerup', (e) => { pts.delete(e.pointerId); pinch = 0; }); el.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); pinch = 0; });
   el.addEventListener('pointermove', (e) => {
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
-    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { userMove(); cam.dist = clamp(cam.dist * pinch / d, 25, 1100); } pinch = d; return; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { userMove(); cam.dist = clamp(cam.dist * pinch / d, closeup ? .02 : 25, 1100); } pinch = d; return; }
     userMove();
     if (p.b === 2 || e.shiftKey) { const s = cam.dist / innerHeight * .75, hd = cam.head * Math.PI / 180; cam.x -= (dx * Math.cos(hd) - dy * Math.sin(hd)) * s; cam.z -= (dx * Math.sin(hd) + dy * Math.cos(hd)) * s; cam.x = clamp(cam.x, -420, 290); cam.z = clamp(cam.z, -200, 140); }
-    else { cam.head -= dx * .25; cam.pitch = clamp(cam.pitch + dy * .2, 18, 88); }
+    else { cam.head -= dx * .25; cam.pitch = clamp(cam.pitch + dy * .2, closeup && cam.dist < 1 ? 4 : 18, 88); }
   });
-  el.addEventListener('wheel', (e) => { e.preventDefault(); userMove(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * .0012), 25, 1100); }, { passive: false });
+  el.addEventListener('wheel', (e) => { e.preventDefault(); userMove(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * .0012), closeup ? .02 : 25, 1100); }, { passive: false });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
@@ -236,9 +268,11 @@ function dropLabels(group) { for (const L of labels) if (L.group === group && !L
 function placeLabels() {
   const W = innerWidth, H = innerHeight, used = [];
   for (const L of labels.slice().sort((a, b) => a.pr - b.pr)) {
-    V.set(L.x, Math.max(hAt(L.lon, L.lat), seaNow) * EX * .001 + L.lift, L.z).project(camera);
+    // a label of the map hangs over its place; a label of a close-up scene (L.world, in km) hangs at a point of the scene and shows only from close by
+    if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
+    V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < 0 || y > cardTop - 26;
-    if (out || L.hide) { L.el.style.visibility = 'hidden'; continue; }
+    if (out || L.hide || (L.world ? cam.dist > .25 || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < 3 && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; }
     x = Math.round(x - L.w / 2); y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
@@ -322,10 +356,38 @@ function stepGlyphs(dt) {
     if (near > .5) g.t += dt;
     if (g.out) g.fade += dt / .8;
     if (g.fade >= 1) { scene.remove(g.root); g.dispose(); glyphs.splice(i, 1); continue; }
-    g.root.scale.setScalar(clamp(cam.dist * .14, 3, 17)); g.root.position.y = Math.max(hAt(g.lon, g.lat), seaNow) * EX * .001;
+    g.root.scale.setScalar(clamp(cam.dist * .14, 3, 17)); g.root.position.y = Math.max(groundH(g.lon, g.lat), seaNow) * ex() * .001;
     g.spin.rotation.y = -cam.head * Math.PI / 180 + Math.sin(g.t * .45) * .55; g.setRes(innerWidth, innerHeight); // the sign keeps its face towards the viewer and sways a little, so it is never seen edge-on
-    g.update(clamp(g.t / 2.6, 0, 1), (1 - g.fade) * near * near * (3 - 2 * near));
+    g.update(clamp(g.t / 2.6, 0, 1), (1 - g.fade) * near * near * (3 - 2 * near) * smooth((cam.dist - 4) / 10)); // close to the ground the sign gives way to the scene itself
   }
+}
+
+// ---- a close-up scene: the place itself at true size, with people (before-scenes.js, before-kit.js) ------------------------------
+// It belongs to one memory. Seen from far away it does not exist; when the camera comes down to the place the land is levelled there,
+// the scene forms out of white from the ground up, then its people appear. Where a scene asks for it, a rectangle of ground is opened.
+function openScene(m) {
+  if (closeup && closeup.id === m.id) return; closeScene();
+  if (!m.scene || !SCENES[m.scene] || !m.places) return;
+  const p = m.places[0], K = createKit(), S = SCENES[m.scene](K), h = hAt(p.lon, p.lat);
+  K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
+  closeup = { id: m.id, lon: p.lon, lat: p.lat, h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
+  flat.x = toX(p.lon); flat.z = toZ(p.lat); flat.h = h;
+  for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; closeup.labels.push(L); }
+}
+function closeScene() {
+  if (!closeup) return; const c = closeup; closeup = null; dropLabels('scene'); U.uCut.value.set(1, 1, 0, 0);
+  scene.remove(c.K.group); c.K.dispose();
+}
+function stepScene(dt) {
+  if (!closeup) return; const c = closeup, y0 = c.h * ex() * .001, near = cam.dist < 2.5;
+  c.K.group.position.set(flat.x, y0, flat.z); c.K.group.visible = near; c.K.form.uBase.value = y0; c.K.form.uTop.value = c.S.top || 4;
+  if (cam.dist < .6) c.form = Math.min(1, c.form + dt / 3.2); // it forms when the camera has arrived
+  c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
+  if (c.S.cut && c.cut > 0 && near) { const [x0, z0, x1, z1] = c.S.cut, k = smooth(c.cut), xm = (x0 + x1) / 2; U.uCut.value.set(flat.x + lerp(xm, x0, k) / 1000, flat.z + z0 / 1000, flat.x + lerp(xm, x1, k) / 1000, flat.z + lerp(z0, z1, k) / 1000); } else U.uCut.value.set(1, 1, 0, 0);
+  c.K.form.uFade.value = 1; c.K.update(dt, c.form); if (c.S.update) c.S.update(dt, c.form, si, c.cut);
+  c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; }); // what lies under the ground shows only while it is open
+  for (const L of c.labels) L.world.set(flat.x + L.at[0] / 1000, y0 + L.at[1] / 1000, flat.z + L.at[2] / 1000);
+  c.showLabels = !c.S.cut || c.cut > .9;
 }
 
 // ---- the story -----------------------------------------------------------------------------------------------------------------
@@ -358,7 +420,7 @@ function fillCard(m) {
 }
 function go(i, s, opt) {
   if (leaving) return; i = clamp(i, 0, MEMORIES.length - 1); const m = MEMORIES[i], newMem = i !== mi; s = clamp(s || 0, 0, m.steps.length - 1); const st = m.steps[s];
-  if (newMem) { dropLabels('mem'); mi = i; fillCard(m); setGlyph(m); for (const p of m.places || []) addLabel(p.lon, p.lat, p.name, '', 'mem').place = 1; $('card').querySelector('.c-srcs').hidden = true; }
+  if (newMem) { dropLabels('mem'); mi = i; openScene(m); fillCard(m); setGlyph(m); for (const p of m.places || []) addLabel(p.lon, p.lat, p.name, '', 'mem').place = 1; $('card').querySelector('.c-srcs').hidden = true; }
   si = s; dropLabels('step'); dropArrows('step');
   seaTarget = st.sea || 0; deepTarget = st.deep ? 1 : 0; saltTarget = st.salt || 0; dropTarget = st.drop || 0; shoresStep = !!st.shores;
   setPatchTargets(mi, st.upto);
@@ -373,9 +435,10 @@ function go(i, s, opt) {
   for (const a of st.arrows || []) addArrow(a, 'step');
   $('year').textContent = st.when || m.when; $('era-name').textContent = (ERAS.find((e) => e.id === m.era) || {}).name || '';
   rise = st.rise ? { from: st.rise.from, secs: st.rise.secs, t: 0, label: st.when || m.when } : null;
+  if (closeup) closeup.cutOn = !!st.cut;
   const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
   // a sentence stays for its reading time, counted from the camera's arrival; half of the flight (3 s at most) counts as reading, the text is already there
-  waitCam = flyTo(view(st.cam), opt && opt.fast ? 1.2 : null); stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0);
+  waitCam = flyTo(view(st.cam), opt && opt.fast ? 1.2 : null); stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (closeup && closeup.form < 1 ? 4 : 1) + (st.cut ? 2 : 0) : 0); // a scene needs time to form, and the ground to open
   seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
 }
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
@@ -428,12 +491,12 @@ function frame(now) {
   U.uSea.value = seaNow; U.uDeep.value = lerp(U.uDeep.value, deepTarget, 1 - Math.exp(-dt / .8)); U.uSalt.value = lerp(U.uSalt.value, saltTarget, 1 - Math.exp(-dt / 1.2));
   U.uDropN.value = Math.abs(dropTarget - U.uDropN.value) < .5 ? dropTarget : lerp(U.uDropN.value, dropTarget, 1 - Math.exp(-dt / 1.5));
   const shores = (shoresStep || shoresUser) && deepTarget < .5 ? 1 : 0; U.uShoreOn.value = lerp(U.uShoreOn.value, shores, 1 - Math.exp(-dt / .7)); $('shores').hidden = !shores;
-  stepStory(dt); stepCamera(dt); stepPatches(dt); stepArrows(dt); stepGlyphs(dt); placeLabels();
+  stepStory(dt); stepCamera(dt); stepScene(dt); stepPatches(dt); stepArrows(dt); stepGlyphs(dt); placeLabels();
   if ((roT += dt) > .2) { roT = 0; readout(); drawMini(); cardTop = cardOpen ? $('card').getBoundingClientRect().top : innerHeight; }
   renderer.render(scene, camera);
 }
 function readout() {
-  const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0; let t = lat.toFixed(2) + '° N  ' + lon.toFixed(2) + '° E  ·  ' + Math.round(cam.dist) + ' km';
+  const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0; let t = lat.toFixed(2) + '° N  ' + lon.toFixed(2) + '° E  ·  ' + (cam.dist < 1 ? Math.round(cam.dist * 1000) + ' m' : Math.round(cam.dist) + ' km');
   if (U.uDeep.value > .5) t += '\nSketch: outline not known'; else if (Math.abs(seaNow) >= 1) t += '\nSea ' + Math.round(Math.abs(seaNow)) + ' m ' + (seaNow < 0 ? 'below' : 'above') + ' today\'s  ·  island about ' + nf(fmtArea(seaNow)) + ' km²';
   $('readout').textContent = t;
 }
@@ -472,18 +535,25 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612201059')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612201117')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
   status('Drawing the island in white lines', .55); await new Promise((r) => setTimeout(r, 30));
   buildTerrain(); buildPatches(); buildTicks(); bindPointer(); bindUi(); bindSound(); resize();
   DIVIDE.forEach((p, i) => U.uDiv.value[i].set(toX(p[0]), toZ(p[1])));
+  // for the close-up scenes: two ground textures of the city, and light on the things that stand there (the land itself is drawn by its own shader)
+  const gl = new THREE.TextureLoader(); for (const [u, f] of [['uG1', 'ground_dry_grass/withered_grass_diffuse_1k.jpg'], ['uG2', 'ground_dry_earth/dry_ground_01_diffuse_1k.jpg']]) { const t = gl.load('assets/textures/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; U[u].value = t; }
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a98a, 1.25)); const sun = new THREE.DirectionalLight(0xfff0d8, 2.3); sun.position.set(-.55, .8, .5); scene.add(sun);
   Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: -90 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
   status('Ready', 1); paintTicks(); requestAnimationFrame(frame);
   window.__beforeStarted = true;
   window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps) }), cam, MEMORIES };
   const first = Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')));
+  // for building scenes: ?m=<memory>&scene=<name> shows that scene at the memory's place; then __before.near(dx, dz, distance m, pitch, heading, look m, open ground 0/1) sets a close view
+  if (Q.get('scene')) MEMORIES[first].scene = Q.get('scene');
+  window.__before.near = (dx, dz, dist, pitch, head, look, cut) => { if (closeup) closeup.cutOn = !!cut; flyTo(view({ near: [dx, dz], dist: dist / 1000, pitch, head: head || 0, look: look || 0 }), 2.5); return closeup ? closeup.form : -1; };
+  window.__before.sceneState = () => (closeup ? { form: closeup.form, cut: closeup.cut, dist: cam.dist } : null);
   setTimeout(() => { $('loading').classList.add('done'); go(first, +Q.get('s') || 0, { fast: Q.has('m') }); started = true; if (Q.get('play') !== '0') setPlaying(true); }, 500);
 }
 start().catch(fail);

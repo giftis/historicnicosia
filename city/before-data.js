@@ -19,6 +19,8 @@ export const SEA_NOTE = 'Sea level: global average after Lambeck and others 2014
 export const SKETCH_NOTE = 'A sketch, not a survey: today\'s relief with the sea raised, and the northern range held down until its own, later rise. The order and the dates are the geologists\'; the exact outline at each stage is not known.';
 
 const c = (lon, lat, dist, pitch = 52, head = 0) => ({ lon, lat, dist, pitch, head });
+// a close view of the memory's scene: metres east and south of the place, distance in metres, pitch, heading, height looked at (m; below the ground is negative)
+const n = (dx, dz, dist, pitch, head = 0, look = 0) => ({ near: [dx, dz], dist: dist / 1000, pitch, head, look });
 const ISLE = c(33.25, 35.02, 400), WIDE = c(33.7, 35.25, 640, 56), WEST = c(31.5, 35.55, 700, 58);
 const GSD = { title: 'Geology of Cyprus: introduction', by: 'Geological Survey Department, Republic of Cyprus', url: 'https://www.moa.gov.cy/moa/gsd/gsd.nsf/page45_en/page45_en?OpenDocument', tier: 3 };
 const GSD2 = { title: 'Geological evolution of Cyprus', by: GSD.by, url: 'https://www.moa.gov.cy/moa/gsd/gsd.nsf/page46_en/page46_en?OpenDocument', tier: 3 };
@@ -169,15 +171,16 @@ export const MEMORIES = [
   {
     id: 'wells', year: -8400, when: 'About 8400 BC', era: 'farmers', kind: 'life', status: 'single-source',
     title: 'The oldest wells', short: 'The oldest wells',
-    places: [{ name: 'Kissonerga Mylouthkia', lon: 32.393, lat: 34.832, r: 9 }], glyph: 'well',
+    places: [{ name: 'Kissonerga Mylouthkia', lon: 32.393, lat: 34.832, r: 9 }], glyph: 'well', scene: 'well',
     where: ['Mylouthkia, Kissonerga', 'On the west coast north of Paphos. The spot is placed by us just north of Kissonerga village, as the reports describe it.'],
     steps: [
-      { text: 'About 8400 BC farmers at Mylouthkia, by the west coast, cut a round shaft 8 m down through the limestone until they reach water.', cam: c(32.55, 34.86, 170, 54), sea: -45 },
-      { text: 'It is the oldest well in the world with a reliable date. Holds for hands and feet are cut into its sides, to climb down and up.', cam: c(32.393, 34.855, 60, 50), sea: -45 },
-      { text: 'A later well at the same place goes 13 m deep. In another, found close by in 2009, the skeleton of a young woman lay at the bottom, among flints, beads and bones thrown in when the well had dried up.', cam: c(32.393, 34.855, 60, 50, -20), sea: -44 },
+      { text: 'About 8400 BC farmers at Mylouthkia, by the west coast, cut a round shaft 8 m down through the limestone until they reach water.', cam: c(32.393, 34.855, 60, 50), sea: -45 },
+      { text: 'It is the oldest well in the world with a reliable date.', cam: n(1, -3, 24, 27, 18, .6), sea: -45 },
+      { text: 'Holds for hands and feet are cut into its sides, to climb down and up.', cam: n(0, 0, 25, 9, 0, -3.3), sea: -45, cut: 1 },
+      { text: 'A later well at the same place goes 13 m deep. In another, found close by in 2009, the skeleton of a young woman lay at the bottom, among flints, beads and bones thrown in when the well had dried up.', cam: n(0, 7, 44, 40, -24, -2.5), sea: -44, cut: 1 },
     ],
     recorded: 'well 116 (about 8400 BC, 8 m, to the water in the limestone), well 2070 (13 m), the hand and foot holds, the well of 2009 with the skeleton.',
-    assumed: 'the width of the shaft in the sign (about 1 m is not confirmed by a source we read). ' + SIGN,
+    assumed: 'in the close view: the width of the shaft (0.9 m is not confirmed by a source we read), the ring of dug-out stone at its mouth, the people and their clothes, the baskets and the plants. The ground is opened only in this picture, to show the shaft. ' + SIGN,
     sources: [
       { title: 'East Mediterranean water wells of the 9th-7th millennium BC', by: 'E. Peltenburg', year: 2012, where: 'in F. Klimscha and others (eds), Wasserwirtschaftliche Innovationen im archäologischen Kontext; as cited in Wikipedia, "Well"', url: 'https://en.wikipedia.org/wiki/Well', tier: 2, quote: 'The oldest reliably dated well is from the pre-pottery neolithic (PPN) site of Kissonerga-Mylouthkia on Cyprus.' },
       WP('Well', 'At around 8400 BC a shaft (well 116) of circular diameter was driven through limestone to reach an aquifer at a depth of 8 metres (26 ft).'),
