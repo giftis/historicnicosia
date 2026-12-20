@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201657';
-import { buildGlyph } from './before-glyphs.js?v=2612201657';
-import { createKit } from './before-kit.js?v=2612201657';
-import { SCENES } from './before-scenes.js?v=2612201657';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612201710';
+import { buildGlyph } from './before-glyphs.js?v=2612201710';
+import { createKit } from './before-kit.js?v=2612201710';
+import { SCENES } from './before-scenes.js?v=2612201710';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -207,7 +207,7 @@ let flight = null, free = false, seaNow = 0, closeup = null, ghost = null; // cl
 const ex = () => U.uEx.value; // heights are drawn 2.5 times too high from far away and true to scale close to the ground
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // the ground as it is drawn: near an open scene the land is levelled to the height of the place (uFlat), so the scene stands on it
-const flat = { x: 0, z: 0, h: 0, on: 0, own: null };
+const flat = { x: 0, z: 0, h: 0, on: 0, own: null }, lift = { now: 0, want: 0, t: 0 };
 function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
 // a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
 const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + c.near[0] / 1000, z: toZ(closeup.lat) + c.near[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (c.look || 0) / 1000 }
@@ -248,7 +248,14 @@ function stepCamera(dt) {
   const tx = cam.x - fwd.x * drop, tz = cam.z - fwd.z * drop;
   camera.position.set(tx - fwd.x * cam.dist * Math.cos(p), ty + cam.dist * Math.sin(p), tz - fwd.z * cam.dist * Math.cos(p));
   camera.lookAt(tx, ty - (cardOpen ? cam.dist * .14 * (1 - smooth(cam.pitch / 34)) : 0), tz); // in a low, level view the card would cover the subject: look a little lower, so it sits higher in the picture
-  camera.near = Math.max(.0004, cam.dist * .02); camera.far = cam.dist < 6 ? 420 : cam.dist * 6 + 2500; camera.updateProjectionMatrix();
+  camera.near = Math.max(.0004, cam.dist * .02); camera.far = cam.dist < 6 ? 420 : cam.dist * 6 + 2500;
+  // on a phone the card covers the lower half of the window: the picture is moved up, so the middle of the view comes to lie three quarters
+  // of the way down the part left free (not half way: many views are already aimed below their place, to clear the card of a wide screen)
+  if (innerWidth <= 560) {
+    if ((lift.t -= dt) <= 0) { lift.t = .3; const r = $('card').getBoundingClientRect(); lift.want = Math.max(0, innerHeight / 2 - (95 + .75 * (Math.min(r.top || innerHeight, innerHeight) - 95))); }
+    lift.now += (lift.want - lift.now) * Math.min(1, dt * 3); camera.setViewOffset(innerWidth, innerHeight, 0, Math.round(lift.now), innerWidth, innerHeight);
+  } else if (lift.now) { lift.now = 0; camera.clearViewOffset(); }
+  camera.updateProjectionMatrix();
   U.uCamP.value.copy(camera.position); U.uFog.value.set(cam.dist * 1.15 + 40, cam.dist * 2.7 + 160);
 }
 function bindPointer() {
@@ -563,7 +570,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612201657')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612201710')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

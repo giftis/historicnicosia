@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Before Ledra: the island before Nicosia</title>
 <!-- An easter egg: in the interface the only way here is the button at the end of Credits on the city page. Whoever knows this address may open it directly (owner, 2026-12-20). -->
-<link rel="stylesheet" href="before.css?v=2612201657">
+<link rel="stylesheet" href="before.css?v=2612201710">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -14,8 +14,8 @@
 } }
 </script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
-<link rel="modulepreload" href="city/before.js?v=2612201657">
-<link rel="modulepreload" href="city/before-data.js?v=2612201657">
+<link rel="modulepreload" href="city/before.js?v=2612201710">
+<link rel="modulepreload" href="city/before-data.js?v=2612201710">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -94,6 +94,6 @@
 <script>
 setTimeout(function () { if (window.__beforeStarted || window.__beforeBoot) return; var e = document.getElementById('errors'); if (!e) return; e.hidden = false; e.innerHTML = '<b>The island could not be shown.</b><br>The 3D part did not start. Most often the 3D library (three.js, from cdn.jsdelivr.net) could not be reached: check the network connection and reload the page. <a href="city.html">Back to Nicosia</a>'; var l = document.getElementById('loading'); if (l) l.classList.add('done'); }, 25000);
 </script>
-<script type="module" src="city/before.js?v=2612201657"></script>
+<script type="module" src="city/before.js?v=2612201710"></script>
 </body>
 </html>
