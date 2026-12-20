@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612202127';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612202127';
-import { createPoses } from './poses.js?v=2612202127';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612202159';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612202159';
+import { createPoses } from './poses.js?v=2612202159';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -618,7 +618,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
       const e2 = E[ei]; if (!edgeOk(e2, a.k, Yc)) continue;
       const dir = e2.a === (a.dir > 0 ? ed.b : ed.a) ? 1 : -1; if (!dirOk(e2, dir, a.k, Yc)) continue;
       const cosA = e2.ux * dir * ed.ux * a.dir + e2.uz * dir * ed.uz * a.dir;
-      const w = e2.w0 * (1 + (e2.mk - 1)) * (0.25 + Math.max(0, cosA + 0.3) ** 2);
+      const w = e2.w0 * (1 + (e2.mk - 1)) * (0.25 + Math.max(0, cosA + 0.3) ** 2) * (LANED.has(a.k) && !hasCont9(ei, dir, a.k) ? 0.03 : 1); /* round 94: a road that leads on before one that ends */
       cands.push([ei, dir, w]); tw += w;
     }
     if (!cands.length) { if (a.grp) a.grp.route[a.gi] = null; return null; }
@@ -676,7 +676,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
     const s9 = Math.random() * e.len; if (old && !e.inW) { let near = 0; const qx = e.x0 + e.ux * s9, qz = e.z0 + e.uz * s9; for (const kk of [WROBE, DONKEY, CAMEL, RIDER, HCART]) for (const a of lists[kk] || []) if (Math.abs((a.ini ? a.px : qx) - qx) < 40 && Math.abs((a.ini ? a.pz : qz) - qz) < 40 && ++near > 3) return false; } // round 47: a country road is not a queue
     const k = chooseKind(e, Y, h); if (k < 0) return false;
     const lane = LANED.has(k), dir = (VEHICLE.has(k) && dirOf(e, Y)) || (Math.random() < 0.5 ? 1 : -1), s = s9;
-    if (lane ? (e.nv.length >= 1 + e.len / 11 || !clearAhead(e, k, dir, s)) : e.np >= 2 + e.len / 2.2) return false;
+    if (lane ? (e.nv.length >= 1 + e.len / 11 || !clearAhead(e, k, dir, s)) : e.np >= 2 + e.len / 2.2) return false; if (lane && (dir > 0 ? e.len - s : s) < 60 && !hasCont9(ei, dir, k)) return false; /* round 94: not on a road that ends just ahead */
     const sp = SPEED[k][0] + Math.random() * (SPEED[k][1] - SPEED[k][0]);
     if (k === CAMEL) {
       const grp = { route: [] }, n = 3 + ((Math.random() * 2) | 0), ph0 = Math.random() * 6;
