@@ -16,6 +16,7 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
   let fast = null, fastScale = 0, t0 = 0, lastMotion = 0, lastRender = 0, lastBegin = 0, acc = 0, lastShadow = -1e9, lastLab = -1e9;
   let forced = false, prevMoving = false, win = [], cap = 1, lastStep = 0, lastCap = 0, lastFast = false, groundIsFast = false;
   const pp = new THREE.Vector3(1e9, 0, 0), pq = new THREE.Quaternion();
+  let ppT = 0, slowUntil = 0; // round 95: a camera that only drifts slowly (the turn round the place while a sentence is read) gets the full picture every frame: at the lowered, ever adjusted resolution the fine patterns of walls and windows flickered
   let lastYear = uYear.value;
 
   // the fast chain: scene -> half-float target (24-bit depth texture: a 16-bit depth buffer lets buried roads show through the ground) -> output (tone mapping) -> grade with a light sharpen
@@ -71,15 +72,16 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
     acc += dt;
     camera.updateMatrixWorld();
     const moved = pp.distanceToSquared(camera.position) > 4e-4 || Math.abs(pq.dot(camera.quaternion)) < 0.9999999;
+    let slow = false; if (moved) { const ds = Math.max(0.016, (now - ppT) / 1000), sp = pp.x < 1e8 ? pp.distanceTo(camera.position) / ds : 1e9, an = 2 * Math.acos(Math.min(1, Math.abs(pq.dot(camera.quaternion)))) / ds; slow = sp < 0.5 * Math.max(15, camera.position.y) && an < 0.08 && P.mode === 'auto'; P.spd = [sp, an]; ppT = now; if (slow) slowUntil = now + 400; }
     if (moved) { pp.copy(camera.position); pq.copy(camera.quaternion); if (lod) lod.update(camera); }
     const yr = uYear.value !== lastYear; lastYear = uYear.value;
-    const active = moved || yr || P.hold || busy() || uWash.value > 0 || now - t0 < CALIB_MS;
+    const bz = busy(), active = (moved && !slow) || yr || P.hold || (bz && !(slow || (!moved && now < slowUntil))) || uWash.value > 0 || now - t0 < CALIB_MS; /* round 95: a slow glide is not motion for the picture */ P.why = [moved && !slow ? 1 : 0, yr ? 1 : 0, P.hold ? 1 : 0, bz && !(slow || (!moved && now < slowUntil)) ? 1 : 0, uWash.value > 0 ? 1 : 0];
     if (active) { lastMotion = now; P.fullFrames = 0; fadeCancel(); }
     P.moving = now - lastMotion < SETTLE_MS;
     if (lod) lod.setStill(P.mode === 'high' || !P.moving, camera);
     let draw = true;
     if (forced) { forced = false; P.moving = false; P.fullFrames = 0; lastFast = false; }
-    else if (!P.moving && P.fullFrames >= 2 && now - lastRender < (evActive && evActive() ? EV_MS : IDLE_MS)) draw = false; // round 12: with an open event the still picture refreshes about 10 times a second (smoke, dust)
+    else if (!P.moving && P.fullFrames >= 2 && now >= slowUntil && now - lastRender < (evActive && evActive() ? EV_MS : IDLE_MS)) draw = false; // round 12: with an open event the still picture refreshes about 10 times a second (smoke, dust)
     if (!draw) { P.skipped++; lastBegin = now; prevMoving = false; return -1; }
     // frame-time controller (auto): consecutive moving frames only
     if (P.mode === 'auto' && P.moving && prevMoving) {
