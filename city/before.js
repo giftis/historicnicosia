@@ -5,10 +5,10 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612211922';
-import { buildGlyph } from './before-glyphs.js?v=2612211922';
-import { createKit } from './before-kit.js?v=2612211922';
-import { SCENES } from './before-scenes.js?v=2612211922';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from './before-data.js?v=2612211944';
+import { buildGlyph } from './before-glyphs.js?v=2612211944';
+import { createKit } from './before-kit.js?v=2612211944';
+import { SCENES } from './before-scenes.js?v=2612211944';
 
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -453,6 +453,17 @@ function leaveScene() {
   if (!closeup) return; dropScene(ghost); ghost = closeup; closeup = null; ghost.si = si; dropLabels('scene');
   ghost.d0 = Math.max(cam.dist * 2.5, .15); ghost.d1 = 2.4; // it sinks while the camera climbs from d0 to d1 (km): seen going, until it is too small to see
 }
+// The drawing programs of a place are made ready in the background while the camera is still far away (and again when a model has
+// finished loading): made at first sight they stopped the page for over a second, in the middle of the flight down.
+function warmScene(c) {
+  let n = 0; c.K.group.traverse((o) => { n++; // its pictures are handed to the graphics card early too, each as soon as it has loaded
+    for (const mm of [].concat(o.material || [])) for (const k of ['map', 'normalMap']) { const t = mm[k]; if (t && !t.userData.warm && t.image && (t.image.complete !== false) && (t.image.width || t.image.data)) { t.userData.warm = 1; try { renderer.initTexture(t); } catch (e) { /* at first sight instead */ } } }
+  });
+  if (n === c.warm) return; c.warm = n;
+  const off = []; c.K.group.traverse((o) => { if (!o.visible) { off.push(o); o.visible = true; } });
+  try { const p = renderer.compileAsync ? renderer.compileAsync(c.K.group, camera, scene) : null; if (p && p.catch) p.catch(() => {}); } catch (e) { /* drawn at first sight instead */ }
+  for (const o of off) o.visible = false;
+}
 function dropScene(c) { if (!c) return; if (c === ghost) ghost = null; scene.remove(c.K.group); c.K.dispose(); }
 function drawScene(c, dt) {
   const y0 = c.h * ex() * .001, near = cam.dist < 2.5;
@@ -471,6 +482,7 @@ function stepScene(dt) {
     g.form = Math.max(0, Math.min(flight ? g.form : g.form - dt / 1.6, k)); if (drawScene(g, dt)) open = g;
   }
   if (closeup) {
+    if (cam.dist >= 2.5 && (closeup.warmT = (closeup.warmT || 0) - dt) <= 0) { closeup.warmT = .7; warmScene(closeup); }
     if (cam.dist < 2.4 && !ghost) closeup.form = Math.min(1, closeup.form + dt / 3.6); // it forms as the camera comes down to it, from the moment it can be seen
     if (drawScene(closeup, dt) && !open) open = closeup;
     closeup.showLabels = !closeup.S.cut || closeup.cut > .9;
@@ -630,7 +642,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612211922')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612211944')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
@@ -649,6 +661,6 @@ async function start() {
   if (Q.get('scene')) MEMORIES[first].scene = Q.get('scene');
   window.__before.near = (dx, dz, dist, pitch, head, look, cut) => { if (closeup) closeup.cutOn = !!cut; flyTo(view({ near: [dx, dz], dist: dist / 1000, pitch, head: head || 0, look: look || 0 }), 2.5); return closeup ? closeup.form : -1; };
   window.__before.sceneState = () => (closeup ? { form: closeup.form, cut: closeup.cut, dist: cam.dist } : null);
-  setTimeout(() => { $('loading').classList.add('done'); go(first, +Q.get('s') || 0, { fast: Q.has('m') }); started = true; if (Q.get('play') !== '0') setPlaying(true); }, 500);
+  setTimeout(() => { $('loading').classList.add('done'); go(first, +Q.get('s') || 0, { fast: Q.has('m') }); started = true; renderer.debug.checkShaderErrors = false; if (Q.get('play') !== '0') setPlaying(true); }, 500); // (the map is drawn by now: reading back the log of each later drawing program made the page wait for it)
 }
 start().catch(fail);
