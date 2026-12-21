@@ -23,7 +23,7 @@ function showError(msg) {
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
 function load(name, empty) {
-  return fetch(BASE + name + '?v=2612211847').then(function (r) {
+  return fetch(BASE + name + '?v=2612211922').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).catch(function (e) {
@@ -570,7 +570,7 @@ function start(hist, data) {
   photos.forEach(function (p) { pById[p.id] = p; });
   var pvMod = null;
   function pvLoad() {
-    return pvMod || (pvMod = import('./city/photos.js?v=2612211847').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
+    return pvMod || (pvMod = import('./city/photos.js?v=2612211922').catch(function (e) { showError('The picture viewer could not be loaded (' + e.message + ').'); throw e; }));
   }
   function picDate(p) {
     var d = String(p.date_label || p.year_from);
