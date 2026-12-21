@@ -3,7 +3,7 @@
 // positions ['world', x, height above ground, z] (z = minus north). Captions are never written here: they come word for word from the events, eras or voices by id.
 // year: [[seconds, year], ...]; without it the year of the event. The city follows the year as a short time-lapse (moveYear in city.js).
 const Wd = (x, h, z) => ['world', x, h, z];
-import { blendPose, glide, tripTime } from './flight.js?v=2612211922';
+import { blendPose, glide, tripTime } from './flight.js?v=2612212007';
 export const SHOTS = [
   { id: 'ledra', title: 'Before Nicosia: the hill of Ledra', ev: 'ev-ledra-prism', dur: 15, year: [[0, -2500], [5, -2500], [10, -672]], captions: [{ at: 0, dur: 6.8, ev3: 'ev-before-ledra', sent: [0] }, { at: 7, dur: 7.8, ev3: 'ev-ledra-prism', sent: [0] }] },
   { id: 'capital', title: 'A town by the river becomes the capital', dur: 12, year: [[0, 330], [10, 1050]],
