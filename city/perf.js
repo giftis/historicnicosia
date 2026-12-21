@@ -59,7 +59,8 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
     ovx.drawImage(cv, 0, 0); clearTimeout(ovTimer); ov.style.transition = 'none'; ov.style.opacity = '1';
   }
   function fadeOut() { if (!ov) return; void ov.offsetWidth; ov.style.transition = 'opacity ' + FADE_MS + 'ms linear'; ov.style.opacity = '0'; }
-  function fadeCancel() { if (ov && ov.style.opacity !== '0') { ov.style.transition = 'none'; ov.style.opacity = '0'; } }
+  let dissUntil = 0; // round 95: a long way between two sentences is a soft cross-fade of the pictures (see P.dissolve)
+  function fadeCancel() { if (performance.now() < dissUntil) return; if (ov && ov.style.opacity !== '0') { ov.style.transition = 'none'; ov.style.opacity = '0'; } }
 
   function groundFastSwitch(on) { on = on && P.fastGround; if (!groundMeshes || on === groundIsFast || !groundFast) return; groundIsFast = on; for (const g of groundMeshes) g.material = on ? groundFast : g.userData.fullMat; }
 
@@ -104,7 +105,7 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
       renderer.render(scene, camera);
     } else if (useFast) { setFastScale(P.mode === 'low' ? P.lowScale : P.scale); fast.render(); P.fastFrames++; lastFast = true; }
     else {
-      if (lastFast && !P.moving && P.mode === 'auto') { // moving -> still: keep the moving picture on top, draw the sharp one, fade the old one away
+      if (lastFast && !P.moving && P.mode === 'auto' && performance.now() >= dissUntil) { // moving -> still: keep the moving picture on top, draw the sharp one, fade the old one away
         groundFastSwitch(true); setFastScale(P.scale); fast.render(); fadeFrom(); groundFastSwitch(false); composer.render(); fadeOut();
       } else composer.render();
       lastFast = false; P.fullCount = (P.fullCount || 0) + 1;
@@ -112,6 +113,7 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
     if (!P.moving) P.fullFrames++;
     P.rendered++; P.calls = renderer.info.render.calls; P.tris = renderer.info.render.triangles;
   };
+  P.dissolve = (ms) => { P.dissolves = (P.dissolves || 0) + 1; P.render(); fadeFrom(); dissUntil = performance.now() + ms + 80; requestAnimationFrame(() => requestAnimationFrame(() => { if (!ov) return; void ov.offsetWidth; ov.style.transition = 'opacity ' + ms + 'ms ease-in-out'; ov.style.opacity = '0'; })); return true; }; // round 95: hold the present picture on top, the caller moves the camera at once, the new place shows through
   P.shadowDue = (now) => { if (P.moving && now - lastShadow < 120) return false; lastShadow = now; return true; };
   P.labelsDue = (now) => { if (P.moving || now - lastLab > 300) { lastLab = now; return true; } return false; };
   return P;
