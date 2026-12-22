@@ -1,6 +1,6 @@
 // Round 14: the chronicle. A strip with every event in order (one card each), small marks on the slider, and Play from event to event:
 // time runs to the next event, the camera flies to its place, its card stays open long enough to be read, then time runs on.
-import { KIND } from './events.js?v=2612220913';
+import { KIND } from './events.js?v=2612220927';
 const fmtYear = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? (-y || 1) + ' BC' : 'AD ' + y; };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -54,6 +54,8 @@ export function createChronicle({ list, eras, yearToPos, getPos, getYear, setPos
     if (next >= 0 && prepare && !state.free) { dur = Math.max(dur, 2.1); const rr = Math.min(TRAVEL, SPEEDS[sp]), ms = prepare(list[next], (dur + 0.5) * 1000 / rr); if (ms) dur = Math.max(dur, (ms / 1000 - 0.5) * rr); } // round 22: the camera travels while the years pass and arrives with the event
   }
   state.play = () => { state.playing = true; document.body.classList.add('chron-on'); state.free = false; goNext(); };
+  // film edition: one memory on or back while Play runs; Play goes on from there
+  state.jump = (dir) => { if (!state.playing) return; const ok = (e) => !state.only || state.only.has(e.id), s = selected(); let i = s ? list.indexOf(s) : phase === 'run' && next >= 0 ? next - (dir > 0 ? 1 : 0) : list.findIndex((e) => e.show_year > getYear() + 1e-6) - 1; i += dir; while (i >= 0 && i < list.length && !ok(list[i])) i += dir; if (i < 0 || i >= list.length) return; if (window.__perf && window.__perf.dissolve) window.__perf.dissolve(900); state.free = false; next = i; if (pass) pass(list[i]); state.arriving = true; try { select(list[i].id); } finally { state.arriving = false; } phase = 'hold'; hold = Math.max(holdSeconds(list[i]), holdFor ? holdFor(list[i]) : 0); extra9 = 0; };
   state.pause = () => { state.playing = false; document.body.classList.remove('chron-on'); phase = 'idle'; };
   state.update = (dt) => {
     if (!state.playing) return; dt *= phase === 'run' ? Math.min(TRAVEL, SPEEDS[sp]) : SPEEDS[sp]; // round 46: at x2 and x4 the texts get shorter, the journey does not: before, the card was gone when the camera arrived

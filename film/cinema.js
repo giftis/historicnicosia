@@ -1,0 +1,120 @@
+// Film edition (22.12.2026): Play as a film. While Play runs the interface steps back and the page's own words stand inside the picture:
+// the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
+// Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
+// Upright letters: recorded. Slanted letters: assumed. Pause, the mouse or Esc bring the interface back.
+import { KIND } from './events.js?v=2612220927';
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
+const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
+
+const CSS = `
+#cine{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',sans-serif;color:#fff;--bar:9vh;--g:#46b4d8;overflow:hidden}
+body.cine #cine{opacity:1;visibility:visible;transition:opacity .9s}
+#cine .cn-bar{position:absolute;left:0;right:0;height:var(--bar);background:#000;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+#cine .cn-top{top:0;transform:translateY(-101%)}#cine .cn-bot{bottom:0;transform:translateY(101%)}
+body.cine #cine .cn-bar{transform:none}
+#cine .cn-shade{position:absolute;left:0;right:0;bottom:var(--bar);height:30vh;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.34) 62%,rgba(0,0,0,.6) 100%);opacity:0;transition:opacity .8s}
+#cine.sub-on .cn-shade{opacity:1}
+#cine .cn-head{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(1100px,90vw);text-align:center;opacity:0;transition:opacity .8s;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.6)}
+#cine.head-on .cn-head{opacity:1}
+#cine .cn-era{display:block;font-size:clamp(10px,.82vw,13px);font-weight:400;letter-spacing:.56em;text-transform:uppercase;opacity:.9;margin-right:-.56em}
+#cine .cn-year{display:block;font-size:clamp(54px,9.4vw,168px);font-weight:200;line-height:1.02;letter-spacing:.06em;font-variant-numeric:tabular-nums;margin:.04em 0 .02em}
+#cine .cn-year small{font-size:.2em;font-weight:300;letter-spacing:.3em;margin-left:.5em;opacity:.85;vertical-align:.9em}
+#cine .cn-name{display:block;font-size:clamp(19px,2.3vw,38px);font-weight:300;letter-spacing:.03em;line-height:1.2;opacity:0;transform:translateY(8px);transition:opacity .9s .15s,transform .9s .15s}
+#cine .cn-meta{display:block;margin-top:1.1em;font-size:clamp(9.5px,.78vw,12px);font-weight:400;letter-spacing:.3em;text-transform:uppercase;opacity:0;transition:opacity .9s .5s}
+#cine .cn-meta i{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);margin-right:.9em;vertical-align:.05em}
+#cine.name-on .cn-name{opacity:1;transform:none}#cine.name-on .cn-meta{opacity:.86}
+#cine .cn-slug{position:absolute;left:3.2vw;right:3.2vw;top:0;height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:3vw;font-size:clamp(9.5px,.8vw,12px);letter-spacing:.3em;text-transform:uppercase;opacity:0;transition:opacity .9s;white-space:nowrap}
+#cine.slug-on .cn-slug{opacity:.82}
+#cine .cn-slug span{overflow:hidden;text-overflow:ellipsis}
+#cine .cn-slug b{font-weight:600;letter-spacing:.24em;margin-right:1.2em}
+#cine .cn-slug i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:1em}
+#cine .cn-slug em{font-style:normal;opacity:.75}
+#cine .cn-sub{position:absolute;left:50%;bottom:calc(var(--bar) + 2.2vh);transform:translateX(-50%);width:min(980px,88vw);text-align:center;opacity:0;transition:opacity .45s;text-shadow:0 1px 2px #000,0 0 3px rgba(0,0,0,.9),0 0 18px rgba(0,0,0,.75)}
+#cine.sub-on .cn-sub{opacity:1}
+#cine .cn-kick{display:block;font-size:clamp(9.5px,.8vw,12px);font-weight:600;letter-spacing:.34em;text-transform:uppercase;color:var(--g);margin-bottom:.5em;filter:brightness(1.25)}
+#cine .cn-sub p{margin:0;font-size:clamp(17px,1.72vw,27px);font-weight:400;line-height:1.34;letter-spacing:.012em;text-wrap:balance}
+#cine .cn-ev{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(1240px,94vw);height:var(--bar);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;align-content:center;text-align:center;font-size:clamp(11px,.92vw,14.5px);line-height:1.35;font-weight:400;opacity:0;transition:opacity .45s}
+#cine.sub-on .cn-ev{opacity:.9}
+#cine .cn-ev b{font-weight:600;font-size:.82em;letter-spacing:.24em;text-transform:uppercase;margin-right:.7em;opacity:.8}
+#cine .cn-ev span{margin:0 .9em;white-space:normal}#cine .cn-ev span.as{font-style:italic}
+#cine .cn-prog{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.09)}
+#cine .cn-prog i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 8px var(--g);transition:width .6s linear,background .8s}
+#cine .cn-ctl{position:absolute;right:2.4vw;top:calc(var(--bar) + 12px);display:flex;gap:6px;opacity:0;transition:opacity .5s;pointer-events:none}
+#cine.ctl-on .cn-ctl{opacity:1;pointer-events:auto}
+#cine .cn-ctl button{font:400 10.5px/1 'Segoe UI',system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#fff;background:rgba(8,14,20,.5);border:1px solid rgba(255,255,255,.3);padding:8px 12px 7px;cursor:pointer;backdrop-filter:blur(6px)}
+#cine .cn-ctl button:hover,#cine .cn-ctl button:focus-visible{background:rgba(255,255,255,.16);border-color:#fff;outline:0}
+#cine .cn-key{position:absolute;left:3.2vw;top:calc(var(--bar) + 16px);font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:opacity .5s;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.8)}
+#cine .cn-key i{font-style:italic;text-transform:none;letter-spacing:.06em;font-size:12px}
+#cine.ctl-on .cn-key{opacity:.8}
+body.cine #hud,body.cine #timeline,body.cine #evcard,body.cine #dir-note,body.cine #frame,body.cine #readout,body.cine #recentre,body.cine #snd,body.cine #small-note,body.cine #lm-labels{opacity:0 !important;pointer-events:none !important;transition:opacity .6s}
+body.cine #loc{top:calc(var(--cbar,9vh) + 14px) !important;right:2.4vw !important;transform:scale(.72);transform-origin:100% 0;filter:invert(1) hue-rotate(180deg) brightness(1.15);opacity:.0;transition:opacity 1.2s}
+body.cine.cine-where #loc{opacity:.78}
+body.cine.cine-ctl #loc{opacity:0}
+body.cine{cursor:none}body.cine.cine-ctl{cursor:auto}
+@media (max-aspect-ratio:1/1){#cine .cn-slug em{display:none}#cine .cn-ev{font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){#cine .cn-bar,#cine .cn-name{transition:none}}`;
+
+export function createCinema({ eras, getYear, getPos, records, where, total, indexOf, act }) {
+  { const s = el('style'); s.textContent = CSS; document.head.appendChild(s); }
+  const root = el('div'); root.id = 'cine'; root.setAttribute('aria-live', 'polite');
+  const top = el('div', 'cn-bar cn-top'), bot = el('div', 'cn-bar cn-bot'), shade = el('div', 'cn-shade');
+  const head = el('div', 'cn-head'), era = el('span', 'cn-era'), yr = el('span', 'cn-year'), name = el('span', 'cn-name'), meta = el('span', 'cn-meta'); head.append(era, yr, name, meta);
+  const slug = el('div', 'cn-slug'), slugL = el('span'), slugR = el('em'); slug.append(slugL, slugR);
+  const sub = el('div', 'cn-sub'), kick = el('span', 'cn-kick'), line = el('p'), ev = el('div', 'cn-ev'); sub.append(kick, line);
+  const prog = el('div', 'cn-prog'), bar = el('i'); prog.append(bar);
+  const key = el('div', 'cn-key'); key.innerHTML = 'Upright: recorded &nbsp;&middot;&nbsp; <i>slanted: assumed</i>';
+  const ctl = el('div', 'cn-ctl');
+  for (const [k, t, tip] of [['prev', '\u25c0 Previous', 'The memory before this one'], ['pause', 'Pause', 'Pause and bring the interface back (Space or Esc)'], ['next', 'Next \u25b6', 'The next memory'], ['speed', 'Speed', 'Speed of Play'], ['sources', 'Sources', 'Pause and show the sources of this memory'], ['full', 'Full screen', 'Full screen on or off (F)']]) { const b = el('button', '', t); b.type = 'button'; b.title = tip; b.dataset.k = k; b.onclick = () => { act(k); wake(); }; ctl.append(b); }
+  root.append(top, bot, shade, head, slug, sub, ev, key, ctl, prog); document.body.appendChild(root);
+  const fit = () => { const w = innerWidth, h = innerHeight, b = w / h < 1 ? Math.round(h * 0.075) : Math.round(Math.min(h * 0.14, Math.max(h * 0.085, (h - w / 2.2) / 2))); root.style.setProperty('--bar', b + 'px'); document.documentElement.style.setProperty('--cbar', b + 'px'); return b; };
+  let barH = fit(); addEventListener('resize', () => { barH = fit(); });
+
+  let on = false, cur = null, shownYear = null, subT = 0, headT = 0, whereT = 0, ctlT = 0, lastKey = '';
+  const set = (c, v) => root.classList.toggle(c, !!v);
+  const kindOf = (e) => KIND[e.kind] || KIND.political;
+  function drawYear(y) { const p = yearParts(y), k = p[0] + p[1]; if (k === shownYear) return; shownYear = k; yr.textContent = p[0]; const s = el('small', '', p[1]); yr.appendChild(s); }
+  function eraOf(e) { let i = eras.findIndex((r) => e.show_year < r.to); if (i < 0) i = eras.length - 1; return eras[i]; }
+  function metaOf(e) { const n = records ? records(e) : 0, parts = [kindOf(e)[1], RECORD[e.status] || RECORD.unverified]; if (n) parts.push(n + (n === 1 ? ' record' : ' records')); return parts; }
+  // the memory that comes: the year runs in large figures, the title stands under it while the camera is on its way
+  function announce(e) {
+    cur = e; root.style.setProperty('--g', kindOf(e)[2]); clearTimeout(headT); clearTimeout(subT); set('sub-on', false); set('slug-on', false);
+    era.textContent = eraOf(e).name; name.textContent = e.title; meta.textContent = ''; meta.appendChild(el('i')); meta.append(metaOf(e).join('  \u00b7  '));
+    drawYear(getYear()); set('head-on', true); requestAnimationFrame(() => set('name-on', true));
+  }
+  // arrived: the title steps up into the bar, the sentences begin
+  function arrive(e) {
+    if (cur !== e || !root.classList.contains('head-on')) { announce(e); }
+    drawYear(e.show_year); const w = where && where[e.id], p = yearParts(e.show_year), i = indexOf ? indexOf(e) : -1;
+    slugL.textContent = ''; slugL.appendChild(el('i')); slugL.appendChild(el('b', '', (p[1] === 'AD' ? 'AD ' + p[0] : p[0] + ' BC'))); slugL.append(e.title);
+    slugR.textContent = (w ? w[0] + ' ' + w[1] + '  \u00b7  ' : '') + (i >= 0 ? 'Memory ' + (i + 1) + ' of ' + total : '');
+    clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); if (pending) { const q = pending; pending = null; show(q); } }, 2300);
+    document.body.classList.add('cine-where'); clearTimeout(whereT); whereT = setTimeout(() => document.body.classList.remove('cine-where'), 9000);
+  }
+  let pending = null;
+  function evidence(text) { // "Recorded: ... Assumed: ..." -> upright and slanted parts; any other note stays as it is
+    ev.textContent = ''; if (!text) return; const re = /(Recorded[^:.]{0,32}|Assumed|The sources disagree|Found)\s*:\s*/g; let m, last = 0, lab = null; const parts = [];
+    while ((m = re.exec(text))) { if (lab != null || m.index > last) parts.push([lab, text.slice(last, m.index)]); lab = m[1]; last = re.lastIndex; } parts.push([lab, text.slice(last)]);
+    for (const [l, t] of parts) { const s = t.trim().replace(/[.;]\s*$/, ''); if (!s) continue; const q = el('span', l && /^Assumed/.test(l) ? 'as' : ''); if (l) q.appendChild(el('b', '', l)); q.append(s); ev.appendChild(q); }
+  }
+  function show(q) { // q = { text, note }
+    if (root.classList.contains('head-on')) { pending = q; return; }
+    const k = q.text + '|' + (q.note ? q.note.join('|') : ''); if (k === lastKey && root.classList.contains('sub-on')) return; lastKey = k;
+    set('sub-on', false); clearTimeout(subT); subT = setTimeout(() => { kick.textContent = q.note && q.note[0] ? q.note[0] : ''; kick.style.display = kick.textContent ? '' : 'none'; line.textContent = q.text || ''; evidence(q.note && q.note[1]); set('sub-on', !!q.text); }, 380);
+  }
+  function wake() { if (!on) return; set('ctl-on', true); document.body.classList.add('cine-ctl'); clearTimeout(ctlT); ctlT = setTimeout(() => { set('ctl-on', false); document.body.classList.remove('cine-ctl'); }, 2800); }
+  addEventListener('pointermove', (e) => { if (on && (Math.abs(e.movementX) + Math.abs(e.movementY) > 1 || e.pointerType === 'touch')) wake(); }, { passive: true }); addEventListener('pointerdown', wake, { passive: true });
+  const api = {
+    get on() { return on; }, get bar() { return on ? barH : 0; },
+    // the part of the window that the picture keeps free for what the camera shows: [top, bottom] in pixels
+    get free() { return [barH + 8, innerHeight - barH - Math.min(innerHeight * 0.16, (sub.offsetHeight || 70) + innerHeight * 0.022)]; },
+    playing(v) { if (v === on) return; on = v; document.body.classList.toggle('cine', on); if (!on) { for (const c of ['head-on', 'name-on', 'slug-on', 'sub-on', 'ctl-on']) set(c, false); document.body.classList.remove('cine-ctl', 'cine-where'); clearTimeout(headT); clearTimeout(subT); cur = null; pending = null; lastKey = ''; shownYear = null; } },
+    pass(e) { if (on) { pending = null; lastKey = ''; announce(e); } },
+    open(e) { if (on) arrive(e); },
+    step(q) { if (on) show(q); },
+    close() { if (on) { set('sub-on', false); pending = null; lastKey = ''; } },
+    speed(t) { const b = ctl.querySelector('[data-k=speed]'); if (b) b.textContent = t; },
+    tick() { if (!on) return; if (root.classList.contains('head-on')) drawYear(getYear()); bar.style.width = (getPos() * 100).toFixed(2) + '%'; },
+  };
+  return api;
+}
