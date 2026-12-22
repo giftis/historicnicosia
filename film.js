@@ -7,58 +7,58 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { AOPass } from './film/ao.js?v=2612221226';
-import { buildStadium, STADIUM_GROUND } from './film/stadium.js?v=2612221226';
-import { buildAqueduct } from './film/aqueduct.js?v=2612221226';
-import { buildDetails } from './film/details.js?v=2612221226'; // round 42: marble front, entrance tower, Liberty Monument after photographs
-import { planBuilder, PLANS } from './film/plans.js?v=2612221226'; // round 31: the large monuments from their own plans
-import { buildSuk, SUK_GROUND } from './film/suk.js?v=2612221226';
-import { buildTownHall } from './film/townhall.js?v=2612221226';
-import { OTTOMAN, ottomanBuilder } from './film/ottoman.js?v=2612221226';
-import { buildEleftheria, squareModel, SQ_F, SQUARE_GROUND } from './film/eleftheria.js?v=2612221226';
-import { buildDemarcheion } from './film/demarcheion.js?v=2612221226';
+import { AOPass } from './film/ao.js?v=2612221254';
+import { buildStadium, STADIUM_GROUND } from './film/stadium.js?v=2612221254';
+import { buildAqueduct } from './film/aqueduct.js?v=2612221254';
+import { buildDetails } from './film/details.js?v=2612221254'; // round 42: marble front, entrance tower, Liberty Monument after photographs
+import { planBuilder, PLANS } from './film/plans.js?v=2612221254'; // round 31: the large monuments from their own plans
+import { buildSuk, SUK_GROUND } from './film/suk.js?v=2612221254';
+import { buildTownHall } from './film/townhall.js?v=2612221254';
+import { OTTOMAN, ottomanBuilder } from './film/ottoman.js?v=2612221254';
+import { buildEleftheria, squareModel, SQ_F, SQUARE_GROUND } from './film/eleftheria.js?v=2612221254';
+import { buildDemarcheion } from './film/demarcheion.js?v=2612221254';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { makeWorld } from './film/fields.js?v=2612221226';
-import { buildTerrain, patchTerrain } from './film/terrain.js?v=2612221226';
-import { nameAt } from './film/names.js?v=2612221226'; // round 19: names by period
-import { GATE_FRAMES, earthBank } from './film/gates.js?v=2612221226';
-import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './film/ramparts.js?v=2612221226';
-import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './film/period.js?v=2612221226';
-import { earthRibbon, splitRuns } from './film/streets.js?v=2612221226';
-import { buildPlots, buildRuin, wallBox, oldGardens } from './film/gardens.js?v=2612221226';
-import { buildBazaar } from './film/bazaar.js?v=2612221226';
-import { buildMonument, MONUMENT_MIN } from './film/monuments.js?v=2612221226';
-import { worshipBuilder, WORSHIP } from './film/worship.js?v=2612221226'; // round 23: churches and mosques one by one, from the air photo of 2014 and the survey
-import { buildMoatFill } from './film/moatfill.js?v=2612221226';
-import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './film/evidence.js?v=2612221226';
-import { buildWater } from './film/water.js?v=2612221226';
-import { buildScatter, F as SCAT_F } from './film/scatter.js?v=2612221226';
-import { createHorizon } from './film/horizon.js?v=2612221226';
-import { createTrees } from './film/trees.js?v=2612221226';
-import { createLife, LIFE_NOTE } from './film/life.js?v=2612221226';
-import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './film/modern.js?v=2612221226';
-import { createStory, SHOTS } from './film/story.js?v=2612221226';
-import { createEvents, createEventScenes } from './film/events.js?v=2612221226'; // round 11
-import { blendPose, glide, tripTime } from './film/flight.js?v=2612221226'; import { createLocator } from './film/locator.js?v=2612221226'; import { createSound } from './film/sound.js?v=2612221226'; import { ledraBuilder } from './film/ledra.js?v=2612221226'; import { KIND as EVKIND } from './film/events.js?v=2612221226';
-import { createActs } from './film/acts.js?v=2612221226';
-import { createBattle } from './film/battle.js?v=2612221226'; // round 29: arrows and rings for the fights // round 18: people act the events out
-import { createDirector } from './film/director.js?v=2612221226'; // round 16: events as sequences
-import { addFloodScenes, addBuildingScenes, addSiegeScenes, BUILD as SCENE_BUILD, FORCE as SCENE_FORCE, DOWN as SCENE_DOWN } from './film/scenes.js?v=2612221226';
-import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './film/sites.js?v=2612221226';
-import { createChronicle, holdSeconds } from './film/chronicle.js?v=2612221226'; import { createCinema } from './film/cinema.js?v=2612221226'; import { createThreads } from './film/threads.js?v=2612221226'; import { createPassages } from './film/passages.js?v=2612221226'; /* film edition: Play as a film */ // round 14: the event strip and Play from event to event
-import { createPerf } from './film/perf.js?v=2612221226'; // piece P
-import { initPanels, drawer, drawerMode, onDrawer } from './film/panels.js?v=2612221226'; // piece P
-import { chunkScene } from './film/chunks.js?v=2612221226'; // piece P
-import { createPhotos, loadJson, yearGap, dateText } from './film/photos.js?v=2612221226'; // round 12
-import { createCredits } from './film/credits.js?v=2612221226'; // round 12
-import { drawToday, SURF_GLSL } from './film/today.js?v=2612221226'; // streets of today: pavements, crossings, car parks
-import { fitRoads } from './film/fitroads.js?v=2612221226';
-import { makeHill, hillMesh, buildCava, CAVA } from './film/hill.js?v=2612221226'; import { makeMason } from './film/royal.js?v=2612221226'; import { createIsles } from './film/isles.js?v=2612221226'; // round 41
-import { CUT_U, CUT_DECL, CUT_TEST, CUT_GLOW, CUT_PLANTS, createCutter } from './film/cutaway.js?v=2612221226'; // round 39: buildings open for what happened inside
-import { buildMedieval, MED_LABELS } from './film/medieval.js?v=2612221226'; // round 10a: medieval walls, citadel, gate roads
-import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './film/greenery.js?v=2612221226'; // round 10a: measured vegetation, buffer zone
-import { orderOldWays, crossings, joinSpans, riverBridge } from './film/oldways.js?v=2612221226'; import { buildRiverFx } from './film/river.js?v=2612221226'; // round 10a: embankments, bank vegetation
-import { T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './film/paving.js?v=2612221226';
+import { makeWorld } from './film/fields.js?v=2612221254';
+import { buildTerrain, patchTerrain } from './film/terrain.js?v=2612221254';
+import { nameAt } from './film/names.js?v=2612221254'; // round 19: names by period
+import { GATE_FRAMES, earthBank } from './film/gates.js?v=2612221254';
+import { buildRamparts, addBridge, addCauseway, cutPiece as cutPieceXY } from './film/ramparts.js?v=2612221254';
+import { T_BRITISH, T_ASPHALT, T_VENICE as T_VEN, HOUSE_THIN_SHARE, THIN_NOTE, STREET_WIDTH_EARTH, STREET_WIDTH_OUT, stableHash, landmarkModel, earlyWallClass, roadGrid, longMarket } from './film/period.js?v=2612221254';
+import { earthRibbon, splitRuns } from './film/streets.js?v=2612221254';
+import { buildPlots, buildRuin, wallBox, oldGardens } from './film/gardens.js?v=2612221254';
+import { buildBazaar } from './film/bazaar.js?v=2612221254';
+import { buildMonument, MONUMENT_MIN } from './film/monuments.js?v=2612221254';
+import { worshipBuilder, WORSHIP } from './film/worship.js?v=2612221254'; // round 23: churches and mosques one by one, from the air photo of 2014 and the survey
+import { buildMoatFill } from './film/moatfill.js?v=2612221254';
+import { landmarkHtml, voiceFor, voiceHtml, sourcesHtml } from './film/evidence.js?v=2612221254';
+import { buildWater } from './film/water.js?v=2612221254';
+import { buildScatter, F as SCAT_F } from './film/scatter.js?v=2612221254';
+import { createHorizon } from './film/horizon.js?v=2612221254';
+import { createTrees } from './film/trees.js?v=2612221254';
+import { createLife, LIFE_NOTE } from './film/life.js?v=2612221254';
+import { AGE_COMMON, AGE_SHUTTER, AGE_EXTRAS, AGE_WALL_BEGIN, AGE_WALL_END, AGE_ROOF, MODERN_WALL, FIBRE } from './film/modern.js?v=2612221254';
+import { createStory, SHOTS } from './film/story.js?v=2612221254';
+import { createEvents, createEventScenes } from './film/events.js?v=2612221254'; // round 11
+import { blendPose, glide, tripTime } from './film/flight.js?v=2612221254'; import { createLocator } from './film/locator.js?v=2612221254'; import { createSound } from './film/sound.js?v=2612221254'; import { ledraBuilder } from './film/ledra.js?v=2612221254'; import { KIND as EVKIND } from './film/events.js?v=2612221254';
+import { createActs } from './film/acts.js?v=2612221254';
+import { createBattle } from './film/battle.js?v=2612221254'; // round 29: arrows and rings for the fights // round 18: people act the events out
+import { createDirector } from './film/director.js?v=2612221254'; // round 16: events as sequences
+import { addFloodScenes, addBuildingScenes, addSiegeScenes, BUILD as SCENE_BUILD, FORCE as SCENE_FORCE, DOWN as SCENE_DOWN } from './film/scenes.js?v=2612221254';
+import { siteUniforms, SITE_DECL, SITE_GLSL, createPuffs, createSites, createGuns } from './film/sites.js?v=2612221254';
+import { createChronicle, holdSeconds } from './film/chronicle.js?v=2612221254'; import { createCinema } from './film/cinema.js?v=2612221254'; import { createThreads } from './film/threads.js?v=2612221254'; import { createPassages } from './film/passages.js?v=2612221254'; /* film edition: Play as a film */ // round 14: the event strip and Play from event to event
+import { createPerf } from './film/perf.js?v=2612221254'; // piece P
+import { initPanels, drawer, drawerMode, onDrawer } from './film/panels.js?v=2612221254'; // piece P
+import { chunkScene } from './film/chunks.js?v=2612221254'; // piece P
+import { createPhotos, loadJson, yearGap, dateText } from './film/photos.js?v=2612221254'; // round 12
+import { createCredits } from './film/credits.js?v=2612221254'; // round 12
+import { drawToday, SURF_GLSL } from './film/today.js?v=2612221254'; // streets of today: pavements, crossings, car parks
+import { fitRoads } from './film/fitroads.js?v=2612221254';
+import { makeHill, hillMesh, buildCava, CAVA } from './film/hill.js?v=2612221254'; import { makeMason } from './film/royal.js?v=2612221254'; import { createIsles } from './film/isles.js?v=2612221254'; // round 41
+import { CUT_U, CUT_DECL, CUT_TEST, CUT_GLOW, CUT_PLANTS, createCutter } from './film/cutaway.js?v=2612221254'; // round 39: buildings open for what happened inside
+import { buildMedieval, MED_LABELS } from './film/medieval.js?v=2612221254'; // round 10a: medieval walls, citadel, gate roads
+import { GREEN_U, GREEN_GLSL, GREEN_ROAD, GREEN_WALL, GREEN_ROOF, prepareGreenery, addMeasuredTrees } from './film/greenery.js?v=2612221254'; // round 10a: measured vegetation, buffer zone
+import { orderOldWays, crossings, joinSpans, riverBridge } from './film/oldways.js?v=2612221254'; import { buildRiverFx } from './film/river.js?v=2612221254'; // round 10a: embankments, bank vegetation
+import { T_PEDESTRIAN, T_ASPHALT_MINOR, PAVEMENT_FROM } from './film/paving.js?v=2612221254';
 
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -210,7 +210,7 @@ uniform vec2 uTile; varying vec3 vWN;
 #endif
 varying vec2 vMet; varying vec3 vWP; varying float vBlk9;`;
 const BEGIN_V = `#include <begin_vertex>
-vMet = uv; vBlk9 = uv.y < 500.0 ? 0.0 : uv.y < 1500.0 ? 1.0 : 2.0; vMet.y -= 1000.0 * vBlk9; /* 1: shut wall, 2: wall without a door (it would open into the air) */ // film edition: a wall that another house stands against (marked in addWalls) gets no door and no windows
+vMet = uv; vBlk9 = uv.y < 500.0 ? 0.0 : uv.y < 1500.0 ? 1.0 : uv.y < 2500.0 ? 2.0 : 3.0; vMet.y -= 1000.0 * vBlk9; /* 1: shut wall, 2: wall without a door, 3: the wall with the house's one door, in its middle */ // film edition: a wall that another house stands against (marked in addWalls) gets no door and no windows
 #ifdef K_WORLDUV
 { // PBR maps are laid in world metres: a tangent frame per face (u along the eave / wall, v up the wall or slope), scaled by the real tile size
   vec3 wp0 = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -566,7 +566,7 @@ ${GREEN_WALL}
   { // door: recessed round-arched opening with a plank door, iron straps, dressed arch stones
     float dcell = floor(vMet.x / 9.0 + 0.23), du = (fract(vMet.x / 9.0 + 0.23) - 0.5) * 9.0;
     float dr = h21(vec2(dcell + hs_ * 0.71, 77.0 + floor(vMet.x / 60.0)));
-    float dshow = step(0.28, dr) * step(vMet.y, 2.9) * vert * (1.0 - smoothstep(0.14, 0.5, gFP)) * (1.0 - step(0.5, vBlk9));
+    float dshow = (vBlk9 > 2.5 ? step(abs(dcell), 0.5) : step(0.28, dr) * (1.0 - step(0.5, vBlk9))) * step(vMet.y, 2.9) * vert * (1.0 - smoothstep(0.14, 0.5, gFP));
     float dw = 0.55, dh = 1.5;
     vec2 dp = vec2(du, vMet.y);
     vec2 ibd = dp - vo * (0.04 + 0.2 * detail);
@@ -756,11 +756,11 @@ function depthFor(kind, instant) {
   if (!renderer.getContext()) { showError('WebGL could not start on this device.'); return; }
 
   let city, hist;
-  try { [city, hist] = await Promise.all([getJSON('data/city.json?v=2612221226', 'city'), getJSON('data/history.json?v=2612221226', 'hist')]); }
+  try { [city, hist] = await Promise.all([getJSON('data/city.json?v=2612221254', 'city'), getJSON('data/history.json?v=2612221254', 'hist')]); }
   catch (e) { showError(e.message); return; }
   if (!hist.eras || !hist.eras.length) { showError('history.json has no eras.'); return; }
   const opt = async (u) => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } }; // optional evidence / garden data: cope when missing
-  const [VIL, SRC, VOICES, GARD, MED, GREEN, EV3, NOWST, WHERE, CAVA_D] = await Promise.all([opt('data/villages.json?v=2612221226'), opt('data/sources.json?v=2612221226'), opt('data/voices.json?v=2612221226'), opt('data/gardens_1882.json?v=2612221226'), opt('data/medieval.json?v=2612221226'), opt('data/greenery_today.json?v=2612221226'), opt('data/events3d.json?v=2612221226'), opt('data/today.json?v=2612221226'), opt('data/where.json?v=2612221226'), opt('data/lacava.json?v=2612221226')]); // round 10a: medieval plan, measured greenery
+  const [VIL, SRC, VOICES, GARD, MED, GREEN, EV3, NOWST, WHERE, CAVA_D] = await Promise.all([opt('data/villages.json?v=2612221254'), opt('data/sources.json?v=2612221254'), opt('data/voices.json?v=2612221254'), opt('data/gardens_1882.json?v=2612221254'), opt('data/medieval.json?v=2612221254'), opt('data/greenery_today.json?v=2612221254'), opt('data/events3d.json?v=2612221254'), opt('data/today.json?v=2612221254'), opt('data/where.json?v=2612221254'), opt('data/lacava.json?v=2612221254')]); // round 10a: medieval plan, measured greenery
   for (const o of city.openings || []) { if (Math.hypot(o.x + 208.5, o.n - 759.3) < 1) { o.x = -206.7; o.n = 759.9; o.r = 7.2; } else if (Math.hypot(o.x + 191.3, o.n - 765.1) < 1) { o.x = -193; o.n = 764.5; o.r = 7.2; } } // round 42: the two openings beside the Kyrenia Gate meet at the gate: since 1931 it stands alone, no strip of the old bank is left
   if (VIL) { // round 41: the villages round the town that became part of it (scripts/build_villages.py): real outlines, drawn like the houses of the town
     for (const b of city.b) { if (b.k === 'cyens-or-old-power-station') b.f = 1912; /* the power station itself; the arts centre of 1994 is the same house */ if (b.k === 'chrysaliniotissa') b.f = 1450; /* 'thought to have been first built in 1450' */ }
@@ -985,15 +985,19 @@ function depthFor(kind, instant) {
     const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1.5 || f == null || t == null) return false; const s = flip ? -1 : 1, nx = dy * s / l, ny = -dx * s / l, life = Math.min(t, 2030) - f; let hit = 0; WB9.all++;
     for (const u of [0.25, 0.5, 0.75]) { const x = a[0] + dx * u + nx * 1.1, y = a[1] + dy * u + ny * 1.1; for (const o of WB9.G.get(WB9.key(Math.floor(x / WB9.CELL), Math.floor(y / WB9.CELL))) || []) { if (x < o.x0 || x > o.x1 || y < o.y0 || y > o.y1) continue; if (Math.min(t, o.t) - Math.max(f, o.f) < Math.min(40, life * 0.5)) continue; const r = o.r; let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if ((r[i + 1] > y) !== (r[j + 1] > y) && x < (r[j] - r[i]) * (y - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; if (c) { hit++; break; } } }
     if (hit >= 2) WB9.n++; return hit >= 2; };
+  // film edition: one door for a house, on the wall that faces a street. Before, the pattern put a door every 9 m on every wall: into ramps, banks, drops and yards.
+  // A wall can take the door if no house stands against it, if the ground before it neither rises nor falls by more than 0.8 m within 1.6 m (a bank, a ramp, a stair, the edge of the ditch),
+  // and if the builder allows it. Among those the one nearest to a road of the same years wins, then the longer one. The door stands in the middle of that wall; the other walls keep their windows.
+  let RG9 = null; const ONEDOOR = Q.get('onedoor') !== '0', roadNear = (x, y, f, t) => { if (!RG9) { RG9 = new Map(); for (const rd of city.roads || []) { const p = rd.p; if (!p || typeof p[0] !== 'number') continue; const rf = typeof rd.f === 'number' ? rd.f : -9999, rt = typeof rd.t === 'number' ? rd.t : 9999; for (let q = 0; q + 3 < p.length; q += 2) { const L = Math.hypot(p[q + 2] - p[q], p[q + 3] - p[q + 1]), m = Math.max(1, Math.ceil(L / 3)); for (let j = 0; j <= m; j++) { const px = p[q] + (p[q + 2] - p[q]) * j / m, py = p[q + 1] + (p[q + 3] - p[q + 1]) * j / m, kk = Math.floor(px / 16) * 8192 + Math.floor(py / 16); (RG9.get(kk) || RG9.set(kk, []).get(kk)).push([px, py, rf, rt]); } } } }
+    let best = 99; for (let u = -1; u <= 1; u++) for (let v = -1; v <= 1; v++) for (const q of RG9.get((Math.floor(x / 16) + u) * 8192 + Math.floor(y / 16) + v) || []) { if (Math.min(t, q[3]) - Math.max(f, q[2]) < 10) continue; const d = Math.hypot(q[0] - x, q[1] - y); if (d < best) best = d; } return best; };
+  const levelBefore = (a, b, flip, f) => { try { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, s = flip ? -1 : 1, nx = dy * s / l, ny = -dx * s / l, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, yr = Math.max(1571, Math.min((f || 0) + 1, 2020)), h0 = world.sample(mx - nx * 1.2, my - ny * 1.2, 1, {}, yr).h || 0, h1 = world.sample(mx + nx * 1.6, my + ny * 1.6, 1, {}, yr).h || 0, h2 = world.sample(mx + nx * 3.2, my + ny * 3.2, 1, {}, yr).h || 0; return Math.abs(h1 - h0) < 0.8 && Math.abs(h2 - h0) < 1.4; } catch (e) { return true; } };
   function addWalls(bd, ring, h, c, f, t, k, flip, doorOk) { // ring CCW in (x,north); doorOk(a, b): may this wall have a door at its foot?
-    let u = 0; const n = ring.length;
-    for (let i = 0; i < n; i++) {
-      const a = ring[i], b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
-      if (l < 0.05) continue;
-      const s = flip ? -1 : 1, v0 = wallShut(a, b, f, t, flip) ? 1000 : doorOk && !doorOk(a, b) ? 2000 : 0;
-      bd.face([P3(a, 0), P3(b, 0), P3(b, h), P3(a, h)], [dy * s, 0, dx * s], [[u, v0], [u + l, v0], [u + l, v0 + h], [u, v0 + h]], c, f, t);
-      u += l;
-    }
+    const n = ring.length, E = [], s = flip ? -1 : 1; let u = 0, best = null;
+    for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 0.05) continue; const shut = wallShut(a, b, f, t, flip), e = { a, b, dx, dy, l, shut, can: !shut && l >= 1.7 && (!doorOk || doorOk(a, b)), sc: 0 }; E.push(e);
+      if (ONEDOOR && e.can && f != null && t != null && levelBefore(a, b, flip, f)) { const d = roadNear((a[0] + b[0]) / 2 + dy * s / l * 1.5, (a[1] + b[1]) / 2 - dx * s / l * 1.5, f, t); e.sc = 1 + (d < 16 ? 40 - d * 2 : 0) + Math.min(l, 12) * 0.5; if (!best || e.sc > best.sc) best = e; } }
+    for (const e of E) { const v0 = e.shut ? 1000 : !ONEDOOR || f == null || t == null ? (doorOk && !doorOk(e.a, e.b) ? 2000 : 0) : e === best ? 3000 : 2000, u0 = v0 === 3000 ? 2.43 - e.l / 2 : u;
+      bd.face([P3(e.a, 0), P3(e.b, 0), P3(e.b, h), P3(e.a, h)], [e.dy * s, 0, e.dx * s], [[u0, v0], [u0 + e.l, v0], [u0 + e.l, v0 + h], [u0, v0 + h]], c, f, t); u += e.l; }
+    if (window.__doors9) { window.__doors9.n++; if (best) window.__doors9.d++; } else window.__doors9 = { n: 1, d: best ? 1 : 0 };
   }
   function triangulate(ring, holes) {
     const to2 = (r) => r.map((p) => new THREE.Vector2(p[0], p[1]));
@@ -2102,7 +2106,7 @@ function depthFor(kind, instant) {
     treeStats.v2 = true; mark('trees-created'); await reveal(before); mark('trees-shown');
     for (let w = 0; !introDone && w < 200; w++) await new Promise((r) => setTimeout(r, 100)); // L2: people (GLB models, skinned programs) wait until the opening has ended, so they cannot hitch it
     before = new Set(scene.children);
-    let trafficJ = null; try { const r = await fetch('data/traffic.json?v=2612221226'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
+    let trafficJ = null; try { const r = await fetch('data/traffic.json?v=2612221254'); if (r.ok) trafficJ = await r.json(); } catch (e) { /* life runs on its model without counts */ }
     life = createLife({ THREE, scene, city, yearUniform: U.uYear, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), quality: LOWQ ? 'low' : 'high', traffic: trafficJ, drawn: typeof stood !== 'undefined' ? stood : null });
     mark('life-created'); await reveal(before); mark('late-done');
     if (window.__city) { window.__city.trees = trees_; window.__city.life = life; }
@@ -2501,7 +2505,7 @@ function depthFor(kind, instant) {
 
   // ---- round 12: period pictures (city/photos.js, docs/PHOTOS.md): cards near their year, viewer, Compare. Off by default; the Pictures button turns them on.
   try {
-    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json?v=2612221226'), loadJson('data/photo-views.json?v=2612221226'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
+    const [PH, PV, LMAN] = await Promise.all([loadJson('data/photos.json?v=2612221254'), loadJson('data/photo-views.json?v=2612221254'), fetch('assets/life/manifest.json').then((r) => r.json()).catch(() => ({}))]);
     photos = createPhotos({ THREE, photos: PH, views: PV, camera, controls, uYear: U.uYear, container: document.body, groundHeight: (x, z, yr) => scat.heightAt(x, -z, yr), enabled: false,
       flyTo: (p, t, ms) => flyTo(p, t, ms), setYear: (y) => { stop(); flight = null; setPos(yearToPos(y), true); }, onOpen: () => { if (story.active) story.stop(); },
       occluded: (cx, cy, cz, tx, ty, tz) => sightBlocked(cx, cy, cz, tx, ty, tz), onNotice: (m) => { try { showError(m); } catch (e) { /* notice only */ } } });
