@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612221528';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612221528';
-import { createPoses } from './poses.js?v=2612221528';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612221539';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612221539';
+import { createPoses } from './poses.js?v=2612221539';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -967,7 +967,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
     return true;
   }
   return {
-    update, stage: setStage, route,
+    update, year: (Y) => { if (typeof Y !== 'number' || Math.abs(Y - Yc) < 0.2) return; Yc = Y; busEra(Y); kw = eraWeights(Y); popF = popFactor(Y); vehEra = kw[CAR] + kw[CAROLD] + kw[HCART] + kw[CARRIAGE] + kw[BUS] + kw[VAN] + kw[MOTO] > 0.2; }, /* film edition: a memory opened by a jump (a click on its card, Previous or Next in the film) dresses its people for its own year; before, they came in the clothes of the year the visitor came from (shorts at the joust of 1340) */ stage: setStage, route,
     // round 60: what can be heard round a place: people, horses, cars, beasts, cheering, work
     heard(x, z) { const h = { people: 0, riders: 0, run: 0, cars: 0, beasts: 0, cheer: 0, clap: 0, work: 0 }; if (stage) for (const a of stage.L) { if (!a.ini || a.f < 0.3) continue; const d = (a.x - x) ** 2 + (a.z - z) ** 2; if (d > 8100) continue; if (a.horse || a.k === RIDER) h.riders++; else if (a.k <= WMOD) h.people++; else if (a.k === DONKEY || a.k === CAMEL) h.beasts++; else if (VEHICLE.has(a.k)) h.cars++; if (a.gait === 'run') h.run++; if (a.pose === 'cheer') h.cheer++; else if (a.pose === 'clap') h.clap++; else if (a.pose === 'work' || a.pose === 'strike') h.work++; }
       for (let k = 0; k < NK; k++) for (const a of lists[k]) { if (!a.ini || a.hide || (a.px - x) ** 2 + (a.pz - z) ** 2 > 4900) continue; if (k <= WMOD) h.people += 0.6; else if (k === DONKEY || k === CAMEL) h.beasts++; else if (k === RIDER || k === CARRIAGE) h.riders += 0.5; else if (k !== BIKE) h.cars++; } return h; }, free: (x, n, Y) => !inBuilding(x, -n, Y) && !nearWall(x, -n, Y, 5),

@@ -15,8 +15,8 @@
 //   -> { bar, card, nav, layout(), select(id), next(), prev(), clear(), tick(), selected() }
 //   bar  : the marker track (give it the same left/right edges as the slider);  card: caption card;  nav: previous / next buttons
 //   tick(): call from the app's year change; when the year has moved away from a selected event, the card closes.
-import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612221528';
-import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612221528';
+import { createSiege, SIEGE_START, SIEGE_END } from './siege.js?v=2612221539';
+import { createSmoke, createDust, createScaffold, createRubble, createFloodWater, createConstructionSite, mulberry } from './effects.js?v=2612221539';
 
 export const SIEGE_LINE = 'All the eyewitness accounts we found come from the Venetian side.';
 
@@ -153,7 +153,7 @@ export function createEvents({ events, setYear, flyTo, getYear, onSelect, yearTo
   }
   function select(id) {
     const e = typeof id === 'string' ? evs.find((q) => q.id === id) : id; if (!e) return;
-    wait = false; card.classList.remove('ev-wait'); sel = e; held = e.show_year; closePop(); setYear(held); if (!(director && director.has(e.id))) fly(e); renderCard(e); if (window.__cine) window.__cine.open(e); /* film edition: before the first sentence */ if (director) director.start(e, card); if (window.__cine && !(director && director.has(e.id))) window.__cine.step({ text: e.text }); sig = ''; layout();
+    wait = false; card.classList.remove('ev-wait'); sel = e; held = e.show_year; closePop(); setYear(held); if (!(director && director.has(e.id))) fly(e); renderCard(e); if (window.__cine) window.__cine.open(e); /* film edition: before the first sentence */ try { const L9 = window.__life; if (L9 && L9.year) L9.year(e.show_year); } catch (x) { /* people not loaded yet */ } if (director) director.start(e, card); if (window.__cine && !(director && director.has(e.id))) window.__cine.step({ text: e.text }); sig = ''; layout();
   }
   // round 31: on the way to the next memory the card stays where it is and already says what comes next; before, it vanished for two seconds and a new one jumped in
   let wait = false;
