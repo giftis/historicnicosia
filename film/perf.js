@@ -78,7 +78,7 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
     const bz = busy(), active = (moved && !slow) || yr || P.hold || (bz && !(slow || (!moved && now < slowUntil))) || uWash.value > 0 || now - t0 < CALIB_MS; /* round 95: a slow glide is not motion for the picture */ P.why = [moved && !slow ? 1 : 0, yr ? 1 : 0, P.hold ? 1 : 0, bz && !(slow || (!moved && now < slowUntil)) ? 1 : 0, uWash.value > 0 ? 1 : 0];
     if (active) { lastMotion = now; P.fullFrames = 0; fadeCancel(); }
     P.moving = now - lastMotion < SETTLE_MS;
-    if (lod) lod.setStill(P.mode === 'high' || !P.moving, camera);
+    if (lod) lod.setStill(P.mode === 'high' || (!P.moving && now >= slowUntil), camera); /* film edition: while the camera drifts round a place the far quarters keep their lighter form (small parts beyond 120-300 m are left out); the full form comes when the camera truly rests */
     let draw = true;
     if (forced) { forced = false; P.moving = false; P.fullFrames = 0; lastFast = false; }
     else if (!P.moving && P.fullFrames >= 2 && now >= slowUntil && now - lastRender < (evActive && evActive() ? EV_MS : IDLE_MS)) draw = false; // round 12: with an open event the still picture refreshes about 10 times a second (smoke, dust)

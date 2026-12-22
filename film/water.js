@@ -1,7 +1,7 @@
 // The Pedieos stream (round 6): a narrow meandering ribbon of animated water inside the broad gravel bed (the bed is in the terrain).
 // Custom shader: scrolling multi-octave ripple normals, fresnel reflection of the HDRI sky, slight transparency, soft foam / wet edge.
 import * as THREE from 'three';
-import { T_VENICE, sstep } from './fields.js?v=2612221741';
+import { T_VENICE, sstep } from './fields.js?v=2612221757';
 
 export function buildWater(W, U, hdrTex, sunDir, glsl) {
   // round 15: the river is shown in the RAINY SEASON: full water over the flat floor of the channel, bank to bank (the edge is found by walking out
@@ -96,15 +96,15 @@ void main(){
   float amp = 0.5 / (1.0 + length(cameraPosition - vWp) / 110.0); // calmer ripples with distance (no shimmer)
   vec3 N = normalize(T * (-dA / e * amp) + Cx * (-dC / e * amp) + vec3(0.0, 1.0, 0.0));
   vec3 V = normalize(cameraPosition - vWp);
-  float F = 0.24 + 0.76 * pow(1.0 - max(dot(N, V), 0.0), 3.0); // round 15: a lot of sky in the water
+  float F = 0.10 + 0.90 * pow(1.0 - max(dot(N, V), 0.0), 3.6); // film edition: seen from above, water shows its own dull green-brown; the sky lies on it only at a flat angle (it was a pale blue sheet)
   vec3 R = reflect(-V, N); R.y = abs(R.y);
   vec2 suv = vec2(atan(R.z, R.x) * 0.15915494 + 0.5, asin(clamp(R.y, -1.0, 1.0)) * 0.31830989 + 0.5);
-  vec3 sky = min(texture2D(tHdr, suv).rgb, vec3(2.5)) * 1.1;
+  vec3 sky = min(texture2D(tHdr, suv).rgb, vec3(1.3)) * 0.8; /* film edition: the sky in the water is not whiter than the sky */
   float deep = 1.0 - smoothstep(0.0, 0.95, edge);
   vec3 body = mix(vec3(0.27, 0.27, 0.15), vec3(0.15, 0.27, 0.25), deep); // muddy blue-green, light
   body *= 0.85 + 0.3 * vn(vec2(a * 0.12, c * 0.3));
   float spec = pow(max(dot(R, normalize(sunDir)), 0.0), 160.0) * 3.0;
-  float glint = smoothstep(0.78, 0.92, hf(a * 1.4 + 3.0, c * 1.6, t * 1.3)) * 0.5 / (1.0 + length(cameraPosition - vWp) / 400.0); // moving glints
+  float glint = smoothstep(0.78, 0.92, hf(a * 1.4 + 3.0, c * 1.6, t * 1.3)) * 0.14 / (1.0 + length(cameraPosition - vWp) / 400.0); // moving glints (film edition: faint; they read as white rings)
   vec3 col = body * (1.0 - F) + sky * F + vec3(1.0, 0.88, 0.7) * (spec + glint);
   float foam = smoothstep(0.62, 0.95, edge) * (0.3 + 0.7 * vn(vec2(a * 1.6 - t * 0.5, c * 3.1))) + 0.3 * smoothstep(0.9, 0.99, edge);
   col = mix(col, vec3(0.58, 0.55, 0.45), clamp(foam, 0.0, 0.55));
