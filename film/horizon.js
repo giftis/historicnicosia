@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612222013';
+//   import { createHorizon } from './city/horizon.js?v=2612222222';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -72,7 +72,7 @@ vec3 plainLit(vec2 p, float px){
   return a * 1.18;
 }
 `;
-import { knownAt } from './isles.js?v=2612222013';
+import { knownAt } from './isles.js?v=2612222222';
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
@@ -221,11 +221,11 @@ ${NOISE}
 float gridLine(vec2 p, float s){ vec2 q = p / s; vec2 w = fwidth(q) * 1.1 + 0.0001; vec2 g = abs(fract(q - 0.5) - 0.5); vec2 l = clamp(1.0 - g / (w + 0.025), 0.0, 1.0); vec2 wide = smoothstep(0.35, 1.0, w); l = mix(l, vec2(0.10), wide); return max(l.x, l.y); }
 void main(){
   float dist = length(vW - cameraPosition); vec2 p = vW.xz;
-  float nb = hzF(p * 0.0012 + uTime * 0.002); vec3 col = mix(vec3(1.02, 0.97, 0.88), vec3(1.42, 1.37, 1.27), smoothstep(0.25, 0.75, nb)); /* film edition: where the model ends lies a pale mist over the plain, without the blue grid of the archive look */
+  float nb = hzF(p * 0.0012 + uTime * 0.002); float nb2 = hzF(p * 0.0061 + 7.3); vec3 col = mix(vec3(0.52, 0.45, 0.33), vec3(0.66, 0.58, 0.43), smoothstep(0.25, 0.75, nb)) * (0.9 + 0.2 * nb2); /* film edition: where the model ends the plain goes on as bare, unmapped earth under a thin dust haze (before: a white void that filled half the picture in the wide views) */
   float fine = gridLine(p, uGrid), big = gridLine(p, uGrid * 5.0), ph = hzH(floor(p / uGrid));
   float pulse = smoothstep(0.82, 1.0, sin(uTime * 0.6 + ph * 40.0) * 0.5 + 0.5) * step(0.7, ph);
   col += (fine + big + pulse) * 0.0;
-  col = mix(col, uHaze * vec3(1.75, 1.75, 1.85), 1.0 - exp(-pow(dist / 7000.0, 1.9)));
+  col = mix(col, uHaze * vec3(1.75, 1.75, 1.85), (1.0 - exp(-pow(dist / 7000.0, 1.9))) * 0.8);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -337,7 +337,7 @@ void main(){
   float sh = 0.78 + 0.22 * smoothstep(-0.8, 0.9, q.y) + (n - 0.5) * 0.25;
   vec3 col = mix(vec3(0.66, 0.74, 0.86), vec3(1.0, 1.02, 1.05), vBright) * sh;
   col = mix(col, uHaze, 0.25);
-  gl_FragColor = vec4(col * vec3(1.85, 1.95, 2.10), a * vFade * mix(0.55, 0.85, vBright) * smoothstep(0.0, 28.0, vWy));
+  gl_FragColor = vec4(mix(col * vec3(1.85, 1.95, 2.10), vec3(1.05, 0.96, 0.80), 0.72), a * vFade * mix(0.55, 0.85, vBright) * smoothstep(0.0, 28.0, vWy) * 0.34); /* film edition: thin warm dust, not white cloud */
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

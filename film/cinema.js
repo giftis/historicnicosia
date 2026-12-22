@@ -2,7 +2,7 @@
 // the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
 // Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
 // Upright letters: recorded. Slanted letters: assumed. Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612222013';
+import { KIND } from './events.js?v=2612222222';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
@@ -27,7 +27,7 @@ body.cine #cine .cn-bar{transform:none}
 #cine .cn-link{display:block;margin-top:1.3em;font-size:clamp(12px,1.02vw,17px);font-weight:400;letter-spacing:.03em;opacity:0;transition:opacity .9s .9s}#cine.name-on .cn-link{opacity:.95}
 #cine .cn-link b{font-weight:600;font-variant-numeric:tabular-nums;margin:0 .5em 0 .3em}#cine .cn-link small{display:block;margin-top:.35em;font-size:.72em;letter-spacing:.26em;text-transform:uppercase;opacity:.78}
 #cine .cn-str{position:absolute;left:3.2vw;top:calc(var(--bar) + 4.5vh);width:min(31vw,400px);opacity:0;transition:opacity 1.3s;text-shadow:0 1px 2px #000,0 0 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7);font-size:clamp(10.5px,.84vw,13.5px);line-height:1.5}
-#cine.str-on .cn-str{opacity:1}
+#cine.str-on .cn-str,#cine.ctl-on.str-has .cn-str{opacity:1}
 #cine .cn-str h4{margin:0 0 .4em;font-size:.8em;font-weight:600;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
 #cine .cn-str ol{list-style:none;margin:0 0 1.1em;padding:0 0 0 .9em;border-left:1px solid rgba(255,255,255,.42)}
 #cine .cn-str li{position:relative;opacity:.74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cine .cn-str li b{display:inline-block;min-width:4.3em;font-weight:600;font-variant-numeric:tabular-nums}
@@ -109,7 +109,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
   // the memory that comes: the year runs in large figures, the title stands under it while the camera is on its way
   function announce(e) {
     cur = e; root.style.setProperty('--g', kindOf(e)[2]); clearTimeout(headT); clearTimeout(subT); set('sub-on', false); set('slug-on', false);
-    set('str-on', false); ties(e); era.textContent = eraOf(e).name; name.textContent = e.title; meta.textContent = ''; meta.appendChild(el('i')); meta.append(metaOf(e).join('  \u00b7  '));
+    set('str-on', false); set('str-has', false); clearTimeout(window.__strT9); ties(e); era.textContent = eraOf(e).name; name.textContent = e.title; meta.textContent = ''; meta.appendChild(el('i')); meta.append(metaOf(e).join('  \u00b7  '));
     drawYear(getYear()); set('head-on', true); requestAnimationFrame(() => set('name-on', true));
   }
   // arrived: the title steps up into the bar, the sentences begin
@@ -118,7 +118,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
     drawYear(e.show_year); const w = where && where[e.id], p = yearParts(e.show_year), i = indexOf ? indexOf(e) : -1;
     slugL.textContent = ''; slugL.appendChild(el('i')); slugL.appendChild(el('b', '', (p[1] === 'AD' ? 'AD ' + p[0] : p[0] + ' BC'))); slugL.append(e.title);
     slugR.textContent = i >= 0 ? 'Memory ' + (i + 1) + ' of ' + total : ''; void w;
-    clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); set('str-on', str.childElementCount > 0); if (pending) { const q = pending; pending = null; show(q); } }, Math.max(500, (link.textContent ? 2000 : 1200) / Math.max(1, rate ? rate() : 1))); /* the title is read during the flight; after the arrival it stays only a moment (shorter at speed x2 and x4: at x4 three short memories never reached their sentence) */
+    clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); set('str-on', str.childElementCount > 0); set('str-has', str.childElementCount > 0); clearTimeout(window.__strT9); window.__strT9 = setTimeout(() => set('str-on', false), Math.max(3200, 6500 / Math.max(1, rate ? rate() : 1))); /* film edition: the list of ties stands for some seconds and then leaves the picture to the scene (it lay over the houses for the whole memory); it comes back with the controls, on a mouse move */ if (pending) { const q = pending; pending = null; show(q); } }, Math.max(500, (link.textContent ? 2000 : 1200) / Math.max(1, rate ? rate() : 1))); /* the title is read during the flight; after the arrival it stays only a moment (shorter at speed x2 and x4: at x4 three short memories never reached their sentence) */
     picture(e); document.body.classList.add('cine-where'); clearTimeout(whereT); whereT = setTimeout(() => document.body.classList.remove('cine-where'), 9000);
   }
   let pending = null;
@@ -138,7 +138,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
     get on() { return on; }, get bar() { return on ? barH : 0; },
     // the part of the window that the picture keeps free for what the camera shows: [top, bottom] in pixels
     get free() { return [barH + 8, innerHeight - barH - Math.min(innerHeight * 0.16, (sub.offsetHeight || 70) + innerHeight * 0.022)]; },
-    playing(v) { if (v === on) return; on = v; document.body.classList.toggle('cine', on); if (!on) { for (const c of ['head-on', 'name-on', 'slug-on', 'sub-on', 'ctl-on', 'pic-on', 'str-on']) set(c, false); clearTimeout(picT); picFor = null; document.body.classList.remove('cine-ctl', 'cine-where'); clearTimeout(headT); clearTimeout(subT); cur = null; pending = null; lastKey = ''; shownYear = null; } },
+    playing(v) { if (v === on) return; on = v; document.body.classList.toggle('cine', on); if (!on) { for (const c of ['head-on', 'name-on', 'slug-on', 'sub-on', 'ctl-on', 'pic-on', 'str-on', 'str-has']) set(c, false); clearTimeout(picT); picFor = null; document.body.classList.remove('cine-ctl', 'cine-where'); clearTimeout(headT); clearTimeout(subT); cur = null; pending = null; lastKey = ''; shownYear = null; } },
     pass(e) { if (on) { pending = null; lastKey = ''; clearTimeout(picT); set('pic-on', false); picFor = null; announce(e); } },
     open(e) { if (on) arrive(e); },
     step(q) { if (on) show(q); },
