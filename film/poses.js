@@ -9,13 +9,14 @@ export function createPoses({ THREE, bake, assemble, mkMesh, lifeMat, G, triCoun
     talk: ['idle', (B, t) => { B.arm('R', -0.3 - 0.22 * S(t), 0.12, -1.3 - 0.5 * S(t + 1)); B.x('Head', 0.05 * S(t * 2)); B.y('Head', 0.16 * S(t)); }],
     point: ['idle', (B, t) => { B.arm('R', -1.42 + 0.06 * S(t), 0.12, -0.1); }],
     cheer: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -2.5 + 0.28 * S(t * 2 + (s === 'L' ? 0 : 0.9)), 0.35, -0.35); B.up(0.05 * Math.abs(S(t * 2))); }],
-    pray: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -0.62, -0.28, -1.3); B.x('Head', 0.34 + 0.05 * S(t)); B.x('Torso', 0.08); }],
+    pray: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -0.52, -0.42, -2.25); B.x('Head', 0.34 + 0.05 * S(t)); B.x('Torso', 0.08); }], /* film edition: hands together before the breast (the forearms pointed straight ahead) */
     bow: ['idle', (B, t) => { const k = 0.82 + 0.18 * S(t); B.x('Abdomen', 0.42 * k); B.x('Torso', 0.3 * k); B.x('Head', 0.3 * k); B.arm('R', -0.5 * k, 0, -0.9 * k); }],
     kneel: ['idle', (B, t) => { B.leg('L', -1.5, 1.5); B.leg('R', 0.12, 1.5); B.up(-0.43); B.x('Torso', 0.14); B.x('Head', 0.26 + 0.04 * S(t)); B.arm('L', -0.5, 0, -0.9); }],
     beg: ['idle', (B, t) => { for (const s of 'LR') { B.leg(s, 0.08, 1.55); B.arm(s, -0.95 + 0.1 * S(t), -0.2, -0.95); } B.up(-0.46); B.x('Torso', 0.12 + 0.05 * S(t)); }],
     weep: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -0.95, -0.18, -1.75); B.x('Head', 0.46); B.x('Torso', 0.2 + 0.05 * S(t * 2)); }],
     carry: ['idle', (B) => { for (const s of 'LR') B.arm(s, -0.5, -0.05, -0.95); }],
     bear: ['walk', (B) => { for (const s of 'LR') B.arm(s, -0.5, -0.05, -0.95, true); }],
+    bound: ['walk', (B) => { for (const s of 'LR') B.arm(s, 0.38, -0.2, -0.45, true); B.x('Head', 0.22); }], /* film edition: a captive walks with the hands behind the back and the head down (with 'bear' and nothing to carry the arms pointed ahead) */
     drink: ['idle', (B, t) => { const k = 0.5 + 0.5 * S(t); B.arm('R', -0.45 - 0.5 * k, -0.1, -1.0 - 0.85 * k); B.x('Head', -0.16 * k); }],
     dance: ['idle', (B, t) => { for (const s of 'LR') B.arm(s, -0.12, 1.35, -0.12); B.up(0.07 * Math.abs(S(t * 2))); B.leg('L', -0.5 * Math.max(0, S(t * 2)), 0.6 * Math.max(0, S(t * 2))); B.leg('R', -0.5 * Math.max(0, -S(t * 2)), 0.6 * Math.max(0, -S(t * 2))); }],
   };
@@ -40,7 +41,7 @@ export function createPoses({ THREE, bake, assemble, mkMesh, lifeMat, G, triCoun
     spear: { make: (g) => g.cyl('y', 0.05, -0.85, 0.12, 0.018, 0.018, 2.5, WOOD, 6).cyl('y', 0.05, 1.65, 0.12, 0.035, 0.002, 0.26, IRON, 6) },
     staff: { make: (g) => g.cyl('y', 0.05, -0.85, 0.12, 0.02, 0.022, 1.9, WOOD, 6) },
     crozier: { make: (g) => { g.cyl('y', 0.05, -0.85, 0.12, 0.018, 0.02, 1.85, GOLD, 6); for (let i = 0; i < 9; i++) { const a = i * 0.6; g.box(0.05 + 0.1 - Math.cos(a) * 0.1, 1.02 + Math.sin(a) * 0.12, 0.12, 0.05, 0.05, 0.035, GOLD); } return g; } },
-    cross: { make: (g) => g.cyl('y', 0.05, -0.85, 0.12, 0.02, 0.022, 2.5, WOOD, 6).box(0.05, 1.95, 0.12, 0.06, 0.62, 0.05, GOLD).box(0.05, 2.02, 0.12, 0.42, 0.06, 0.05, GOLD) },
+    cross: { make: (g) => g.cyl('y', 0.05, -0.85, 0.12, 0.02, 0.022, 2.5, WOOD, 6).box(0.05, 1.63, 0.12, 0.06, 0.74, 0.05, GOLD).box(0.05, 2.1, 0.12, 0.42, 0.06, 0.05, GOLD) }, /* film edition, 22.12.2026 (the owner: 'upside down crosses'): box() measures from the foot of a part, so the cross-bar sat near the foot of the upright; now it sits two thirds up, and the upright starts at the end of the staff */
     rifle: { make: (g) => g.cyl('y', 0.02, -0.15, 0.1, 0.016, 0.016, 1.25, IRON, 6).box(0.02, -0.02, 0.1, 0.05, 0.5, 0.09, WOOD) },
     torch: { make: (g) => g.cyl('y', 0.04, -0.2, 0.12, 0.02, 0.028, 0.8, WOOD, 6).cyl('y', 0.04, 0.6, 0.12, 0.06, 0.01, 0.3, [1, 0.62, 0.2], 7) },
     candle: { make: (g) => g.cyl('y', 0.03, -0.05, 0.1, 0.014, 0.014, 0.42, WHITE, 6).cyl('y', 0.03, 0.37, 0.1, 0.018, 0.002, 0.07, [1, 0.75, 0.3], 6) },

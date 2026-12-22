@@ -2,7 +2,7 @@
 // the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
 // Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
 // Upright letters: recorded. Slanted letters: assumed. Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612221254';
+import { KIND } from './events.js?v=2612221340';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
@@ -15,8 +15,8 @@ body.cine #cine{opacity:1;visibility:visible;transition:opacity .9s}
 body.cine #cine .cn-bar{transform:none}
 #cine .cn-shade{position:absolute;left:0;right:0;bottom:var(--bar);height:30vh;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.34) 62%,rgba(0,0,0,.6) 100%);opacity:0;transition:opacity .8s}
 #cine.sub-on .cn-shade{opacity:1}
-#cine .cn-head{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(1100px,90vw);text-align:center;opacity:0;transition:opacity .8s;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.6)}
-#cine.head-on .cn-head{opacity:1}
+#cine .cn-head{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(1100px,90vw);text-align:center;opacity:0;transition:opacity .28s;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.6)}
+#cine.head-on .cn-head{opacity:1;transition:opacity .7s .5s}
 #cine .cn-era{display:block;font-size:clamp(10px,.82vw,13px);font-weight:400;letter-spacing:.56em;text-transform:uppercase;opacity:.9;margin-right:-.56em}
 #cine .cn-year{display:block;font-size:clamp(54px,9.4vw,168px);font-weight:200;line-height:1.02;letter-spacing:.06em;font-variant-numeric:tabular-nums;margin:.04em 0 .02em}
 #cine .cn-year small{font-size:.2em;font-weight:300;letter-spacing:.3em;margin-left:.5em;opacity:.85;vertical-align:.9em}

@@ -50,7 +50,7 @@ export function createThreads(list) {
   function of(e) {
     const out = { place: [], later: null, threads: [] }, P = e.place;
     if (P && P.x != null && P.certainty !== 'unknown') { const near = placed.filter((q) => q !== e && Math.hypot(q.place.x - P.x, q.place.y - P.y) < 65).sort((a, b) => yr(a) - yr(b)); out.place = near.filter((q) => yr(q) < yr(e)).map(row); const l = near.find((q) => yr(q) > yr(e)); out.later = l ? row(l) : null; }
-    for (const t of threads) { const i = t.ev.indexOf(e); if (i < 0) continue; out.threads.push({ name: t.name, i: i + 1, n: t.ev.length, prev: i > 0 ? row(t.ev[i - 1]) : null, next: i < t.ev.length - 1 ? row(t.ev[i + 1]) : null, note: NOTES[e.id] || null }); if (out.threads.length >= 2) break; }
+    for (const t of threads) { const i = t.ev.indexOf(e); if (i < 0) continue; out.threads.push({ name: t.name, i: i + 1, n: t.ev.length, prev: i > 0 ? row(t.ev[i - 1]) : null, next: i < t.ev.length - 1 ? row(t.ev[i + 1]) : null, note: out.threads.length ? null : NOTES[e.id] || null }); if (out.threads.length >= (out.place.length ? 1 : 2)) break; } /* the note once; one thread beside the layers of a place, two where there are none */
     return out;
   }
   return { of, threads };
