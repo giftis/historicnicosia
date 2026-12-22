@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612220927';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612220927';
-import { createPoses } from './poses.js?v=2612220927';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612220945';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612220945';
+import { createPoses } from './poses.js?v=2612220945';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -404,6 +404,10 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
     };
     // round 9: lit like the scene: the same sky and bounce lift the buildings get (Lambert does not see the environment map), stronger in the shade
     const ob = m.onBeforeCompile;
+    { // film edition: people, animals and vehicles cast shadows: the same movement of the limbs, drawn into the sun's depth picture
+      const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.defines = Object.assign({}, m.defines);
+      d.onBeforeCompile = (sh) => { ob(sh); sh.fragmentShader = 'varying float vDis;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vDis > 0.5) discard;\n#include <clipping_planes_fragment>'); };
+      d.customProgramCacheKey = () => 'lifeD' + (o.baked ? 'B' : '') + (o.part ? 'P' : '') + (o.tint ? 'T' : '') + (o.gait || 0) + '_' + (o.leg || 0) + '_' + (o.zmin || 0); m.userData.depth = d; }
     m.onBeforeCompile = (sh) => {
       ob(sh);
       /* round 88: people and vehicles fade in and out (fine screen pattern) instead of growing out of the ground or shrinking into it */
@@ -421,7 +425,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
   const group = new THREE.Group(); group.name = 'life'; scene.add(group);
   function mkMesh(geo, mat, cap) {
     const m = new THREE.InstancedMesh(geo, mat, cap);
-    m.frustumCulled = false; m.count = 0; m.visible = false;
+    m.frustumCulled = false; m.count = 0; m.visible = false; if (mat.userData && mat.userData.depth) { m.customDepthMaterial = mat.userData.depth; m.castShadow = true; }
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('aG', new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage));
