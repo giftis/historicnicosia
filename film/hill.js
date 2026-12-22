@@ -28,8 +28,8 @@ export function hillMesh({ THREE, scene, height, patch }) {
     ' vec3 rock9 = mix(cong9, capc9, cap9); rock9 *= 1.0 - 0.38 * smoothstep(34.0, 36.6, vHy9) * (1.0 - cap9); diffuseColor.rgb = mix(diffuseColor.rgb, rock9, st9 * 0.94); }'); }; const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; scene.add(mesh);
   // scrub on the slopes, vines and fruit trees at the western foot ("gardens and vineyard", Hill)
   const G = new THREE.IcosahedronGeometry(1, 1), L = { scrub: ['#6f7546', []], vine: ['#5c7a37', []], tree: ['#57703a', []] };
-  const put = (x, n, s, sy, kind) => { const y = height(x, n); if (y != null) L[kind][1].push([x, y + s * sy * 0.55, -n, s, s * sy]); };
-  for (let i = 0; i < 560; i++) { const a = h2(i, 1) * 6.283, r = 60 + Math.sqrt(h2(i, 2)) * 780, x = CAVA[0] + Math.cos(a) * r, n = CAVA[1] + Math.sin(a) * r; put(x, n, 0.7 + h2(i, 3) * 1.5, 0.75, 'scrub'); }
+  const put = (x, n, s, sy, kind) => { const y = height(x, n); if (y != null) L[kind][1].push([x, y + s * sy * (kind === 'scrub' ? 0.25 : 0.55), -n, s, s * sy]); };
+  for (let i = 0; i < 560; i++) { const a = h2(i, 1) * 6.283, r = 60 + Math.sqrt(h2(i, 2)) * 780, x = CAVA[0] + Math.cos(a) * r, n = CAVA[1] + Math.sin(a) * r; put(x, n, 0.4 + h2(i, 3) * 0.75, 0.5, 'scrub'); } /* film edition: low cushions of thorn scrub, 0.8 to 2.3 m across (they were balls of up to 4.4 m; one lay before the camera at the shaft like a boulder) */
   for (let i = 0; i < 15; i++) for (let j = 0; j < 18; j++) put(CAVA[0] - 300 + i * 6, CAVA[1] + 20 + j * 4.2, 0.62 + 0.2 * h2(i, j), 1.2, 'vine');
   for (let i = 0; i < 5; i++) for (let j = 0; j < 9; j++) put(CAVA[0] - 320 - i * 11, CAVA[1] + 24 + j * 9, 1.9 + 0.8 * h2(i, j + 7), 1.05, 'tree');
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), Z = new THREE.Vector3(), E = new THREE.Euler();
