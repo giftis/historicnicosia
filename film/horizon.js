@@ -7,7 +7,7 @@
 // Terrain data: Terrain Tiles (Mapzen / Tilezen) on AWS Open Data, see web/data/horizon.json ("attribution") and show it in the UI credit line.
 //
 // Integration (city.js):
-//   import { createHorizon } from './city/horizon.js?v=2612222256';
+//   import { createHorizon } from './city/horizon.js?v=2612222301';
 //   const hz = await createHorizon({ THREE, scene, renderer, sunDirection: sunDir, radius: RAD, quality: 'high', uYear: U.uYear });
 //   // every frame, after the camera moved:  hz.update(dt, camera);
 //   // intro / era change:  hz.setCover(0..1)  (mist rolls over the city; 1 = fully covered)
@@ -46,7 +46,7 @@ float hzCloud(vec2 xz, float t){ vec2 q = xz * 0.00135 + vec2(t * 0.0045, t * 0.
 uniform float uHzFocus;
 float hzFog(float d){ return 1.0 - exp(-pow(max(0.0, d - uHzFocus) / 7500.0, 1.4)); } // starts behind the place one looks at: zooming out does not grey the city
 float hzIsle(vec2 c){ return uHzIsle.z < 1.0 ? 1.0e4 : length(c - uHzIsle.xy) + hzCellHash(c) * 130.0 - uHzIsle.z; }
-float hzEdge(vec2 xz){ vec2 c = (floor(xz / HZ_TILE) + 0.5) * HZ_TILE; float d = length(c) + hzCellHash(c) * 220.0 - uHzRadius; if (uHzRadius > 1600.0) { /* film edition: where the model ends the land fades into mist along an uneven line; the mosaic of white squares belongs to the opening only */ float ds = length(xz) + (hzVN(xz * 0.004) + 0.5 * hzVN(xz * 0.013) - 0.75) * 260.0 - uHzRadius; return min(smoothstep(-320.0, 30.0, ds), smoothstep(-190.0, 20.0, uHzIsle.z < 1.0 ? 1.0e4 : length(xz - uHzIsle.xy) + hzVN(xz * 0.011) * 130.0 - uHzIsle.z)); } return min(smoothstep(-260.0, 40.0, d), smoothstep(-150.0, 30.0, hzIsle(c))); }
+float hzEdge(vec2 xz){ vec2 c = (floor(xz / HZ_TILE) + 0.5) * HZ_TILE; float d = length(c) + hzCellHash(c) * 220.0 - uHzRadius; return min(smoothstep(-260.0, 40.0, d), smoothstep(-150.0, 30.0, hzIsle(c))); }
 `;
 // the plain as light reaching the eye (linear): stubble, red-brown ploughland, green corn, olive groves; p = world xz
 const PLAIN = /* glsl */`
@@ -72,7 +72,7 @@ vec3 plainLit(vec2 p, float px){
   return a * 1.18;
 }
 `;
-import { knownAt } from './isles.js?v=2612222256';
+import { knownAt } from './isles.js?v=2612222301';
 export const groundEdgeGLSL = EDGE_COMMON + '#ifdef GROUND\n' + PLAIN + '\n#endif\n' + /* glsl */`
 // fragment shaders only (discard is illegal in vertex shaders)
 void hzApply(inout vec3 rgb, vec2 xz){
@@ -207,7 +207,7 @@ void main(){
   col = mix(col, town, k * 0.9);
   col *= mix(0.73, 1.0, (hzCloud(p, uTime) - 0.70) / 0.30);
   col = mix(col, HZ_HAZE, hzFog(dist));
-  { vec2 f2 = fract(p / HZ_TILE); float rim = 1.0 - smoothstep(0.0, 0.06, min(min(f2.x, f2.y), min(1.0 - f2.x, 1.0 - f2.y))); col = mix(col, uHzRadius > 1600.0 ? vec3(1.34, 1.30, 1.22) : vec3(1.45, 1.70, 2.05), e * e * 0.92 + (uHzRadius > 1600.0 ? 0.0 : rim * e * 0.35)); }
+  { vec2 f2 = fract(p / HZ_TILE); float rim = 1.0 - smoothstep(0.0, 0.06, min(min(f2.x, f2.y), min(1.0 - f2.x, 1.0 - f2.y))); col = mix(col, vec3(1.45, 1.70, 2.05), e * e * 0.92 + rim * e * 0.35); }
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -221,10 +221,10 @@ ${NOISE}
 float gridLine(vec2 p, float s){ vec2 q = p / s; vec2 w = fwidth(q) * 1.1 + 0.0001; vec2 g = abs(fract(q - 0.5) - 0.5); vec2 l = clamp(1.0 - g / (w + 0.025), 0.0, 1.0); vec2 wide = smoothstep(0.35, 1.0, w); l = mix(l, vec2(0.10), wide); return max(l.x, l.y); }
 void main(){
   float dist = length(vW - cameraPosition); vec2 p = vW.xz;
-  float nb = hzF(p * 0.0012 + uTime * 0.002); vec3 col = mix(vec3(1.02, 0.97, 0.88), vec3(1.42, 1.37, 1.27), smoothstep(0.25, 0.75, nb)); /* film edition: where the model ends lies a pale mist over the plain, without the blue grid of the archive look */
+  float nb = hzF(p * 0.0012 + uTime * 0.002); vec3 col = mix(vec3(0.78, 1.06, 1.62), vec3(1.62, 1.80, 2.05), smoothstep(0.25, 0.75, nb));
   float fine = gridLine(p, uGrid), big = gridLine(p, uGrid * 5.0), ph = hzH(floor(p / uGrid));
   float pulse = smoothstep(0.82, 1.0, sin(uTime * 0.6 + ph * 40.0) * 0.5 + 0.5) * step(0.7, ph);
-  col += (fine + big + pulse) * 0.0;
+  col += vec3(0.40, 0.70, 1.10) * fine * 0.45 + vec3(0.9, 1.1, 1.4) * big * 0.7 + pulse * 0.25;
   col = mix(col, uHaze * vec3(1.75, 1.75, 1.85), 1.0 - exp(-pow(dist / 7000.0, 1.9)));
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -272,7 +272,7 @@ uniform float uTime; attribute vec2 aCell; varying float vA; varying float vTop;
 void main(){
   vec2 c = (aCell + 0.5) * HZ_TILE; float h = hzCellHash(c); float h2 = hzCellHash(c + 7.7);
   float d = min(length(c) + h * 220.0 - uHzRadius, hzIsle(c));
-  float on = step(40.0, d) * step(uHzRadius, 1600.0); /* film edition: no white boxes at the edge once the town stands */
+  float on = step(40.0, d);
   float far = smoothstep(60.0, 1100.0, d);
   float lift = (0.4 + 2.6 * h2) * smoothstep(40.0, 260.0, d) * (1.0 - 0.5 * far) + sin(uTime * 0.7 + h * 30.0) * 0.25 * far;
   vec3 p = position; p.xz *= 0.96; float tall = pow(smoothstep(0.5, 1.0, h2), 1.6) * 70.0 * (1.0 - smoothstep(250.0, 1100.0, d)) * smoothstep(40.0, 140.0, d);
