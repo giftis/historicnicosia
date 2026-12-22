@@ -45,7 +45,7 @@ export function addDrama(ACT, H, K, I) {
 
   // ---- 14 July 1229: the battle before Nicosia, after Philip of Novara, who was there, and Sir George Hill
   { const F = [880, -130], W = [F[0] - 44, F[1]], E = [F[0] + 44, F[1]];
-    const furrows = () => { for (let i = -34; i <= 34; i++) P(F, 'box', i * 2.2, 0, -0.05, 0.8, 0.1, 78, i % 2 ? '#a99b7a' : '#b3a584'); }; /* film edition: furrows in the tones of the field (they lay there like orange planks) */
+    const furrows = () => { for (let i = -34; i <= 34; i++) P(F, 'box', i * 2.2, 0, -0.05, 0.5, 0.08, 78, i % 2 ? '#7f6b4e' : '#8a7556'); }; /* darker than the earth between them: ploughed lines, not pale stripes */ /* film edition: furrows in the tones of the field (they lay there like orange planks) */
     const LONG = (i) => ({ col: i === 2 ? GOLD : pick([OCH, '#8f6b34'], i), tool: KN.tool }), IBEL = (i) => ({ col: i === 3 ? CRIMSON : pick([BLUE, '#4b6582'], i), tool: KN.tool });
     const pair = [[W[0] - 12, F[1] + 24, 4], [E[0] + 12, F[1] - 24, 4], [W[0] - 12, F[1] - 24, 4], [E[0] + 12, F[1] + 24, 4]];
     ACT['ev-e-1229-ibelins-nicosia'] = seq(

@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612222222';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612222222';
-import { createPoses } from './poses.js?v=2612222222';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612222241';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612222241';
+import { createPoses } from './poses.js?v=2612222241';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -883,7 +883,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
   const KINDS = { person: -1, robe: WROBE, modern: WMOD, donkey: DONKEY, camel: CAMEL, rider: RIDER, cart: HCART, carriage: CARRIAGE, bike: BIKE, oldcar: CAROLD, car: CAR, van: VAN, bus: BUS };
   // round 52: people come walking from the streets round about instead of standing there from the first moment
   /* round 77: nobody walks through a house or a thing put up for the scene (window.__obst, from acts.js); a walker steps round it or waits */
-  function blocked(x, z, Y, inside) { if (inBuilding(x, z, Y, Array.isArray(inside) ? inside : null, null, true) && !(inside === true)) return true; /* round 90: one who comes out of a house or goes into one may cross that house only, not the others on the way */ const O = window.__obst; if (O && O.length) for (const b of O) { const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > b.r2) continue; const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c; if (Math.abs(lx) < b.hw && Math.abs(lz) < b.hd) return true; } return false; }
+  function blocked(x, z, Y, inside) { if (inBuilding(x, z, Y, Array.isArray(inside) ? inside : null, null, true) && !(inside === true)) return true; /* round 90: one who comes out of a house or goes into one may cross that house only, not the others on the way */ const O = window.__obst; if (O && O.length) for (const b of O) { if (b.roof) continue; const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > b.r2) continue; const lx = dx * b.c - dz * b.s, lz = dx * b.s + dz * b.c; if (Math.abs(lx) < b.hw && Math.abs(lz) < b.hd) return true; } return false; }
   function freeNear(x, z, Y, inside) { if (!blocked(x, z, Y, inside)) return [x, z]; for (let r = 0.6; r <= 4.2; r += 0.6) for (let k = 0; k < 12; k++) { const a = k * 0.5236 + r, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (!blocked(px, pz, Y, inside)) return [px, pz]; } return null; }
   function comeIn(list, Y, skip, short) { let cx = 0, cn = 0, m = 0; for (const q of list) if (q.stand) { cx += q.stand[0]; cn += q.stand[1]; m++; } if (!m) return list; cx /= m; cn /= m; const bad = (x, n) => inBuilding(x, -n, Y) || nearWall(x, -n, Y, 3);
     return list.map((q, qi) => { if ((skip && skip[qi]) || !q.stand || q.still || q.path || (q.k && !['person', 'robe', 'modern'].includes(q.k)) || (q.pose && !['idle', 'clap', 'talk', 'cheer', 'point', 'strike'].includes(q.pose)) || Math.random() < 0.18) return q; const [x, n] = q.stand, a0 = Math.atan2(x - cx, n - cn) + (Math.random() - 0.5) * 0.9;
