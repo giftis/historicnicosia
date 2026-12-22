@@ -31,7 +31,7 @@ export const GREEN_GROUND = `
 // street materials: weeds first break the surface up; the ground below is already weedy
 export const GREEN_ROAD = `
 #if defined(SIM_ROAD) && !defined(INUSE)
-{ vec4 zr_ = gzAt(vWP); float za_ = gzZone(zr_); if (za_ > 0.001) { float nz_ = 0.25 + 0.75 * vn(vWP.xz * 0.6 + 4.0) * (0.7 + 0.5 * vn(vWP.xz * 2.3)); if (za_ * 0.8 > nz_) discard; /* round 12: more of the cracked asphalt is covered */ } }
+{ vec4 zr_ = gzAt(vWP); float za_ = gzZone(zr_); if (za_ > 0.001) { float nz_ = 0.25 + 0.75 * vn(vWP.xz * 0.6 + 4.0) * (0.7 + 0.5 * vn(vWP.xz * 2.3)) + 0.22 * (vn(vWP.xz * 7.0 + 1.0) - 0.5) + 0.12 * (vn(vWP.xz * 19.0) - 0.5); /* film edition: ragged edges where plants break the surface (the smooth blobs read as camouflage) */ if (za_ * 0.8 > nz_) discard; /* round 12: more of the cracked asphalt is covered */ } }
 #endif
 `;
 
@@ -44,7 +44,7 @@ export const GREEN_WALL = `
     float dn_ = 0.75 + 0.5 * vn(vMet * vec2(0.9, 0.7) + vRen * 31.0);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.47, 0.41) * dn_ * 0.62, dz_ * 0.85); // faded, grimy plaster (round 12: stronger; bare patches below)
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.26, 0.22) * dn_, dz_ * 0.6 * smoothstep(0.55, 0.8, vn(vMet * vec2(1.6, 1.1) + vRen * 53.0))); // bare brick and stained plaster where the render has fallen
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.24, 0.08) * dn_, dz_ * 0.95 * smoothstep(9.0, 0.5, vWP.y) * smoothstep(0.2, 0.55, vn(vMet * vec2(0.7, 0.5) + vRen * 7.0))); // climbers on the walls
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.19, 0.24, 0.12) * dn_, dz_ * 0.8 * smoothstep(4.2, 0.3, vMet.y - 2.6 * vn(vec2(vMet.x * 0.35, vRen * 7.0))) * smoothstep(0.42, 0.62, vn(vMet * vec2(0.9, 0.35) + vRen * 7.0))); // climbers on the walls. film edition: they grow up from the foot of a wall in tongues (before: green blots over whole fronts, which read as camouflage paint)
     diffuseColor.rgb *= 1.0 - 0.5 * dz_ * smoothstep(0.5, 0.85, vn(vMet * vec2(0.4, 1.3) + vRen * 17.0)); /* soot and damp streaks */ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.07, 0.05), dz_ * 0.55 * smoothstep(0.62, 0.8, vn(vMet * vec2(2.2, 0.35) + vRen * 29.0))); } }
   #endif
 `;
