@@ -2,7 +2,7 @@
 // the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
 // Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
 // Upright letters: recorded. Slanted letters: assumed. Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612221056';
+import { KIND } from './events.js?v=2612221104';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
@@ -75,7 +75,7 @@ body.cine{cursor:none}body.cine.cine-ctl{cursor:auto}
 @media (max-aspect-ratio:1/1){#cine .cn-slug em{display:none}#cine .cn-ev{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){#cine .cn-bar,#cine .cn-name{transition:none}}`;
 
-export function createCinema({ eras, getYear, getPos, records, where, total, indexOf, act, pics, links }) {
+export function createCinema({ eras, getYear, getPos, records, where, total, indexOf, act, pics, links, rate }) {
   { const s = el('style'); s.textContent = CSS; document.head.appendChild(s); }
   const root = el('div'); root.id = 'cine'; root.setAttribute('aria-live', 'polite');
   const top = el('div', 'cn-bar cn-top'), bot = el('div', 'cn-bar cn-bot'), shade = el('div', 'cn-shade');
@@ -118,7 +118,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
     drawYear(e.show_year); const w = where && where[e.id], p = yearParts(e.show_year), i = indexOf ? indexOf(e) : -1;
     slugL.textContent = ''; slugL.appendChild(el('i')); slugL.appendChild(el('b', '', (p[1] === 'AD' ? 'AD ' + p[0] : p[0] + ' BC'))); slugL.append(e.title);
     slugR.textContent = i >= 0 ? 'Memory ' + (i + 1) + ' of ' + total : ''; void w;
-    clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); set('str-on', str.childElementCount > 0); if (pending) { const q = pending; pending = null; show(q); } }, link.textContent ? 3600 : 2300);
+    clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); set('str-on', str.childElementCount > 0); if (pending) { const q = pending; pending = null; show(q); } }, Math.max(500, (link.textContent ? 2000 : 1200) / Math.max(1, rate ? rate() : 1))); /* the title is read during the flight; after the arrival it stays only a moment (shorter at speed x2 and x4: at x4 three short memories never reached their sentence) */
     picture(e); document.body.classList.add('cine-where'); clearTimeout(whereT); whereT = setTimeout(() => document.body.classList.remove('cine-where'), 9000);
   }
   let pending = null;
