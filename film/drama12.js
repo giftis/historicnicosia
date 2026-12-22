@@ -135,7 +135,7 @@ export function addDrama12(ACT, H, K, I, T, T2, T3, D) {
   // ---- 1923: the boundaries move out
   def('ev-e-1923-boundaries', seq(
     () => { const dr = () => battle.ring(20, 60, 1080, { col: '#f1ead8', at: 0.4 }); return part({ at: [20, 60], show: [[-1100, -1000, 3], [1100, 1100, 3]], heading: 0, pitch: 52, least: 1900, label: 'In 1882: just beyond the bastions', sub: 'Recorded: the town ended five hundred yards beyond the points of the bastions. The circle only marks the idea' }, () => [], { arrows: dr }); },
-    () => { const dr = () => battle.ring(20, 60, 2400, { col: '#f2a22e', at: 0.4 }); return part({ at: [20, 60], show: [[-2500, -2400, 3], [2500, 2400, 3]], heading: 10, pitch: 54, least: 4200, label: '1923 and 1938: outwards', sub: 'Recorded: the municipal boundaries are pushed out; the new districts outside the walls now belong to the town. The circle is not the real line' }, () => [], { arrows: dr }); }));
+    () => { const dr = () => battle.ring(20, 60, 2400, { col: '#e3cc9c', at: 0.4 }); return part({ at: [20, 60], show: [[-2500, -2400, 3], [2500, 2400, 3]], heading: 10, pitch: 54, least: 4200, label: '1923 and 1938: outwards', sub: 'Recorded: the municipal boundaries are pushed out; the new districts outside the walls now belong to the town. The circle is not the real line' }, () => [], { arrows: dr }); }));
 
   void sheep; void CRIMSON;
   ACT._first = (ACT._first || []).concat(FIRST);
