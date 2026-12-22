@@ -2,7 +2,7 @@
 // the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
 // Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
 // Upright letters: recorded. Slanted letters: assumed. Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612220957';
+import { KIND } from './events.js?v=2612221047';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
@@ -24,9 +24,20 @@ body.cine #cine .cn-bar{transform:none}
 #cine .cn-meta{display:block;margin-top:1.1em;font-size:clamp(9.5px,.78vw,12px);font-weight:400;letter-spacing:.3em;text-transform:uppercase;opacity:0;transition:opacity .9s .5s}
 #cine .cn-meta i{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);margin-right:.9em;vertical-align:.05em}
 #cine.name-on .cn-name{opacity:1;transform:none}#cine.name-on .cn-meta{opacity:.86}
+#cine .cn-link{display:block;margin-top:1.3em;font-size:clamp(12px,1.02vw,17px);font-weight:400;letter-spacing:.03em;opacity:0;transition:opacity .9s .9s}#cine.name-on .cn-link{opacity:.95}
+#cine .cn-link b{font-weight:600;font-variant-numeric:tabular-nums;margin:0 .5em 0 .3em}#cine .cn-link small{display:block;margin-top:.35em;font-size:.72em;letter-spacing:.26em;text-transform:uppercase;opacity:.78}
+#cine .cn-str{position:absolute;left:3.2vw;top:calc(var(--bar) + 4.5vh);width:min(31vw,400px);opacity:0;transition:opacity 1.3s;text-shadow:0 1px 2px #000,0 0 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7);font-size:clamp(10.5px,.84vw,13.5px);line-height:1.5}
+#cine.str-on .cn-str{opacity:1}
+#cine .cn-str h4{margin:0 0 .4em;font-size:.8em;font-weight:600;letter-spacing:.3em;text-transform:uppercase;opacity:.8}
+#cine .cn-str ol{list-style:none;margin:0 0 1.1em;padding:0 0 0 .9em;border-left:1px solid rgba(255,255,255,.42)}
+#cine .cn-str li{position:relative;opacity:.74;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cine .cn-str li b{display:inline-block;min-width:4.3em;font-weight:600;font-variant-numeric:tabular-nums}
+#cine .cn-str li.now{opacity:1;overflow:visible}#cine .cn-str li.now::before{content:'';position:absolute;left:calc(-.9em - 4px);top:.55em;width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+#cine .cn-str li.then{opacity:.6}#cine .cn-str li i{font-style:normal;opacity:.7;margin-right:.5em}
+#cine .cn-str p{margin:-.6em 0 1.1em .9em;white-space:normal;opacity:.9}
+@media (max-aspect-ratio:1/1){#cine .cn-str{display:none}}
 #cine .cn-slug{position:absolute;left:3.2vw;right:3.2vw;top:0;height:var(--bar);display:flex;align-items:center;justify-content:space-between;gap:3vw;font-size:clamp(9.5px,.8vw,12px);letter-spacing:.3em;text-transform:uppercase;opacity:0;transition:opacity .9s;white-space:nowrap}
 #cine.slug-on .cn-slug{opacity:.82}
-#cine .cn-slug span{overflow:hidden;text-overflow:ellipsis}
+#cine .cn-slug span{overflow:hidden;text-overflow:ellipsis;min-width:0}#cine .cn-slug em{flex:none}
 #cine .cn-slug b{font-weight:600;letter-spacing:.24em;margin-right:1.2em}
 #cine .cn-slug i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:1em}
 #cine .cn-slug em{font-style:normal;opacity:.75}
@@ -64,11 +75,16 @@ body.cine{cursor:none}body.cine.cine-ctl{cursor:auto}
 @media (max-aspect-ratio:1/1){#cine .cn-slug em{display:none}#cine .cn-ev{font-size:10.5px}}
 @media (prefers-reduced-motion:reduce){#cine .cn-bar,#cine .cn-name{transition:none}}`;
 
-export function createCinema({ eras, getYear, getPos, records, where, total, indexOf, act, pics }) {
+export function createCinema({ eras, getYear, getPos, records, where, total, indexOf, act, pics, links }) {
   { const s = el('style'); s.textContent = CSS; document.head.appendChild(s); }
   const root = el('div'); root.id = 'cine'; root.setAttribute('aria-live', 'polite');
   const top = el('div', 'cn-bar cn-top'), bot = el('div', 'cn-bar cn-bot'), shade = el('div', 'cn-shade');
-  const head = el('div', 'cn-head'), era = el('span', 'cn-era'), yr = el('span', 'cn-year'), name = el('span', 'cn-name'), meta = el('span', 'cn-meta'); head.append(era, yr, name, meta);
+  const head = el('div', 'cn-head'), era = el('span', 'cn-era'), yr = el('span', 'cn-year'), name = el('span', 'cn-name'), meta = el('span', 'cn-meta'), link = el('span', 'cn-link'), str = el('div', 'cn-str'); head.append(era, yr, name, meta, link);
+  // what came before: on this spot, and in the longer story the memory belongs to (film/threads.js). Only years and titles of other memories, and a sourced note where there is one
+  function ties(e) { link.textContent = ''; str.textContent = ''; const L = links ? links(e) : null; if (!L) return; const y = e.show_year != null ? e.show_year : e.year, gap = (q) => { const n = Math.round(y - q.y); return n < 1 ? 'the same year' : n + (n === 1 ? ' year' : ' years') + ' before'; }, li = (q, cls, mark) => { const r = el('li', cls || ''); if (mark) r.appendChild(el('i', '', mark)); r.appendChild(el('b', '', q.when)); r.append(q.title); return r; }, me = { when: (() => { const p = yearParts(y); return p[1] === 'BC' ? p[0] + ' BC' : p[0]; })(), title: e.title };
+    const last = L.place.length ? L.place[L.place.length - 1] : null, t0 = L.threads[0]; if (last) { link.append('\u2190'); link.appendChild(el('b', '', last.when)); link.append(last.title); link.appendChild(el('small', '', 'the same place, ' + gap(last))); } else if (t0 && t0.prev) { link.append('\u2190'); link.appendChild(el('b', '', t0.prev.when)); link.append(t0.prev.title); link.appendChild(el('small', '', t0.name + ', ' + gap(t0.prev))); }
+    if (L.place.length || L.later) { str.appendChild(el('h4', '', 'The same place')); const ol = el('ol'); if (L.place.length > 4) ol.appendChild(el('li', '', '\u2026 ' + (L.place.length - 4) + ' earlier')); for (const q of L.place.slice(-4)) ol.appendChild(li(q)); ol.appendChild(li(me, 'now')); if (L.later) ol.appendChild(li(L.later, 'then', 'then')); str.appendChild(ol); }
+    for (const t of L.threads) { str.appendChild(el('h4', '', t.name + ' \u00b7 ' + t.i + ' of ' + t.n)); const ol = el('ol'); if (t.prev) ol.appendChild(li(t.prev)); ol.appendChild(li(me, 'now')); if (t.next) ol.appendChild(li(t.next, 'then', 'then')); str.appendChild(ol); if (t.note) str.appendChild(el('p', '', t.note)); } }
   const slug = el('div', 'cn-slug'), slugL = el('span'), slugR = el('em'); slug.append(slugL, slugR);
   const sub = el('div', 'cn-sub'), kick = el('span', 'cn-kick'), line = el('p'), ev = el('div', 'cn-ev'); sub.append(kick, line);
   const pic = el('figure', 'cn-pic'), picBox = el('div'), picImg = el('img'), picCap = el('figcaption'); picImg.alt = ''; picBox.append(picImg); pic.append(picBox, picCap); let picFor = null, picT = 0;
@@ -80,7 +96,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
   const key = el('div', 'cn-key'); key.innerHTML = 'Upright: recorded &nbsp;&middot;&nbsp; <i>slanted: assumed</i>';
   const ctl = el('div', 'cn-ctl');
   for (const [k, t, tip] of [['prev', '\u25c0 Previous', 'The memory before this one'], ['pause', 'Pause', 'Pause and bring the interface back (Space or Esc)'], ['next', 'Next \u25b6', 'The next memory'], ['speed', 'Speed', 'Speed of Play'], ['sources', 'Sources', 'Pause and show the sources of this memory'], ['full', 'Full screen', 'Full screen on or off (F)']]) { const b = el('button', '', t); b.type = 'button'; b.title = tip; b.dataset.k = k; b.onclick = () => { act(k); wake(); }; ctl.append(b); }
-  root.append(top, bot, shade, pic, head, slug, sub, ev, key, ctl, prog); document.body.appendChild(root);
+  root.append(top, bot, shade, pic, str, head, slug, sub, ev, key, ctl, prog); document.body.appendChild(root);
   const fit = () => { const w = innerWidth, h = innerHeight, b = w / h < 1 ? Math.round(h * 0.075) : Math.round(Math.min(h * 0.14, Math.max(h * 0.085, (h - w / 2.2) / 2))); root.style.setProperty('--bar', b + 'px'); document.documentElement.style.setProperty('--cbar', b + 'px'); return b; };
   let barH = fit(); addEventListener('resize', () => { barH = fit(); });
 
@@ -93,7 +109,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
   // the memory that comes: the year runs in large figures, the title stands under it while the camera is on its way
   function announce(e) {
     cur = e; root.style.setProperty('--g', kindOf(e)[2]); clearTimeout(headT); clearTimeout(subT); set('sub-on', false); set('slug-on', false);
-    era.textContent = eraOf(e).name; name.textContent = e.title; meta.textContent = ''; meta.appendChild(el('i')); meta.append(metaOf(e).join('  \u00b7  '));
+    set('str-on', false); ties(e); era.textContent = eraOf(e).name; name.textContent = e.title; meta.textContent = ''; meta.appendChild(el('i')); meta.append(metaOf(e).join('  \u00b7  '));
     drawYear(getYear()); set('head-on', true); requestAnimationFrame(() => set('name-on', true));
   }
   // arrived: the title steps up into the bar, the sentences begin
@@ -101,8 +117,8 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
     if (cur !== e || !root.classList.contains('head-on')) { announce(e); }
     drawYear(e.show_year); const w = where && where[e.id], p = yearParts(e.show_year), i = indexOf ? indexOf(e) : -1;
     slugL.textContent = ''; slugL.appendChild(el('i')); slugL.appendChild(el('b', '', (p[1] === 'AD' ? 'AD ' + p[0] : p[0] + ' BC'))); slugL.append(e.title);
-    slugR.textContent = (w ? w[0] + ' ' + w[1] + '  \u00b7  ' : '') + (i >= 0 ? 'Memory ' + (i + 1) + ' of ' + total : '');
-    clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); if (pending) { const q = pending; pending = null; show(q); } }, 2300);
+    slugR.textContent = i >= 0 ? 'Memory ' + (i + 1) + ' of ' + total : ''; void w;
+    clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); set('str-on', str.childElementCount > 0); if (pending) { const q = pending; pending = null; show(q); } }, link.textContent ? 3600 : 2300);
     picture(e); document.body.classList.add('cine-where'); clearTimeout(whereT); whereT = setTimeout(() => document.body.classList.remove('cine-where'), 9000);
   }
   let pending = null;
@@ -122,7 +138,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
     get on() { return on; }, get bar() { return on ? barH : 0; },
     // the part of the window that the picture keeps free for what the camera shows: [top, bottom] in pixels
     get free() { return [barH + 8, innerHeight - barH - Math.min(innerHeight * 0.16, (sub.offsetHeight || 70) + innerHeight * 0.022)]; },
-    playing(v) { if (v === on) return; on = v; document.body.classList.toggle('cine', on); if (!on) { for (const c of ['head-on', 'name-on', 'slug-on', 'sub-on', 'ctl-on', 'pic-on']) set(c, false); clearTimeout(picT); picFor = null; document.body.classList.remove('cine-ctl', 'cine-where'); clearTimeout(headT); clearTimeout(subT); cur = null; pending = null; lastKey = ''; shownYear = null; } },
+    playing(v) { if (v === on) return; on = v; document.body.classList.toggle('cine', on); if (!on) { for (const c of ['head-on', 'name-on', 'slug-on', 'sub-on', 'ctl-on', 'pic-on', 'str-on']) set(c, false); clearTimeout(picT); picFor = null; document.body.classList.remove('cine-ctl', 'cine-where'); clearTimeout(headT); clearTimeout(subT); cur = null; pending = null; lastKey = ''; shownYear = null; } },
     pass(e) { if (on) { pending = null; lastKey = ''; clearTimeout(picT); set('pic-on', false); picFor = null; announce(e); } },
     open(e) { if (on) arrive(e); },
     step(q) { if (on) show(q); },
