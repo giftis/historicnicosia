@@ -2,7 +2,7 @@
 // the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
 // Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
 // Upright letters: recorded. Slanted letters: assumed. Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612221712';
+import { KIND } from './events.js?v=2612221733';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
@@ -144,7 +144,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
     step(q) { if (on) show(q); },
     close() { if (on) { set('sub-on', false); set('pic-on', false); clearTimeout(picT); pending = null; lastKey = ''; } },
     speed(t) { const b = ctl.querySelector('[data-k=speed]'); if (b) b.textContent = t; },
-    tick() { if (!on) return; if (root.classList.contains('head-on')) drawYear(getYear()); bar.style.width = (getPos() * 100).toFixed(2) + '%'; },
+    tick() { if (!on) return; const n9 = performance.now(); if (n9 - (api._t || 0) < 240) return; api._t = n9; /* four times a second is enough: every write to the page costs a layout */ if (root.classList.contains('head-on')) drawYear(getYear()); const w9 = (getPos() * 100).toFixed(2) + '%'; if (w9 !== api._w) { api._w = w9; bar.style.width = w9; } },
   };
   return api;
 }

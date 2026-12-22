@@ -94,10 +94,14 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
       }
     } else if (!(P.moving && prevMoving)) win = [];
     prevMoving = P.moving; lastBegin = now;
-    const d = Math.min(acc, 0.25); acc = 0; lastRender = now; return d;
+    if (P.fullCheck) P.fullCheck(now); const d = Math.min(acc, 0.25); acc = 0; lastRender = now; return d;
   };
 
   let dScale = 1; const dpr = renderer.getPixelRatio();
+  // film edition (22.12.2026, the owner: 'a bit laggy'): on a machine that cannot hold the moving picture above 62% of its size, the sharp picture is drawn at 80% too, once and for good
+  // (a size that never changes does not flicker; the antialiasing stays). About a third fewer pixels in every frame while a sentence is read.
+  let fullDone = false; P.fullScale = 1; const setFull = (s) => { P.fullScale = s; composer.setPixelRatio(dpr * s); composer.setSize(innerWidth, innerHeight); for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (rt && rt.depthTexture) { rt.depthTexture.image.width = rt.width; rt.depthTexture.image.height = rt.height; rt.depthTexture.dispose(); rt.dispose(); } forced = true; };
+  P.fullCheck = (now) => { if (fullDone || P.mode !== 'auto' || now - t0 < CALIB_MS + 3000) return; if (P.scale <= 0.62) { fullDone = true; setFull(0.8); } };
   P.render = () => {
     const useFast = (P.moving || P.mode === 'low') && P.mode !== 'high' && (P.mode === 'low' || P.scale < 0.97);
     groundFastSwitch(useFast);
