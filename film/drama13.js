@@ -2,7 +2,7 @@
 // the market, the races, Government House, the bookshop, the hospital, the town hall on the bastion, the Ledra Palace, the suburbs, the last train, the archbishop's palace.
 // 1931 (the burning), 1955 and 1958 are not touched here: they keep their agreed form.
 export function addDrama13(ACT, H, K, I, T, T2, T3, D) {
-  const { crowd, spot, lm, square } = H, { P, table, pick, col } = K, { seq } = T, { M, go, CLOTH } = T2, { yardBox, asF, part } = T3;
+  const { crowd, spot, lm, square, route } = H, { P, table, pick, col } = K, { seq } = T, { M, go, CLOTH } = T2, { yardBox, asF, part } = T3;
   const { lmb, FR, view, near, withSite, crew, enter, tree, stall, chr, OTT } = D;
   const { BLACK, WHITE, DARKW } = col, FEZ = (i, o) => Object.assign({ tool: 'fez', sex: 'm', col: pick(OTT, i) }, o), KIDS = (i) => ({ size: 0.66, sex: i % 3 === 2 ? 'w' : 'm', col: pick(['#e9e2d0', '#2f4a6b', '#7c2630', '#d9c08a'], i) });
   const MOD = (i, o) => Object.assign({ k: 'modern' }, o), OFF = { col: '#c9b48a', tool: 'sunhelmet', sex: 'm' }, CIV = (i, o) => Object.assign({ col: pick(['#2b2622', '#3a3632', '#4a4038', '#6b5a48'], i), tool: 'hat', sex: 'm' }, o);
@@ -84,7 +84,7 @@ export function addDrama13(ACT, H, K, I, T, T2, T3, D) {
 
   // ---- 1951: the last train
   def('ev-e-1951-last-train', seq(
-    (Y) => { const c = spot([-140, 1120], Y, 8); return part({ at: c, show: yardBox(c, 12, 8), heading: 20, pitch: 19, least: 30, label: 'Lorries and buses win', sub: 'Recorded: the railway cannot compete with lorries and buses. Assumed: the road beside the line' }, () => [0, 1, 2, 3].map((i) => ({ k: i % 2 ? 'bus' : 'van', path: [[c[0] - 60, c[1] - 6], [c[0] + 60, c[1] - 6]], at: -i * 14, v: 7, loop: true, hold: false }))); },
+    (Y) => { /* film edition: the lorries and buses drive on a road of the map (they crossed an open field on a straight line) */ const R9 = route ? route([-330, 1010], [60, 1090], Y) : null, ok9 = R9 && R9.length > 2, Q9 = ok9 ? R9 : [[-200, 1114], [-80, 1114]], m9 = Q9[Math.floor(Q9.length / 2)], c = [m9[0], m9[1]]; return part({ at: c, show: [[c[0] - 22, c[1] - 14, 3], [c[0] + 22, c[1] + 14, 3]], heading: 20, pitch: 19, least: 34, label: 'Lorries and buses win', sub: 'Recorded: the railway cannot compete with lorries and buses. Assumed: which road, and these vehicles' }, () => [0, 1, 2, 3].map((i) => ({ k: i % 2 ? 'bus' : 'van', path: Q9, at: -i * 14, v: 7, loop: true, hold: false }))); },
     (Y) => { const f = ACT['ev-1905-railway'], a = f && f(Y); if (a && a.seq) { const p = a.seq[0](Y); return p && Object.assign(p, { label: '31 December 1951, 2.57 p.m.', sub: 'Recorded: at three minutes to three in the afternoon the last train leaves Nicosia. Assumed: who waves' }); } return null; },
     () => part({ at: [-160, 900], show: [[-400, 600, 3], [200, 1300, 3]], heading: 0, pitch: 40, least: 600, label: 'Forty-six years of slow trains', sub: 'Recorded: they had stopped at every village', marks: [[-168, 1161, 'Nicosia Station', '1905 to 1951', 8]] }, () => [])));
 
