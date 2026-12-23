@@ -1,7 +1,7 @@
 // Round 12: the "Credits" button. The bottom bar keeps one short line; this box lists everything that used to crowd it:
 // the data credits (kept hidden in #credit-full in city.html, filled by city.js), the textures and HDRI (assets/manifest.json),
 // the people and vehicle models (assets/life/manifest.json), the picture licences (data/photos.json) and the Sentinel text.
-import { SOUND_CREDITS } from './sound.js?v=2612231550';
+import { SOUND_CREDITS } from './sound.js?v=2612231854';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const link = (u, t) => (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t));
 
@@ -22,7 +22,7 @@ export function createCredits({ button, textsEl, manifest, lifeManifest, photos 
     h += '<h3>Pictures (' + ph.length + ')</h3><ul>';
     for (const p of ph) h += '<li>' + link(p.source_url, p.title) + ', ' + esc(p.date_label || p.year_from) + '. ' + esc(p.author || 'author unknown') + ', ' + link(p.licence_url, p.licence) + '</li>';
     h += '</ul>';
-    // a quiet way into the older memory: the island before Ledra (before.html). It ends by coming back here.
+    // a quiet way into the older memory: the island before Ledra (filmbefore.html, its film edition). It ends by coming back here.
     h += '<p style="margin:22px 0 2px;text-align:center"><button type="button" class="cbb" style="border:0;background:none;cursor:pointer;color:inherit;font:inherit;font-size:11px;letter-spacing:.3em;text-transform:uppercase;opacity:.62;padding:6px 12px">&#9671;&nbsp; See what happened before?</button></p>';
     box = document.createElement('div'); box.id = 'credits-box'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Credits');
     box.innerHTML = '<div class="cb">' + h + '</div>';
@@ -31,7 +31,7 @@ export function createCredits({ button, textsEl, manifest, lifeManifest, photos 
       const v = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:5000;background:#f1f6fb;opacity:0;transition:opacity 1.1s ease;display:flex;align-items:center;justify-content:center;text-align:center;color:#35516b;font-family:"Segoe UI",system-ui,sans-serif';
       v.innerHTML = '<div><b style="display:block;font-size:11px;letter-spacing:.5em;font-weight:400;color:#4a8fb0">SYNCHRONISING OLDER MEMORY</b><span style="display:block;font-size:34px;font-weight:200;letter-spacing:.4em;margin-top:8px">CYPRUS</span></div>';
       try { sessionStorage.setItem('nicosia-before', '1'); } catch (e) { /* private window */ } // the older memory opens only with this mark: the button is the one way in
-      document.body.appendChild(v); requestAnimationFrame(() => { v.style.opacity = '1'; }); setTimeout(() => { location.href = 'before.html'; }, 1300);
+      document.body.appendChild(v); requestAnimationFrame(() => { v.style.opacity = '1'; }); setTimeout(() => { location.href = 'filmbefore.html'; }, 1300); // film edition: the island's story as a film too (23.12.2026); the city page's door still opens before.html
     };
     box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('.cx')) close(); });
     document.body.appendChild(box);

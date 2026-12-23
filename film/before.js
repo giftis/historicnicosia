@@ -1,0 +1,733 @@
+// FILM EDITION of "Before Ledra" (web/filmbefore.html; a copy of city/before.js made on 23.12.2026: the page before.html and its code are not changed by anything here).
+// "Before Ledra": the island of Cyprus before the name Ledra is written down, as a memory that is mostly locked.
+// The whole island is drawn in white lines; only round the places where something was found and recorded does the land take its colours.
+// The sea level follows the time (real sea-floor data), so the coast moves. Memories and sources: before-data.js. Notes: docs/BEFORE-LEDRA.md.
+import * as THREE from 'three';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612231854';
+import { buildGlyph } from '../city/before-glyphs.js?v=2612231854';
+import { createKit } from './before-kit.js?v=2612231854';
+import { SCENES } from './before-scenes.js?v=2612231854';
+import { createCinema } from './before-cinema.js?v=2612231854';
+
+window.__beforeBoot = true;
+const $ = (id) => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+let RATE = clamp(+Q.get('rate') || 1, 1, 8), realDt = 0, cine = null, cineArr = false, cineWait = 0, drift = { t: 0, a: 0, k: 0 }; // film edition: speed of Play, the words in the picture (film/before-cinema.js), the slow move of the camera while a sentence is read
+const EX = 2.5, NP = 48, SEEN_KEY = 'cyprus-before-seen', TODAY_KM2 = 9251;
+// The line between the Troodos side and the northern (Kyrenia, Pentadaktylos) range, west to east: in the sketch of the island's making
+// the northern range is held down until its own, later rise (uDropN). Lon, lat of the foot of the range.
+const DIVIDE = [[32.55, 35.27], [33.2, 35.245], [33.7, 35.265], [34.0, 35.31], [34.75, 35.53]];
+// The coasts of earlier times, drawn as lines the way a map shows them: years before today, sea level then (m, after Lambeck 2014), colour.
+const SHORES = [[21000, -134, '#6a4bb0'], [12000, -62, '#2f5fb3'], [10000, -40, '#12a3c8'], [8000, -13, '#2b9a6b']];
+const status = (t, p) => { $('load-status').textContent = t; if (p != null) $('load-bar').style.width = Math.round(p * 100) + '%'; };
+const fail = (e) => { console.error(e); const b = $('errors'); b.hidden = false; b.innerHTML = '<b>The island could not be shown.</b><br>' + esc(e && e.message || e) + '<br><a href="film.html">Back to Nicosia</a>'; $('loading').classList.add('done'); };
+
+let META, HI, HR, X0, Z0; // relief grids and projection
+const toX = (lon) => (lon - META.lon0) * META.kmPerDegLon, toZ = (lat) => -(lat - META.lat0) * META.kmPerDegLat;
+function grid(g, a, lon, lat) {
+  const fx = (lon - g.lonW) / g.dLon, fy = (g.latN - lat) / g.dLat; if (fx < 0 || fy < 0 || fx > g.w - 1.001 || fy > g.h - 1.001) return null;
+  const x = Math.floor(fx), y = Math.floor(fy), tx = fx - x, ty = fy - y, k = y * g.w + x;
+  return (a[k] * (1 - tx) + a[k + 1] * tx) * (1 - ty) + (a[k + g.w] * (1 - tx) + a[k + g.w + 1] * tx) * ty;
+}
+const hAt = (lon, lat) => { const v = grid(META.island, HI, lon, lat); if (v != null) return v; const w = grid(META.region, HR, lon, lat); return w == null ? -2000 : w; };
+
+// ---- the picture ---------------------------------------------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' });
+// A graphics card that cannot keep up gets a smaller picture, stretched to the window: fewer dots to colour, and the story keeps a steady pace
+// (governor, called every frame). ?pr=1 fixes the size, for tests.
+const PR_TOP = Math.min(devicePixelRatio || 1, 1.5), PR_FIX = +Q.get('pr') || 0; let prNow = PR_FIX || PR_TOP, prSlow = 0, prFast = 0, prHold = 4;
+renderer.setPixelRatio(prNow);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; // film edition: in a close scene the sun throws real shadows (see SUN below)
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef4fa);
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 4000);
+const U = {
+  uSea: { value: 0 }, uSalt: { value: 0 }, uTime: { value: 0 }, uDeep: { value: 0 }, uEx: { value: EX },
+  // the unlocked blocks as a small picture (one dot per block, see buildMask), the ring of a memory that unlocks, the ring round the place the camera comes down to
+  uMask: { value: null }, uMaskBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uScan: { value: new THREE.Vector4(0, 0, 0, 0) }, uRing: { value: new THREE.Vector4(0, 0, 1, 0) },
+  uCamP: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector2(400, 1200) },
+  uDropN: { value: 0 }, uDiv: { value: DIVIDE.map(() => new THREE.Vector2()) },
+  uShoreOn: { value: 0 }, uShoreLv: { value: SHORES.map((s) => s[1]) }, uShoreCol: { value: SHORES.map((s) => new THREE.Color(s[2])) },
+  // close to the ground: the land levelled at an open scene (x, z in km, height in m, strength), a rectangle of ground opened for a section (x0, z0, x1, z1 in km),
+  // how near the camera is (0..1), and two ground textures of the city (dry grass, dry earth)
+  uFlat: { value: new THREE.Vector4(0, 0, 0, 0) }, uCut: { value: new THREE.Vector4(1, 1, 0, 0) }, uNear: { value: 0 }, uG1: { value: null }, uG2: { value: null },
+};
+const NORTH = /* glsl */`
+uniform float uDropN; uniform vec2 uDiv[5];
+float northOf(vec2 p) { // 1 on the northern range, 0 south of its foot
+  float z = uDiv[0].y;
+  for (int i = 0; i < 4; i++) { if (p.x >= uDiv[i].x) z = mix(uDiv[i].y, uDiv[i + 1].y, clamp((p.x - uDiv[i].x) / (uDiv[i + 1].x - uDiv[i].x), 0., 1.)); }
+  return smoothstep(-2.5, 2.5, z - p.y) * step(uDiv[0].x - 30., p.x);
+}`;
+const VERT = /* glsl */`
+attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat; varying vec3 vW; varying float vH; varying vec2 vUv;
+${NORTH}
+void main() { vUv = uv; vH = aH; vec3 p = position;
+#ifdef ISLAND
+  float hh = aH - uDropN * northOf(position.xz);
+  hh = mix(hh, uFlat.z, uFlat.w * (1. - smoothstep(.7, 2.4, distance(position.xz, uFlat.xy))));
+  p.y = max(hh, uSea) * uEx * 0.001;
+#else
+  p.y = max(aH, uSea) * uEx * 0.001;
+#endif
+  vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+const FRAG = /* glsl */`
+precision highp float;
+uniform float uSea, uSalt, uTime, uDeep; uniform sampler2D uMask; uniform vec4 uMaskBox, uRing; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
+uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
+uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2;
+varying vec3 vW; varying float vH; varying vec2 vUv;
+#ifdef ISLAND
+uniform sampler2D uHt; uniform vec2 uTexel; uniform vec2 uCell;
+#endif
+${NORTH}
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { return vnoise(p) * .5 + vnoise(p * 2.03 + 3.1) * .3 + vnoise(p * 4.1 + 7.7) * .2; }
+// 1 on the lines at every multiple of "period"; w = width in pixels; g0 = how much v changes from one dot of the screen to the next (fwidth).
+// Fades where the lines would crowd or where the ground is level. The slope is handed in, so the lines can be drawn inside a branch:
+// a slope taken inside a branch makes the graphics card work out both sides of it.
+#if __VERSION__ >= 300
+#define TEXG(s, uv, dx, dy) textureGrad(s, uv, dx, dy)
+#else
+#define TEXG(s, uv, dx, dy) texture2D(s, uv)
+#endif
+float lineG(float v, float g0, float period, float w) {
+  float g = max(g0, 1e-6), f = abs(fract(v / period - .5) - .5) * period;
+  return (1. - smoothstep(g * w * .5, g * (w * .5 + 1.), f)) * (1. - smoothstep(period / 7., period / 3., g)) * smoothstep(period * .0004, period * .002, g);
+}
+void main() {
+  float h, h0; vec2 g;
+#ifdef ISLAND
+  h0 = texture2D(uHt, vUv).r; h = h0 - uDropN * northOf(vW.xz);
+  g = vec2((texture2D(uHt, vUv + vec2(uTexel.x, 0.)).r - texture2D(uHt, vUv - vec2(uTexel.x, 0.)).r) / (2. * uCell.x),
+           (texture2D(uHt, vUv + vec2(0., uTexel.y)).r - texture2D(uHt, vUv - vec2(0., uTexel.y)).r) / (2. * uCell.y));
+  if (vW.x > uCut.x && vW.x < uCut.z && vW.z > uCut.y && vW.z < uCut.w) discard; // the ground is opened here: the scene shows what lies below
+  float fl = uFlat.w * (1. - smoothstep(.7, 2.4, distance(vW.xz, uFlat.xy))); h = mix(h, uFlat.z, fl); g *= 1. - fl;
+#else
+  if (vW.x > uHole.x && vW.x < uHole.z && vW.z > uHole.y && vW.z < uHole.w) discard;
+  #ifdef REGION
+  h = mix(vH, -3000., uDeep); h0 = h; // the sketch of the island's making says nothing about the mainland: it is left out
+  vec2 dx = dFdx(vW.xz), dy = dFdy(vW.xz); float hx = dFdx(vH), hy = dFdy(vH), det = dx.x * dy.y - dx.y * dy.x;
+  g = abs(det) > 1e-9 ? vec2(hx * dy.y - hy * dx.y, hy * dx.x - hx * dy.x) / det * .001 * (1. - uDeep) : vec2(0.);
+  #else
+  h = -3000.; h0 = h; g = vec2(0.);
+  #endif
+#endif
+  vec3 n = normalize(vec3(-g.x * 6., 1., -g.y * 6.));
+  float shade = clamp(dot(n, normalize(vec3(-.52, .72, -.46))), 0., 1.);
+  // every slope of the picture is taken here, before the branches below
+  float fwH = fwidth(h), fwH0 = fwidth(h0), fwX = fwidth(vW.x), fwZ = fwidth(vW.z), fwD = fwidth(vW.x + vW.z);
+#ifdef ISLAND
+  vec2 gm = vW.xz * 1000., gmx = dFdx(gm), gmy = dFdy(gm);
+#endif
+  float land = h - uSea, gw = max(fwH, 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw;
+  vec3 mist = vec3(.933, .957, .980), cyan = vec3(.27, .70, .86);
+
+  // which blocks of the picture are unlocked: one dot of a small picture per block of 0.7 km (kept up to date by stepPatches)
+  const float CS = .7; float m = texture2D(uMask, (floor(vW.xz / CS) - uMaskBox.xy + .5) * uMaskBox.zw).r;
+  float gr = max(lineG(vW.x, fwX, 20., 1.), lineG(vW.z, fwZ, 20., 1.)) * .55 + max(lineG(vW.x, fwX, 100., 1.3), lineG(vW.z, fwZ, 100., 1.3)) * .7;
+  vec3 lk = vec3(0.), un = vec3(0.); // each of the two is worked out only where it shows
+
+  if (m < .998) {
+  // locked: white land with fine height lines, a pale sea with a grid, the coast as a line of light
+  vec3 lockLand = mix(vec3(.74, .83, .91), vec3(1.), .30 + .70 * shade);
+  float c1 = lineG(h, fwH, 100., 1.), c5 = lineG(h, fwH, 500., 1.5);
+  lockLand = mix(lockLand, vec3(.40, .68, .85), clamp(.36 * c1 + .55 * c5, 0., .6));
+  lockLand = mix(lockLand, mix(mist, vec3(.62, .80, .92), lineG(vW.x + vW.z, fwD, 3., 1.) * .8), uDeep * .45);
+  vec3 lockSea = mix(vec3(.885, .928, .966), vec3(.948, .968, .988), smoothstep(0., 320., depth));
+  lockSea = mix(lockSea, vec3(.52, .76, .90), clamp(gr, 0., 1.) * .42);
+  float crack = 1. - smoothstep(.0, .035, abs(vnoise(vW.xz * .16) - .5)) ;
+  lockSea = mix(lockSea, mix(vec3(.975, .96, .925), vec3(.80, .78, .72), crack * .6), uSalt);
+  lk = mix(lockSea, lockLand, isLand);
+  lk = mix(lk, vec3(.45, .80, .93), exp(-cd * .2) * (1. - isLand) * .5);
+  lk = mix(lk, vec3(.13, .52, .73), (1. - smoothstep(.7, 1.9, cd)) * .95);
+  }
+
+  if (m > .002) {
+  // unlocked: the land in its colours (height and slope; the plants are illustration), the sea blue, a white line of surf
+  float nz = fbm(vW.xz * .9), nz2 = fbm(vW.xz * 4.3 + 7.), slope = length(g);
+  vec3 col = mix(vec3(.76, .71, .50), vec3(.55, .62, .36), smoothstep(.25, .75, nz + land * .0012));
+  col = mix(col, vec3(.33, .47, .27), smoothstep(120., 520., land + nz * 220.));
+  col = mix(col, vec3(.23, .36, .24), smoothstep(700., 1400., land + nz * 200.));
+  col = mix(col, vec3(.69, .65, .58), smoothstep(.30, .60, slope + nz2 * .12) * .75);
+  col = mix(col, vec3(.87, .83, .69), (1. - smoothstep(0., 9., land)) * .8);
+  { // film edition: between the map and the place the land was one smooth colour. Finer grain comes in as the camera comes down: clumps of trees and scrub on the green, bare streaks on the slopes.
+    // Each grain shows only where a dot of the screen is smaller than it (an illustration, like the colours themselves)
+    float px9 = fwX + fwZ, f1 = 1. - smoothstep(.02, .06, px9), f2 = 1. - smoothstep(.004, .014, px9);
+    float green9 = smoothstep(.02, .14, col.g - col.r * .88), c1 = vnoise(vW.xz * 9.3 + 1.7) * vnoise(vW.xz * 21. + 5.1), c2 = vnoise(vW.xz * 47. + 2.3) * vnoise(vW.xz * 93. + 8.9);
+    col *= 1. - f1 * (.22 + .2 * green9) * smoothstep(.16, .42, c1) - f2 * (.14 + .22 * green9) * smoothstep(.14, .4, c2);
+    col = mix(col, vec3(.74, .69, .58), f1 * .3 * smoothstep(.62, .86, vnoise(vW.xz * 6.1 + 13.)) * smoothstep(.12, .4, slope)); }
+  col *= (.9 + .2 * nz2) * (.50 + .74 * shade);
+#ifdef ISLAND
+  // close to the ground the colour comes from two photographed ground textures of the city (dry grass, dry earth), mixed in patches
+  float nearK = uNear * (1. - smoothstep(1.2, 6., length(vW - uCamP)));
+  if (nearK > .002) {
+    mat2 R9 = mat2(.7986, -.6018, .6018, .7986); vec2 gr9 = R9 * gm, grx9 = R9 * gmx, gry9 = R9 * gmy;
+    float w9 = smoothstep(.3, .7, vnoise(gm / 11.3 + 3.7)), big = fbm(gm / 46.) * .62 + fbm(gm / 173. + 9.1) * .38;
+    vec3 t1 = mix(TEXG(uG1, gm / 7.3, gmx / 7.3, gmy / 7.3).rgb, TEXG(uG1, gr9 / 9.7 + .31, grx9 / 9.7, gry9 / 9.7).rgb, w9), t2 = mix(TEXG(uG2, gm / 5.1 + .37, gmx / 5.1, gmy / 5.1).rgb, TEXG(uG2, gr9 / 6.9 + .13, grx9 / 6.9, gry9 / 6.9).rgb, 1. - w9);
+    float px9 = max(length(gmx), length(gmy)), fine9 = 1. - smoothstep(.12, .5, px9); // fine grain only where a dot of the screen is smaller than the grain: from higher up it broke into a pattern of squares
+    float mk9 = mix(smoothstep(.3, .7, vnoise(gm / 21.) * .65 + vnoise(gm / 2.7) * .35 * fine9 + .175 * (1. - fine9)), .5, smoothstep(.06, .45, px9)); // from higher up the two photographs run into one tone: as patches they read as a camouflage pattern
+    vec3 det = mix(t1, t2, mk9) * (.9 + .2 * big);
+    det *= 1. - .14 * fine9 * smoothstep(.62, .9, vnoise(gm / 1.7 + 11.)) * smoothstep(.4, .7, vnoise(gm / 9.));
+    col = mix(col, det * vec3(1.06, 1.0, .9) * (.74 + .34 * shade), nearK);
+  }
+#endif
+  vec3 sea = mix(vec3(.43, .75, .79), vec3(.14, .38, .57), smoothstep(0., 260., depth));
+  sea = mix(sea, vec3(.09, .27, .47), smoothstep(260., 1500., depth));
+  sea += .035 * sin(vW.x * 2.3 + vW.z * 1.7 + uTime * .8 + nz * 9.) * (1. - smoothstep(0., 400., depth));
+  { vec2 q9 = vW.xz * 1.9; float t9 = uTime * .22; vec2 sw9 = vec2(vnoise(q9 + vec2(t9, t9 * .6)) - vnoise(q9 + vec2(.9 - t9 * .7, .4 + t9)), vnoise(q9 * 1.7 + vec2(-t9, 3.1)) - vnoise(q9 * 1.7 + vec2(2.3, t9 * .8)));
+    vec3 nw9 = normalize(vec3(sw9.x * .22, 1., sw9.y * .22)), vd9 = normalize(uCamP - vW), hv9 = normalize(vd9 + normalize(vec3(-.6, .6, .52)));
+    sea = mix(sea, vec3(.80, .90, .96), pow(max(dot(nw9, hv9), 0.), 90.) * .5) + vec3(.02, .035, .04) * (sw9.x + sw9.y); }
+  { // film edition: water seen from close by (the ship off Lycia, a harbour): waves that run, the sky in the water where the eye looks along it, the sun's glint. An illustration: no record of the sea on a day
+    float nk9 = uNear * (1. - smoothstep(.25, 2.6, length(vW - uCamP)));
+    if (nk9 > .002 && isLand < .98) {
+      vec2 p9 = vW.xz * 1000., s9 = vec2(0.); float tw9 = uTime;
+      s9 += vec2(.94, .34) * cos(dot(p9, vec2(.94, .34)) * .698 + tw9 * 2.6) * .075;
+      s9 += vec2(.77, -.64) * cos(dot(p9, vec2(.77, -.64)) * 1.142 + tw9 * 3.3) * .07;
+      s9 += vec2(.98, -.17) * cos(dot(p9, vec2(.98, -.17)) * 2.027 + tw9 * 4.5 + 1.3) * .06;
+      s9 += vec2(.5, .87) * cos(dot(p9, vec2(.5, .87)) * 3.696 + tw9 * 5.9 + 2.1) * .05;
+      float fp9 = 1. - smoothstep(.08, .4, (fwX + fwZ) * 1000.);
+      s9 += (vec2(vnoise(p9 * 1.9 + vec2(tw9 * .9, 0.)), vnoise(p9 * 1.9 + vec2(7.3, tw9 * .8))) - .5) * .24 * fp9;
+      vec3 n9 = normalize(vec3(-s9.x, 1., -s9.y)), e9 = normalize(uCamP - vW);
+      float fr9 = .03 + .97 * pow(1. - max(dot(n9, e9), 0.), 5.);
+      vec3 wc9 = mix(vec3(.035, .16, .27), vec3(.06, .29, .39), smoothstep(-.12, .16, s9.x + s9.y));
+      wc9 = mix(wc9, vec3(.80, .88, .95), fr9) + vec3(1., .95, .85) * pow(max(dot(n9, normalize(e9 + normalize(vec3(-.6, .6, .52)))), 0.), 260.) * 1.3;
+      sea = mix(sea, wc9, nk9);
+    } }
+  un = mix(sea, col, isLand);
+  un = mix(un, vec3(.98), (1. - smoothstep(.5, 2.4, cd)) * (1. - isLand * .5) * .8);
+  }
+
+  vec3 colr = mix(lk, un, m);
+  float bl = max(lineG(vW.x, fwX, CS, 1.), lineG(vW.z, fwZ, CS, 1.)) * smoothstep(0., .12, m) * (1. - smoothstep(.85, 1., m));
+  colr = mix(colr, cyan, bl * .55);
+
+  // today's coast as a dashed line while the sea stands at another level
+  float dash = abs(step(.5, fract(vW.x / 2.6)) - step(.5, fract(vW.z / 2.6)));
+  colr = mix(colr, vec3(.10, .40, .58), (1. - smoothstep(.5, 1.7, abs(h0) / max(fwH0, 1e-3))) * dash * smoothstep(2., 6., abs(uSea) + uDropN) * .9);
+
+#ifdef ISLAND
+  // the coasts of earlier times as lines, each in its colour (only round the island, where the sea floor is surveyed finely)
+  if (uShoreOn > .01) { float gs = max(fwH0, 1e-3); for (int i = 0; i < 4; i++) colr = mix(colr, uShoreCol[i], (1. - smoothstep(.7, 1.9, abs(h0 - uShoreLv[i]) / gs)) * uShoreOn * .95 * smoothstep(-1.5, 1.5, uSea - uShoreLv[i])); } // a line shows once the sea has passed that coast
+#endif
+#ifdef REGION
+  // the mainland does not end at an edge: towards the border of the data it dissolves into the empty grid
+  float ed = min(min(vW.x - uEdge.x, uEdge.z - vW.x), min(vW.z - uEdge.y, uEdge.w - vW.z));
+  colr = mix(mix(vec3(.948, .968, .988), vec3(.52, .76, .90), clamp(gr, 0., 1.) * .42), colr, smoothstep(0., 60., ed));
+#endif
+  float ds = distance(vW.xz, uScan.xy), ring = exp(-pow((ds - uScan.z) / (.5 + uScan.z * .05), 2.)) * uScan.w;
+  colr = mix(colr, vec3(.34, .82, .97), clamp(ring, 0., 1.) * .85);
+  // the ring round the place the camera is coming down to, or climbing away from: a thin line of the same light, with a little glow
+  float rd = distance(vW.xz, uRing.xy), rg = max(fwidth(rd), 1e-6);
+  float lr = (1. - smoothstep(rg * .8, rg * 2.2, abs(rd - uRing.z))) + .28 * exp(-abs(rd - uRing.z) / (uRing.z * .10 + 1e-6));
+  colr = mix(colr, vec3(.34, .82, .97), clamp(lr, 0., 1.) * uRing.w * .9);
+  colr = mix(colr, mist, smoothstep(uFog.x, uFog.y, length(vW - uCamP)));
+  gl_FragColor = vec4(colr, 1.);
+}`;
+function terrainMat(defs, extra) { return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { NP, ...defs }, uniforms: { ...U, uHole: { value: new THREE.Vector4(1, 1, 0, 0) }, uEdge: { value: new THREE.Vector4(-1e5, -1e5, 1e5, 1e5) }, ...extra } }); }
+function gridMesh(g, a, step, mat) {
+  const cols = Math.floor((g.w - 1) / step) + 1, rows = Math.floor((g.h - 1) / step) + 1, n = cols * rows;
+  const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), aH = new Float32Array(n), idx = new Uint32Array((cols - 1) * (rows - 1) * 6);
+  for (let j = 0, k = 0; j < rows; j++) for (let i = 0; i < cols; i++, k++) {
+    const gi = i * step, gj = j * step; pos[k * 3] = toX(g.lonW + gi * g.dLon); pos[k * 3 + 2] = toZ(g.latN - gj * g.dLat);
+    aH[k] = a[gj * g.w + gi]; uv[k * 2] = (gi + .5) / g.w; uv[k * 2 + 1] = (gj + .5) / g.h;
+  }
+  for (let j = 0, q = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) { const k = j * cols + i; idx[q++] = k; idx[q++] = k + cols; idx[q++] = k + 1; idx[q++] = k + 1; idx[q++] = k + cols; idx[q++] = k + cols + 1; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('aH', new THREE.BufferAttribute(aH, 1)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; return m;
+}
+function buildTerrain() {
+  const I = META.island, R = META.region;
+  const half = new Uint16Array(I.w * I.h); for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(HI[i]);
+  const tex = new THREE.DataTexture(half, I.w, I.h, THREE.RedFormat, THREE.HalfFloatType); tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.needsUpdate = true;
+  const isl = gridMesh(I, HI, 2, terrainMat({ ISLAND: 1 }, { uHt: { value: tex }, uTexel: { value: new THREE.Vector2(1 / I.w, 1 / I.h) }, uCell: { value: new THREE.Vector2(I.dLon * META.kmPerDegLon * 1000, I.dLat * META.kmPerDegLat * 1000) } }));
+  const reg = gridMesh(R, HR, 1, terrainMat({ REGION: 1 }));
+  const e = .6; reg.material.uniforms.uHole.value.set(toX(I.lonW) + e, toZ(I.latN) + e, toX(I.lonW + (I.w - 1) * I.dLon) - e, toZ(I.latN - (I.h - 1) * I.dLat) - e);
+  const pg = new THREE.PlaneGeometry(9000, 9000); pg.rotateX(-Math.PI / 2); pg.setAttribute('aH', new THREE.BufferAttribute(new Float32Array(4).fill(-3000), 1));
+  const plane = new THREE.Mesh(pg, terrainMat({})); plane.frustumCulled = false;
+  plane.material.uniforms.uHole.value.set(toX(R.lonW) + 1.5, toZ(R.latN) + 1.5, toX(R.lonW + (R.w - 1) * R.dLon) - 1.5, toZ(R.latN - (R.h - 1) * R.dLat) - 1.5);
+  reg.material.uniforms.uEdge.value.set(toX(R.lonW), toZ(R.latN), toX(R.lonW + (R.w - 1) * R.dLon), toZ(R.latN - (R.h - 1) * R.dLat));
+  scene.add(plane, reg, isl);
+}
+
+// ---- the camera: a point looked at, a distance, a pitch and a heading; flights between such views ------------------------------
+const cam = { x: 0, z: 0, dist: 400, pitch: 52, head: 0 };
+let flight = null, free = false, seaNow = 0, closeup = null, ghost = null; // closeup: the close-up scene that is open, if any; ghost: the one just left, sinking back into white
+const ex = () => U.uEx.value; // heights are drawn 2.5 times too high from far away and true to scale close to the ground
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+// the ground as it is drawn: near an open scene the land is levelled to the height of the place (uFlat), so the scene stands on it
+const flat = { x: 0, z: 0, h: 0, on: 0, own: null }, lift = { now: 0, want: 0, t: 0 };
+function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
+// a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
+const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + c.near[0] / 1000, z: toZ(closeup.lat) + c.near[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (c.look || 0) / 1000 }
+  : { x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head, look: 0 });
+function flyTo(v, dur) {
+  const a = { ...cam }, travel = Math.hypot(v.x - a.x, v.z - a.z), zoom = Math.abs(Math.log(v.dist / a.dist)), dive = zoom > 2.5;
+  let dh = ((v.head - a.head) % 360 + 540) % 360 - 180;
+  const d = dur != null ? dur : clamp(2.4 + travel / 85 + Math.min(zoom, 2.2) * 1.9 + Math.max(0, zoom - 2.2) * .9 + Math.abs(dh) / 30, 2.4, dive ? 12 : 10);
+  if (travel < Math.min(.5, a.dist * .02) && zoom < .02 && Math.abs(dh) < .5 && Math.abs(v.pitch - a.pitch) < .5) { flight = null; return 0; }
+  const hop = dive ? 0 : Math.max(0, travel * 1.25 - Math.max(a.dist, v.dist)); // a far place: rise a little on the way, never dive and climb again
+  flight = { a, b: { ...v, head: a.head + dh }, t: 0, d, hop, dive, travel }; free = false; return d;
+}
+function stepCamera(dt) {
+  if (flight) {
+    flight.t = Math.min(1, flight.t + dt / flight.d); const t = flight.t, k = ease(t), { a, b } = flight; let kp = k, dist;
+    if (flight.dive) {
+      // down to a place, or up and away from one: the whole flight is used, at an even pace (the height changes by the same factor each second).
+      // The ground is covered while the camera is high, and the camera stays high enough for the place it goes to, or leaves, to be in the
+      // picture: nothing whips past close to the ground, and the screen is never an empty piece of land
+      // (going down the camera first sets off towards the place and then descends; going up it is at its full height four fifths of the way)
+      const down = b.dist < a.dist, curve = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), down ? smooth((t - .1) / .9) : smooth(t / .8)));
+      kp = down ? smooth(t / .55) : smooth((t - .45) / .55);
+      const keep = down ? 1.6 * flight.travel * (1 - kp) * smooth(t / .15) : Math.min(1.6 * flight.travel * kp, .7 * b.dist);
+      dist = Math.pow(curve ** 8 + keep ** 8, 1 / 8);
+    } else dist = Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), k)) + flight.hop * Math.sin(Math.PI * k);
+    cam.x = lerp(a.x, b.x, kp); cam.z = lerp(a.z, b.z, kp); cam.pitch = lerp(a.pitch, b.pitch, k); cam.head = lerp(a.head, b.head, k); cam.look = lerp(a.look || 0, b.look || 0, k);
+    cam.dist = dist;
+    if (flight.t >= 1) { cam.dist = b.dist; flight = null; }
+  }
+  if (flight) { drift.t = 0; drift.a = 0; drift.k = 0; }
+  else if (cine && cine.on && playing && !free && !cine.head && drift.a < 16) { // film edition: the picture is never quite still: a slow turn and a slow approach, the same way for a whole memory
+    drift.t += realDt; const v = smooth(drift.t / 2.5) * realDt, sg = mi % 2 ? -1 : 1;
+    cam.head += sg * .42 * v; drift.a += .42 * v; if (drift.k < .13) { cam.dist *= Math.exp(-.0045 * v); drift.k += .0045 * v; }
+  }
+  U.uEx.value = 1 + (EX - 1) * smooth((cam.dist - 2.5) / 22);
+  // the levelled ground belongs to the place the camera is at: it changes hands only where it does not show (camera high) or once the camera has stopped
+  const fo = 1 - smooth((cam.dist - 6) / 8);
+  if (closeup && flat.own !== closeup && (fo <= 0 || !flat.own || !flight)) { flat.x = closeup.fx; flat.z = closeup.fz; flat.h = closeup.h; flat.own = closeup; }
+  if (!closeup && flat.own && fo <= 0) flat.own = null;
+  flat.on = flat.own ? fo : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
+  // a ring of light on the ground round that place, always the same size in the picture: between the map (above 10 km) and the place itself
+  // (below 350 m) the picture would otherwise be bare ground, and the ring says where the place is
+  U.uRing.value.set(flat.x, flat.z, cam.dist * .11, flat.own ? smooth((cam.dist - .1) / .25) * (1 - smooth((cam.dist - 5) / 5)) : 0);
+  const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0;
+  const ty = Math.max(groundH(lon, lat), seaNow) * ex() * .001 + (cam.look || 0), p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
+  const cin9 = !!(cine && cine.on), fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * (cin9 ? .04 : .075) : 0; // the card covers the lower part: look a little "below" the place
+  const tx = cam.x - fwd.x * drop, tz = cam.z - fwd.z * drop;
+  camera.position.set(tx - fwd.x * cam.dist * Math.cos(p), ty + cam.dist * Math.sin(p), tz - fwd.z * cam.dist * Math.cos(p));
+  camera.lookAt(tx, ty - (cardOpen && !cin9 ? cam.dist * .14 * (1 - smooth(cam.pitch / 34)) : 0), tz); // in a low, level view the card would cover the subject: look a little lower, so it sits higher in the picture
+  camera.near = Math.max(.0004, cam.dist * .02); camera.far = cam.dist < 6 ? 420 : cam.dist * 6 + 2500;
+  // on a phone the card covers the lower half of the window: the picture is moved up, so the middle of the view comes to lie three quarters
+  // of the way down the part left free (not half way: many views are already aimed below their place, to clear the card of a wide screen)
+  if (innerWidth <= 560) {
+    if ((lift.t -= dt) <= 0) { lift.t = .3; const r = $('card').getBoundingClientRect(); lift.want = Math.max(0, innerHeight / 2 - (95 + .75 * (Math.min(r.top || innerHeight, innerHeight) - 95))); }
+    lift.now += (lift.want - lift.now) * Math.min(1, dt * 3); camera.setViewOffset(innerWidth, innerHeight, 0, Math.round(lift.now), innerWidth, innerHeight);
+  } else if (lift.now) { lift.now = 0; camera.clearViewOffset(); }
+  camera.updateProjectionMatrix();
+  U.uCamP.value.copy(camera.position); U.uFog.value.set(cam.dist * 1.15 + 40, cam.dist * 2.7 + 160);
+}
+function bindPointer() {
+  const el = renderer.domElement, pts = new Map(); let pinch = 0;
+  const userMove = () => { flight = null; free = true; };
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); pinch = 0; });
+  el.addEventListener('pointerup', (e) => { pts.delete(e.pointerId); pinch = 0; }); el.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); pinch = 0; });
+  el.addEventListener('pointermove', (e) => {
+    const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { userMove(); cam.dist = clamp(cam.dist * pinch / d, closeup ? .02 : 25, 1100); } pinch = d; return; }
+    userMove();
+    if (p.b === 2 || e.shiftKey) { const s = cam.dist / innerHeight * .75, hd = cam.head * Math.PI / 180; cam.x -= (dx * Math.cos(hd) - dy * Math.sin(hd)) * s; cam.z -= (dx * Math.sin(hd) + dy * Math.cos(hd)) * s; cam.x = clamp(cam.x, -420, 290); cam.z = clamp(cam.z, -200, 140); }
+    else { cam.head -= dx * .25; cam.pitch = clamp(cam.pitch + dy * .2, closeup && cam.dist < 1 ? 4 : 18, 88); }
+  });
+  el.addEventListener('wheel', (e) => { e.preventDefault(); userMove(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * .0012), closeup ? .02 : 25, 1100); }, { passive: false });
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+// ---- names and notes over the island -------------------------------------------------------------------------------------------
+const labels = []; const V = new THREE.Vector3();
+function addLabel(lon, lat, text, cls, group, onclick) {
+  const el = document.createElement('div'); el.className = 'lb ' + (cls || '') + ' off'; el.textContent = text; $('labels').appendChild(el);
+  const L = { el, lon, lat, x: toX(lon), z: toZ(lat), group, w: 0, h: 0, pr: cls === 'pin' ? 0 : cls === 'arrow' ? 1 : cls === 'note' ? 2 : 3, dead: false, lift: 0 };
+  if (onclick) el.onclick = onclick;
+  labels.push(L); requestAnimationFrame(() => { L.w = el.offsetWidth; L.h = el.offsetHeight; el.classList.remove('off'); }); return L;
+}
+function dropLabels(group) { for (const L of labels) if (L.group === group && !L.dead) { L.dead = true; L.el.classList.add('off'); setTimeout(() => L.el.remove(), 600); } for (let i = labels.length - 1; i >= 0; i--) if (labels[i].dead) labels.splice(i, 1); }
+function placeLabels() {
+  const W = innerWidth, H = innerHeight, used = [];
+  for (const L of labels.slice().sort((a, b) => a.pr - b.pr)) {
+    // a label of the map hangs over its place; a label of a close-up scene (L.world, in km) hangs at a point of the scene and shows only from close by
+    if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
+    V.project(camera);
+    let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < (cine && cine.on ? cine.bar + 4 : 0) || y > cardTop - 26;
+    if (out || L.hide || (L.world ? cam.dist > .25 || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
+    x = Math.round(x - L.w / 2); y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
+    if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
+    used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+}
+
+// ---- arrows: from where something came -----------------------------------------------------------------------------------------
+const arrows = [];
+const ARROW_MAT = () => new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: U.uTime, uGrow: { value: 0 }, uFade: { value: 1 }, uLen: { value: 1 } },
+  vertexShader: 'attribute float aU; varying float vU; varying vec2 vS; void main(){ vU = aU; vS = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform float uTime, uGrow, uFade, uLen; varying float vU; varying vec2 vS; void main(){ if (vU > uGrow) discard; float e = 1. - smoothstep(.55, 1., abs(vS.x)); float d = .62 + .38 * step(.5, fract(vU * uLen / 9. - uTime * .35)); gl_FragColor = vec4(.10, .46, .64, e * d * uFade * .88); }',
+});
+function addArrow(a, group) {
+  const A = new THREE.Vector2(toX(a.from[0]), toZ(a.from[1])), B = new THREE.Vector2(toX(a.to[0]), toZ(a.to[1])), len = A.distanceTo(B), dir = B.clone().sub(A).normalize(), nrm = new THREE.Vector2(-dir.y, dir.x);
+  const C = A.clone().add(B).multiplyScalar(.5).add(nrm.clone().multiplyScalar(len * (a.bend || 0))), N = 56, w = clamp(len * .018, 1.6, 5), pos = [], uv = [], aU = [], idx = [];
+  const at = (t) => new THREE.Vector2((1 - t) * (1 - t) * A.x + 2 * t * (1 - t) * C.x + t * t * B.x, (1 - t) * (1 - t) * A.y + 2 * t * (1 - t) * C.y + t * t * B.y);
+  const yAt = (p) => Math.max(hAt(p.x / META.kmPerDegLon + META.lon0, -p.y / META.kmPerDegLat + META.lat0), seaTarget) * EX * .001 + .5;
+  const headT = 1 - Math.min(.3, w * 3.4 / len);
+  for (let i = 0; i <= N; i++) {
+    const t = i / N * headT, p = at(t), q = at(Math.min(1, t + .01)), d = q.sub(p).normalize(), s = new THREE.Vector2(-d.y, d.x), y = yAt(p);
+    pos.push(p.x + s.x * w, y, p.y + s.y * w, p.x - s.x * w, y, p.y - s.y * w); uv.push(1, t, -1, t); aU.push(t, t);
+    if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  }
+  const p = at(headT), d = at(1).sub(p).normalize(), s = new THREE.Vector2(-d.y, d.x), k = pos.length / 3, y = yAt(at(1));
+  pos.push(p.x + s.x * w * 2.5, y, p.y + s.y * w * 2.5, p.x - s.x * w * 2.5, y, p.y - s.y * w * 2.5, B.x, y, B.y); uv.push(.4, headT, -.4, headT, 0, 1); aU.push(headT, headT, 1); idx.push(k, k + 1, k + 2);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('aU', new THREE.Float32BufferAttribute(aU, 1)); geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, ARROW_MAT()); mesh.material.uniforms.uLen.value = len; mesh.renderOrder = 6; mesh.frustumCulled = false; scene.add(mesh);
+  const mid = at(.5), lab = a.label ? addLabel(mid.x / META.kmPerDegLon + META.lon0, -mid.y / META.kmPerDegLat + META.lat0, a.label, 'arrow', group) : null;
+  arrows.push({ mesh, group, grow: 0, out: false, lab });
+}
+function dropArrows(group) { for (const a of arrows) if (a.group === group) a.out = true; }
+function stepArrows(dt) {
+  for (let i = arrows.length - 1; i >= 0; i--) {
+    const a = arrows[i], u = a.mesh.material.uniforms; if (!flight || flight.t > .72 || a.grow > 0) a.grow = Math.min(1, a.grow + dt / 2.2); u.uGrow.value = ease(a.grow); // film edition: an arrow is drawn once the camera is nearly there: seen from a camera still low over a place, its head was a blue wedge across the picture
+    if (a.out) { u.uFade.value -= dt / .7; if (u.uFade.value <= 0) { scene.remove(a.mesh); a.mesh.geometry.dispose(); a.mesh.material.dispose(); arrows.splice(i, 1); } }
+  }
+}
+
+// ---- patches of unlocked memory ------------------------------------------------------------------------------------------------
+const patches = []; let seen = new Set(); try { seen = new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); } catch (e) { /* private window: nothing is kept */ }
+function buildPatches() {
+  MEMORIES.forEach((m, mi) => (m.places || []).forEach((p, pi) => {
+    let P = patches.find((q) => Math.abs(q.lon - p.lon) < .02 && Math.abs(q.lat - p.lat) < .02);
+    if (!P) { P = { lon: p.lon, lat: p.lat, x: toX(p.lon), z: toZ(p.lat), r: p.r, w: 0, target: 0, wait: 0, mems: [] }; patches.push(P); }
+    P.r = Math.max(P.r, p.r); P.mems.push({ mi, pi, name: p.name }); p.patch = P;
+  }));
+  buildMask();
+  for (const P of patches) { const first = Math.min(...P.mems.map((k) => k.mi)), L = addLabel(P.lon, P.lat, '', 'lock', 'lock', () => go(first, 0)); L.lock = P; L.hide = true; L.pr = 4; L.el.title = 'A locked memory'; }
+}
+// The unlocked blocks are kept as a small picture, one dot per block of 0.7 km. The fragment program reads one dot of it, where it used to go
+// through every patch for every dot of the screen. A dot is worked out again only while a patch that reaches it opens or closes.
+const CSK = .7, mask = { x0: 0, z0: 0, w: 1, h: 1, data: null, tex: null }, fr = Math.fround, fract = (v) => v - Math.floor(v);
+function cellHash(ix, iz) { // hash() of the fragment program, in the same single-precision steps
+  let a = fr(fract(fr(ix * fr(123.34)))), b = fr(fract(fr(iz * fr(456.21))));
+  const d = fr(fr(a * fr(a + fr(45.32))) + fr(b * fr(b + fr(45.32)))); a = fr(a + d); b = fr(b + d); return fract(fr(a * b));
+}
+function buildMask() {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; // a patch reaches 1.18 times its radius (the ragged edge)
+  for (const P of patches) { const R = P.r * 1.2 + CSK; x0 = Math.min(x0, P.x - R); x1 = Math.max(x1, P.x + R); z0 = Math.min(z0, P.z - R); z1 = Math.max(z1, P.z + R); }
+  mask.x0 = Math.floor(x0 / CSK) - 1; mask.z0 = Math.floor(z0 / CSK) - 1; mask.w = Math.floor(x1 / CSK) + 2 - mask.x0; mask.h = Math.floor(z1 / CSK) + 2 - mask.z0;
+  mask.data = new Uint8Array(mask.w * mask.h);
+  mask.tex = new THREE.DataTexture(mask.data, mask.w, mask.h, THREE.RedFormat, THREE.UnsignedByteType); mask.tex.magFilter = mask.tex.minFilter = THREE.NearestFilter; mask.tex.needsUpdate = true;
+  U.uMask.value = mask.tex; U.uMaskBox.value.set(mask.x0, mask.z0, 1 / mask.w, 1 / mask.h);
+  for (const P of patches) { P.drawn = 0; P.near = patches.filter((q) => Math.abs(q.x - P.x) < (q.r + P.r) * 1.2 + CSK && Math.abs(q.z - P.z) < (q.r + P.r) * 1.2 + CSK); } // P itself is among them
+}
+function paintPatch(P) { // the blocks this patch can reach: each gets the strongest of the patches that reach it
+  const R0 = P.r * 1.2 + CSK, act = P.near.filter((q) => q.w > .001);
+  const i0 = Math.max(0, Math.floor((P.x - R0) / CSK) - mask.x0), i1 = Math.min(mask.w - 1, Math.floor((P.x + R0) / CSK) - mask.x0);
+  const j0 = Math.max(0, Math.floor((P.z - R0) / CSK) - mask.z0), j1 = Math.min(mask.h - 1, Math.floor((P.z + R0) / CSK) - mask.z0);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const ix = i + mask.x0, iz = j + mask.z0, cx = (ix + .5) * CSK, cz = (iz + .5) * CSK, hc = cellHash(ix, iz); let m = 0;
+    for (const q of act) {
+      const R = q.r * (.3 + .7 * q.w), d = Math.hypot(cx - q.x, cz - q.z) + (hc - .5) * R * .36; if (d >= R) continue;
+      const v = (1 - smooth((d - R * .72) / (R * .28))) * smooth((q.w - hc * .55) / .3); if (v > m) m = v;
+    }
+    mask.data[j * mask.w + i] = Math.round(m * 255);
+  }
+  P.drawn = P.w;
+}
+function setPatchTargets(cur, upto) {
+  let order = 0;
+  for (const P of patches) {
+    let on = false, mine = null; for (const k of P.mems) { if (k.mi < cur && seen.has(MEMORIES[k.mi].id)) on = true; if (k.mi === cur) mine = k; }
+    if (mine) { const show = upto == null || mine.pi < upto; if (show && !on && P.target < 1) { P.w = 0; P.wait = .15 + order++ * .5; } on = on || show; } // a patch of this memory opens now, one after the other
+    P.target = on ? 1 : 0;
+  }
+}
+let scanFrom = null, scanT = -1;
+function stepPatches(dt) {
+  patches.forEach((P, i) => {
+    if (P.wait > 0) { P.wait -= dt; if (P.wait <= 0 && P.target > P.w) { scanFrom = P; scanT = 0; } }
+    else P.w = P.target > P.w ? Math.min(P.target, P.w + dt / 2.6) : Math.max(P.target, P.w - dt / 1.2);
+  });
+  let dirty = false; for (const P of patches) if (P.w !== P.drawn && (Math.abs(P.w - P.drawn) > .003 || P.w === P.target)) { paintPatch(P); dirty = true; }
+  if (dirty) mask.tex.needsUpdate = true;
+  if (scanT >= 0 && scanFrom) { scanT += dt; const k = scanT / 2.4; U.uScan.value.set(scanFrom.x, scanFrom.z, scanFrom.r * 2.4 * k, Math.max(0, 1 - k)); if (k >= 1) { scanT = -1; scanFrom = null; U.uScan.value.w = 0; } }
+}
+
+// ---- the sign above a place (a symbol, not to scale) ---------------------------------------------------------------------------
+const glyphs = [];
+function setGlyph(m) {
+  const cur = glyphs.find((g) => !g.out); if (cur && cur.id === (m && m.id)) return;
+  if (cur) cur.out = true;
+  if (!m || !m.glyph || !m.places) return;
+  const p = m.places[0], g = buildGlyph(m.glyph, THREE, { LineSegments2, LineSegmentsGeometry, LineMaterial }); g.id = m.id; g.lon = p.lon; g.lat = p.lat; g.t = -1.6; g.out = false; g.fade = 0; g.root.position.set(toX(p.lon), 0, toZ(p.lat)); g.update(0, 0); scene.add(g.root); glyphs.push(g);
+}
+function stepGlyphs(dt) {
+  for (let i = glyphs.length - 1; i >= 0; i--) {
+    // the sign forms once the camera is close; from far away it would cover its own patch
+    const g = glyphs[i], near = 1 - clamp((cam.dist - 140) / 25, 0, 1);
+    if (near > .5) g.t += dt;
+    if (g.out) g.fade += dt / .8;
+    if (g.fade >= 1) { scene.remove(g.root); g.dispose(); glyphs.splice(i, 1); continue; }
+    g.root.scale.setScalar(clamp(cam.dist * .14, 3, 17)); g.root.position.y = Math.max(groundH(g.lon, g.lat), seaNow) * ex() * .001;
+    g.spin.rotation.y = -cam.head * Math.PI / 180 + Math.sin(g.t * .45) * .55; g.setRes(innerWidth, innerHeight); // the sign keeps its face towards the viewer and sways a little, so it is never seen edge-on
+    g.update(clamp(g.t / 2.6, 0, 1), (1 - g.fade) * near * near * (3 - 2 * near) * smooth((cam.dist - 4) / 10)); // close to the ground the sign gives way to the scene itself
+  }
+}
+
+const SUN_DIR = new THREE.Vector3(-.6, .6, .52).normalize(); let SUN = null;
+// ---- a close-up scene: the place itself at true size, with people (before-scenes.js, before-kit.js) ------------------------------
+// It belongs to one memory. Seen from far away it does not exist; when the camera comes down to the place the land is levelled there,
+// the scene forms out of white from the ground up, then its people appear. Where a scene asks for it, a rectangle of ground is opened.
+function openScene(m) {
+  const p = m.places && m.places[0], want = !!(m.scene && SCENES[m.scene] && p);
+  if (closeup && want && closeup.key === m.scene && closeup.lon === p.lon && closeup.lat === p.lat) { closeup.id = m.id; return; } // the next memory is at the same place: the place stays as it is
+  leaveScene();
+  if (!want) return;
+  const K = createKit(), S = SCENES[m.scene](K), h = Math.max(hAt(p.lon, p.lat), m.steps[0].sea || 0); // a scene at sea floats on the water
+  K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
+  closeup = { id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
+  { // film edition: the ground of the place takes the shadows of what stands on it (the land itself is drawn by its own program and cannot): a sheet that shows nothing but shadow, and not over opened ground
+    const sm = new THREE.ShadowMaterial({ opacity: 0, transparent: true, depthWrite: false });
+    sm.onBeforeCompile = (sh) => { sh.uniforms.uCut = U.uCut; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp9;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp9 = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp9; uniform vec4 uCut;').replace('void main() {', 'void main() {\n if (vWp9.x > uCut.x && vWp9.x < uCut.z && vWp9.z > uCut.y && vWp9.z < uCut.w) discard;'); };
+    const g9 = new THREE.Mesh(new THREE.CircleGeometry(74, 48), sm); g9.rotation.x = -Math.PI / 2; g9.position.y = .022; g9.receiveShadow = true; g9.userData.noShadow = 1; g9.renderOrder = 1; K.group.add(g9); closeup.shG = g9;
+  }
+  for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; closeup.labels.push(L); }
+}
+// The place is left: it is not taken away at once. Its people fade, its ground closes, it sinks back into white (stepScene), and then it goes.
+function leaveScene() {
+  if (!closeup) return; dropScene(ghost); ghost = closeup; closeup = null; ghost.si = si; dropLabels('scene');
+  ghost.d0 = Math.max(cam.dist * 2.5, .15); ghost.d1 = 2.4; // it sinks while the camera climbs from d0 to d1 (km): seen going, until it is too small to see
+}
+// The drawing programs of a place are made ready in the background while the camera is still far away (and again when a model has
+// finished loading): made at first sight they stopped the page for over a second, in the middle of the flight down.
+function warmScene(c) {
+  let n = 0; c.K.group.traverse((o) => { n++; // its pictures are handed to the graphics card early too, each as soon as it has loaded
+    for (const mm of [].concat(o.material || [])) for (const k of ['map', 'normalMap']) { const t = mm[k]; if (t && !t.userData.warm && t.image && (t.image.complete !== false) && (t.image.width || t.image.data)) { t.userData.warm = 1; try { renderer.initTexture(t); } catch (e) { /* at first sight instead */ } } }
+  });
+  if (n === c.warm) return; c.warm = n;
+  const off = []; c.K.group.traverse((o) => { if (!o.visible) { off.push(o); o.visible = true; } });
+  try { const p = renderer.compileAsync ? renderer.compileAsync(c.K.group, camera, scene) : null; if (p && p.catch) p.catch(() => {}); } catch (e) { /* drawn at first sight instead */ }
+  for (const o of off) o.visible = false;
+}
+function dropScene(c) { if (!c) return; if (c === ghost) ghost = null; scene.remove(c.K.group); c.K.dispose(); }
+function drawScene(c, dt) {
+  const y0 = c.h * ex() * .001, near = cam.dist < 2.5;
+  c.K.group.position.set(c.fx, y0, c.fz); c.K.group.visible = near; c.K.form.uBase.value = y0; c.K.form.uTop.value = c.S.top || 4;
+  c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
+  c.K.form.uFade.value = 1; c.K.update(realDt, c.form); if (c.S.update) c.S.update(realDt, c.form, c.si != null ? c.si : si, c.cut);
+  c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; if (o.isMesh && !o.castShadow && !o.userData.shadow && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } });
+  if (c.shG) c.shG.material.opacity = .6 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { SUN.target.position.set(c.fx, y0, c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, .3); } // what lies under the ground shows only while it is open
+  for (const L of c.labels) L.world.set(c.fx + L.at[0] / 1000, y0 + L.at[1] / 1000, c.fz + L.at[2] / 1000);
+  return near && c.S.cut && c.cut > 0;
+}
+function stepScene(dt) {
+  let open = null; // the one rectangle of opened ground: the place being left keeps it until it has closed
+  if (ghost) { // by the camera's height while it flies away; by the clock if the camera stays
+    const g = ghost, k = 1 - smooth(Math.log(cam.dist / g.d0) / Math.log(g.d1 / g.d0));
+    if (k < 1 || !flight) g.cutOn = false; // its opened ground stays open until it starts to sink
+    g.form = Math.max(0, Math.min(flight ? g.form : g.form - dt / 1.6, k)); if (drawScene(g, dt)) open = g;
+  }
+  if (closeup) {
+    if (cam.dist >= 2.5 && (closeup.warmT = (closeup.warmT || 0) - dt) <= 0) { closeup.warmT = .7; warmScene(closeup); }
+    if (cam.dist < 2.4 && !ghost) closeup.form = Math.min(1, closeup.form + dt / 3.6); // it forms as the camera comes down to it, from the moment it can be seen
+    if (drawScene(closeup, dt) && !open) open = closeup;
+    closeup.showLabels = !closeup.S.cut || closeup.cut > .9;
+  }
+  if (open) { const c = open, [x0, z0, x1, z1] = c.S.cut, k = smooth(c.cut), xm = (x0 + x1) / 2; U.uCut.value.set(c.fx + lerp(xm, x0, k) / 1000, c.fz + z0 / 1000, c.fx + lerp(xm, x1, k) / 1000, c.fz + lerp(z0, z1, k) / 1000); } else U.uCut.value.set(1, 1, 0, 0);
+  if (ghost && (ghost.form <= 0 || cam.dist >= 2.5)) dropScene(ghost);
+}
+
+// ---- the story -----------------------------------------------------------------------------------------------------------------
+let mi = -1, si = 0, playing = false, stepT = 0, stepDur = 8, waitCam = 0, cardOpen = false, seaTarget = 0, deepTarget = 0, saltTarget = 0, dropTarget = 0, leaving = false, started = false;
+const fmtArea = (lvl) => { const t = META.areaKm2, ks = Object.keys(t).map(Number).sort((a, b) => a - b); let i = 0; while (i < ks.length - 2 && ks[i + 1] < lvl) i++; const a = lerp(t[ks[i]], t[ks[i + 1]], clamp((lvl - ks[i]) / (ks[i + 1] - ks[i]), 0, 1)) * TODAY_KM2 / t['0']; return Math.round(a / 50) * 50; };
+const nf = (n) => n.toLocaleString('en-GB');
+function buildTicks() {
+  const box = $('ticks'); let era = null;
+  MEMORIES.forEach((m, i) => {
+    if (era && era !== m.era) { const s = document.createElement('span'); s.className = 'era'; box.appendChild(s); } era = m.era;
+    const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--g', KINDS[m.kind][0]); b.dataset.t = m.when + ': ' + m.short; b.setAttribute('aria-label', b.dataset.t); b.onclick = () => { go(i, 0); }; box.appendChild(b); m.tick = b;
+  });
+}
+function paintTicks() { MEMORIES.forEach((m, i) => { m.tick.classList.toggle('seen', seen.has(m.id)); m.tick.classList.toggle('now', i === mi); }); $('unlocked').textContent = 'Memories unlocked ' + MEMORIES.filter((m) => seen.has(m.id)).length + ' of ' + MEMORIES.length; }
+function fillCard(m) {
+  const c = $('card'), k = KINDS[m.kind], st = STATUS[m.status];
+  document.body.style.setProperty('--g', k[0]);
+  c.querySelector('.c-when').textContent = m.when; c.querySelector('.c-kind').textContent = k[1];
+  const s = c.querySelector('.c-status'); s.textContent = st[1]; s.className = 'c-status s-' + m.status; s.title = st[2];
+  c.querySelector('.c-fid').innerHTML = [0, 1, 2, 3].map((i) => '<i' + (i < st[0] ? ' class="on"' : '') + '></i>').join('') + '<em>' + m.sources.length + ' records</em>';
+  c.querySelector('h3').textContent = m.title; c.querySelector('.c-count').textContent = 'Memory ' + (MEMORIES.indexOf(m) + 1) + ' of ' + MEMORIES.length;
+  c.querySelector('.c-steps').innerHTML = m.steps.map((x, i) => '<span data-i="' + i + '">' + esc(x.text) + '</span>').join(' ');
+  c.querySelector('.c-bars').innerHTML = m.steps.map(() => '<i><b></b></i>').join('');
+  for (const sp of c.querySelectorAll('.c-steps span')) sp.onclick = () => go(mi, +sp.dataset.i);
+  const sn = closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? ' In the close view: ' + closeup.S.note.assumed : ''; // what a scene adds of its own is said too
+  m.sceneNote = closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? closeup.S.note.assumed : '';
+  let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed + sn) + '</p><h4>Sources</h4><ol>';
+  for (const x of m.sources) h += '<li>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '. ' + esc(x.by || '') + (x.year ? ', ' + x.year : '') + (x.where ? '. <small>' + esc(x.where) + '</small>' : '') + (x.quote ? '<q>' + esc(x.quote) + '</q>' : '') + '</li>';
+  h += '</ol>' + (m.steps.some((x) => x.sea && !x.deep) ? '<p><small>' + esc(SEA_NOTE) + '</small></p>' : '');
+  c.querySelector('.c-srcs').innerHTML = h; c.hidden = false; cardOpen = true;
+  const w = $('where'); if (m.where) { w.hidden = false; w.querySelector('b').textContent = m.where[0]; w.querySelector('span').textContent = m.where[1]; } else w.hidden = true;
+}
+function go(i, s, opt) {
+  if (leaving) return; i = clamp(i, 0, MEMORIES.length - 1); const m = MEMORIES[i], newMem = i !== mi; s = clamp(s || 0, 0, m.steps.length - 1); const st = m.steps[s];
+  if (newMem) { dropLabels('mem'); mi = i; openScene(m); fillCard(m); setGlyph(m); for (const p of m.places || []) addLabel(p.lon, p.lat, p.name, '', 'mem').place = 1; $('card').querySelector('.c-srcs').hidden = true; }
+  si = s; dropLabels('step'); dropArrows('step');
+  seaTarget = st.sea || 0; deepTarget = st.deep ? 1 : 0; saltTarget = st.salt || 0; dropTarget = st.drop || 0; shoresStep = !!st.shores;
+  setPatchTargets(mi, st.upto);
+  for (const L of labels) if (L.place) L.hide = st.upto != null && m.places.findIndex((p) => p.name === L.el.textContent) >= st.upto;
+  for (const L of labels) if (L.lock) L.hide = !!st.deep || seaTarget > 50 || L.lock.mems.some((k) => k.mi <= mi || seen.has(MEMORIES[k.mi].id)); // places whose memory is still locked show as an empty diamond
+  for (const l of st.labels || []) { addLabel(l[0], l[1], l[2], l[3] || 'note', 'step'); for (const L of labels) if (L.place && Math.hypot(L.lon - l[0], L.lat - l[1]) < .03) L.hide = true; }
+  if (st.area) addLabel(33.1, 35.02, 'About ' + nf(fmtArea(seaTarget)) + ' km² of land. Today: ' + nf(TODAY_KM2) + ' km²', 'note', 'step');
+  if (st.gap && META.gapKm && META.gapKm[st.gap]) { // the narrowest water to the mainland at this sea level, measured on the map's own data (scripts/build_cyprus.py)
+    const g = META.gapKm[st.gap], t = META.gapKm['0'];
+    addArrow({ from: g.mainland, to: g.island, bend: 0, label: 'Narrowest water: about ' + Math.round(g.km / 5) * 5 + ' km (today ' + t.km + ' km)' }, 'step');
+  }
+  for (const a of st.arrows || []) addArrow(a, 'step');
+  $('year').textContent = st.when || m.when; $('era-name').textContent = (ERAS.find((e) => e.id === m.era) || {}).name || '';
+  rise = st.rise ? { from: st.rise.from, secs: st.rise.secs, t: 0, label: st.when || m.when } : null;
+  if (closeup) closeup.cutOn = !!st.cut;
+  const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
+  // a sentence stays for its reading time, counted from the camera's arrival; half of the flight (3 s at most) counts as reading, the text is already there
+  const v9 = view(st.cam), same9 = !newMem && lastView && cine && cine.on && ['x', 'z', 'dist', 'pitch', 'head', 'look'].every((k) => Math.abs((v9[k] || 0) - (lastView[k] || 0)) < 1e-6); // film edition: the next sentence in the same view: the camera goes on with its slow move, it does not jump back
+  waitCam = same9 ? 0 : flyTo(v9, opt && opt.fast ? 1.2 : null); lastView = v9; stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (closeup && closeup.form < 1 ? 4 : 1) + (st.cut ? 2 : 0) : 0); // a scene needs time to form, and the ground to open
+  if (cine && cine.on) { // film edition: a new memory is announced by its title while the camera flies; its first sentence comes once the title has left, and is read in full from then
+    if (newMem) { stepDur += Math.min(3, waitCam * .5); cine.pass(m); cineArr = true; cineWait = Math.max(waitCam, 3.4); } else cine.step(subOf());
+  }
+  seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
+}
+let lastView = null;
+const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '', long: stepDur >= 9 ? stepDur / RATE : 0 }; };
+function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
+function prev() { if (si > 0) go(mi, si - 1); else if (mi > 0) go(mi - 1, MEMORIES[mi - 1].steps.length - 1); }
+function setPlaying(p) { playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; }
+function stepStory(dt) {
+  if (mi < 0) return; const bar = $('card').querySelectorAll('.c-bars b')[si];
+  if (waitCam > 0) { waitCam -= dt; cineWait -= dt; return; }
+  if (cineArr) { if (cine && cine.on && (cineWait -= dt) > 0) return; cineArr = false; if (cine && cine.on) { cine.open(MEMORIES[mi]); cine.step(subOf()); stepT = -1.6; } } // the title stands for as long as the flight, and three seconds at least
+  if (!playing || hover || !$('about').hidden || !$('card').querySelector('.c-srcs').hidden) return; // the story waits while somebody reads
+  stepT += dt; if (bar) bar.style.width = Math.min(100, stepT / stepDur * 100) + '%';
+  if (stepT >= stepDur) next();
+}
+function toNicosia() {
+  if (leaving) return; leaving = true; if (cine && cine.on) { playing = false; cine.close(); } else setPlaying(false); // (the film's bars stay while the white veil closes)
+  const v = $('veil'); v.querySelector('b').textContent = 'Returning to'; v.querySelector('span').textContent = 'Nicosia'; v.classList.add('on');
+  setTimeout(() => { location.href = 'film.html?from=before'; }, 1500);
+}
+
+// ---- the small map: where on the island we are ---------------------------------------------------------------------------------
+const mini = { dirty: true, img: null, sea: 1e9 };
+function drawMini() {
+  const cv = $('mini-c'), g = cv.getContext('2d'), W = cv.width, H = cv.height, I = META.island, clon = cam.x / META.kmPerDegLon + META.lon0;
+  const show = cam.dist < 160 && mi >= 0 && clon > I.lonW && clon < I.lonW + I.w * I.dLon; $('mini').hidden = !show; if (!show) return; // the small map shows the island only
+  if (!mini.img || Math.abs(mini.sea - seaNow) > 1.5) {
+    mini.img = g.createImageData(W, H); mini.sea = seaNow; const d = mini.img.data;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const h = HI[Math.min(I.h - 1, Math.floor((y + .5) / H * I.h)) * I.w + Math.min(I.w - 1, Math.floor((x + .5) / W * I.w))], k = (y * W + x) * 4; if (h > seaNow) { d[k] = 255; d[k + 1] = 255; d[k + 2] = 255; d[k + 3] = 225; } else { d[k] = 110; d[k + 1] = 170; d[k + 2] = 205; d[k + 3] = h > seaNow - 200 ? 70 : 34; } }
+  }
+  g.putImageData(mini.img, 0, 0);
+  const px = (lon) => (lon - I.lonW) / (I.w * I.dLon) * W, py = (lat) => (I.latN - lat) / (I.h * I.dLat) * H;
+  g.fillStyle = 'rgba(70,180,216,.55)'; for (const P of patches) if (P.w > .05) { g.beginPath(); g.arc(px(P.lon), py(P.lat), Math.max(2.5, P.r / (I.w * I.dLon * META.kmPerDegLon) * W), 0, 6.3); g.fill(); }
+  const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0, x = px(lon), y = py(lat);
+  g.strokeStyle = '#1c84b8'; g.lineWidth = 1.5; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.fill(); g.stroke();
+  const m = MEMORIES[mi]; $('mini-t').textContent = m.where ? m.where[0] : '';
+}
+
+// ---- frame ---------------------------------------------------------------------------------------------------------------------
+let hover = false, cardTop = 1e4, last = performance.now(), roT = 0, shoresStep = false, shoresUser = false, rise = null, fps = 30;
+// years before today for a sea level, read back from the same curve as the memories (SEA_NOTE): for the running date while the sea comes up
+const SEA_YEARS = [[-134, 21000], [-62, 12000], [-40, 10000], [-13, 8000], [-4, 6500], [0, 2500]];
+const yearsAt = (lv) => { let i = 0; while (i < SEA_YEARS.length - 2 && SEA_YEARS[i + 1][0] < lv) i++; const a = SEA_YEARS[i], b = SEA_YEARS[i + 1]; return lerp(a[1], b[1], clamp((lv - a[0]) / (b[0] - a[0]), 0, 1)); };
+function frame(now) {
+  requestAnimationFrame(frame); const real = (now - last) / 1000, dt = Math.min(.25, real) * RATE; last = now; realDt = Math.min(.25, real); U.uTime.value += realDt; if (cine) cine.tick(); // on a slow machine the story keeps real time (up to 4 pictures a second)
+  if (real > 0 && real < 2) fps = fps * .95 + .05 / real;
+  if (!PR_FIX && started && !document.hidden && real > 0 && real < 1) { // under 27 pictures a second for 1.5 s: a fifth smaller, down to 0.6; over 50 for 6 s: larger again, but not for 30 s after a step down
+    prHold -= real; prSlow = fps < 27 ? prSlow + real : 0; prFast = fps > 50 ? prFast + real : 0; let next = prNow;
+    if (prSlow > 1.5 && prHold <= 26 && prNow > .6) { next = Math.max(.6, prNow * .8); prHold = 30; } else if (prFast > 6 && prHold <= 0 && prNow < PR_TOP) { next = Math.min(PR_TOP, prNow * 1.15); prHold = 6; }
+    if (next !== prNow) { prNow = next; prSlow = prFast = 0; renderer.setPixelRatio(prNow); renderer.setSize(innerWidth, innerHeight, false); }
+  }
+  if (rise) { // the sea is shown coming up again from an earlier coast: first back to that coast, then slowly up, the date running with it
+    rise.t += dt; const k = clamp((rise.t - 1.6) / rise.secs, 0, 1);
+    seaNow = rise.t < 1.6 ? lerp(seaNow, rise.from, 1 - Math.exp(-dt / .3)) : lerp(rise.from, seaTarget, k * k * (3 - 2 * k));
+    $('year').textContent = nf(Math.round(yearsAt(seaNow) / 100) * 100) + ' years ago'; if (cine) cine.when($('year').textContent);
+    if (k >= 1) { $('year').textContent = rise.label; if (cine) cine.when(rise.label); rise = null; }
+  } else { const ks = 1 - Math.exp(-dt / (Math.abs(seaTarget - seaNow) > 300 ? 1.6 : 1.1)); seaNow = Math.abs(seaTarget - seaNow) < .05 ? seaTarget : lerp(seaNow, seaTarget, ks); }
+  U.uSea.value = seaNow; U.uDeep.value = lerp(U.uDeep.value, deepTarget, 1 - Math.exp(-dt / .8)); U.uSalt.value = lerp(U.uSalt.value, saltTarget, 1 - Math.exp(-dt / 1.2));
+  U.uDropN.value = Math.abs(dropTarget - U.uDropN.value) < .5 ? dropTarget : lerp(U.uDropN.value, dropTarget, 1 - Math.exp(-dt / 1.5));
+  const shores = (shoresStep || shoresUser) && deepTarget < .5 ? 1 : 0; U.uShoreOn.value = lerp(U.uShoreOn.value, shores, 1 - Math.exp(-dt / .7)); $('shores').hidden = !shores;
+  stepStory(dt); stepCamera(dt); stepScene(dt); stepPatches(dt); stepArrows(dt); stepGlyphs(dt); placeLabels();
+  if ((roT += dt) > .2) { roT = 0; readout(); drawMini(); cardTop = cine && cine.on ? cine.free[1] + 26 : cardOpen ? $('card').getBoundingClientRect().top : innerHeight; }
+  renderer.render(scene, camera);
+}
+function readout() {
+  const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0; let t = lat.toFixed(2) + '° N  ' + lon.toFixed(2) + '° E  ·  ' + (cam.dist < 1 ? Math.round(cam.dist * 1000) + ' m' : Math.round(cam.dist) + ' km');
+  if (U.uDeep.value > .5) t += '\nSketch: outline not known'; else if (Math.abs(seaNow) >= 1) t += '\nSea ' + Math.round(Math.abs(seaNow)) + ' m ' + (seaNow < 0 ? 'below' : 'above') + ' today\'s  ·  island about ' + nf(fmtArea(seaNow)) + ' km²';
+  $('readout').textContent = t; if (cine) cine.note(t.indexOf('\n') > 0 ? t.slice(t.indexOf('\n') + 1) : '');
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const L of labels) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } }
+function bindUi() {
+  $('play').onclick = () => { if (mi === MEMORIES.length - 1 && si === MEMORIES[mi].steps.length - 1 && !playing) go(0, 0); setPlaying(!playing); };
+  $('next').onclick = () => next(); $('prev').onclick = () => prev(); $('return').onclick = () => toNicosia();
+  $('recentre').onclick = () => flyTo(view({ lon: 33.25, lat: 35.02, dist: 400, pitch: 52, head: 0 }));
+  const sb = $('shores-btn'); sb.onclick = () => { shoresUser = !shoresUser; sb.setAttribute('aria-pressed', shoresUser ? 'true' : 'false'); };
+  $('shores').innerHTML = '<b>The coast through time</b>' + SHORES.map((s) => '<span><i style="background:' + s[2] + '"></i>' + nf(s[0]) + ' years ago <em>sea ' + (-s[1]) + ' m lower</em></span>').join('') + '<span><i class="dash"></i>today</span>';
+  const card = $('card'); card.querySelector('.c-src').onclick = () => { const b = card.querySelector('.c-srcs'); b.hidden = !b.hidden; };
+  card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; }); card.addEventListener('pointerleave', () => { hover = false; });
+  const about = $('about'); $('about-btn').onclick = () => { about.hidden = false; }; about.addEventListener('click', (e) => { if (e.target === about || e.target.closest('.ax')) about.hidden = true; });
+  $('ab-relief').textContent = META.attribution + ' The land is from a survey by radar from space (about 30 m, shown here at about 230 m).'; $('ab-sea').textContent = SEA_NOTE;
+  addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key === ' ') { e.preventDefault(); $('play').click(); } else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === 'c' || e.key === 'C' || e.key === 'Home') $('recentre').click();
+    else if (e.key === 'f' || e.key === 'F') act9('full');
+    else if (e.key === 'Escape') { if (cine && cine.on) setPlaying(false); else if (!about.hidden) about.hidden = true; else if (!card.querySelector('.c-srcs').hidden) card.querySelector('.c-src').click(); }
+  });
+  addEventListener('resize', resize);
+}
+// film edition: what the controls in the picture do
+function act9(k) {
+  if (k === 'pause') setPlaying(false);
+  else if (k === 'prev') { if (mi > 0) go(mi - 1, 0); }
+  else if (k === 'next') { if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
+  else if (k === 'speed') { RATE = RATE >= 4 ? 1 : RATE * 2; cine.speed(RATE > 1 ? 'Speed \u00d7' + RATE : 'Speed'); }
+  else if (k === 'sources') { setPlaying(false); $('card').querySelector('.c-srcs').hidden = false; }
+  else if (k === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* not allowed here */ } }
+}
+
+// ---- music: the piece the city plays for its oldest period. A finished recording, nothing computed; named under "How this is drawn".
+// Button and key M; the choice is the one remembered by the city page (nicosia-sound); ?sound=0 leaves it out.
+function bindSound() {
+  if (Q.get('sound') === '0') return;
+  const btn = $('snd'); btn.hidden = false; let on = true, vol = 0, going = false; try { on = localStorage.getItem('nicosia-sound') !== 'off'; } catch (e) { /* nothing kept */ }
+  const a = new Audio('assets/sound/shadows-and-dust.mp3'); a.loop = true; a.preload = 'none'; a.volume = 0;
+  const paint = () => { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.title = on ? 'Music is on (M)' : 'Music is off (M)'; };
+  const tryPlay = () => { if (on && !going) a.play().then(() => { going = true; }).catch(() => { /* the browser waits for a first click */ }); };
+  setInterval(() => { const target = on && going && !leaving ? .3 : 0; vol += clamp(target - vol, -.02, .008); a.volume = clamp(vol, 0, 1); if (!on && vol <= 0 && going) { a.pause(); going = false; } }, 100);
+  btn.onclick = () => { on = !on; try { localStorage.setItem('nicosia-sound', on ? 'on' : 'off'); } catch (e) { /* nothing kept */ } paint(); tryPlay(); };
+  addEventListener('pointerdown', tryPlay); addEventListener('keydown', (e) => { if (e.key === 'm' || e.key === 'M') btn.click(); else tryPlay(); });
+  paint(); tryPlay();
+}
+
+async function start() {
+  status('Reading the relief of the island', .08);
+  META = await (await fetch('data/cyprus_relief.json?v=2612231854')).json(); status('Reading the sea floor', .25);
+  const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
+  if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
+  HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
+  status('Drawing the island in white lines', .55); await new Promise((r) => setTimeout(r, 30));
+  buildTerrain(); buildPatches(); buildTicks(); bindPointer(); bindUi(); bindSound(); resize();
+  DIVIDE.forEach((p, i) => U.uDiv.value[i].set(toX(p[0]), toZ(p[1])));
+  // for the close-up scenes: two ground textures of the city, and light on the things that stand there (the land itself is drawn by its own shader)
+  const gl = new THREE.TextureLoader(); for (const [u, f] of [['uG1', 'ground_dry_grass/withered_grass_diffuse_1k.jpg'], ['uG2', 'ground_dry_earth/dry_ground_01_diffuse_1k.jpg']]) { const t = gl.load('assets/textures/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; U[u].value = t; }
+  // film edition: a lower, warmer sun that throws shadows over the place the camera is at (a square of 150 m), and less light from the sky, so that a shadow is a shadow
+  scene.add(new THREE.HemisphereLight(0xf4f8ff, 0xb9a98a, .98)); const sun = new THREE.DirectionalLight(0xffe9c8, 2.75); sun.position.copy(SUN_DIR); scene.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = sc.bottom = -.075; sc.right = sc.top = .075; sc.near = .02; sc.far = .6; sc.updateProjectionMatrix(); } sun.shadow.bias = -.00002; sun.shadow.normalBias = .00004; SUN = sun;
+  Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: -90 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
+  cine = createCinema({ KINDS, STATUS, ERAS, list: MEMORIES, act: act9, getPos: () => (mi < 0 ? 0 : (mi + (si + clamp(stepT / stepDur, 0, 1)) / MEMORIES[mi].steps.length) / MEMORIES.length), rate: () => RATE }); if (RATE > 1) cine.speed('Speed \u00d7' + RATE);
+  status('Ready', 1); paintTicks(); requestAnimationFrame(frame);
+  window.__beforeStarted = true;
+  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps), pr: +prNow.toFixed(2) }), cam, MEMORIES, renderer, U };
+  const first = Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')));
+  // for building scenes: ?m=<memory>&scene=<name> shows that scene at the memory's place; then __before.near(dx, dz, distance m, pitch, heading, look m, open ground 0/1) sets a close view
+  if (Q.get('scene')) MEMORIES[first].scene = Q.get('scene');
+  window.__before.near = (dx, dz, dist, pitch, head, look, cut) => { if (closeup) closeup.cutOn = !!cut; flyTo(view({ near: [dx, dz], dist: dist / 1000, pitch, head: head || 0, look: look || 0 }), 2.5); return closeup ? closeup.form : -1; };
+  window.__before.sceneState = () => (closeup ? { form: closeup.form, cut: closeup.cut, dist: cam.dist } : null);
+  setTimeout(() => { $('loading').classList.add('done'); go(first, +Q.get('s') || 0, { fast: Q.has('m') }); started = true; renderer.debug.checkShaderErrors = false; if (Q.get('play') !== '0') setPlaying(true); }, 500); // (the map is drawn by now: reading back the log of each later drawing program made the page wait for it)
+}
+start().catch(fail);

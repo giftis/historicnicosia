@@ -1,0 +1,100 @@
+// "Before Ledra": the kit for close-up scenes (web/city/before-scenes.js). Everything here is in METRES, x east, z south, y up,
+// with the origin at the place itself on the levelled ground. The engine (before.js) puts the scene's group on the map.
+// Materials use the city's own photographed textures (assets/textures, Poly Haven CC0) and the city's people (assets/life, Quaternius CC0).
+// Things "form out of white": a scene rises from the ground with a white band at its growing edge, like the buildings of the city page.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const TL = new THREE.TextureLoader(), GL = new GLTFLoader(), IMG = new Map(), MODELS = new Map();
+const TEX = {
+  rubble: 'wall_rubble/rustic_stone_wall', mudbrick: 'wall_mudbrick/clay_block_wall', plaster: 'roof_flat_earth/clay_plaster', earth: 'ground_dry_earth/dry_ground_01',
+  grass: 'ground_dry_grass/withered_grass', mud: 'roof_flat_earth/clay_plaster', gravel: 'ground_gravel/gravel', sandstone: 'wall_sandstone/sandstone_brick_wall_01', castle: 'wall_castle/medieval_wall_02', soil: 'ground_ploughed/farm_soil',
+};
+function image(file) { if (!IMG.has(file)) { const t = TL.load('assets/textures/' + file); t.wrapS = t.wrapT = THREE.RepeatWrapping; IMG.set(file, t); } return IMG.get(file); }
+function model(path) { if (!MODELS.has(path)) MODELS.set(path, new Promise((res, rej) => GL.load(path, res, undefined, rej))); return MODELS.get(path); }
+const SKIN = [0xb07f5c, 0xa87452, 0xba8a66, 0x9c6b4c], HAIR = [0x1f1610, 0x2b1d12, 0x3a2a1c, 0x15100c], CLOTH = [0xcbb999, 0xa98e6c, 0x8c7458, 0xd9ceb6, 0x9a7f63, 0xb7a183];
+
+export function createKit() {
+  const group = new THREE.Group(), people = [], movers = [], form = { uForm: { value: 0 }, uBase: { value: 0 }, uTop: { value: 6 }, uFade: { value: 1 } };
+  let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+
+  // a material that forms out of white from the ground up (uForm 0..1), in the textures of the city
+  function formed(mat) {
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, form);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFy = (modelMatrix * vec4(transformed, 1.0)).y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFy; uniform float uForm, uBase, uTop, uFade;')
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+        { float hm = (vFy - uBase) * 1000., sweep = uForm * (uTop + 3.) - 1.5;
+          if (hm > sweep + .5) discard;
+          float edge = smoothstep(sweep - 1.3, sweep + .5, hm) * (1. - step(.999, uForm));
+          vec3 ghost = vec3(.96, .985, 1.) - .32 * step(.86, fract(hm * 5.)) * vec3(.55, .32, .18);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, ghost, edge); gl_FragColor.a *= uFade; }`);
+    };
+    mat.customProgramCacheKey = () => 'formed'; mat.transparent = true; return mat;
+  }
+  // a textured material for a surface of about w x h metres (one texture tile covers "tile" metres)
+  function mat(kind, w = 2, h = 2, o = {}) {
+    // film edition: 'mud' = walls, roofs and floors of mud: the photograph of clay plaster, lightened to the pale tone the photograph of dry ground gave before (that one put cracks a metre wide on a wall)
+    let mud9 = false; if (kind === 'mud') { kind = 'plaster'; mud9 = true; o = { ...o, tile: (o.tile || 2) * .6 }; }
+    const base = TEX[kind]; let map = null, normalMap = null, aoMap = null;
+    if (base) { map = image(base + '_diffuse_1k.jpg').clone(); map.colorSpace = THREE.SRGBColorSpace; map.repeat.set(w / (o.tile || 2), h / (o.tile || 2)); map.needsUpdate = true; if (o.normal !== false) { normalMap = image(base + '_normal_1k.jpg').clone(); normalMap.repeat.copy(map.repeat); normalMap.needsUpdate = true; aoMap = image(base + '_ao_1k.jpg').clone(); aoMap.repeat.copy(map.repeat); aoMap.needsUpdate = true; } }
+    const col9 = new THREE.Color(o.color != null ? o.color : 0xffffff); if (mud9) { col9.r *= 1.34; col9.g *= 1.72; col9.b *= 2.5; }
+    return formed(new THREE.MeshStandardMaterial({ map, normalMap, aoMap, aoMapIntensity: 1.15, color: col9, roughness: o.rough != null ? o.rough : .95, metalness: 0, side: o.side || THREE.FrontSide }));
+  }
+  const plain = (color, o = {}) => formed(new THREE.MeshStandardMaterial({ color, roughness: o.rough != null ? o.rough : .9, metalness: o.metal || 0, side: o.side || THREE.FrontSide, transparent: true, opacity: o.opacity != null ? o.opacity : 1 }));
+  const add = (o) => { group.add(o); return o; };
+  const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); return add(m); };
+
+  // a soft dark patch on the ground under a thing: it sits on the ground instead of floating
+  let shadowTex = null;
+  function shadow(x, z, r, strength = .42) {
+    if (!shadowTex) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(30,24,16,1)'); gr.addColorStop(.6, 'rgba(30,24,16,.55)'); gr.addColorStop(1, 'rgba(30,24,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); shadowTex = new THREE.CanvasTexture(c); }
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: strength, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .03, z); m.renderOrder = 2; m.userData.shadow = strength; return add(m);
+  }
+
+  // a person of the city's figures, in plain undyed cloth and bare legs (how people dressed is not known: an illustration)
+  // o: at [x, z], y, face (deg, 0 = looking south), woman, clip ('Idle' | 'Walk' | 'Sitting' | 'Standing' | 'Clapping'), walk [[x, z], ...], speed, h (height in m), cloth, wait
+  function person(o) {
+    const g = new THREE.Group(); g.position.set(o.at[0], o.y || 0, o.at[1]); g.rotation.y = (o.face || 0) * Math.PI / 180; g.visible = false; add(g);
+    const P = { g, o, mixer: null, s: (o.wait || 0) * -1, len: 0, segs: null }, skin = SKIN[Math.floor(rnd() * SKIN.length)], hair = HAIR[Math.floor(rnd() * HAIR.length)], cloth = o.cloth != null ? o.cloth : CLOTH[Math.floor(rnd() * CLOTH.length)];
+    if (o.walk) { P.segs = []; for (let i = 0; i < o.walk.length - 1; i++) { const a = o.walk[i], b = o.walk[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); P.segs.push([a, b, l]); P.len += l; } }
+    model('assets/life/' + (o.model || (o.woman ? 'woman' : 'man')) + '.glb').then((gltf) => {
+      const m = SkeletonUtils.clone(gltf.scene), col = (n) => (/skin|socks|shoes|pants/i.test(n) ? (/pants/i.test(n) && o.legs != null ? o.legs : skin) : /hair|brow/i.test(n) ? hair : /eye/i.test(n) ? 0x1a1410 : cloth);
+      // people are recoloured into plain cloth; animals (o.keep) keep their own colours
+      m.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; const one = (mm) => { if (o.keep) { const k = mm.clone(); k.transparent = true; return k; } return new THREE.MeshStandardMaterial({ color: col(mm.name || ''), roughness: .92, metalness: 0, transparent: true }); }; c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); } });
+      m.updateMatrixWorld(true); let lo = 1e9, hi = -1e9; const v = new THREE.Vector3(); m.traverse((c) => { if (c.isBone) { c.getWorldPosition(v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } });
+      const s = (o.h || (o.woman ? 1.5 : 1.6)) / Math.max(1e-6, (hi - lo) * 1.08); m.scale.multiplyScalar(s); m.position.y = -lo * s; g.add(m);
+      P.mixer = new THREE.AnimationMixer(m); const want = o.walk ? 'Walk' : (o.clip || 'Idle'), clip = gltf.animations.find((a) => a.name === want || a.name.endsWith('_' + want) || a.name.endsWith('|' + want)) || gltf.animations.find((a) => /Idle/.test(a.name)) || gltf.animations[0];
+      P.mixer.clipAction(clip).play(); P.mixer.setTime(rnd() * 4); P.model = m;
+    }).catch((e) => console.error('person', e));
+    const sh = shadow(o.at[0], o.at[1], o.keep ? .8 : .42, .34); sh.userData.follow = g; sh.position.y = (o.y || 0) + .03;
+    people.push(P); return P;
+  }
+  // a plant, a basket or a jar of the city's models (Poly Haven, CC0): name = folder in assets/models, s = size factor
+  function prop(name, x, z, s = 1, rot = 0, y = 0) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rot; add(g);
+    model('assets/models/' + name + '/' + name + '_1k.gltf').then((gltf) => { const m = gltf.scene.clone(true); m.scale.setScalar(s); m.traverse((c) => { if (c.isMesh) { c.material = c.material.clone(); c.material.transparent = true; } }); g.add(m); }).catch((e) => console.error('prop', name, e));
+    return g;
+  }
+
+  let fadeT = 0;
+  function update(dt, formK) {
+    form.uForm.value = formK; fadeT = formK >= 1 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / .5); // people and plants come once the place has formed, and fade first when it is left
+    for (const P of people) {
+      P.g.visible = fadeT > 0; if (!P.mixer) continue; P.mixer.update(dt);
+      P.model.traverse((c) => { if (c.isMesh) for (const mm of [].concat(c.material)) mm.opacity = fadeT; });
+      if (P.segs && P.len > 0) { // walks its way there and back
+        P.s += dt * (P.o.speed || 1.05); if (P.s < 0) continue; let d = P.s % (2 * P.len); const back = d > P.len; if (back) d = 2 * P.len - d;
+        for (let i = 0; i < P.segs.length; i++) { const [a, b, l] = P.segs[i]; if (d <= l || i === P.segs.length - 1) { const t = Math.min(1, d / l); P.g.position.x = a[0] + (b[0] - a[0]) * t; P.g.position.z = a[1] + (b[1] - a[1]) * t; P.g.rotation.y = Math.atan2((b[0] - a[0]) * (back ? -1 : 1), (b[1] - a[1]) * (back ? -1 : 1)); break; } d -= l; }
+      }
+    }
+    group.traverse((c) => { if (c.userData.shadow) { c.material.opacity = c.userData.shadow * .5 * Math.min(1, formK * 1.2); /* film edition: the sun throws the real shadow; the soft patch is only the darkness right under a thing */ if (c.userData.follow) { c.position.x = c.userData.follow.position.x; c.position.z = c.userData.follow.position.z; c.visible = fadeT > 0; } } });
+    for (const f of movers) f(dt);
+  }
+  function dispose() { group.traverse((c) => { if (c.geometry) c.geometry.dispose(); for (const mm of [].concat(c.material || [])) { if (mm.map) mm.map.dispose(); if (mm.normalMap) mm.normalMap.dispose(); if (mm.aoMap) mm.aoMap.dispose(); mm.dispose(); } }); }
+  // an animal of the city's figures ('donkey', 'horse'): o as for a person, with h = its height in metres
+  const animal = (name, o) => person({ ...o, model: name, keep: true });
+  return { THREE, group, form, mat, plain, formed, add, mesh, shadow, person, animal, prop, rnd, each: (f) => movers.push(f), update, dispose };
+}

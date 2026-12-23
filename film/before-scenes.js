@@ -1,0 +1,224 @@
+// "Before Ledra": the close-up scenes. Each is built in metres round the place itself (x east, z south, y up) with the kit of before-kit.js.
+// A scene returns { top (its height in m, for the forming), cut (a rectangle of ground to open, in m: [x0, z0, x1, z1], or null), labels,
+// update(dt, t, step), note: { recorded, assumed } }. The engine (before.js) flies the camera, opens the ground and shows the labels.
+// RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
+// in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
+
+// a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
+// (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
+function arcWall(K, r, t, y0, y1, a0, a1, material, x = 0, z = 0) {
+  const T = K.THREE, s = new T.Shape(); s.moveTo(Math.cos(a0) * r, Math.sin(a0) * r); s.absarc(0, 0, r, a0, a1, false); s.lineTo(Math.cos(a1) * (r - t), Math.sin(a1) * (r - t)); s.absarc(0, 0, r - t, a1, a0, true); s.closePath();
+  const g = new T.ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false, curveSegments: 28 }); g.rotateX(-Math.PI / 2);
+  return K.mesh(g, material, x, y0, z);
+}
+
+// a square-cornered house: a stone footing, walls above it (mud brick, or cut stone), a flat roof of earth, a dark doorway on its south side
+function boxHouse(K, x, z, w, d, h, o = {}) {
+  const T = K.THREE, g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = o.rot || 0; K.add(g);
+  const put = (geo, m, y, dx = 0, dz = 0) => { const me = new T.Mesh(geo, m); me.position.set(dx, y, dz); g.add(me); };
+  put(new T.BoxGeometry(w + .14, .5, d + .14), K.mat('rubble', w, .5, { tile: 1.6 }), .25);
+  put(new T.BoxGeometry(w, h - .5, d), K.mat('mud', w, h - .5, { tile: 3.4, color: o.color || 0xeedcba }), .5 + (h - .5) / 2);
+  // film edition: from above a house was a plain brown box. A flat roof of earth is built on beams: their ends show under the eaves; the earth lies inside a low rim; the door stands in a wooden frame (all assumed, as the flat roof is)
+  const wood9 = K.plain(0x5b452f, { rough: 1 }), rimM = K.mat('mud', w, .3, { tile: 2.6, color: 0xbfa680 });
+  put(new T.BoxGeometry(w + .3, .2, d + .3), K.mat('mud', w, d, { tile: 2.6, color: 0xc2aa84 }), h + .1);
+  put(new T.BoxGeometry(w - .1, .06, d - .1), K.mat('mud', w, d, { tile: 4.4, color: 0xe2d2b0 }), h + .21);
+  for (const s of [-1, 1]) { put(new T.BoxGeometry(w + .3, .16, .2), rimM, h + .28, 0, s * (d / 2 + .05)); put(new T.BoxGeometry(.2, .16, d - .1), rimM, h + .28, s * (w / 2 + .05), 0); }
+  { const along = w >= d, L = along ? w : d, n = Math.max(2, Math.round(L / .85)), bg = new T.CylinderGeometry(.065, .065, (along ? d : w) + .62, 7); if (along) bg.rotateX(Math.PI / 2); else bg.rotateZ(Math.PI / 2);
+    for (let i = 0; i < n; i++) { const u = -L / 2 + .3 + i * (L - .6) / (n - 1); put(bg, wood9, h - .1, along ? u : 0, along ? 0 : u); } }
+  { const dx = o.door || 0, zf = d / 2; put(new T.BoxGeometry(.84, 1.5, .05), K.plain(0x1d1610, { rough: 1 }), .75, dx, zf + .005);
+    for (const s of [-1, 1]) put(new T.BoxGeometry(.11, 1.62, .13), wood9, .81, dx + s * .47, zf + .03); put(new T.BoxGeometry(1.24, .13, .16), wood9, 1.63, dx, zf + .04);
+    put(new T.BoxGeometry(1.1, .1, .34), K.mat('rubble', 1.1, .3, { tile: 1.2 }), .05, dx, zf + .16); }
+  K.shadow(x, z, Math.max(w, d) * .8, .34);
+}
+
+export const SCENES = {
+  // Khirokitia, about 7000 to 6000 BC. Recorded: round houses 2 to 9 m across, of stone and mud, packed close together; a village wall 2.5 m thick,
+  // still 3 m high; the dead buried crouched under the house floors; no pottery yet. Assumed: flat roofs (as in the reconstruction at the site),
+  // the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people.
+  khirokitia(K) {
+    const T = K.THREE, TAU = Math.PI * 2, stone = () => K.mat('rubble', 1, 1, { tile: 1.6 }), mud = () => K.mat('mud', 1, 1, { tile: 3.4, color: 0xeedcba }), roofM = () => K.mat('mud', 1, 1, { tile: 2.6, color: 0xcdb590 }), dark = K.plain(0x241c14, { rough: 1 });
+    const lift = []; // the parts of the opened house that are taken away to look inside
+    function house(x, z, d, open) {
+      const r = d / 2, t = Math.min(.55, r * .3), hs = .9 + K.rnd() * .4, h = 2.3 + r * .12, parts = open ? [[0, Math.PI, 0], [Math.PI, TAU, 1]] : [[0, TAU, 0]];
+      for (const [a0, a1, up] of parts) { const a = arcWall(K, r, t, 0, hs, a0, a1, stone(), x, z), b = arcWall(K, r - .04, t - .06, hs, h, a0, a1, mud(), x, z); if (up) lift.push(a, b); }
+      const roof = K.mesh(new T.CylinderGeometry(r + .12, r + .08, .24, 30), K.mat('mud', d, d, { tile: 3.6, color: 0xd6c4a0 }), x, h + .12, z); if (open) lift.push(roof);
+      { const rim = K.mesh(new T.TorusGeometry(r + .04, .1, 6, 30), K.mat('mud', d * 3, .6, { tile: 2.6, color: 0xbfa680 }), x, h + .22, z); rim.rotation.x = Math.PI / 2; if (open) lift.push(rim); } // film edition: a rounded rim of mud round the flat roof (assumed, as the roof is)
+      const door = K.mesh(new T.BoxGeometry(.8, 1.35, .5), dark, x + Math.sin(.5) * (r - .2), .68, z + Math.cos(.5) * (r - .2)); door.rotation.y = .5; if (open) lift.push(door);
+      K.mesh(new T.CircleGeometry(r - t, 26), K.mat('mud', d, d, { tile: 5, color: 0xf3e6cc, normal: false }), x, .04, z).rotation.x = -Math.PI / 2; // the floor, plastered with mud
+      K.shadow(x, z, r * 1.45, .36);
+    }
+    house(2, 4, 6.4, true);
+    for (const [x, z, d] of [[-6, -2, 8.6], [1, -6, 5.2], [8, -3, 7], [-3, 6, 4.4], [10, 5, 5.6], [-11, 6, 6], [4, -13, 6.8], [-5, -11, 4.8], [13, -10, 5], [-13, -7, 5.4], [16, 1, 4.2], [-9, 13, 5], [7, 12, 4.6]]) house(x, z, d, false);
+    // inside the opened house: a hearth, and a grave under the floor, shown as the pit only
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; K.mesh(new T.DodecahedronGeometry(.11, 0), stone(), 2 + .9 + Math.cos(a) * .32, .1, 4 + .7 + Math.sin(a) * .32); }
+    K.mesh(new T.CircleGeometry(.24, 12), K.plain(0x2b2019, { rough: 1 }), 2.9, .06, 4.7).rotation.x = -Math.PI / 2;
+    const pit = K.mesh(new T.CircleGeometry(.7, 20), K.plain(0x3a2b1e, { rough: 1 }), 1, .055, 3.4); pit.rotation.x = -Math.PI / 2; pit.scale.set(1, .62, 1);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; K.mesh(new T.DodecahedronGeometry(.09, 0), stone(), 1 + Math.cos(a) * .78, .09, 3.4 + Math.sin(a) * .5); }
+    // the village wall on the west side: 2.5 m thick, drawn 3 m high as it still stands; built in courses of rough stone, its top uneven
+    for (let i = 0; i < 10; i++) { const h = 2.7 + K.rnd() * .5, s = K.mesh(new T.BoxGeometry(2.5 + K.rnd() * .16, h, 4.02), K.mat('rubble', 4, h, { tile: 2.8, color: 0xf2ece0 }), -19.5 + (i - 4.5) * .24, h / 2, 1 + (i - 4.5) * 4); s.rotation.y = .06; }
+    K.shadow(-19.5, 1, 9, .25);
+    // people (assumed): two walk between the houses, two stand talking, one sits at a grinding stone, one stands by the wall
+    K.person({ at: [-1, 0], walk: [[-1, 0], [5, 1.2], [6, 8.2], [1, 10]], woman: true }); K.person({ at: [-7.5, 4.5], walk: [[-7.5, 4.5], [-6.5, 9.5], [-3, 11.5], [2, 10.5]], speed: .9 });
+    K.person({ at: [4.5, -1], face: -120 }); K.person({ at: [3.5, -1.7], face: 55, woman: true });
+    K.person({ at: [-1.5, 9.2], face: 160, clip: 'Sitting', woman: true }); K.mesh(new T.DodecahedronGeometry(.3, 0), stone(), -1.5, .16, 9.18).scale.set(1.2, .7, 1); K.mesh(new T.BoxGeometry(.6, .12, .34), stone(), -1.45, .08, 9.85); // her grinding stone
+    K.person({ at: [-16.6, 3], face: 80 });
+    K.prop('wicker_basket_01', 5.2, -.4, 1.1, .6); K.prop('wicker_basket_01', -.7, 9.9, 1, 2.1); K.prop('wicker_basket_01', 9.2, 1.4, 1.2, 1.2);
+    for (const [x, z, s] of [[-26, -8, 2], [-28, 9, 1.7], [22, -14, 2.1], [24, 9, 1.8], [-2, -22, 2], [10, 21, 1.9], [-14, 22, 2.2], [20, 18, 1.6]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 3.2, cut: null,
+      labels: [[-19.5, 3.4, 1, 'The village wall: 2.5 m thick', 'note'], [-6, 3.6, -2, 'Stone below, mud above', 'note'], [1, .5, 3.4, 'A grave under the floor', 'note']],
+      note: { recorded: 'round houses 2 to 9 m across of stone and mud, close together; a wall 2.5 m thick and still 3 m high; graves under the house floors.', assumed: 'flat roofs (as rebuilt at the site), the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people. The grave is shown as its pit only.' },
+      update(dt, form, step, cut) { for (const o of lift) o.visible = cut < .5; },
+    };
+  },
+
+  // Klimonas, 9100 to 8600 BC. Recorded: a round communal building 10 m across, sunk partly into the ground, with dwellings round it; no pottery.
+  // Assumed: how deep it is sunk (1 m), its wall above ground, no roof is shown (not known), the size and form of the dwellings, the people.
+  klimonas(K) {
+    const T = K.THREE, TAU = Math.PI * 2, R = 5, dep = 1, mud = () => K.mat('mud', 1, 1, { tile: 3.2, color: 0xead8b6 }), stone = () => K.mat('rubble', 1, 1, { tile: 1.4 });
+    arcWall(K, R + .5, .5, -dep, 1.0, .02, TAU - .02, mud());
+    K.mesh(new T.CircleGeometry(R, 40), K.mat('mud', 10, 10, { tile: 4.4, color: 0xdcc7a2, normal: false }), 0, -dep + .02, 0).rotation.x = -Math.PI / 2;
+    const plate = new T.Shape(); plate.moveTo(-5.7, -5.7); plate.lineTo(5.7, -5.7); plate.lineTo(5.7, 5.7); plate.lineTo(-5.7, 5.7); plate.closePath(); const hole = new T.Path(); hole.absarc(0, 0, R + .3, 0, TAU, true); plate.holes.push(hole);
+    K.mesh(new T.ShapeGeometry(plate, 40), K.mat('grass', 1, 1, { tile: 7.3, color: new T.Color(1.03, .97, .83), normal: false }), 0, .015, 0).rotation.x = -Math.PI / 2; // the ground round the sunken room // film edition: in the photograph and tone of the land round it, so that the square of opened ground does not show as a patch
+    for (const [x, z] of [[-1.6, .8], [1.9, -1.2]]) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; K.mesh(new T.DodecahedronGeometry(.12, 0), stone(), x + Math.cos(a) * .36, -dep + .1, z + Math.sin(a) * .36); } K.mesh(new T.CircleGeometry(.27, 12), K.plain(0x2b2019, { rough: 1 }), x, -dep + .05, z).rotation.x = -Math.PI / 2; }
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + .4, d = 3.2 + (i % 3) * .7, x = Math.cos(a) * 12.5, z = Math.sin(a) * 12.5, r = d / 2; arcWall(K, r, .3, 0, 1.9, .02, TAU - .02, mud(), x, z); K.mesh(new T.CylinderGeometry(r + .1, r + .06, .2, 24), K.mat('mud', d, d, { tile: 3.6, color: 0xd6c4a0 }), x, 2, z); K.mesh(new T.TorusGeometry(r + .03, .09, 6, 24), K.mat('mud', d * 3, .6, { tile: 2.6, color: 0xbfa680 }), x, 2.09, z).rotation.x = Math.PI / 2; const dr = K.mesh(new T.BoxGeometry(.7, 1.2, .4), K.plain(0x241c14, { rough: 1 }), x - Math.cos(a) * (r - .12), .6, z - Math.sin(a) * (r - .12)); dr.rotation.y = -a + Math.PI / 2; K.shadow(x, z, r * 1.5, .34); }
+    K.person({ at: [-.6, -1.4], y: -dep, face: 30 }); K.person({ at: [.9, 1.5], y: -dep, face: 200, woman: true }); K.person({ at: [-2.6, 1.6], y: -dep, face: 100, clip: 'Sitting' });
+    K.person({ at: [7, 3], walk: [[7, 3], [8.5, -5], [3, -9]], woman: true }); K.person({ at: [-8, -3], face: 70 }); K.person({ at: [-7.2, -3.9], face: -110, woman: true });
+    K.prop('wicker_basket_01', -7.4, -2.6, 1.1, .5); K.prop('wicker_basket_01', 2.8, .6, 1, 1.4, -dep);
+    for (const [x, z, s] of [[-20, -9, 2], [19, -12, 1.8], [-17, 14, 2.1], [21, 10, 1.7], [2, 21, 2], [-4, -21, 1.9]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return { top: 2.4, cut: [-5.6, -5.6, 5.6, 5.6], labels: [[0, 1.5, -5.4, 'The communal building: 10 m across, sunk into the ground', 'note'], [10.5, 2.6, 6.5, 'Dwellings round it', 'note']],
+      note: { recorded: 'a round communal building 10 m across, sunk partly into the ground, with dwellings round it.', assumed: 'how deep the building is sunk, its wall above the ground, the size and shape of the dwellings, the hearths, the people. No roof is drawn on the large building: none is recorded.' }, update() {} };
+  },
+  // Marki, from about 2400 BC. Recorded: square-cornered buildings of mould-made mud brick on stone footings, with open yards; the loom with weights; the donkey.
+  // Assumed: the plan, the heights, flat roofs, the people, the jars.
+  marki(K) {
+    const T = K.THREE, wood = K.plain(0x6d5136, { rough: 1 });
+    boxHouse(K, -7, -3.5, 9, 5, 2.5); boxHouse(K, 3.6, -5.5, 6, 4.4, 2.4, { rot: .1 }); boxHouse(K, 9.5, 4, 5, 7, 2.5, { rot: -1.52, door: 1 }); boxHouse(K, -8.5, 7, 6, 4.6, 2.4, { rot: 3.1 });
+    for (const [x, z, w, d] of [[-1.2, 1.6, .4, 6.4], [1.6, 4.8, 6, .4], [-11.8, 1.8, .4, 6], [4.8, 1.2, .4, 3]]) K.mesh(new T.BoxGeometry(w, 1.1, d), K.mat('mud', Math.max(w, d), 1.1, { tile: 3.4, color: 0xeedcba }), x, .55, z); // yard walls
+    // the loom: two posts and a beam against the house wall, the threads held straight by clay weights
+    for (const x of [-8.4, -6.8]) K.mesh(new T.CylinderGeometry(.05, .06, 2, 8), wood, x, 1, -.8); K.mesh(new T.CylinderGeometry(.05, .05, 1.8, 8), wood, -7.6, 1.95, -.8).rotation.z = Math.PI / 2;
+    for (let i = 0; i < 11; i++) { const x = -8.3 + i * .14; K.mesh(new T.BoxGeometry(.012, 1.5, .012), K.plain(0xe9dfc8), x, 1.18, -.8); K.mesh(new T.SphereGeometry(.05, 8, 6), K.plain(0xb07a52, { rough: 1 }), x, .38, -.8); }
+    K.person({ at: [-7.6, -.2], face: 180, woman: true }); K.person({ at: [.6, 3], face: 60, clip: 'Sitting' }); K.mesh(new T.DodecahedronGeometry(.3, 0), K.mat('rubble', .8, .8, { tile: 1 }), .6, .16, 2.98).scale.set(1.2, .7, 1);
+    K.person({ at: [3, 1.5], face: -60, woman: true }); K.person({ at: [4.2, 9], walk: [[4.2, 9], [12, 13], [21, 11]], speed: .8 });
+    K.animal('donkey', { at: [5.4, 9.8], h: 1.3, walk: [[5.4, 9.8], [13.2, 13.8], [22.2, 11.8]], speed: .8 });
+    K.prop('planter_pot_clay', -3.2, -.4, 1.6, .3); K.prop('jug_01', 2.4, -2.9, 1.5, 1); K.prop('planter_pot_clay', 6.4, 1.4, 1.4, 2); K.prop('wicker_basket_01', 1.4, 2.4, 1, .7);
+    for (const [x, z, s] of [[-19, -10, 2], [18, -13, 1.8], [-18, 15, 2.1], [2, 20, 2], [24, 3, 1.7]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return { top: 3, cut: null, labels: [[-7, 3.2, -3.5, 'Mud brick on stone footings', 'note'], [-7.6, 2.5, -.8, 'A loom with hanging weights', 'note'], [10, 1.9, 11, 'The donkey is new to the island', 'note']],
+      note: { recorded: 'square-cornered buildings of mould-made mud brick on stone footings, with open yards; the loom with weights; the donkey.', assumed: 'the plan of the houses and yards, their heights and flat roofs, the people, the jars.' }, update() {} };
+  },
+  // Enkomi, 1550 to 1200 BC. Recorded: a town wall of huge stone slabs up to 3.5 m long, at least three gates, streets thought to cross at right angles, copper smelted in the town,
+  // ingots in the shape of an ox hide. Assumed: the height of the wall, the form of the gate and of the houses, the furnace, the people.
+  enkomi(K) {
+    const T = K.THREE, cu = K.plain(0xb86a3c, { rough: .45, metal: .55 });
+    for (let i = -7; i <= 7; i++) { if (i === 0) continue; const h = 1.7 + K.rnd() * .5; K.mesh(new T.BoxGeometry(3.4 + K.rnd() * .1, h, .85), K.mat('rubble', 3.4, h, { tile: 3.4, color: 0xf3ecdc }), i * 3.55, h / 2, -15); K.mesh(new T.BoxGeometry(3.5, 1.6, .7), K.mat('mud', 3.5, 1.6, { tile: 3.4, color: 0xeedcba }), i * 3.55, h + .8, -15); }
+    for (const x of [-2.1, 2.1]) K.mesh(new T.BoxGeometry(.9, 4.4, 1.6), K.mat('rubble', 1.6, 4.4, { tile: 3, color: 0xf3ecdc }), x, 2.2, -15); // the jambs of the gate
+    const pave = (w, d, x, z) => { K.mesh(new T.PlaneGeometry(w, d), K.mat('gravel', w, d, { tile: 3, color: new T.Color(1.5, 1.4, 1.2), normal: false }) /* film edition: lighter; the street lay as a dark band, like tar */, x, .03, z).rotation.x = -Math.PI / 2; }; pave(3.4, 40, 0, 5); pave(36, 3.2, 0, 4);
+    for (const [x, z, w, d, r] of [[-7.6, -7, 8, 9, 1.57], [7.6, -7, 8, 9, -1.57], [-7.6, 13, 9, 9, 1.57], [7.6, 16, 8, 9, -1.57], [-18, -7, 9, 7, 1.57], [-18, 13, 9, 8, 1.57], [18.5, -7, 9, 8, -1.57]]) boxHouse(K, x, z, w, d, 3 + K.rnd() * .5, { rot: r, color: 0xf0e2c6, door: (K.rnd() - .5) * 3 });
+    // a yard where copper is worked: a small clay furnace with its fire, and ingots cast in the shape of an ox hide
+    K.mesh(new T.CylinderGeometry(.42, .55, .9, 16), K.mat('mud', 2, .9, { tile: 1.6, color: 0xd9a680 }), 8.2, .45, 8.4); const fire = K.mesh(new T.CircleGeometry(.3, 14), new T.MeshBasicMaterial({ color: 0xff8a30 }), 8.2, .91, 8.4); fire.rotation.x = -Math.PI / 2;
+    const ig = new T.Shape(); [[-.3, .2], [0, .14], [.3, .2], [.22, 0], [.3, -.2], [0, -.14], [-.3, -.2], [-.22, 0]].forEach((p, i) => (i ? ig.lineTo(p[0], p[1]) : ig.moveTo(p[0], p[1]))); ig.closePath(); const igGeo = new T.ExtrudeGeometry(ig, { depth: .05, bevelEnabled: false }); igGeo.rotateX(-Math.PI / 2);
+    for (let i = 0; i < 6; i++) K.mesh(igGeo, cu, 10.2 + (i % 2) * .04, .03 + i * .055, 9.6); for (let i = 0; i < 3; i++) K.mesh(igGeo, cu, 11.3, .03 + i * .055, 8.6).rotation.y = .5;
+    K.person({ at: [7.3, 8.9], face: 60 }); K.person({ at: [9, 7.6], face: 200 }); K.person({ at: [0, -8], walk: [[.4, -12], [.4, 3], [.4, 20]], woman: true }); K.person({ at: [-6, 4], walk: [[-15, 4.4], [-2, 4.4], [12, 4.4]], speed: .9 }); K.person({ at: [-.8, 9], face: 40 }); K.person({ at: [-1, 10], face: 170, woman: true });
+    K.prop('planter_pot_clay', 6.4, 9.6, 1.5, 1); K.prop('jug_01', -3, 6.6, 1.5, .4);
+    // a tomb among the houses: the mouth of its shaft, ringed with stones, the covering slab drawn aside (recorded: the tombs lie inside the town; the form is assumed)
+    K.mesh(new T.PlaneGeometry(1.5, .9), new T.MeshBasicMaterial({ color: 0x2b2622 }), -7, .05, -.3).rotation.x = -Math.PI / 2;
+    for (const [w, d, x, z] of [[1.9, .22, -7, -.85], [1.9, .22, -7, .25], [.22, .9, -7.85, -.3], [.22, .9, -6.15, -.3]]) K.mesh(new T.BoxGeometry(w, .18, d), K.mat('rubble', w, .3, { tile: 2, color: 0xf3ecdc }), x, .09, z);
+    K.mesh(new T.BoxGeometry(1.7, .14, 1.05), K.mat('rubble', 1.7, 1.05, { tile: 2.4, color: 0xe9e0cc }), -4.9, .1, -.1).rotation.y = .3;
+    return { top: 4.6, cut: null, labels: [[-12, 4, -15, 'A wall of huge stone slabs, up to 3.5 m long', 'note'], [0, 1.2, 12, 'Straight streets (the excavators\' reading)', 'note'], [10.6, 1.1, 9.4, 'Copper cast in the shape of an ox hide', 'note'], [-7, 1.3, -.3, 'A tomb among the houses', 'note']],
+      note: { recorded: 'the town wall of stone slabs up to 3.5 m long, at least three gates, copper smelted in the town, ingots in the shape of an ox hide, tombs inside the town among the houses.', assumed: 'the height of the wall and the brickwork above the slabs, the form of the gate, the houses and their flat roofs, the furnace, the mouth of the tomb and its place, the people. That the streets cross at right angles is the excavators\' reading.' }, update() { fire.material.color.setHSL(.07, 1, .55 + Math.sin(performance.now() / 130) * .06); } };
+  },
+  // The royal tombs of Salamis, 700s and 600s BC. Recorded: chariots and horses in the tombs, horses killed in honour of the dead, thrones decorated with ivory and a bronze
+  // cauldron with griffins' heads (tomb 79). Assumed: the form of the tomb and its approach, the chariot, the mourners. The dead and the killing are not shown.
+  salamis(K) {
+    const T = K.THREE, TAU = Math.PI * 2, wood = K.plain(0x6a4b30, { rough: .9 }), bronze = K.plain(0x9a7a3e, { rough: .4, metal: .7 }), ivory = K.plain(0xf3ecd9, { rough: .6 });
+    K.mesh(new T.BoxGeometry(7, 3.4, 5), K.mat('rubble', 7, 3.4, { tile: 3.2, color: 0xf3ecdc }), 0, 1.7, -12.5); K.mesh(new T.BoxGeometry(7.6, .5, 5.6), K.mat('rubble', 7.6, 5.6, { tile: 3.2, color: 0xe9e0cc }), 0, 3.65, -12.5); K.mesh(new T.BoxGeometry(1.6, 2.2, .3), K.plain(0x1c1611, { rough: 1 }), 0, 1.1, -9.9); K.shadow(0, -12.5, 6.5, .3);
+    for (const x of [-3.4, 3.4]) K.mesh(new T.BoxGeometry(.7, 1.3, 16), K.mat('rubble', 16, 1.3, { tile: 3, color: 0xf0e7d4 }), x, .65, -2); // the walled approach to the tomb
+    // the chariot: two wheels with spokes, a box open at the back, a pole and a yoke for two horses
+    for (const x of [-.85, .85]) { const w = K.mesh(new T.TorusGeometry(.55, .05, 8, 22), wood, x, .6, 1); w.rotation.y = Math.PI / 2; for (let i = 0; i < 4; i++) { const s = K.mesh(new T.BoxGeometry(.04, 1.06, .05), wood, x, .6, 1); s.rotation.x = i * Math.PI / 4; } }
+    K.mesh(new T.CylinderGeometry(.04, .04, 1.9, 8), wood, 0, .6, 1).rotation.z = Math.PI / 2; K.mesh(new T.BoxGeometry(1.2, .08, 1.1), wood, 0, .72, 1); for (const [x, z, w, d] of [[-.58, 1, .05, 1.1], [.58, 1, .05, 1.1], [0, .47, 1.2, .05]]) K.mesh(new T.BoxGeometry(w, .6, d), wood, x, 1.05, z);
+    K.mesh(new T.CylinderGeometry(.04, .04, 2.8, 8), wood, 0, .85, -.9).rotation.x = Math.PI / 2 - .08; K.mesh(new T.CylinderGeometry(.04, .04, 1.7, 8), wood, 0, 1.0, -2.2).rotation.z = Math.PI / 2; K.shadow(0, 1, 1.6, .3);
+    K.animal('horse', { at: [-.62, -2.3], face: 180, h: 1.5, clip: 'Idle' }); K.animal('horse', { at: [.62, -2.3], face: 180, h: 1.5, clip: 'Idle_Eating' });
+    // gifts set out before the tomb: a bronze cauldron on its stand, ringed with heads, and a throne covered in ivory
+    const pts = [[.05, 0], [.3, .05], [.48, .3], [.5, .5], [.42, .62], [.46, .66]].map((p) => new T.Vector2(p[0], p[1])); K.mesh(new T.LatheGeometry(pts, 24), bronze, -2, 1.0, -7.4); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU, l = K.mesh(new T.CylinderGeometry(.03, .03, 1.1, 6), bronze, -2 + Math.cos(a) * .3, .52, -7.4 + Math.sin(a) * .3); l.rotation.z = Math.cos(a) * .25; l.rotation.x = -Math.sin(a) * .25; }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; K.mesh(new T.ConeGeometry(.05, .2, 6), bronze, -2 + Math.cos(a) * .5, 1.72, -7.4 + Math.sin(a) * .5); }
+    K.mesh(new T.BoxGeometry(.7, .1, .7), ivory, 2, .55, -7.4); K.mesh(new T.BoxGeometry(.7, 1.0, .08), ivory, 2, 1.05, -7.72); for (const [x, z] of [[1.7, -7.1], [2.3, -7.1], [1.7, -7.7], [2.3, -7.7]]) K.mesh(new T.BoxGeometry(.07, .55, .07), wood, x, .27, z); for (const x of [1.67, 2.33]) K.mesh(new T.BoxGeometry(.06, .3, .6), ivory, x, .78, -7.4);
+    for (let i = 0; i < 6; i++) K.person({ at: [(i % 2 ? .9 : -.9), 4 + Math.floor(i / 2) * 1.5], face: 180, woman: i % 3 === 0 }); K.person({ at: [-1.6, -.4], face: 150 }); K.person({ at: [2.6, -5.6], face: 250 });
+    return { top: 4, cut: null, labels: [[0, 2.1, 1, 'The chariot that brought the dead', 'note'], [-2, 2.2, -7.4, 'A bronze cauldron ringed with griffins\' heads', 'note'], [2.2, 1.9, -7.6, 'A throne covered in ivory', 'note']],
+      note: { recorded: 'chariots and horses in the royal tombs, the thrones decorated with ivory and the bronze cauldron of tomb 79.', assumed: 'the form of the tomb and its walled approach, the chariot, the look of the cauldron and the throne, the mourners. The dead and the killing of the horses are not shown.' }, update() {} };
+  },
+  // Kition, 1200s BC. Recorded: temples of large cut blocks, the largest 35 by 22 m; pictures of ships scratched on the south wall of temple 1; a town wall of the 13th century BC.
+  // Assumed: the height of the walls, the doorway, no roof and no inner rooms are drawn (not in the sources we read), the people.
+  kition(K) {
+    const T = K.THREE, ash = (w, h) => K.mat('rubble', w, h, { tile: 3.4, color: 0xf4eddc });
+    for (const [x, z, w, d] of [[0, 11, 35, 1.1], [0, -11, 35, 1.1], [-17.5, 0, 1.1, 22], [17.5, -6.5, 1.1, 9], [17.5, 6.5, 1.1, 9]]) K.mesh(new T.BoxGeometry(w, 6, d), ash(Math.max(w, d), 6), x, 3, z);
+    K.mesh(new T.PlaneGeometry(33.5, 21), K.mat('mud', 33, 21, { tile: 5, color: 0xe9dcc0, normal: false }), 0, .04, 0).rotation.x = -Math.PI / 2; K.shadow(0, 0, 24, .22);
+    K.mesh(new T.BoxGeometry(70, 5, 2.4), K.mat('rubble', 70, 5, { tile: 4, color: 0xf0e8d8 }), 0, 2.5, -30); // the town wall behind
+    // ships scratched on the outside of the south wall: thin dark lines
+    const seg = [], ship = (x, y, s) => { const P = (u, v) => [x + u * s, y + v * s, 11.57]; const hull = [[-1, .5], [-.8, .12], [-.3, 0], [.4, 0], [.85, .15], [1.05, .62]]; for (let i = 0; i < hull.length - 1; i++) seg.push(...P(...hull[i]), ...P(...hull[i + 1])); seg.push(...P(0, 0), ...P(0, 1.1), ...P(-.5, .95), ...P(.5, .95), ...P(0, 1.1), ...P(.95, .5), ...P(0, 1.1), ...P(-.95, .45)); for (let i = -2; i <= 2; i++) seg.push(...P(i * .3, .05), ...P(i * .3 - .12, -.3)); };
+    ship(-6, 1.5, .8); ship(-3.6, 1.9, .6); ship(-1.4, 1.4, .7);
+    const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.Float32BufferAttribute(seg, 3)); K.add(new T.LineSegments(lg, new T.LineBasicMaterial({ color: 0x3a2f24 })));
+    K.person({ at: [-4.4, 12.4], face: 180 }); K.person({ at: [-1.2, 13.4], face: 200, woman: true }); K.person({ at: [10, 14], walk: [[14, 14.5], [-2, 15], [-16, 14]], speed: .9 }); K.person({ at: [19.5, -.8], face: 90 }); K.person({ at: [20.3, .9], face: -70, woman: true }); K.person({ at: [24, 6], walk: [[24, 8], [22, -10]], woman: true });
+    K.prop('planter_pot_clay', 19, 2.6, 1.6, 1); K.prop('jug_01', 19.2, -2.6, 1.5, .4);
+    return { top: 6.4, cut: null, labels: [[6, 6.6, 11, 'A temple of large cut blocks, 35 by 22 m', 'note'], [-3.6, 3.2, 11.6, 'Pictures of ships scratched on the wall', 'note']],
+      note: { recorded: 'the temple of large cut blocks, 35 by 22 m; the pictures of ships on its south wall; a town wall of the 13th century BC.', assumed: 'the height of the walls, the doorway, the people. No roof and no inner rooms are drawn: they are not in the sources we read. The ships are drawn after ships of the time, not copied from the wall.' }, update() {} };
+  },
+  // The ship of Uluburun, about 1320 BC. Recorded: 354 copper ingots of about ten tons, most in the shape of an ox hide, stacked in rows in the middle of the ship and in its stern;
+  // large Cypriot jars. Assumed: the ship itself (about 15 m long, one mast and sail), where each thing lay, the crew. It is shown afloat, before it sank.
+  uluburun(K) {
+    const T = K.THREE, wood = K.plain(0x7a5a3c, { rough: .9, side: T.DoubleSide }), cu = K.plain(0xb86a3c, { rough: .45, metal: .55 }), N = 22, M = 9, pos = [], idx = [];
+    for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, w = 2.3 * Math.pow(Math.max(0, 1 - t * t), .55), yg = 1.1 + 1.5 * Math.pow(Math.abs(t), 2.6), yk = -.7 + .9 * Math.pow(Math.abs(t), 4); for (let j = 0; j <= M; j++) { const s = j / M * 2 - 1, a = s * Math.PI / 2; pos.push(Math.sin(a) * w, yk + (yg - yk) * (1 - Math.cos(a)), t * 7.5); } }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const k = i * (M + 1) + j; idx.push(k, k + 1, k + M + 1, k + 1, k + M + 2, k + M + 1); }
+    const hg = new T.BufferGeometry(); hg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); hg.setIndex(idx); hg.computeVertexNormals(); K.mesh(hg, wood);
+    K.mesh(new T.BoxGeometry(3.6, .1, 10), K.plain(0x8a6a48, { rough: 1 }), 0, .05, 0); // the floor of the hold
+    K.mesh(new T.CylinderGeometry(.11, .14, 9, 10), wood, 0, 4.5, -.6); K.mesh(new T.CylinderGeometry(.07, .07, 8.4, 8), wood, 0, 8.3, -.6).rotation.z = Math.PI / 2; K.mesh(new T.CylinderGeometry(.26, .26, 7.6, 10), K.plain(0xe6dcc4, { rough: 1 }), 0, 8.0, -.6).rotation.z = Math.PI / 2;
+    for (const [x, z] of [[0, 7.4], [0, -7.4]]) K.mesh(new T.BoxGeometry(.18, 2.4, .22), wood, x, 2.6, z); for (const x of [-1.5, 1.5]) K.mesh(new T.BoxGeometry(.1, 3.4, .3), wood, x * 1.1, 1.2, 6.5).rotation.x = .5; // the posts fore and aft, the two steering oars
+    const ig = new T.Shape(); [[-.3, .2], [0, .14], [.3, .2], [.22, 0], [.3, -.2], [0, -.14], [-.3, -.2], [-.22, 0]].forEach((p, i) => (i ? ig.lineTo(p[0], p[1]) : ig.moveTo(p[0], p[1]))); ig.closePath(); const igGeo = new T.ExtrudeGeometry(ig, { depth: .05, bevelEnabled: false }); igGeo.rotateX(-Math.PI / 2);
+    for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 9; c2++) for (let l = 0; l < 4; l++) K.mesh(igGeo, cu, -1.2 + r * .8, .12 + l * .055, -3.6 + c2 * .56 + (l % 2) * .03); // rows of ingots amidships
+    for (let c2 = 0; c2 < 4; c2++) for (let l = 0; l < 3; l++) K.mesh(igGeo, cu, -.4 + (c2 % 2) * .8, .12 + l * .055, 3.2 + Math.floor(c2 / 2) * .56); // and in the stern
+    for (const [x, z] of [[-.9, 4.9], [.9, 4.9], [0, 5.6]]) K.prop('antique_ceramic_vase_01', x, z, 3.2, K.rnd() * 6, .1);
+    K.person({ at: [0, -5.4], y: .1, face: 180 }); K.person({ at: [-1.2, -1.4], y: .34, face: 90 }); K.person({ at: [1.3, 1.2], y: .34, face: -80, woman: false }); K.person({ at: [.4, 6.3], y: .1, face: 170 });
+    return { top: 9.5, cut: null, labels: [[0, 1.2, -1.2, '354 ingots of copper, about ten tons', 'note'], [1.2, 1.6, 5.2, 'Large jars from Cyprus', 'note'], [0, 9.6, -.6, 'The ship itself is assumed: about 15 m long', 'note']],
+      note: { recorded: '354 copper ingots of about ten tons, most in the shape of an ox hide, stacked in rows in the middle of the ship and in its stern; large Cypriot jars.', assumed: 'the ship itself (about 15 m long, one mast, the sail tied up), where each thing lay, the crew. It is shown afloat, before it sank.' }, update() {} };
+  },
+  // The well of Mylouthkia, about 8400 BC. Recorded: a round shaft through the limestone to the water at 8 m, with holds for hands and feet.
+  // Assumed: the width of the shaft (0.9 m), the low ring of upcast stones at its mouth, the people, the baskets, the plants.
+  well(K) {
+    const T = K.THREE, D = 8, R = .45, W = 9, L = 30, F = 9.4; // depth of the shaft, its radius, half width and length of the opened ground, depth of the opening
+    // the opened ground: three walls and a floor of the cut, in the pale local rock under a band of soil
+    const rock = (w, h) => K.mat('earth', w, h, { tile: 4.2, color: 0xf2ead6, rough: 1 }), soil = (w) => K.mat('soil', w, .5, { tile: 1.6, color: 0xb89c78 }); // pale local rock (drawn with the dry-earth texture, lightened) under a band of soil
+    const wall = (w, x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; K.add(g); const a = new T.Mesh(new T.PlaneGeometry(w, F - .5), rock(w, F - .5)); a.position.y = -.5 - (F - .5) / 2; g.add(a); const b = new T.Mesh(new T.PlaneGeometry(w, .5), soil(w)); b.position.y = -.25; g.add(b); return g; };
+    // the back wall (north side of the opening, facing south) is in two parts, left and right of the shaft
+    wall(W - R, -(W + R) / 2, 0, 0); wall(W - R, (W + R) / 2, 0, 0); wall(L, -W, L / 2, Math.PI / 2); wall(L, W, L / 2, -Math.PI / 2); wall(2 * W, 0, L, Math.PI);
+    const floor = K.mesh(new T.PlaneGeometry(2 * W, L), rock(2 * W, L), 0, -F, L / 2); floor.rotation.x = -Math.PI / 2;
+    // under the shaft, between its foot and the floor of the opening, the rock goes on
+    K.mesh(new T.PlaneGeometry(2 * R, F - D), rock(2 * R, F - D), 0, -D - (F - D) / 2, 0);
+    // the shaft itself, cut in half by the opening: the half that remains in the rock, seen from the south
+    const shaft = K.mesh(new T.CylinderGeometry(R, R, D, 28, 8, true, Math.PI / 2, Math.PI), K.mat('earth', Math.PI * R, D, { tile: 2.2, color: 0xd9cfb6, side: T.BackSide, rough: 1 }), 0, -D / 2, 0);
+    shaft.userData.note = 'shaft';
+    // holds for hands and feet: small notches, in two rows facing each other, every half metre
+    const notch = K.plain(0x6f6656, { rough: 1 });
+    for (let i = 0; i < 15; i++) { const y = -.45 - i * .5, a = (i % 2 ? .62 : -.62) + Math.PI; K.mesh(new T.BoxGeometry(.2, .1, .1), notch, Math.sin(a) * (R - .02), y, Math.cos(a) * (R - .02)).rotation.y = a; }
+    // water at the bottom
+    const water = K.mesh(new T.CircleGeometry(R * .98, 24, 0, Math.PI), K.plain(0x3f8fb0, { rough: .2, opacity: .88 }), 0, -D + .55, 0); water.rotation.x = -Math.PI / 2;
+    K.mesh(new T.PlaneGeometry(2 * R, .55), K.plain(0x2f7a9c, { rough: .3, opacity: .8 }), 0, -D + .275, .005);
+    // the mouth: a low ring of the stone that was dug out (assumed), the half behind the opening
+    const ring = K.mesh(new T.TorusGeometry(R + .28, .2, 8, 22, Math.PI), K.mat('rubble', 3, .6, { tile: 1.2 }), 0, .1, 0); ring.rotation.x = -Math.PI / 2; ring.scale.z = .7;
+    for (let i = 0; i < 9; i++) { const a = Math.PI + (i + .5) / 9 * Math.PI, r = R + .3 + K.rnd() * .5; K.mesh(new T.DodecahedronGeometry(.13 + K.rnd() * .1, 0), K.mat('rubble', .5, .5, { tile: .9 }), Math.cos(a) * r, .08, Math.sin(a) * r * .9 - .1); }
+    // while the ground is closed: the other half of the ring and the dark mouth of the shaft
+    const ring2 = K.mesh(new T.TorusGeometry(R + .28, .2, 8, 22, Math.PI), K.mat('rubble', 3, .6, { tile: 1.2 }), 0, .1, 0); ring2.rotation.x = Math.PI / 2; ring2.scale.z = .7; ring2.userData.closedOnly = true;
+    const mouth = K.mesh(new T.CircleGeometry(R, 24), K.plain(0x15120d, { rough: 1 }), 0, .04, 0); mouth.rotation.x = -Math.PI / 2; mouth.userData.closedOnly = true;
+    K.shadow(0, -.4, 1.5, .3);
+    // people at the well (assumed): two at the mouth, one carrying a basket to and fro, one sitting
+    K.person({ at: [-1.1, -.9], face: 60 }); K.person({ at: [1.0, -1.3], face: -40, woman: true });
+    K.person({ at: [2.5, -2], woman: true, walk: [[1.6, -1.6], [5, -7], [10, -15], [14, -24]], speed: .95 });
+    K.person({ at: [-3.2, -3.4], face: 110, clip: 'Sitting', y: .0 }); K.mesh(new T.DodecahedronGeometry(.34, 0), K.mat('rubble', .8, .8, { tile: 1 }), -3.2, .18, -3.42).scale.set(1.2, .75, 1); // he sits on a stone
+    K.prop('wicker_basket_01', 1.7, -.7, 1.2, .4); K.prop('wicker_basket_01', -2.6, -2.9, 1.0, 1.9);
+    for (const [x, z, s] of [[-7, -6, 1.6], [6.5, -9, 1.9], [-11, -15, 2.2], [12, -5, 1.4], [-4, -17, 1.8], [16, -19, 2.1], [-15, -3, 1.7], [3, -23, 2.3]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 1.2, deep: F, cut: [-W, 0, W, L],
+      labels: [[R + .9, -D / 2, .2, '8 m down to the water', 'note'], [-R - 1.1, -2.2, .2, 'Holds for hands and feet', 'note'], [R + .8, -D + .5, .2, 'Water', 'note']],
+      note: { recorded: 'a round shaft through the limestone to the water at 8 m, with holds for hands and feet cut into its sides.', assumed: 'the width of the shaft (0.9 m), the ring of dug-out stone at its mouth, the people and their clothes, the baskets and the plants. The ground is shown opened so the shaft can be seen; nobody dug it open like this.' },
+      update() {},
+    };
+  },
+};
