@@ -1,7 +1,7 @@
 // The covered market on the Long Market (round 8): many overlapping, sagging reed mats at different heights on crooked poles and cross-beams,
 // spanning the street between the houses on both sides (light slips through the gaps), and low counters with baskets, jars, cloth rolls and sacks.
 // Kinneir 1814: the bazaar was roofed with reeds and mats. The detail is illustrative.
-import { hash } from './period.js?v=2612231042';
+import { hash } from './period.js?v=2612231101';
 
 const MATS = [[0.16, 0.11, 0.06], [0.13, 0.095, 0.05], [0.20, 0.14, 0.07], [0.10, 0.075, 0.04], [0.15, 0.11, 0.055], [0.085, 0.065, 0.035]]; // round 13: dark brown reed, not pale sheets (drawing of 1881, photograph of 1927)
 const GOODS = [[0.78, 0.46, 0.16], [0.72, 0.60, 0.30], [0.50, 0.58, 0.28], [0.62, 0.20, 0.16], [0.85, 0.80, 0.66], [0.36, 0.40, 0.55], [0.55, 0.30, 0.45]];
