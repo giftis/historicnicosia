@@ -31,6 +31,21 @@ function boxHouse(K, x, z, w, d, h, o = {}) {
   K.shadow(x, z, Math.max(w, d) * .8, .34);
 }
 
+// FILM EDITION: a round house (a wall of stone up to hs, mud above, a flat roof of earth with a rim, a dark doorway at the angle da). Returns its height.
+function roundHouse(K, x, z, d, da, hs) {
+  const T = K.THREE, TAU = Math.PI * 2, r = d / 2, t = Math.min(.5, r * .28), h = 2 + r * .13;
+  arcWall(K, r, t, 0, Math.min(hs, h), 0, TAU, K.mat('rubble', 1, 1, { tile: 1.5 }), x, z); if (hs < h) arcWall(K, r - .04, t - .06, hs, h, 0, TAU, K.mat('mud', 1, 1, { tile: 3.4, color: 0xeedcba }), x, z);
+  K.mesh(new T.CylinderGeometry(r + .1, r + .06, .22, 28), K.mat('mud', d, d, { tile: 3.6, color: 0xd6c4a0 }), x, h + .11, z);
+  K.mesh(new T.TorusGeometry(r + .03, .09, 6, 28), K.mat('mud', d * 3, .6, { tile: 2.6, color: 0xbfa680 }), x, h + .2, z).rotation.x = Math.PI / 2;
+  const dr = K.mesh(new T.BoxGeometry(.75, 1.3, .5), K.plain(0x1d1610, { rough: 1 }), x + Math.sin(da) * (r - .2), .65, z + Math.cos(da) * (r - .2)); dr.rotation.y = da; K.shadow(x, z, r * 1.45, .34); return h;
+}
+// FILM EDITION: a mass of rock: a ball of many faces, pushed in and out, stretched to sx, sy, sz
+function rock(K, x, y, z, sx, sy, sz, seed, mat) {
+  const T = K.THREE, g = new T.IcosahedronGeometry(1, 3), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i), n = 1 + .17 * Math.sin(vx * 3.1 + seed) * Math.cos(vy * 2.7 + seed * 1.7) + .11 * Math.sin(vz * 5.3 + vx * 4.1 + seed * 2.3) + .06 * Math.cos(vy * 9.1 + vz * 7.7 + seed); p.setXYZ(i, vx * n, vy * n, vz * n); }
+  g.computeVertexNormals(); const m = K.mesh(g, mat, x, y, z); m.scale.set(sx, sy, sz); return m;
+}
+
 export const SCENES = {
   // Khirokitia, about 7000 to 6000 BC. Recorded: round houses 2 to 9 m across, of stone and mud, packed close together; a village wall 2.5 m thick,
   // still 3 m high; the dead buried crouched under the house floors; no pottery yet. Assumed: flat roofs (as in the reconstruction at the site),
@@ -465,6 +480,94 @@ export const SCENES = {
       labels: [[-4, 4.6, -7, 'Streets four metres wide, at right angles', 'note'], [14, 5.2, -16, 'A large house round a court', 'note'], [14, 2.4, 4.6, 'Copper is smelted and worked', 'note'], [17.2, 3, 22.4, 'Cloth dyed purple', 'note']],
       note: { film: 'the tone of mud and stone, the light and the shadows.', recorded: 'a town laid out as a grid with roads up to 4 m wide; a large building with a courtyard; copper smelted and worked on a large scale; cloth dyed purple; a well; the lagoon as a sheltered harbour; the fire of about 1150 BC.', assumed: 'the plan, size and height of every house and yard, the flat roofs with beams and rims, the furnace, the vats and the drying lines, the people. One corner of one quarter is drawn; the town measured some 600 by 450 m. The lagoon, its harbour, is not drawn in the close view.' },
       update() { if (fire) fire.material.color.setHSL(.07, 1, .55 + Math.sin(performance.now() / 130) * .06); },
+    };
+  },
+  // FILM EDITION (23.12.2026): a scene the film adds. The stone of Sargon II at Kition, about 707 BC. Read on 23.12.2026: Wikipedia "Sargon Stele". Recorded: basalt,
+  // "2.09 metres" high, "68 cm" wide; "erected around 707 BC"; found in 1845 "to the west of the old harbour of Kition"; "Cuneiform inscriptions on one of the sides";
+  // now in Berlin. Assumed: its thickness, its rounded top, the base, where exactly it stood, the houses behind it, the people. The carving on its front and the
+  // signs of the writing are not drawn.
+  stele(K) {
+    const T = K.THREE, sh = new T.Shape(); sh.moveTo(-.34, 0); sh.lineTo(.34, 0); sh.lineTo(.34, 1.75); sh.absarc(0, 1.75, .34, 0, Math.PI, false); sh.lineTo(-.34, 0);
+    const geo = new T.ExtrudeGeometry(sh, { depth: .32, bevelEnabled: false, curveSegments: 16 }); geo.translate(0, 0, -.16);
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; { const c = cv.getContext('2d'); c.fillStyle = '#3d3f42'; c.fillRect(0, 0, 256, 64); c.fillStyle = 'rgba(190,192,190,.5)'; for (let x = 3; x < 256; x += 6) for (let y = 4; y < 60; y += 5) if ((x * 7 + y * 13) % 5) c.fillRect(x, y, 2, 3); }
+    const wr = new T.CanvasTexture(cv); wr.colorSpace = T.SRGBColorSpace; wr.wrapS = wr.wrapT = T.RepeatWrapping; wr.repeat.set(2, 3);
+    K.mesh(geo, [K.plain(0x3d3f42, { rough: .62 }), K.formed(new T.MeshStandardMaterial({ map: wr, roughness: .62, metalness: 0 }))], 0, .3, 0);
+    K.mesh(new T.BoxGeometry(1.2, .3, .8), K.mat('rubble', 1.2, .5, { tile: 1.3, color: 0xe6dcc6 }), 0, .15, 0); K.shadow(0, .1, 1.3, .36);
+    boxHouse(K, -9, -13, 9, 5.5, 3.4, { door: 2 }); boxHouse(K, 2.5, -15, 7, 5, 3.2, { door: -1.5 }); boxHouse(K, 11.5, -12, 6, 6.4, 3.5, { rot: -.3, door: 1 });
+    K.person({ at: [1.5, 2.1], face: 215 }); K.person({ at: [2.5, 2.8], face: 222, woman: true }); K.person({ at: [3.3, 1.7], face: 240 }); K.person({ at: [8, 5], walk: [[11, 8], [6.5, 4.6], [4.4, 3.2]], speed: .7 });
+    for (const [x, z, s] of [[-18, 6, 2], [17, 9, 1.8], [-14, -24, 2.1], [20, -22, 1.7]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 3.6, cut: null,
+      labels: [[.2, 3, 0, 'The stone of Sargon II: basalt, 2.09 m high', 'note'], [1.1, 1.3, 0, 'Writing in wedges on its side', 'note']],
+      note: { film: 'the light and the shadows.', recorded: 'a stele of basalt, 2.09 m high and 68 cm wide, set up about 707 BC at Kition and found in 1845 west of the old harbour, with cuneiform writing on its side; now in Berlin.', assumed: 'its thickness and rounded top, the base, where exactly it stood, the houses behind it, the people. The carving on its front and the signs of the writing are not drawn.' },
+      update() {},
+    };
+  },
+
+  // FILM EDITION (23.12.2026): a scene the film adds. The round building on the hill of Ayios Georgios, Nicosia, 2800 to 2500 BC. Source: the memory's own (Cyprus Mail
+  // 2015 with the excavator D. Pilides): "a circular building on the east bank of the river Pedieos"; "obsidian, tools and stone grinders that are earlier".
+  // Assumed: everything about the building but its round plan (size, a footing of stone, mud above, a flat roof, the door), the hearth, the people. The river is not drawn.
+  hillhouse(K) {
+    const T = K.THREE, TAU = Math.PI * 2, stone = () => K.mat('rubble', .6, .6, { tile: 1 }); roundHouse(K, 0, 0, 6.6, .5, .95);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; K.mesh(new T.DodecahedronGeometry(.11, 0), stone(), -4.2 + Math.cos(a) * .36, .1, 3 + Math.sin(a) * .36); } K.mesh(new T.CircleGeometry(.28, 12), K.plain(0x2b2019, { rough: 1 }), -4.2, .05, 3).rotation.x = -Math.PI / 2;
+    // a grinding stone: a flat slab, worn hollow, and the stone that is rubbed over it
+    const q = K.mesh(new T.BoxGeometry(.7, .14, .4), stone(), 3.6, .07, 3.4); q.rotation.y = .4; K.mesh(new T.DodecahedronGeometry(.1, 0), stone(), 3.55, .19, 3.38).scale.set(1.5, .6, 1);
+    K.person({ at: [3.2, 4], face: 150, clip: 'Sitting', woman: true }); K.mesh(new T.DodecahedronGeometry(.3, 0), stone(), 3.2, .17, 3.98).scale.set(1.2, .7, 1);
+    K.person({ at: [-3.4, 3.6], face: -60 }); K.person({ at: [-5.2, 2.6], face: 70, woman: true }); K.person({ at: [8, -3], walk: [[14, -8], [6, -2], [2.4, 2.6]], speed: .8 });
+    K.prop('wicker_basket_01', 4.4, 3.1, 1.1, .6); K.prop('jug_01', 2.2, 2.6, 1.3, 1.2);
+    for (const [x, z, s] of [[-16, -8, 2], [15, -11, 1.8], [-14, 12, 2.1], [17, 9, 1.7], [-2, -18, 2], [5, 17, 1.9], [-21, 2, 2.2]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 3.2, cut: null,
+      labels: [[0, 3.5, 0, 'A round building: the oldest found at Nicosia', 'note'], [3.6, .9, 3.4, 'Grinding stones, older still', 'note']],
+      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'a round building on the east bank of the Pedieos; obsidian, tools and grinding stones from the same hill that are older.', assumed: 'everything about the building but its round plan: its size, the footing of stone with mud above, the flat roof, the door; the hearth, the people, the jar and the basket. The river below the hill is not drawn.' },
+      update() {},
+    };
+  },
+
+  // FILM EDITION (23.12.2026): a scene the film adds. A village of the west coast (Lemba and Kissonerga), 3800 to 2500 BC. Read on 23.12.2026: Wikipedia "Kissonerga":
+  // "clusters of round houses ... built of stone and mud and with no defensive walls"; Wikipedia "Lempa, Cyprus": "cruciform female figurines, carved in stone", "made
+  // from picrolite". Assumed: the size and number of the houses, their flat roofs, where they stand, the size and colour of the figures, the people.
+  westcoast(K) {
+    const T = K.THREE, stone = () => K.mat('rubble', .6, .6, { tile: 1 });
+    for (const [x, z, d, da] of [[-8, -5, 7.4, .7], [-1, -9, 5, .2], [5.5, -6, 6.2, -.4], [-11, 3.5, 5.2, 1.2], [-4.6, 1.2, 4.2, 1], [11.5, 1, 5.6, -1.1], [4, 6.5, 8.6, -.2], [-6.5, 9.5, 5, 1.9], [13.5, 9, 4.6, -1.6]]) roundHouse(K, x, z, d, da, 1);
+    // the carver: sits on a stone before the largest house; the cross-shaped figures lie on a flat stone beside him (plain crosses: their true forms are not drawn)
+    const CX = 1.6, CZ = 12.2; K.person({ at: [CX, CZ], face: 12, clip: 'Sitting' }); K.mesh(new T.DodecahedronGeometry(.3, 0), stone(), CX, .17, CZ - .02).scale.set(1.2, .7, 1);
+    const slab = K.mesh(new T.BoxGeometry(.9, .1, .6), K.plain(0xd8ccb2, { rough: 1 }), CX + .2, .05, CZ + 1.05); slab.rotation.y = .12; const pic = K.plain(0x86b39a, { rough: .5 });
+    for (const [dx, dz, s, r] of [[-.22, -.1, 1, .2], [.02, .08, 1.3, -.3], [.24, -.08, .8, .9], [-.05, -.17, .7, 1.4], [.28, .14, 1.1, .1]]) { const g = new T.Group(); g.position.set(CX + .2 + dx, .11, CZ + 1.05 + dz); g.rotation.y = .12 + r; g.scale.setScalar(s * 1.3); K.add(g); const a = new T.Mesh(new T.BoxGeometry(.028, .014, .11), pic), b = new T.Mesh(new T.BoxGeometry(.075, .014, .026), pic); b.position.z = -.012; g.add(a, b); }
+    K.person({ at: [CX + 2.6, CZ - 1.4], face: -150, woman: true }); K.person({ at: [-2, 4], walk: [[-2, 4], [1, -3], [9, -1.5]], speed: .85 }); K.person({ at: [-9.5, -.6], face: 40, woman: true }); K.person({ at: [-8.4, -1.2], face: -130 });
+    K.prop('wicker_basket_01', -9.2, .3, 1, .8); K.prop('jug_01', 6.8, 10.4, 1.3, 2);
+    for (const [x, z, s] of [[-24, -10, 2], [23, -14, 1.8], [-22, 16, 2.1], [25, 13, 1.7], [-3, -24, 2], [9, 25, 1.9], [-15, 24, 2.2]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 3.4, cut: null,
+      labels: [[4, 3.9, 6.5, 'Round houses of stone and mud, with no wall round the village', 'note'], [CX + 1.5, .5, CZ + 1.3, 'Figures in the shape of a cross, carved from picrolite', 'note']],
+      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'villages of round houses in clusters, built of stone and mud, with no wall round them; small cross-shaped figures carved from the stone picrolite.', assumed: 'the size and number of the houses, their flat roofs and doors, where they stand, the size and colour of the figures (drawn as plain crosses), the people.' },
+      update() {},
+    };
+  },
+
+  // FILM EDITION (23.12.2026): a scene the film adds. The rock shelter of Aetokremnos, about 10,000 BC. Read on 23.12.2026: Wikipedia "Aetokremnos". Recorded: "situated
+  // on a steep cliff site around 40 m above the Mediterranean Sea"; "Around 40 m2 have been excavated"; "hearth remains are found in the layer containing the bone
+  // beds"; "over 370 individuals" of the small hippo, "at least 3" small elephants; "an unusually high frequency (30%) of burned bones"; "around 1,000 flints";
+  // "much of the site had eroded into the Mediterranean". Assumed: the form and size of the rock and its overhang, where hearths and bones lay, the people. The
+  // cliff below and the sea are not drawn.
+  aetokremnos(K) {
+    const T = K.THREE, TAU = Math.PI * 2, rk = () => K.plain([0xc9bb9c, 0xbfb092, 0xd0c3a6][Math.floor(K.rnd() * 3)], { rough: 1 }), stone = () => K.mat('rubble', .6, .6, { tile: 1 }); // (plain rock: the photograph of cracked ground made it look built of stones)
+    rock(K, 0, 1.5, -5, 10.5, 3.6, 3.4, 1.3, rk(20, 7)); rock(K, -8.4, 1.2, -2.4, 3.6, 3, 4, 4.1, rk(8, 6)); rock(K, 8.2, 1.3, -2.6, 3.4, 3.2, 3.8, 7.7, rk(8, 6)); // the back of the shelter and its two sides
+    rock(K, .2, 4.5, -3, 10.8, 1.25, 4.6, 2.9, rk(20, 9)); // the overhang
+    rock(K, -12.5, .6, 2.5, 1.6, 1.1, 1.3, 5.5, rk(3, 2)); rock(K, 12, .5, 3.4, 1.3, .9, 1.5, 9.2, rk(3, 2)); K.shadow(0, -2, 11, .3);
+    for (const [hx, hz] of [[-2, -.4], [2.4, -.9]]) { for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; K.mesh(new T.DodecahedronGeometry(.11, 0), stone(), hx + Math.cos(a) * .38, .1, hz + Math.sin(a) * .38); } K.mesh(new T.CircleGeometry(.3, 12), K.plain(0x2b2019, { rough: 1 }), hx, .05, hz).rotation.x = -Math.PI / 2; }
+    // the bed of bones: drawn as a spread of pale pieces (no animal is drawn); three in ten are burnt dark
+    const nb = 150, bones = new T.InstancedMesh(new T.CapsuleGeometry(.03, .2, 2, 6), K.formed(new T.MeshStandardMaterial({ color: 0xffffff, roughness: .8, metalness: 0 })), nb), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color();
+    for (let i = 0; i < nb; i++) { const a = K.rnd() * TAU, r = Math.sqrt(K.rnd()); V.set(.4 + Math.cos(a) * r * 3.6, .04 + K.rnd() * .05, 1 + Math.sin(a) * r * 1.3); E.set(Math.PI / 2 + (K.rnd() - .5) * .3, 0, K.rnd() * TAU); Q.setFromEuler(E); const k = .7 + K.rnd() * 1.3; S.set(k, k, k); M.compose(V, Q, S); bones.setMatrixAt(i, M); if (K.rnd() < .3) C.setRGB(.05, .045, .04); else C.setRGB(.8, .74, .58); bones.setColorAt(i, C); }
+    bones.frustumCulled = false; K.add(bones);
+    K.person({ at: [-2.9, .1], face: 80, clip: 'Sitting' }); K.mesh(new T.DodecahedronGeometry(.28, 0), stone(), -2.9, .16, .08).scale.set(1.2, .7, 1); K.person({ at: [-1.3, -1.3], face: -140, clip: 'Sitting', woman: true }); K.mesh(new T.DodecahedronGeometry(.28, 0), stone(), -1.3, .16, -1.32).scale.set(1.2, .7, 1);
+    K.person({ at: [3.4, -.3], face: -100 }); K.person({ at: [6, 5], walk: [[9, 9], [5, 4], [3.2, 1.4]], speed: .7, woman: true });
+    for (const [x, z, s] of [[-18, 8, 2], [17, 10, 1.8], [-20, -12, 2.1], [21, -10, 1.7], [-6, 18, 1.6], [8, 20, 1.9]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 6, cut: null,
+      labels: [[-2, 1.5, -.4, 'Hearths', 'note'], [1.6, .7, 2.2, 'The bones of small hippos, three in ten of them burnt', 'note'], [0, 6.2, -3, 'A rock shelter on the cliff, about 40 m above the sea', 'note']],
+      note: { film: 'the pale tone of the rock, the light and the shadows.', recorded: 'a rock shelter on a steep cliff about 40 m above the sea; hearths in the layer of the bones; the bones of more than 370 small hippos and at least 3 small elephants, three in ten of them burnt; about 1,000 flints; some 40 m2 dug; much of the place has fallen into the sea.', assumed: 'the form and size of the rock and of its overhang, where the hearths and the bones lay, the people. The cliff below and the sea are not drawn; the bones are drawn as plain pale pieces and the flints are too small to show.' },
+      update() {},
     };
   },
 };

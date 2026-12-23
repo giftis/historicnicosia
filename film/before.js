@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232138';
-import { buildGlyph } from '../city/before-glyphs.js?v=2612232138';
-import { createKit } from './before-kit.js?v=2612232138';
-import { SCENES } from './before-scenes.js?v=2612232138';
-import { createCinema } from './before-cinema.js?v=2612232138';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232151';
+import { buildGlyph } from '../city/before-glyphs.js?v=2612232151';
+import { createKit } from './before-kit.js?v=2612232151';
+import { SCENES } from './before-scenes.js?v=2612232151';
+import { createCinema } from './before-cinema.js?v=2612232151';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -18,7 +18,9 @@ const Q0 = new URLSearchParams(location.search);
 const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0], 1: [1.5, 3.5, 50, 33, 12, .5, 1] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0] } }, forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0] } },
   cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0], 2: [1, 0, 46, 31, 14, .6, 0] } }, alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1] } },
-  'hala-sultan': { scene: 'halasultan', near: { 1: [-4, 2, 92, 36, -24, 1.5, 0], 2: [11, 15, 34, 32, -38, 1.2, 0] } } };
+  'hala-sultan': { scene: 'halasultan', near: { 1: [-4, 2, 92, 36, -24, 1.5, 0], 2: [11, 15, 34, 32, -38, 1.2, 0] } } ,
+  'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0] } }, 'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0], 3: [0, 0, 30, 30, 30, 1, 0] } },
+  crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0] } }, aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0], 2: [1, 0, 23, 21, 26, 1.3, 0] } } };
 for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -361,7 +363,7 @@ function placeLabels() {
     if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
     V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < (cine && cine.on ? cine.bar + 4 : 0) || y > cardTop - 26;
-    if (out || L.hide || (L.world ? cam.dist > .25 || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
+    if (out || L.hide || (!L.world && closeup && cam.dist < 1.2) || (L.world ? cam.dist > .25 || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
     x = Math.round(x - L.w / 2); y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
@@ -707,7 +709,9 @@ function act9(k) {
 function bindSound() {
   if (Q.get('sound') === '0') return;
   const btn = $('snd'); btn.hidden = false; let on = true, vol = 0, going = false; try { on = localStorage.getItem('nicosia-sound') !== 'off'; } catch (e) { /* nothing kept */ }
-  const a = new Audio('assets/sound/shadows-and-dust.mp3'); a.loop = true; a.preload = 'none'; a.volume = 0;
+  // film edition (owner, 23.12.2026: "put the music of 2026 for this cyprus film"): the two pieces the city plays for its newest years, one after the other (film/sound.js, the period after 1960)
+  const LIST9 = ['skyward.mp3', 'hiraeth.mp3']; let li9 = 0; const a = new Audio('assets/sound/' + LIST9[0]); a.loop = false; a.preload = 'none'; a.volume = 0;
+  a.addEventListener('ended', () => { li9 = (li9 + 1) % LIST9.length; a.src = 'assets/sound/' + LIST9[li9]; if (on && going) a.play().catch(() => { going = false; }); });
   const paint = () => { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.title = on ? 'Music is on (M)' : 'Music is off (M)'; };
   const tryPlay = () => { if (on && !going) a.play().then(() => { going = true; }).catch(() => { /* the browser waits for a first click */ }); };
   setInterval(() => { const target = on && going && !leaving ? .3 : 0; vol += clamp(target - vol, -.02, .008); a.volume = clamp(vol, 0, 1); if (!on && vol <= 0 && going) { a.pause(); going = false; } }, 100);
@@ -718,7 +722,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612232138')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612232151')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
