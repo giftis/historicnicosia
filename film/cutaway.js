@@ -17,7 +17,7 @@ ${one(1)}
 `;
 // for shaders that know only the ground place of a pixel (trees, palms): nothing grows inside an opened room
 export const CUT_PLANTS = (p) => [0, 1].map((i) => `if (uCc${i}.x > 0.25) { vec2 d_ = ${p} - uCa${i}.xy; if (abs(d_.x * uCa${i}.z - d_.y * uCa${i}.w) < uCb${i}.x - 0.6 && abs(-d_.x * uCa${i}.w - d_.y * uCa${i}.z) < uCb${i}.y - 0.6) discard; }`).join('\n');
-const BLUE9 = new URLSearchParams(location.search).get('cutblue') === '1'; /* trial switch: the city page's blue cut edge and blue box */
+const BLUE9 = new URLSearchParams(location.search).get('cutblue') !== '0'; /* the city page's blue cut edge and blue box round an opened room: back in the film on 23.12.2026, chosen by the owner from before/after pictures (council 1668, St Sophia 1359). ?cutblue=0 shows the film without it */
 export const CUT_GLOW = BLUE9 ? 'simEmit += vec3(0.42, 0.80, 1.0) * cutLine; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.97, 1.0), cutLine * 0.7);' : 'simEmit += vec3(0.30, 0.27, 0.22) * cutLine; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.93, 0.88), cutLine * 0.6);'; // film edition: the cut edge is pale stone, not blue light
 
 export function createCutter({ THREE, scene, dirty }) {
@@ -25,7 +25,7 @@ export function createCutter({ THREE, scene, dirty }) {
   const lines = (b) => { // the outline of what has been taken away
     const c = Math.cos(b.rot), s = Math.sin(b.rot), W = (u, v, y) => [b.x + u * c - v * s, b.y0 + y, -(b.n + u * s + v * c)], w = b.w / 2, d = b.d / 2, h = b.h, Q = [[-w, -d], [w, -d], [w, d], [-w, d]], P = []; for (let i = 0; i < 4; i++) { const p = Q[i], q = Q[(i + 1) % 4]; P.push(...W(p[0], p[1], h), ...W(q[0], q[1], h), ...W(p[0], p[1], 0), ...W(p[0], p[1], h)); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); const L = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#9fdcf3', transparent: true, opacity: 0 })); L.userData.line = true; L.renderOrder = 4; return L; };
-  const put = (q) => { const e = q.k * q.k * (3 - 2 * q.k); CUT_U['uCc' + q.i].value[0] = e; if (q.group) { q.group.visible = q.k > 0.01; for (const m of q.group.children) if (m.userData.line) m.material.opacity = (BLUE9 ? 0.55 : 0.0) * e; /* film edition: no blue box round the opened room */ } };
+  const put = (q) => { const e = q.k * q.k * (3 - 2 * q.k); CUT_U['uCc' + q.i].value[0] = e; if (q.group) { q.group.visible = q.k > 0.01; for (const m of q.group.children) if (m.userData.line) m.material.opacity = (BLUE9 ? 0.55 : 0.0) * e; /* film edition: the blue box round the opened room, as on the city page (see BLUE9) */ } };
   const drop = (q) => { if (q.group) { scene.remove(q.group); q.group.traverse((m) => { if (m.userData.line) { m.geometry.dispose(); m.material.dispose(); } }); } q.group = null; q.key = null; q.box = null; q.k = 0; q.to = 0; put(q); dirty(); };
   return {
     open(key, b, build) { // b: { x, n, rot, w, d, h, y0, front: [u, v], start, ramp, far, low, wall }
