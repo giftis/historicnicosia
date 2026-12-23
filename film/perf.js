@@ -53,9 +53,15 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
 
   // cross-fade overlay (a 2D canvas that holds the last moving picture while the still picture appears)
   let ov = null, ovx = null, ovTimer = 0;
-  function fadeFrom() { // copy what the fast chain just drew
-    const cv = renderer.domElement;
-    if (!ov) { ov = document.createElement('canvas'); ov.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:0'; cv.parentNode.insertBefore(ov, cv.nextSibling); ovx = ov.getContext('2d'); }
+  // film edition (23.12.2026, the owner: 'laggy transitions'): while the film plays, a copy of every frame is kept. A dissolve and the change from the moving to the sharp picture
+  // then hold that copy; before, each of them drew the old picture a second time in the same frame (30 to 350 ms on a laptop). ?cap=0 switches it off
+  const PIN9 = new WeakSet(); let pinN = -1;
+  const CAP9 = new URLSearchParams(location.search).get('cap') !== '0'; let kept9 = null, keptx9 = null, keptAt9 = -1;
+  function capture() { const cv = renderer.domElement; if (!kept9) { kept9 = document.createElement('canvas'); keptx9 = kept9.getContext('2d'); } if (kept9.width !== cv.width || kept9.height !== cv.height) { kept9.width = cv.width; kept9.height = cv.height; } keptx9.drawImage(cv, 0, 0); keptAt9 = P.rendered; }
+  const capOk = () => !!kept9 && keptAt9 === P.rendered && kept9.width === renderer.domElement.width && kept9.height === renderer.domElement.height;
+  function fadeFrom(kept) { // copy what the fast chain just drew (or the kept copy of the last frame)
+    const cv = kept ? kept9 : renderer.domElement;
+    if (!ov) { ov = document.createElement('canvas'); ov.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:0'; renderer.domElement.parentNode.insertBefore(ov, renderer.domElement.nextSibling); ovx = ov.getContext('2d'); }
     if (ov.width !== cv.width || ov.height !== cv.height) { ov.width = cv.width; ov.height = cv.height; }
     ovx.drawImage(cv, 0, 0); clearTimeout(ovTimer); ov.style.transition = 'none'; ov.style.opacity = '1';
   }
@@ -109,17 +115,19 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
       const s = useFast ? (P.mode === 'low' ? P.lowScale : P.scale) : 1;
       if (Math.abs(s - dScale) > 0.005) { dScale = s; renderer.setPixelRatio(dpr * s); renderer.setSize(innerWidth, innerHeight, false); }
       renderer.render(scene, camera);
-    } else if (useFast) { setFastScale(P.mode === 'low' ? P.lowScale : P.scale); fast.render(); P.fastFrames++; lastFast = true; }
+    } else if (useFast) { setFastScale(P.mode === 'low' ? P.lowScale : P.scale); fast.render(); P.fastFrames++; lastFast = true; P.path = 'fast'; }
     else {
       if (lastFast && !P.moving && P.mode === 'auto' && performance.now() >= dissUntil) { // moving -> still: keep the moving picture on top, draw the sharp one, fade the old one away
-        groundFastSwitch(true); setFastScale(P.scale); fast.render(); fadeFrom(); groundFastSwitch(false); composer.render(); fadeOut();
-      } else composer.render();
+        if (capOk()) { fadeFrom(true); composer.render(); fadeOut(); } else { groundFastSwitch(true); setFastScale(P.scale); fast.render(); fadeFrom(); groundFastSwitch(false); composer.render(); fadeOut(); } P.path = 'switch';
+      } else { composer.render(); P.path = 'full'; }
       lastFast = false; P.fullCount = (P.fullCount || 0) + 1;
     }
     if (!P.moving) P.fullFrames++;
     P.rendered++; P.calls = renderer.info.render.calls; P.tris = renderer.info.render.triangles;
+    if (CAP9 && !direct && document.body.classList.contains('cine')) capture();
+    { const pr9 = renderer.info.programs; if (pr9 && pr9.length !== pinN) { for (const p of pr9) if (!PIN9.has(p)) { PIN9.add(p); p.usedTimes++; } pinN = pr9.length; } } /* film edition (23.12.2026, the owner: 'laggy transitions'): a shader program, once built, is kept. Before, the program of a fading wall or beam was thrown away with the fade and built again at the next one: a frozen frame of 0.1 to 0.3 s each time */
   };
-  P.dissolve = (ms) => { P.dissolves = (P.dissolves || 0) + 1; P.render(); fadeFrom(); dissUntil = performance.now() + ms + 80; requestAnimationFrame(() => requestAnimationFrame(() => { if (!ov) return; void ov.offsetWidth; ov.style.transition = 'opacity ' + ms + 'ms ease-in-out'; ov.style.opacity = '0'; })); return true; }; // round 95: hold the present picture on top, the caller moves the camera at once, the new place shows through
+  P.dissolve = (ms) => { P.dissolves = (P.dissolves || 0) + 1; if (capOk()) fadeFrom(true); else { if (window.__T9) window.__T9('dissolve-draw', () => P.render()); else P.render(); fadeFrom(); } dissUntil = performance.now() + ms + 80; requestAnimationFrame(() => requestAnimationFrame(() => { if (!ov) return; void ov.offsetWidth; ov.style.transition = 'opacity ' + ms + 'ms ease-in-out'; ov.style.opacity = '0'; })); return true; }; // round 95: hold the present picture on top, the caller moves the camera at once, the new place shows through
   P.shadowDue = (now) => { if (P.moving && now - lastShadow < 120) return false; lastShadow = now; return true; };
   P.labelsDue = (now) => { if (P.moving || now - lastLab > 300) { lastLab = now; return true; } return false; };
   return P;

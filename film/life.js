@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612230815';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612230815';
-import { createPoses } from './poses.js?v=2612230815';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612230856';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612230856';
+import { createPoses } from './poses.js?v=2612230856';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -407,7 +407,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
     { // film edition: people, animals and vehicles cast shadows: the same movement of the limbs, drawn into the sun's depth picture
       const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); d.defines = Object.assign({}, m.defines);
       d.onBeforeCompile = (sh) => { ob(sh); sh.fragmentShader = 'varying float vDis;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vDis > 0.5) discard;\n#include <clipping_planes_fragment>'); };
-      d.customProgramCacheKey = () => 'lifeD' + (o.baked ? 'B' : '') + (o.part ? 'P' : '') + (o.tint ? 'T' : '') + (o.gait || 0) + '_' + (o.leg || 0) + '_' + (o.zmin || 0); m.userData.depth = d; }
+      d.customProgramCacheKey = () => 'lifeD' + (o.baked ? 'B' : '') + (o.part ? 'P' : '') + (o.tint ? 'T' : '') + (o.gait || 0); /* film edition: leg length and body split are uniforms, the shader text is the same: one program per kind of movement (before, a new program was built for every leg length: a frozen frame when a new kind of figure came) */ m.userData.depth = d; }
     m.onBeforeCompile = (sh) => {
       ob(sh);
       /* round 88: people and vehicles fade in and out (fine screen pattern) instead of growing out of the ground or shrinking into it */
@@ -425,7 +425,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
   float lit = clamp(dot(reflectedLight.directDiffuse, vec3(0.333)) / max(1e-4, dot(material.diffuseColor, vec3(0.333)) * 0.5), 0.0, 1.0);
   reflectedLight.indirectDiffuse += material.diffuseColor * (skyL + grdL) * (1.5 * (1.0 - 0.6 * lit) * RECIPROCAL_PI); }`);
     };
-    m.customProgramCacheKey = () => 'life' + (o.baked ? 'B' : '') + (o.part ? 'P' : '') + (o.gait || 0) + '_' + (o.leg || 0) + '_' + (o.zmin || 0);
+    m.customProgramCacheKey = () => 'life' + (o.baked ? 'B' : '') + (o.part ? 'P' : '') + (o.gait || 0);
     return m;
   }
 
