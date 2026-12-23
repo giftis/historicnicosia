@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612231145';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612231145';
-import { createPoses } from './poses.js?v=2612231145';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612231530';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612231530';
+import { createPoses } from './poses.js?v=2612231530';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -418,7 +418,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
   float f9 = sin(vOP9.x * 34.0 + vOP9.z * 27.0 + 1.9 * sin(vOP9.y * 4.6)); diffuseColor.rgb *= 0.93 + 0.09 * f9 * smoothstep(1.5, 0.2, vOP9.y); diffuseColor.rgb *= 0.90 + 0.10 * smoothstep(0.0, 0.55, vOP9.y);
 #endif
 }`);
-      sh.fragmentShader = 'varying float vDis; varying vec3 vOP9;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vDis > 0.001) { float h9 = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); if (h9 < vDis) discard; }\n#include <clipping_planes_fragment>');
+      sh.fragmentShader = 'varying float vDis; varying vec3 vOP9;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vDis > 0.001) { float h9 = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715)))); /* film edition (23.12.2026): an even screen (interleaved gradient noise) for the fade of a figure; random points clumped into blotches and a fading person wore a leopard skin */ if (h9 < vDis) discard; }\n#include <clipping_planes_fragment>');
       sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
 { vec3 nWo = inverseTransformDirection(normal, viewMatrix);
   vec3 skyL = vec3(0.50, 0.62, 0.82) * (0.5 + 0.5 * nWo.y), grdL = vec3(0.70, 0.55, 0.38) * (0.5 - 0.5 * nWo.y);
