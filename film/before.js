@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232345';
-import { buildGlyph } from './before-glyphs.js?v=2612232345'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612232345';
-import { SCENES } from './before-scenes.js?v=2612232345';
-import { createCinema } from './before-cinema.js?v=2612232345';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240141';
+import { buildGlyph } from './before-glyphs.js?v=2612240141'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612240141';
+import { SCENES } from './before-scenes.js?v=2612240141';
+import { createCinema } from './before-cinema.js?v=2612240141';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -20,9 +20,9 @@ const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, k
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
 const FILM_SCENES = {
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
-  enkomi: { scene: 'enkomi2', near: { 2: [0, 0, 330, 40, 14, 0, 0, [0, 1, 2, 7]], 5: [-28, -77, 42, 31, 10, 1, 0, [4, 5]] } },
-  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-28, 17, 32, 37, 18, .4, 0, [6]], 4: [0, 6, 300, 46, -10, 0, 0, []] } },
-  'enkomi-end': { scene: 'enkomi2', near: { 0: [10, -8, 200, 48, -14, 0, 0, [2, 3]] } },
+  enkomi: { scene: 'enkomi2', near: { 2: [0, 0, 720, 40, 14, 0, 0, [0, 1, 2, 7]], 5: [-30, -182, 31, 34, 10, .6, 0, [4, 5]] } },
+  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-42, 60, 34, 37, 18, .4, 0, [6]], 4: [0, 10, 660, 46, -10, 0, 0, [8]] } },
+  'enkomi-end': { scene: 'enkomi2', near: { 0: [16, -14, 340, 48, -14, 0, 0, [2, 3]] } },
   wells: { scene: 'well', near: { 3: [1, -6, 36, 38, -20, .5, 0, [3, 4, 5]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0, [1]] } },
   forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0, [0, 1]] } },
@@ -298,7 +298,8 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const flat = { x: 0, z: 0, h: 0, on: 0, own: null }, lift = { now: 0, want: 0, t: 0 };
 function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
 // a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
-const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + c.near[0] / 1000, z: toZ(closeup.lat) + c.near[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (c.look || 0) / 1000 }
+const turn9 = (c9, dx, dz) => { const th = c9.K.group.rotation.y, cs = Math.cos(th), sn = Math.sin(th); return [dx * cs + dz * sn, -dx * sn + dz * cs]; }; // film edition: a scene may lie turned against north (the grid of Enkomi): places inside it are turned with it
+const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + turn9(closeup, c.near[0], c.near[1])[0] / 1000, z: toZ(closeup.lat) + turn9(closeup, c.near[0], c.near[1])[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (c.look || 0) / 1000 }
   : { x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head, look: 0 });
 function flyTo(v, dur) {
   const a = { ...cam }, travel = Math.hypot(v.x - a.x, v.z - a.z), zoom = Math.abs(Math.log(v.dist / a.dist)), dive = zoom > 2.5;
@@ -556,7 +557,7 @@ function drawScene(c, dt) {
   c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; if (o.isMesh && !o.castShadow && !o.userData.shadow && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } });
   if (c.shG) c.shG.material.opacity = .56 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { const f9 = sunFit.own === c ? sunFit : null, r9 = f9 ? f9.r : .075, ld9 = Math.max(.3, r9 * 1.6 + .1); SUN.target.position.set(f9 ? f9.x : c.fx, y0, f9 ? f9.z : c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, ld9);
     if (SUN.userData.r9 !== r9) { SUN.userData.r9 = r9; const sc = SUN.shadow.camera, tx9 = 2 * r9 / 2048; sc.left = sc.bottom = -r9; sc.right = sc.top = r9; sc.near = Math.max(.005, ld9 - r9 * 1.5 - .03); sc.far = ld9 + r9 * 1.5 + .03; sc.updateProjectionMatrix(); SUN.shadow.normalBias = tx9 * .6; SUN.shadow.bias = -tx9 * .18 / (sc.far - sc.near); } } // what lies under the ground shows only while it is open
-  for (const L of c.labels) L.world.set(c.fx + L.at[0] / 1000, y0 + L.at[1] / 1000, c.fz + L.at[2] / 1000);
+  for (const L of c.labels) { const r9 = turn9(c, L.at[0], L.at[2]); L.world.set(c.fx + r9[0] / 1000, y0 + L.at[1] / 1000, c.fz + r9[1] / 1000); }
   return near && c.S.cut && c.cut > 0;
 }
 function stepScene(dt) {
@@ -754,7 +755,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612232345')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612240141')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

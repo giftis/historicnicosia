@@ -764,54 +764,70 @@ export const SCENES = {
       update() {},
     };
   },
-  // FILM EDITION (23.12.2026): Enkomi as a whole town (owner: "u say something about roads and walls and we see a very small city, is this factual or you didnt
-  // bother?"). It takes the place of the seven-house corner in all three memories of Enkomi. Read on 23.12.2026: Wikipedia "Enkomi (archaeological site)" and
-  // Livius.org "Enkomi". Recorded: "The wall enclosed an area of about 2.5 hectares"; the wall "constructed of stone orthostat slabs up to 3.5 metres long", "a double
-  // row of blocks of natural stone, the space between them filled with rubble"; "at least three gates at the north, west and south side"; "one Main Street from north
-  // to south and smaller ones from east to west"; rebuilt "on a grid-iron plan"; the Ashlar Building "at the center of the settlement", "approximately 32.5 by 28.5
-  // metres at its base, split in 38 rooms"; the Fortress "a rectangular stone-built enclosure" of cut limestone, "Copper-smelting was done in the northern part of the
-  // city" (and, from the memory's own sentence, about 30 by 10 m); "around 2,000 tombs", most of them chamber tombs.
-  // Assumed: the outline (140 by 180 m gives the 2.5 hectares), the height of the wall and the mud brick on top of the slabs, how many cross streets there were and
-  // where, every house, where the Fortress and the tombs lay inside the town, all heights, the people. The town is drawn as after its rebuilding (about 1200 BC).
+  // FILM EDITION (24.12.2026): Enkomi as a whole town (owner: "u say something about roads and walls and we see a very small city, is this factual or you didnt
+  // bother?"; "So enkomi you made properly as it was?"). It takes the place of the seven-house corner in all three memories of Enkomi.
+  // Read: ancientcyprus.com, "Late Bronze Age Towns and Buildings" (24.12.2026, word for word); Wikipedia "Enkomi (archaeological site)"; Livius.org "Enkomi"; the
+  // page on C. Schaeffer at ancientcyprus.com (its wall and gate notes through a summary).
+  // Recorded: the town "400 m north-south by 350 m east-west, about 140,000 m2"; "on a modular orthogonal plan oriented about 7 degrees west of north", "a single,
+  // central north-south artery dissected by nine evenly spaced, east-west running streets, forming twenty blocks"; "A ring road seems to have run round the inside of
+  // the wall"; the wall of "stone orthostat slabs up to 3.5 metres long", "a double row of blocks of natural stone, the space between them filled with rubble"; "at
+  // least three gates at the north, west and south side", the west one of dog-leg plan where a cross street met the wall; the wall followed all round except on the
+  // east; "Large buildings partly or wholly of ashlar stood on the central axes, among them Building 18" and the Ashlar Building, "approximately 32.5 by 28.5 metres",
+  // "substantially larger than any other structure"; "At the north end of the site stood the building its excavators called the 'Fortress,' about 30 x 10 m, where
+  // copper was worked on a large scale"; "two tombs lie directly in front of the Fortress entrance"; open ground between compounds used for chamber tombs.
+  // (Wikipedia gives the walled area as 2.5 hectares; the first version of this scene, of 23.12., followed that and was five times too small.)
+  // Assumed: the exact line of the wall (a rectangle), its height and the mud brick on its slabs, the east wall (not found by the excavators), the width of the streets,
+  // every ordinary house and where it stood, the size of Building 18, which block the Ashlar Building, Building 18, the Fortress and the tombs stand in, all heights,
+  // the people. The town is drawn as after its rebuilding (about 1200 BC).
   enkomi2(K) {
-    const T = K.THREE, HX = 70, HZ = 90, ash = ashlarMaker(K), cu = K.plain(0xb86a3c, { rough: .45, metal: .55 }), dark = K.plain(0x1d1610, { rough: 1 });
-    // the wall, all round: big slabs on edge, mud brick above; openings for the three gates
-    const slabs = [], side = (x0, z0, x1, z1, gate) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3.5), ry = Math.atan2(-(z1 - z0), x1 - x0); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (gate && Math.hypot(x - gate[0], z - gate[1]) < 3.3) continue; slabs.push([x, z, ry, L / n, 1.7 + K.rnd() * .5]); } };
-    side(-HX, -HZ, HX, -HZ, [0, -HZ]); side(HX, -HZ, HX, HZ, null); side(HX, HZ, -HX, HZ, [0, HZ]); side(-HX, HZ, -HX, -HZ, [-HX, 0]);
+    const T = K.THREE, HX = 175, HZ = 200, ash = ashlarMaker(K), cu = K.plain(0xb86a3c, { rough: .45, metal: .55 }), dark = K.plain(0x1d1610, { rough: 1 });
+    K.group.rotation.y = 7 * Math.PI / 180; // the grid lies about 7 degrees west of north
+    // the wall, all round: big slabs on edge, mud brick above; openings for the three gates (north and south on the main street, west where a cross street meets the wall)
+    const slabs = [], side = (x0, z0, x1, z1, gate) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 3.5), ry = Math.atan2(-(z1 - z0), x1 - x0); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (gate && Math.hypot(x - gate[0], z - gate[1]) < 3.4) continue; slabs.push([x, z, ry, L / n, 1.7 + K.rnd() * .5]); } };
+    side(-HX, -HZ, HX, -HZ, [0, -HZ]); side(HX, -HZ, HX, HZ, null); side(HX, HZ, -HX, HZ, [0, HZ]); side(-HX, HZ, -HX, -HZ, [-HX, 40]);
     const sm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), K.mat('rubble', 3.5, 2, { tile: 3.4, color: 0xf3ecdc }), slabs.length), bm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), K.mat('mud', 3.5, 1.6, { tile: 3.4, color: 0xeedcba }), slabs.length), M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
     slabs.forEach(([x, z, ry, l, h], i) => { Q.setFromAxisAngle(Y, ry); V.set(x, h / 2, z); S.set(l - .08, h, 2.4); M.compose(V, Q, S); sm.setMatrixAt(i, M); V.set(x, h + .8, z); S.set(l, 1.6, 2); M.compose(V, Q, S); bm.setMatrixAt(i, M); });
     sm.frustumCulled = bm.frustumCulled = false; K.add(sm); K.add(bm);
-    for (const [x, z, ns] of [[0, -HZ, 1], [0, HZ, 1], [-HX, 0, 0]]) for (const s of [-1, 1]) K.mesh(new T.BoxGeometry(ns ? 1.5 : 3, 4.8, ns ? 3 : 1.5), K.mat('rubble', 3, 4.8, { tile: 3, color: 0xf3ecdc }), x + (ns ? s * 2.7 : 0), 2.4, z + (ns ? 0 : s * 2.7));
-    // the streets: the main one from the north gate to the south gate, smaller ones across it
-    let pv = 0; const pave = (w, d, x, z) => { K.mesh(new T.PlaneGeometry(w, d), K.mat('earth', w, d, { tile: 4, color: 0xd9cdb4, normal: false }), x, .03 + (pv++) * .006, z).rotation.x = -Math.PI / 2; };
-    pave(4, 2 * HZ - 3, 0, 0); for (const z of [-68, -34, 0, 34, 68]) pave(2 * HX - 6, 3, 0, z);
-    // the house of cut stone at the centre: 32.5 by 28.5 m
-    const BX = 20.75, BZ = -17.25, BH = 5.6; K.mesh(new T.BoxGeometry(32.5, BH, 28.5), ash(32.5, BH), BX, BH / 2, BZ); K.mesh(new T.BoxGeometry(32.9, .3, 28.9), K.mat('mud', 32, 28, { tile: 2.6, color: 0xc2aa84 }), BX, BH + .15, BZ); K.mesh(new T.BoxGeometry(32.3, .06, 28.3), K.mat('mud', 32, 28, { tile: 4.4, color: 0xe2d2b0 }), BX, BH + .32, BZ);
+    for (const [x, z, ns] of [[0, -HZ, 1], [0, HZ, 1], [-HX, 40, 0]]) for (const s of [-1, 1]) K.mesh(new T.BoxGeometry(ns ? 1.5 : 3, 4.8, ns ? 3 : 1.5), K.mat('rubble', 3, 4.8, { tile: 3, color: 0xf3ecdc }), x + (ns ? s * 2.8 : 0), 2.4, z + (ns ? 0 : s * 2.8));
+    K.mesh(new T.BoxGeometry(2.4, 4, 9), K.mat('rubble', 9, 4, { tile: 3, color: 0xf3ecdc }), -HX + 6, 2, 46.5); // the west gate: a second wall inside it turns the way in (a dog-leg)
+    // the streets: one main street from north to south, nine evenly spaced streets across it (twenty blocks), a road round the inside of the wall
+    let pv = 0; const pave = (w, d, x, z) => { K.mesh(new T.PlaneGeometry(w, d), K.mat('earth', w, d, { tile: 4, color: 0xd9cdb4, normal: false }), x, .03 + (pv++ % 3) * .006, z).rotation.x = -Math.PI / 2; };
+    pave(5, 2 * HZ - 3, 0, 0); for (let k = 1; k <= 9; k++) pave(2 * HX - 6, 4, 0, -HZ + 40 * k);
+    for (const s of [-1, 1]) { pave(5, 2 * HZ - 6, s * (HX - 5.5), 0); pave(2 * HX - 6, 5, 0, s * (HZ - 5.5)); }
+    // the house of cut stone, by the main street at the centre: 32.5 by 28.5 m, far larger than any other
+    const BX = 20.25, BZ = -19.75, BH = 5.6; K.mesh(new T.BoxGeometry(32.5, BH, 28.5), ash(32.5, BH), BX, BH / 2, BZ); K.mesh(new T.BoxGeometry(32.9, .3, 28.9), K.mat('mud', 32, 28, { tile: 2.6, color: 0xc2aa84 }), BX, BH + .15, BZ); K.mesh(new T.BoxGeometry(32.3, .06, 28.3), K.mat('mud', 32, 28, { tile: 4.4, color: 0xe2d2b0 }), BX, BH + .32, BZ);
     for (const s of [-1, 1]) { K.mesh(new T.BoxGeometry(32.9, .2, .3), K.mat('mud', 32, .3, { tile: 2.6, color: 0xbfa680 }), BX, BH + .4, BZ + s * 14.3); K.mesh(new T.BoxGeometry(.3, .2, 28.3), K.mat('mud', 28, .3, { tile: 2.6, color: 0xbfa680 }), BX + s * 16.3, BH + .4, BZ); }
     K.mesh(new T.BoxGeometry(.1, 2.6, 1.6), dark, BX - 16.28, 1.3, BZ + 4); K.mesh(new T.BoxGeometry(.3, .36, 2.3), ash(2.3, .36), BX - 16.3, 2.8, BZ + 4); K.shadow(BX, BZ, 22, .26);
-    // the "Fortress" at the north end: a long enclosure of cut stone, about 30 by 10 m, where copper is worked
-    const FX = -28, FZ = -79; for (const [w, d, dx, dz] of [[30, 1, 0, -5], [30, 1, 0, 5], [1, 9, -14.5, 0], [1, 9, 14.5, 0]]) { if (dz === 5) { K.mesh(new T.BoxGeometry(13, 3.4, 1), ash(13, 3.4), FX - 8.5, 1.7, FZ + 5); K.mesh(new T.BoxGeometry(13, 3.4, 1), ash(13, 3.4), FX + 8.5, 1.7, FZ + 5); } else K.mesh(new T.BoxGeometry(w, 3.4, d), ash(Math.max(w, d), 3.4), FX + dx, 1.7, FZ + dz); }
-    let fire = null; for (const fx of [-7, 2]) { K.mesh(new T.CylinderGeometry(.45, .58, .95, 16), K.mat('mud', 2, .9, { tile: 1.6, color: 0xd9a680 }), FX + fx, .47, FZ - 1); const f = K.mesh(new T.CircleGeometry(.32, 14), new T.MeshBasicMaterial({ color: 0xff8a30 }), FX + fx, .96, FZ - 1); f.rotation.x = -Math.PI / 2; fire = fire || f; }
+    // Building 18, of cut stone, on the main street opposite (its size is assumed)
+    const CX = -16, CZ = 20; K.mesh(new T.BoxGeometry(24, 4.6, 13), ash(24, 4.6), CX, 2.3, CZ); K.mesh(new T.BoxGeometry(24.4, .3, 13.4), K.mat('mud', 24, 13, { tile: 2.6, color: 0xc2aa84 }), CX, 4.75, CZ); K.mesh(new T.BoxGeometry(23.8, .06, 12.8), K.mat('mud', 24, 13, { tile: 4.4, color: 0xe2d2b0 }), CX, 4.92, CZ);
+    for (let i = 0; i < 2; i++) K.mesh(new T.BoxGeometry(1.3, 2.3, .1), dark, CX - 6 + i * 12, 1.15, CZ - 6.53);
+    // the "Fortress" at the north end: a long enclosure of cut stone, about 30 by 10 m, where copper is worked; two tombs before its entrance
+    const FX = -30, FZ = -184; for (const [w, d, dx, dz] of [[30, 1, 0, -5], [1, 9, -14.5, 0], [1, 9, 14.5, 0]]) K.mesh(new T.BoxGeometry(w, 3.4, d), ash(Math.max(w, d), 3.4), FX + dx, 1.7, FZ + dz);
+    K.mesh(new T.BoxGeometry(13, 3.4, 1), ash(13, 3.4), FX - 8.5, 1.7, FZ + 5); K.mesh(new T.BoxGeometry(13, 3.4, 1), ash(13, 3.4), FX + 8.5, 1.7, FZ + 5);
+    let fire = null; for (const fx of [-10, -6, -1, 4]) { K.mesh(new T.CylinderGeometry(.45, .58, .95, 16), K.mat('mud', 2, .9, { tile: 1.6, color: 0xd9a680 }), FX + fx, .47, FZ - 1); const f = K.mesh(new T.CircleGeometry(.32, 14), new T.MeshBasicMaterial({ color: 0xff8a30 }), FX + fx, .96, FZ - 1); f.rotation.x = -Math.PI / 2; fire = fire || f; }
     const ig = new T.Shape(); [[-.3, .2], [0, .14], [.3, .2], [.22, 0], [.3, -.2], [0, -.14], [-.3, -.2], [-.22, 0]].forEach((q, n) => (n ? ig.lineTo(q[0], q[1]) : ig.moveTo(q[0], q[1]))); ig.closePath(); const igGeo = new T.ExtrudeGeometry(ig, { depth: .05, bevelEnabled: false }); igGeo.rotateX(-Math.PI / 2);
-    for (let n = 0; n < 8; n++) K.mesh(igGeo, cu, FX + 7 + (n % 2) * .04, .03 + n * .055, FZ + 1.2); for (let n = 0; n < 5; n++) K.mesh(igGeo, cu, FX + 8.2, .03 + n * .055, FZ - .4).rotation.y = .5;
-    K.person({ at: [FX - 8.2, FZ - .2], face: 70 }); K.person({ at: [FX - 5.6, FZ + .4], face: -110 }); K.person({ at: [FX + 3.2, FZ - .2], face: -80 }); K.person({ at: [FX + 6, FZ + 2.2], face: 120 });
-    // tombs among the houses: the mouths of their shafts in a yard, ringed with stones, one covering slab drawn aside
-    const TX = -28, TZ = 17; boxHouse(K, TX - 9, TZ - 10, 13, 5.4, 3.2, { door: 2 }); boxHouse(K, TX + 9, TZ - 9.6, 10, 5.2, 3, { door: -1 }); boxHouse(K, TX - 10, TZ + 10, 11, 5.4, 3.1, { rot: Math.PI, door: 1 }); boxHouse(K, TX + 9.5, TZ + 10, 9, 5.2, 3.3, { rot: Math.PI, door: -2 });
-    for (const [x, z, ry] of [[TX - 4, TZ - 1, .2], [TX + 3.5, TZ + 1.2, -.3], [TX - 9, TZ + 2.4, 1.2], [TX + 9, TZ - 1.6, .6]]) { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; K.add(g); const add = (geo, m, px, py, pz) => { const me = new T.Mesh(geo, m); me.position.set(px, py, pz); g.add(me); return me; };
-      add(new T.PlaneGeometry(1.5, .9), new T.MeshBasicMaterial({ color: 0x2b2622 }), 0, .06, 0).rotation.x = -Math.PI / 2; for (const [w, d, px, pz] of [[1.9, .22, 0, -.55], [1.9, .22, 0, .55], [.22, .9, -.85, 0], [.22, .9, .85, 0]]) add(new T.BoxGeometry(w, .18, d), K.mat('rubble', w, .3, { tile: 2, color: 0xf3ecdc }), px, .09, pz); }
+    for (let n = 0; n < 8; n++) K.mesh(igGeo, cu, FX - .6 + (n % 2) * .04, .03 + n * .055, FZ + 3.3); for (let n = 0; n < 5; n++) K.mesh(igGeo, cu, FX + .7, .03 + n * .055, FZ + 2.3).rotation.y = .5; /* the stacks stand inside the entrance, where they can be seen */
+    for (const [sx, sz, sr] of [[11.5, -2.8, 1.2], [12.4, -.6, .8], [-12.6, -2.6, .9]]) { const h9 = K.mesh(new T.SphereGeometry(sr, 14, 8), K.plain(0x5a4c40, { rough: 1 }), FX + sx, 0, FZ + sz); h9.scale.y = .38; } /* heaps of slag */
+    K.person({ at: [FX - 8.2, FZ - .2], face: 70 }); K.person({ at: [FX - 5.6, FZ + .4], face: -110 }); K.person({ at: [FX + 3.2, FZ - .2], face: -80 }); K.person({ at: [FX + 1.7, FZ + 1.3], face: 200 });
+    const tomb = (x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; K.add(g); const add = (geo, m, px, py, pz) => { const me = new T.Mesh(geo, m); me.position.set(px, py, pz); g.add(me); return me; };
+      add(new T.PlaneGeometry(1.5, .9), new T.MeshBasicMaterial({ color: 0x2b2622 }), 0, .06, 0).rotation.x = -Math.PI / 2; for (const [w, d, px, pz] of [[1.9, .22, 0, -.55], [1.9, .22, 0, .55], [.22, .9, -.85, 0], [.22, .9, .85, 0]]) add(new T.BoxGeometry(w, .18, d), K.mat('rubble', w, .3, { tile: 2, color: 0xf3ecdc }), px, .09, pz); };
+    tomb(FX - 3, FZ + 9, .2); tomb(FX + 3.4, FZ + 9.6, -.25);
+    // tombs in open ground among the houses: the mouths of their shafts, ringed with stones, one covering slab drawn aside
+    const TX = -42, TZ = 60; boxHouse(K, TX - 9, TZ - 10, 13, 5.4, 3.2, { door: 2 }); boxHouse(K, TX + 9, TZ - 9.6, 10, 5.2, 3, { door: -1 }); boxHouse(K, TX - 10, TZ + 10, 11, 5.4, 3.1, { rot: Math.PI, door: 1 }); boxHouse(K, TX + 9.5, TZ + 10, 9, 5.2, 3.3, { rot: Math.PI, door: -2 });
+    tomb(TX - 4, TZ - 1, .2); tomb(TX + 3.5, TZ + 1.2, -.3); tomb(TX - 9, TZ + 2.4, 1.2); tomb(TX + 9, TZ - 1.6, .6);
     K.mesh(new T.BoxGeometry(1.7, .14, 1.05), K.mat('rubble', 1.7, 1.05, { tile: 2.4, color: 0xe9e0cc }), TX - 1.8, .1, TZ - .8).rotation.y = .3;
     K.person({ at: [TX + 1, TZ + 3.4], face: 200 }); K.person({ at: [TX + 2, TZ + 4], face: 160, woman: true });
-    // every other house of the town: plain boxes in the blocks between the streets
-    const keep = (x, z, r) => !(x > 3 - r && x < 38.5 + r && z > -33 - r && z < -1.5 + r) && !(x > -45 - r && x < -11 + r && z > -86 - r && z < -72 + r) && !(x > -46 - r && x < -10 + r && z > 2 - r && z < 32 + r);
-    let count = 4; for (const [z0, z1] of [[-86.5, -70], [-66, -36], [-32, -2], [2, 32], [36, 66], [70, 86.5]]) for (const [x0, x1] of [[-66, -3], [3, 66]]) count += townField(K, { x0, x1, z0, z1, bx: x1 - x0, bz: z1 - z0, st: 0, streets: false, keep }).length;
-    K.person({ at: [.6, 40], walk: [[.6, 80], [.6, 20], [.4, -30]], speed: .9 }); K.person({ at: [-.8, -50], walk: [[-.8, -84], [-.6, -40], [-20, -34]], speed: .85, woman: true }); K.person({ at: [-30, 0], walk: [[-64, 0], [-20, 0], [-2, .4]], speed: .8 });
-    K.animal('donkey', { at: [1.2, 60], h: 1.3, walk: [[1.2, 86], [1.2, 40], [1, 6]], speed: .8 }); K.person({ at: [2.2, 61], walk: [[2.2, 87], [2.2, 41], [2, 7]], speed: .8 });
-    for (const [x, z, s] of [[-100, -60, 2], [104, -40, 1.8], [-96, 70, 2.1], [100, 80, 1.7], [-20, -120, 2], [30, 122, 1.9]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    // every other house of the town: plain boxes in the twenty blocks
+    const keep = (x, z, r) => !(x > 2 - r && x < 38 + r && z > -36 - r && z < -4 + r) && !(x > -30 - r && x < -2 + r && z > 11 - r && z < 29 + r) && !(x > -48 - r && x < -12 + r && z > -192 - r && z < -170 + r) && !(x > -62 - r && x < -22 + r && z > 44 - r && z < 76 + r);
+    let count = 6; for (let k = 0; k < 10; k++) for (const [x0, x1] of [[-HX + 9, -3.5], [3.5, HX - 9]]) count += townField(K, { x0, x1, z0: -HZ + 40 * k + (k ? 2.5 : 9), z1: -HZ + 40 * (k + 1) - (k < 9 ? 2.5 : 9), bx: x1 - x0, bz: 40 - (k === 0 || k === 9 ? 11.5 : 5), st: 0, streets: false, keep }).length;
+    K.person({ at: [.6, 40], walk: [[.6, 160], [.6, 20], [.4, -60]], speed: .9 }); K.person({ at: [-.8, -50], walk: [[-.8, -190], [-.6, -60], [-20, -40]], speed: .85, woman: true }); K.person({ at: [-30, 40], walk: [[-168, 40], [-60, 40], [-2, 40.4]], speed: .8 });
+    K.animal('donkey', { at: [1.2, 60], h: 1.3, walk: [[1.2, 196], [1.2, 80], [1, 6]], speed: .8 }); K.person({ at: [2.2, 61], walk: [[2.2, 197], [2.2, 81], [2, 7]], speed: .8 });
+    for (const [x, z, s] of [[-230, -120, 2], [236, -80, 1.8], [-226, 150, 2.1], [230, 170, 1.7], [-40, -250, 2], [60, 252, 1.9]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
     return {
-      top: 6.6, cut: null, shadowR: 150,
-      labels: [[30, 7, -HZ, 'The town wall: stone slabs up to 3.5 m long', 'note', 700], [-HX, 7.5, 0, 'Gates on the north, west and south', 'note', 700], [0, 5, 50, 'The main street, and smaller streets across it', 'note', 700], [BX, BH + 3.4, BZ, 'A house of cut stone, 32.5 by 28.5 m: far the largest', 'note', 500],
-        [FX, 5.6, FZ, 'The "Fortress": copper is worked here', 'note', 300], [FX + 7.6, 1.2, FZ + .6, 'Copper cast in the shape of an ox hide', 'note'], [TX, 2.4, TZ, 'Tombs among the houses', 'note', 300], [0, 12, 0, 'The whole town inside its wall: about 2.5 hectares, ' + count + ' houses drawn', 'note', 700]],
-      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'a town of about 2.5 hectares inside a wall of stone slabs up to 3.5 m long; gates on the north, west and south; a main street from north to south with smaller ones across it; after about 1200 BC a grid of streets and, at the centre, a house of cut stone 32.5 by 28.5 m with 38 rooms; a long enclosure of cut stone in the north where copper was worked; about 2,000 tombs, most of them chambers.', assumed: 'the outline of the town (140 by 180 m gives the 2.5 hectares), the height of the wall and the mud brick on its slabs, the number and place of the cross streets, every house and its flat roof, where the Fortress and the tombs lay inside the town, all heights, the people. The town is drawn as after its rebuilding of about 1200 BC; the lagoon beside it is not drawn.' },
+      top: 6.6, cut: null, shadowR: 400,
+      labels: [[70, 9, -HZ, 'The town wall: stone slabs up to 3.5 m long', 'note', 1500], [-HX, 10, 40, 'Gates on the north, west and south', 'note', 1500], [0, 7, 110, 'One main street, nine streets across it: twenty blocks', 'note', 1500], [BX, BH + 3, BZ - 24, 'A house of cut stone, 32.5 by 28.5 m: far the largest', 'note', 900],
+        [FX, 5.6, FZ - 4, 'The "Fortress", a stone-built enclosure: copper is worked here', 'note', 300], [FX + .1, 1.5, FZ + 2.8, 'Copper cast in the shape of an ox hide', 'note'], [TX, 2.4, TZ, 'Tombs in open ground among the houses', 'note', 300], [0, 22, -60, 'The whole town: about 400 by 350 m, ' + count + ' houses drawn', 'note', 1500], [0, 22, 70, 'A town, not a burial ground: the tombs lie among its houses', 'note', 1500]],
+      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'a town about 400 m from north to south and 350 m from east to west (one page read gives the walled area as only 2.5 hectares), on a grid turned about 7 degrees west of north: one main street crossed by nine evenly spaced streets, twenty blocks, a road round the inside of the wall; a wall of stone slabs up to 3.5 m long; gates on the north, west and south; large buildings of cut stone on the main streets, one of them 32.5 by 28.5 m and far the largest; at the north end a building of about 30 by 10 m where copper was worked, with two tombs before its entrance; about 2,000 tombs, most of them chambers, in open ground between the houses.', assumed: 'the exact line of the wall, its height and the mud brick on its slabs, its east side (the excavators did not find it), the width of the streets, every ordinary house and where it stood, the size of the second building of cut stone, which block each named building and the tombs stand in, all heights, the people. The town is drawn as after its rebuilding of about 1200 BC; the lagoon beside it is not drawn.' },
       update() { if (fire) fire.material.color.setHSL(.07, 1, .55 + Math.sin(performance.now() / 130) * .06); },
     };
   },
