@@ -6,17 +6,20 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612231941';
-import { buildGlyph } from '../city/before-glyphs.js?v=2612231941';
-import { createKit } from './before-kit.js?v=2612231941';
-import { SCENES } from './before-scenes.js?v=2612231941';
-import { createCinema } from './before-cinema.js?v=2612231941';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232138';
+import { buildGlyph } from '../city/before-glyphs.js?v=2612232138';
+import { createKit } from './before-kit.js?v=2612232138';
+import { SCENES } from './before-scenes.js?v=2612232138';
+import { createCinema } from './before-cinema.js?v=2612232138';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
 // close views of single sentences here, in this page only). step: [metres east, metres south, distance m, pitch, heading, height looked at, opened]
-const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0], 1: [1.5, 3.5, 50, 33, 12, .5, 1] } } };
-for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
+const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0], 1: [1.5, 3.5, 50, 33, 12, .5, 1] } },
+  'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0] } }, forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0] } },
+  cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0], 2: [1, 0, 46, 31, 14, .6, 0] } }, alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1] } },
+  'hala-sultan': { scene: 'halasultan', near: { 1: [-4, 2, 92, 36, -24, 1.5, 0], 2: [11, 15, 34, 32, -38, 1.2, 0] } } };
+for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -484,11 +487,11 @@ const SUN_DIR = new THREE.Vector3(-.6, .6, .52).normalize(); let SUN = null;
 // It belongs to one memory. Seen from far away it does not exist; when the camera comes down to the place the land is levelled there,
 // the scene forms out of white from the ground up, then its people appear. Where a scene asks for it, a rectangle of ground is opened.
 function openScene(m) {
-  const p = m.places && m.places[0], want = !!(m.scene && SCENES[m.scene] && p);
+  const p = m.places && m.places[m.scenePlace || 0], want = !!(m.scene && SCENES[m.scene] && p); // (film edition: a scene may stand at another of the memory's places than the first)
   if (closeup && want && closeup.key === m.scene && closeup.lon === p.lon && closeup.lat === p.lat) { closeup.id = m.id; return; } // the next memory is at the same place: the place stays as it is
   leaveScene();
   if (!want) return;
-  const K = createKit(), S = SCENES[m.scene](K), h = Math.max(hAt(p.lon, p.lat), m.steps[0].sea || 0); // a scene at sea floats on the water
+  const K = createKit(), S = SCENES[m.scene](K), h0 = hAt(p.lon, p.lat), sea0 = m.steps[0].sea || 0, h = h0 < sea0 - 3 ? sea0 : Math.max(h0, sea0 + 4); // a scene at sea floats on the water; a place on land stands at least 4 m above it (film edition: ground at the very level of the sea was drawn as white surf: the town by the salt lake stood on a white floor)
   K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
   closeup = { id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
   { // film edition: the ground of the place takes the shadows of what stands on it (the land itself is drawn by its own program and cannot): a sheet that shows nothing but shadow, and not over opened ground
@@ -715,7 +718,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612231941')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612232138')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

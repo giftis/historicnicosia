@@ -15,7 +15,7 @@ function image(file) { if (!IMG.has(file)) { const t = TL.load('assets/textures/
 function model(path) { if (!MODELS.has(path)) MODELS.set(path, new Promise((res, rej) => GL.load(path, res, undefined, rej))); return MODELS.get(path); }
 // film edition: the photographs are dark (clay plaster averages 114,90,60 of 255; rubble 119,102,76; dry ground 132,121,105): with the scenes' tints a mud wall came out dark khaki and limestone dark brown.
 // Each kind is lifted so that a sunlit mud wall is a warm pale beige (about 188,169,129), rubble and local rock pale stone (about 165,145,110 and 170,155,130). Measured 23.12.2026.
-const LIFT = { mud: [3.5, 5.2, 10.2], rubble: [2.2, 2.4, 2.8], earth: [2, 2.1, 2.3] };
+const LIFT = { mud: [3.5, 5.2, 10.2], rubble: [2.2, 2.4, 2.8], earth: [2, 2.1, 2.3], sandstone: [5, 7.4, 9.6] }; // (cut sandstone averages 74,51,37: lifted to a pale limestone, about 170,155,128)
 const SKIN = [0xb07f5c, 0xa87452, 0xba8a66, 0x9c6b4c], HAIR = [0x1f1610, 0x2b1d12, 0x3a2a1c, 0x15100c], CLOTH = [0xcbb999, 0xa98e6c, 0x8c7458, 0xd9ceb6, 0x9a7f63, 0xb7a183];
 
 export function createKit() {
@@ -84,7 +84,7 @@ export function createKit() {
 
   let fadeT = 0;
   function update(dt, formK) {
-    form.uForm.value = formK; fadeT = formK >= 1 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / .5); // people and plants come once the place has formed, and fade first when it is left
+    form.uForm.value = formK; fadeT = formK >= .8 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / .5); // people and plants come once the place has formed, and fade first when it is left
     for (const P of people) {
       P.g.visible = fadeT > 0; if (!P.mixer) continue; P.mixer.update(dt);
       P.model.traverse((c) => { if (c.isMesh) for (const mm of [].concat(c.material)) mm.opacity = fadeT; });
