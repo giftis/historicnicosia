@@ -2,9 +2,9 @@
 // World axes follow city.js: x = east (metres from city.centre), y = up, z = -north. city.json points are [x, north, ...].
 // Models: CC0 Quaternius glTF files in web/assets/life (see manifest.json), baked at load time to vertex-animation poses
 // so that InstancedMesh still draws whole crowds. Three levels of detail: model (< 60 m), simple (< 200 m), impostor box.
-import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612231031';
-import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612231031';
-import { createPoses } from './poses.js?v=2612231031';
+import { STREET_WIDTH_EARTH, STREET_WIDTH_OUT } from './period.js?v=2612231042';
+import { horse as horseInto, cart as cartInto, spoked, finish } from './animals.js?v=2612231042';
+import { createPoses } from './poses.js?v=2612231042';
 const CLS = ['major', 'minor', 'foot'];
 export const LIFE_NOTE = 'Movement: illustrative in every era.';
 
@@ -436,7 +436,7 @@ if (aWh.x > 0.5) { float c = cos(wa), s = sin(wa); float yy = position.y - aWh.y
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute('aG', new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3).setUsage(THREE.DynamicDrawUsage));
-    group.add(m); return m;
+    group.add(m); if (window.__kitWarm) { try { window.__kitWarm(m); } catch (e) { /* the film plays without it */ } } /* film edition: a model that arrives after loading hands its geometry and program to the graphics chip at once, not at the first figure of its kind */ return m;
   }
   const triCount = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
   // lod[k] = [model mesh (null until loaded), simple mesh, impostor mesh]
