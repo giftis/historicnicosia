@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232243';
-import { buildGlyph } from '../city/before-glyphs.js?v=2612232243';
-import { createKit } from './before-kit.js?v=2612232243';
-import { SCENES } from './before-scenes.js?v=2612232243';
-import { createCinema } from './before-cinema.js?v=2612232243';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232310';
+import { buildGlyph } from './before-glyphs.js?v=2612232310'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612232310';
+import { SCENES } from './before-scenes.js?v=2612232310';
+import { createCinema } from './before-cinema.js?v=2612232310';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -23,6 +23,10 @@ const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7,
   crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0] } }, aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0], 2: [1, 0, 23, 21, 26, 1.3, 0] } } ,
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1], 2: [.9, .6, 5.4, 41, 10, -.5, 1] } }, strongholds: { scene: 'maa', near: { 1: [0, 4, 80, 31, 14, 2, 0], 2: [-2, 2, 58, 30, 18, 1.2, 0] }, by: { 2: ['pyla', 1] } },
   vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0], 2: [-.06, 0, .78, 30, -62, .16, 0] } }, 'erimi-workshop': { scene: 'erimi', near: { 1: [0, 0, 62, 33, -20, 1, 0] } } };
+// film edition (owner, 23.12.2026: the cat of the cat's grave stood over the tombs of Enkomi; "every piece of grafic needs to be unique not repeating"): no two memories carry the same sign
+const FILM_GLYPHS = { 'enkomi-tombs': 'tombs', 'figure-makers': 'model', 'erimi-workshop': 'workshop', strongholds: 'headland', 'two-towns': 'hillwall', 'enkomi-end': 'grid', maroni: 'press' };
+for (const m of MEMORIES) if (FILM_GLYPHS[m.id]) m.glyph = FILM_GLYPHS[m.id];
+{ const seen9 = new Map(); for (const m of MEMORIES) if (m.glyph) { if (seen9.has(m.glyph)) console.error('two memories carry the sign ' + m.glyph + ': ' + seen9.get(m.glyph) + ', ' + m.id); seen9.set(m.glyph, m.id); } }
 for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -172,7 +176,7 @@ void main() {
     // Each grain shows only where a dot of the screen is smaller than it (an illustration, like the colours themselves)
     float px9 = fwX + fwZ, f1 = 1. - smoothstep(.02, .06, px9), f2 = 1. - smoothstep(.004, .014, px9);
     float green9 = smoothstep(.02, .14, col.g - col.r * .88), c1 = vnoise(vW.xz * 9.3 + 1.7) * vnoise(vW.xz * 21. + 5.1), c2 = vnoise(vW.xz * 47. + 2.3) * vnoise(vW.xz * 93. + 8.9);
-    col *= 1. - f1 * (.22 + .2 * green9) * smoothstep(.16, .42, c1) - f2 * (.14 + .22 * green9) * smoothstep(.14, .4, c2);
+    col *= 1. - f1 * (.07 + .07 * green9) * smoothstep(.04, .62, c1) - f2 * (.06 + .08 * green9) * smoothstep(.04, .6, c2); // (soft: with hard edges and three times this strength the land between the map and the place lay in dark and light patches like camouflage)
     col = mix(col, vec3(.74, .69, .58), f1 * .3 * smoothstep(.62, .86, vnoise(vW.xz * 6.1 + 13.)) * smoothstep(.12, .4, slope)); }
   col *= (.9 + .2 * nz2) * (.50 + .74 * shade);
 #ifdef ISLAND
@@ -476,11 +480,11 @@ function setGlyph(m) {
 function stepGlyphs(dt) {
   for (let i = glyphs.length - 1; i >= 0; i--) {
     // the sign forms once the camera is close; from far away it would cover its own patch
-    const g = glyphs[i], near = 1 - clamp((cam.dist - 140) / 25, 0, 1);
+    const g = glyphs[i], near = 1 - clamp((cam.dist - 320) / 60, 0, 1); /* film edition (owner, 23.12.2026): the sign floats over its place during the opening sentence of a memory. It used to show only nearer than 140 km, and the opening views stand at 170 to 260 km: it was seen for a moment on the way down and gone again */
     if (near > .5) g.t += dt;
     if (g.out) g.fade += dt / .8;
     if (g.fade >= 1) { scene.remove(g.root); g.dispose(); glyphs.splice(i, 1); continue; }
-    g.root.scale.setScalar(clamp(cam.dist * .14, 3, 17)); g.root.position.y = Math.max(groundH(g.lon, g.lat), seaNow) * ex() * .001;
+    g.root.scale.setScalar(clamp(cam.dist * .13, 3, 44)); g.root.position.y = Math.max(groundH(g.lon, g.lat), seaNow) * ex() * .001;
     g.spin.rotation.y = -cam.head * Math.PI / 180 + Math.sin(g.t * .45) * .55; g.setRes(innerWidth, innerHeight); // the sign keeps its face towards the viewer and sways a little, so it is never seen edge-on
     g.update(clamp(g.t / 2.6, 0, 1), (1 - g.fade) * near * near * (3 - 2 * near) * smooth((cam.dist - 4) / 10)); // close to the ground the sign gives way to the scene itself
   }
@@ -725,7 +729,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612232243')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612232310')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
