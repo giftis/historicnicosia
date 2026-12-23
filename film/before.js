@@ -6,12 +6,17 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612231854';
-import { buildGlyph } from '../city/before-glyphs.js?v=2612231854';
-import { createKit } from './before-kit.js?v=2612231854';
-import { SCENES } from './before-scenes.js?v=2612231854';
-import { createCinema } from './before-cinema.js?v=2612231854';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612231941';
+import { buildGlyph } from '../city/before-glyphs.js?v=2612231941';
+import { createKit } from './before-kit.js?v=2612231941';
+import { SCENES } from './before-scenes.js?v=2612231941';
+import { createCinema } from './before-cinema.js?v=2612231941';
 
+const Q0 = new URLSearchParams(location.search);
+// film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
+// close views of single sentences here, in this page only). step: [metres east, metres south, distance m, pitch, heading, height looked at, opened]
+const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0], 1: [1.5, 3.5, 50, 33, 12, .5, 1] } } };
+for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -169,7 +174,7 @@ void main() {
   if (nearK > .002) {
     mat2 R9 = mat2(.7986, -.6018, .6018, .7986); vec2 gr9 = R9 * gm, grx9 = R9 * gmx, gry9 = R9 * gmy;
     float w9 = smoothstep(.3, .7, vnoise(gm / 11.3 + 3.7)), big = fbm(gm / 46.) * .62 + fbm(gm / 173. + 9.1) * .38;
-    vec3 t1 = mix(TEXG(uG1, gm / 7.3, gmx / 7.3, gmy / 7.3).rgb, TEXG(uG1, gr9 / 9.7 + .31, grx9 / 9.7, gry9 / 9.7).rgb, w9), t2 = mix(TEXG(uG2, gm / 5.1 + .37, gmx / 5.1, gmy / 5.1).rgb, TEXG(uG2, gr9 / 6.9 + .13, grx9 / 6.9, gry9 / 6.9).rgb, 1. - w9);
+    vec3 t1 = mix(TEXG(uG1, gm / 7.3, gmx / 7.3, gmy / 7.3).rgb, TEXG(uG1, gr9 / 9.7 + .31, grx9 / 9.7, gry9 / 9.7).rgb, w9), t2 = mix(TEXG(uG2, gm / 2.9 + .37, gmx / 2.9, gmy / 2.9).rgb, TEXG(uG2, gr9 / 3.7 + .13, grx9 / 3.7, gry9 / 3.7).rgb, 1. - w9); // (the photograph of cracked ground at half its size: at 5 m its cracks read as paving stones)
     float px9 = max(length(gmx), length(gmy)), fine9 = 1. - smoothstep(.12, .5, px9); // fine grain only where a dot of the screen is smaller than the grain: from higher up it broke into a pattern of squares
     float mk9 = mix(smoothstep(.3, .7, vnoise(gm / 21.) * .65 + vnoise(gm / 2.7) * .35 * fine9 + .175 * (1. - fine9)), .5, smoothstep(.06, .45, px9)); // from higher up the two photographs run into one tone: as patches they read as a camouflage pattern
     vec3 det = mix(t1, t2, mk9) * (.9 + .2 * big);
@@ -516,7 +521,7 @@ function drawScene(c, dt) {
   c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
   c.K.form.uFade.value = 1; c.K.update(realDt, c.form); if (c.S.update) c.S.update(realDt, c.form, c.si != null ? c.si : si, c.cut);
   c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; if (o.isMesh && !o.castShadow && !o.userData.shadow && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } });
-  if (c.shG) c.shG.material.opacity = .6 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { SUN.target.position.set(c.fx, y0, c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, .3); } // what lies under the ground shows only while it is open
+  if (c.shG) c.shG.material.opacity = .56 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { SUN.target.position.set(c.fx, y0, c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, .3); } // what lies under the ground shows only while it is open
   for (const L of c.labels) L.world.set(c.fx + L.at[0] / 1000, y0 + L.at[1] / 1000, c.fz + L.at[2] / 1000);
   return near && c.S.cut && c.cut > 0;
 }
@@ -559,8 +564,9 @@ function fillCard(m) {
   c.querySelector('.c-steps').innerHTML = m.steps.map((x, i) => '<span data-i="' + i + '">' + esc(x.text) + '</span>').join(' ');
   c.querySelector('.c-bars').innerHTML = m.steps.map(() => '<i><b></b></i>').join('');
   for (const sp of c.querySelectorAll('.c-steps span')) sp.onclick = () => go(mi, +sp.dataset.i);
-  const sn = closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? ' In the close view: ' + closeup.S.note.assumed : ''; // what a scene adds of its own is said too
-  m.sceneNote = closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? closeup.S.note.assumed : '';
+  const sn = (closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? ' In the close view: ' + closeup.S.note.assumed : '') // what a scene adds of its own is said too
+    + (closeup && closeup.id === m.id && closeup.S.note && closeup.S.note.film ? ' In the film also: ' + closeup.S.note.film : ''); // and what the film edition adds to a scene
+  m.sceneNote = sn;
   let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed + sn) + '</p><h4>Sources</h4><ol>';
   for (const x of m.sources) h += '<li>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '. ' + esc(x.by || '') + (x.year ? ', ' + x.year : '') + (x.where ? '. <small>' + esc(x.where) + '</small>' : '') + (x.quote ? '<q>' + esc(x.quote) + '</q>' : '') + '</li>';
   h += '</ol>' + (m.steps.some((x) => x.sea && !x.deep) ? '<p><small>' + esc(SEA_NOTE) + '</small></p>' : '');
@@ -590,18 +596,21 @@ function go(i, s, opt) {
   const v9 = view(st.cam), same9 = !newMem && lastView && cine && cine.on && ['x', 'z', 'dist', 'pitch', 'head', 'look'].every((k) => Math.abs((v9[k] || 0) - (lastView[k] || 0)) < 1e-6); // film edition: the next sentence in the same view: the camera goes on with its slow move, it does not jump back
   waitCam = same9 ? 0 : flyTo(v9, opt && opt.fast ? 1.2 : null); lastView = v9; stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (closeup && closeup.form < 1 ? 4 : 1) + (st.cut ? 2 : 0) : 0); // a scene needs time to form, and the ground to open
   if (cine && cine.on) { // film edition: a new memory is announced by its title while the camera flies; its first sentence comes once the title has left, and is read in full from then
-    if (newMem) { stepDur += Math.min(3, waitCam * .5); cine.pass(m); cineArr = true; cineWait = Math.max(waitCam, 3.4); } else cine.step(subOf());
+    if (newMem) { stepDur += Math.min(3, waitCam * .5); cine.pass(m); cineArr = true; cineWait = Math.max(waitCam, 3.4); subAt = 0; }
+    else if (waitCam > 3.5) { cine.close(); subAt = 2.2; stepDur += Math.min(3, waitCam * .5) - 1.1; } // a long flight inside a memory (down to the place, or up and away): the next sentence waits until the camera is nearly there. Before, it stood for ten seconds over a picture of something else
+    else { subAt = 0; cine.step(subOf()); }
   }
   seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
 }
-let lastView = null;
+let lastView = null, subAt = 0;
 const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '', long: stepDur >= 9 ? stepDur / RATE : 0 }; };
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
 function prev() { if (si > 0) go(mi, si - 1); else if (mi > 0) go(mi - 1, MEMORIES[mi - 1].steps.length - 1); }
 function setPlaying(p) { playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; }
 function stepStory(dt) {
   if (mi < 0) return; const bar = $('card').querySelectorAll('.c-bars b')[si];
-  if (waitCam > 0) { waitCam -= dt; cineWait -= dt; return; }
+  if (waitCam > 0) { waitCam -= dt; cineWait -= dt; if (subAt && waitCam <= subAt) { subAt = 0; if (cine && cine.on && !cineArr) cine.step(subOf()); } return; }
+  if (subAt) { subAt = 0; if (cine && cine.on && !cineArr) cine.step(subOf()); }
   if (cineArr) { if (cine && cine.on && (cineWait -= dt) > 0) return; cineArr = false; if (cine && cine.on) { cine.open(MEMORIES[mi]); cine.step(subOf()); stepT = -1.6; } } // the title stands for as long as the flight, and three seconds at least
   if (!playing || hover || !$('about').hidden || !$('card').querySelector('.c-srcs').hidden) return; // the story waits while somebody reads
   stepT += dt; if (bar) bar.style.width = Math.min(100, stepT / stepDur * 100) + '%';
@@ -706,7 +715,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612231854')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612231941')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
@@ -716,9 +725,10 @@ async function start() {
   // for the close-up scenes: two ground textures of the city, and light on the things that stand there (the land itself is drawn by its own shader)
   const gl = new THREE.TextureLoader(); for (const [u, f] of [['uG1', 'ground_dry_grass/withered_grass_diffuse_1k.jpg'], ['uG2', 'ground_dry_earth/dry_ground_01_diffuse_1k.jpg']]) { const t = gl.load('assets/textures/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; U[u].value = t; }
   // film edition: a lower, warmer sun that throws shadows over the place the camera is at (a square of 150 m), and less light from the sky, so that a shadow is a shadow
-  scene.add(new THREE.HemisphereLight(0xf4f8ff, 0xb9a98a, .98)); const sun = new THREE.DirectionalLight(0xffe9c8, 2.75); sun.position.copy(SUN_DIR); scene.add(sun, sun.target);
+  scene.add(new THREE.HemisphereLight(0xf4f8ff, 0xb9a98a, 1.25)); const sun = new THREE.DirectionalLight(0xffe9c8, 2.6); sun.position.copy(SUN_DIR); scene.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = sc.bottom = -.075; sc.right = sc.top = .075; sc.near = .02; sc.far = .6; sc.updateProjectionMatrix(); } sun.shadow.bias = -.00002; sun.shadow.normalBias = .00004; SUN = sun;
   Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: -90 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
+  { const m0 = Q.has('m') ? MEMORIES.find((m) => m.id === Q.get('m')) : null, s0 = m0 ? m0.steps[clamp(+Q.get('s') || 0, 0, m0.steps.length - 1)] : null; if (s0) { seaNow = seaTarget = s0.sea || 0; U.uDeep.value = deepTarget = s0.deep ? 1 : 0; } } // film edition: a page opened at a memory starts with that memory's sea (it began under 2,600 m of water and drained in the first seconds)
   cine = createCinema({ KINDS, STATUS, ERAS, list: MEMORIES, act: act9, getPos: () => (mi < 0 ? 0 : (mi + (si + clamp(stepT / stepDur, 0, 1)) / MEMORIES[mi].steps.length) / MEMORIES.length), rate: () => RATE }); if (RATE > 1) cine.speed('Speed \u00d7' + RATE);
   status('Ready', 1); paintTicks(); requestAnimationFrame(frame);
   window.__beforeStarted = true;
@@ -728,6 +738,8 @@ async function start() {
   if (Q.get('scene')) MEMORIES[first].scene = Q.get('scene');
   window.__before.near = (dx, dz, dist, pitch, head, look, cut) => { if (closeup) closeup.cutOn = !!cut; flyTo(view({ near: [dx, dz], dist: dist / 1000, pitch, head: head || 0, look: look || 0 }), 2.5); return closeup ? closeup.form : -1; };
   window.__before.sceneState = () => (closeup ? { form: closeup.form, cut: closeup.cut, dist: cam.dist } : null);
+  window.__before.dbg = () => { const c = closeup || ghost, o = { sun: SUN ? [SUN.intensity, SUN.visible, SUN.castShadow, SUN.position.toArray().map((v) => +v.toFixed(4)), SUN.target.position.toArray().map((v) => +v.toFixed(4))] : null, scene: c ? [c.key, +c.form.toFixed(2), +c.cut.toFixed(2), c.K.group.visible, c.K.group.position.toArray().map((v) => +v.toFixed(4)), c.K.group.scale.x] : null, ex: U.uEx.value, lights: scene.children.filter((x) => x.isLight).map((x) => [x.type, x.intensity, x.visible]) }; return o; }; // for tests
+  window.__before.tog = (k) => { const c = closeup || ghost; if (!c) return -1; let n = 0; c.K.group.traverse((o) => { if (k === 'sheet' && o === c.shG) { o.visible = !o.visible; n++; } if (k === 'blob' && o.userData.shadow) { o.material.visible = !o.material.visible; n++; } if (k === 'recv' && o.isMesh && o !== c.shG && !o.userData.shadow) { o.receiveShadow = !o.receiveShadow; for (const mm of [].concat(o.material)) mm.needsUpdate = true; n++; } if (k === 'ao' && o.isMesh) for (const mm of [].concat(o.material)) if (mm.aoMap) { mm.aoMapIntensity = mm.aoMapIntensity ? 0 : 1.15; n++; } }); return n; }; // for tests
   setTimeout(() => { $('loading').classList.add('done'); go(first, +Q.get('s') || 0, { fast: Q.has('m') }); started = true; renderer.debug.checkShaderErrors = false; if (Q.get('play') !== '0') setPlaying(true); }, 500); // (the map is drawn by now: reading back the log of each later drawing program made the page wait for it)
 }
 start().catch(fail);

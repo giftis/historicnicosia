@@ -13,6 +13,9 @@ const TEX = {
 };
 function image(file) { if (!IMG.has(file)) { const t = TL.load('assets/textures/' + file); t.wrapS = t.wrapT = THREE.RepeatWrapping; IMG.set(file, t); } return IMG.get(file); }
 function model(path) { if (!MODELS.has(path)) MODELS.set(path, new Promise((res, rej) => GL.load(path, res, undefined, rej))); return MODELS.get(path); }
+// film edition: the photographs are dark (clay plaster averages 114,90,60 of 255; rubble 119,102,76; dry ground 132,121,105): with the scenes' tints a mud wall came out dark khaki and limestone dark brown.
+// Each kind is lifted so that a sunlit mud wall is a warm pale beige (about 188,169,129), rubble and local rock pale stone (about 165,145,110 and 170,155,130). Measured 23.12.2026.
+const LIFT = { mud: [3.5, 5.2, 10.2], rubble: [2.2, 2.4, 2.8], earth: [2, 2.1, 2.3] };
 const SKIN = [0xb07f5c, 0xa87452, 0xba8a66, 0x9c6b4c], HAIR = [0x1f1610, 0x2b1d12, 0x3a2a1c, 0x15100c], CLOTH = [0xcbb999, 0xa98e6c, 0x8c7458, 0xd9ceb6, 0x9a7f63, 0xb7a183];
 
 export function createKit() {
@@ -40,7 +43,7 @@ export function createKit() {
     let mud9 = false; if (kind === 'mud') { kind = 'plaster'; mud9 = true; o = { ...o, tile: (o.tile || 2) * .6 }; }
     const base = TEX[kind]; let map = null, normalMap = null, aoMap = null;
     if (base) { map = image(base + '_diffuse_1k.jpg').clone(); map.colorSpace = THREE.SRGBColorSpace; map.repeat.set(w / (o.tile || 2), h / (o.tile || 2)); map.needsUpdate = true; if (o.normal !== false) { normalMap = image(base + '_normal_1k.jpg').clone(); normalMap.repeat.copy(map.repeat); normalMap.needsUpdate = true; aoMap = image(base + '_ao_1k.jpg').clone(); aoMap.repeat.copy(map.repeat); aoMap.needsUpdate = true; } }
-    const col9 = new THREE.Color(o.color != null ? o.color : 0xffffff); if (mud9) { col9.r *= 1.34; col9.g *= 1.72; col9.b *= 2.5; }
+    const col9 = new THREE.Color(o.color != null ? o.color : 0xffffff), lf9 = mud9 ? LIFT.mud : LIFT[kind]; if (lf9) { col9.r *= lf9[0]; col9.g *= lf9[1]; col9.b *= lf9[2]; }
     return formed(new THREE.MeshStandardMaterial({ map, normalMap, aoMap, aoMapIntensity: 1.15, color: col9, roughness: o.rough != null ? o.rough : .95, metalness: 0, side: o.side || THREE.FrontSide }));
   }
   const plain = (color, o = {}) => formed(new THREE.MeshStandardMaterial({ color, roughness: o.rough != null ? o.rough : .9, metalness: o.metal || 0, side: o.side || THREE.FrontSide, transparent: true, opacity: o.opacity != null ? o.opacity : 1 }));

@@ -92,7 +92,7 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
     tie(m); era.textContent = (ERAS.find((e) => e.id === m.era) || {}).name || ''; when(m.when); name.textContent = m.title;
     meta.textContent = ''; meta.appendChild(el('i')); meta.append([kindOf(m)[1], RECORD[m.status] || '', m.sources.length + (m.sources.length === 1 ? ' record' : ' records')].filter(Boolean).join('  \u00b7  '));
     pages = []; page = 0; const add = (l, t, as) => { t = String(t || '').trim(); if (t) pages.push([l, t.replace(/[.;]\s*$/, ''), as]); };
-    add('Recorded', m.recorded); add('Assumed', m.assumed + (m.sceneNote ? ' In the close view: ' + m.sceneNote : ''), 1); if (m.where && m.where[1]) add('The place', m.where[1]);
+    add('Recorded', m.recorded); add('Assumed', m.assumed + (m.sceneNote || ''), 1); if (m.where && m.where[1]) add('The place', m.where[1]);
     set('head-on', true); requestAnimationFrame(() => set('name-on', true));
   }
   // arrived: the title steps up into the bar, the sentences begin
