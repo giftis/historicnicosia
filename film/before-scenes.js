@@ -570,4 +570,64 @@ export const SCENES = {
       update() {},
     };
   },
+  // FILM EDITION (23.12.2026): a scene the film adds. The camp of Asprokremnos, 8800 to 8600 BC. Read on 23.12.2026: Sci-News 9.12.2013 and University of Toronto news
+  // 6.12.2013 (both quoting the excavators). Recorded: "a large semi-subterranean building"; "a simple dish-shaped pit structure furnished with a single post-hole that
+  // could have supported only a comparatively light roof"; "a substantial cache of river stones and ground stone tools placed on the floor and used for the processing
+  // of ochre"; "a complete female statuette ... found in a collection of igneous stone objects that also included two flat stone tools, one with extensive red ochre
+  // residue"; the making of chipped stone tools.
+  // Assumed: the size and depth of the pit, the post and the poles of its roof (the covering is not drawn), where the stones lay, the size of the figure (drawn as a
+  // plain shape), the people.
+  asprokremnos(K) {
+    const T = K.THREE, TAU = Math.PI * 2, R = 3, wood = K.plain(0x6a5238, { rough: 1 }), stone = (c) => K.plain(c || [0x8d8676, 0x9a9282, 0x7c766a][Math.floor(K.rnd() * 3)], { rough: .85 });
+    // the dish-shaped pit: a floor 60 cm down, its sides rising gently to the ground
+    K.mesh(new T.LatheGeometry([[0, -.6], [2, -.6], [2.6, -.36], [R + .25, .01]].map((p) => new T.Vector2(p[0], p[1])), 40), K.mat('mud', 12, 3, { tile: 4, color: 0xdcc7a2, side: T.DoubleSide, normal: false }), 0, 0, 0);
+    const plate = new T.Shape(); plate.moveTo(-3.7, -3.7); plate.lineTo(3.7, -3.7); plate.lineTo(3.7, 3.7); plate.lineTo(-3.7, 3.7); plate.closePath(); const hole = new T.Path(); hole.absarc(0, 0, R + .2, 0, TAU, true); plate.holes.push(hole);
+    K.mesh(new T.ShapeGeometry(plate, 40), K.mat('grass', 1, 1, { tile: 7.3, color: new T.Color(1.03, .97, .83), normal: false }), 0, .015, 0).rotation.x = -Math.PI / 2;
+    // the one post, and the poles of a light roof leaning on it (its covering is not drawn, so that the floor can be seen)
+    K.mesh(new T.CylinderGeometry(.07, .09, 2.9, 8), wood, 0, .85, 0);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .2, L = Math.hypot(R + .3, 2.2), m = K.mesh(new T.CylinderGeometry(.03, .04, L, 6), wood, Math.cos(a) * (R + .3) / 2, 1.15, Math.sin(a) * (R + .3) / 2); m.rotation.y = -a; m.rotation.z = Math.atan2(R + .3, 2.2); }
+    // on the floor: river stones and grinding stones for the red ochre, and the small figure beside two flat stones, one of them stained red
+    for (let i = 0; i < 16; i++) { const a = K.rnd() * TAU, r = .5 + K.rnd() * 1.3, m = K.mesh(new T.DodecahedronGeometry(.09 + K.rnd() * .07, 1), stone(), -.5 + Math.cos(a) * r * .7, -.53, -.4 + Math.sin(a) * r * .6); m.scale.y = .6; }
+    const FX = 1.05, FZ = .75; K.mesh(new T.CylinderGeometry(.17, .18, .05, 14), stone(0x8a8376), FX - .22, -.57, FZ); const redS = K.mesh(new T.CylinderGeometry(.16, .17, .05, 14), stone(0x8a8376), FX + .2, -.57, FZ + .06); K.mesh(new T.CircleGeometry(.12, 14), K.plain(0xa5361f, { rough: 1 }), FX + .2, -.54, FZ + .06).rotation.x = -Math.PI / 2;
+    const fig = K.mesh(new T.CapsuleGeometry(.034, .11, 3, 8), stone(0xd2ccbc), FX, -.555, FZ - .3); fig.rotation.z = Math.PI / 2; fig.rotation.y = .4; K.mesh(new T.SphereGeometry(.032, 8, 6), stone(0xd2ccbc), FX + .095, -.555, FZ - .34);
+    for (let i = 0; i < 5; i++) K.mesh(new T.DodecahedronGeometry(.04 + K.rnd() * .03, 0), K.plain(0xa5361f, { rough: 1 }), -1.3 + K.rnd() * .5, -.56, .9 + K.rnd() * .4);
+    K.person({ at: [-1.3, .4], y: -.6, face: 120, clip: 'Sitting', woman: true }); K.mesh(new T.DodecahedronGeometry(.26, 0), stone(), -1.3, -.45, .38).scale.set(1.2, .7, 1);
+    // outside: two sit and chip stone tools, flakes round them; one brings stones up from the river
+    K.person({ at: [5.6, 2.6], face: -70, clip: 'Sitting' }); K.mesh(new T.DodecahedronGeometry(.28, 0), stone(), 5.6, .16, 2.58).scale.set(1.2, .7, 1); K.person({ at: [4.4, 4.2], face: 20, clip: 'Sitting' }); K.mesh(new T.DodecahedronGeometry(.28, 0), stone(), 4.4, .16, 4.18).scale.set(1.2, .7, 1);
+    for (let i = 0; i < 40; i++) { const m = K.mesh(new T.TetrahedronGeometry(.035 + K.rnd() * .03, 0), stone(0x6e6a62), 4.9 + (K.rnd() - .5) * 2.2, .03, 3.5 + (K.rnd() - .5) * 2); m.rotation.set(K.rnd() * 3, K.rnd() * 3, 0); }
+    K.person({ at: [-8, 6], walk: [[-14, 10], [-7, 5], [-4.2, 2.2]], speed: .75 }); K.person({ at: [-5.4, -3.4], face: 50, woman: true });
+    K.prop('wicker_basket_01', -4.6, 2.9, 1.1, .5); K.shadow(0, 0, 4.4, .22);
+    for (const [x, z, s] of [[-18, -9, 2], [17, -12, 1.8], [-16, 13, 2.1], [19, 10, 1.7], [-3, -19, 2], [6, 19, 1.9]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 2.6, cut: [-3.6, -3.6, 3.6, 3.6],
+      labels: [[0, 2.5, 0, 'A shallow pit with one post for a light roof', 'note'], [FX + .9, -.2, FZ + .2, 'A small stone figure beside two flat stones, one stained red', 'note'], [5, .9, 3.4, 'Stone tools are chipped here', 'note']],
+      note: { film: 'the light and the shadows.', recorded: 'a large building sunk partly into the ground: a dish-shaped pit with one post-hole for a light roof; river stones and grinding stones for red ochre on its floor; a whole stone figure of a woman among stones of the same kind, beside two flat stone tools, one stained with red ochre; the chipping of stone tools.', assumed: 'the size and depth of the pit, the post and the poles of the roof (its covering is not drawn), where the stones lay, the size of the figure (drawn as a plain shape), the people.' },
+      update() {},
+    };
+  },
+
+  // FILM EDITION (23.12.2026): a scene the film adds. Pyla-Kokkinokremos, about 1200 BC. Read on 23.12.2026: Wikipedia "Pyla-Kokkinokremos". Recorded: "the outer
+  // perimeter 'casemate' wall is assumed to have encircled the entire hill top plateau"; "the entire plateau of around seven hectares was densely occupied"; "a
+  // lifespan of less than fifty years"; "several hidden hoards of precious metals" never fetched; "the planned and organized abandonment of the settlement".
+  // Assumed: the size and height of the rooms, their flat roofs and doors, the hiding place of a hoard, the people and what they carry. A short stretch of the ring
+  // is drawn, as a straight row.
+  pyla(K) {
+    const T = K.THREE;
+    K.mesh(new T.BoxGeometry(64, 3.4, 1.1), K.mat('rubble', 64, 3.4, { tile: 3, color: 0xf0e7d4 }), 0, 1.7, -9.4); // the outer wall: the backs of the rooms, joined into one
+    for (let i = 0; i < 11; i++) boxHouse(K, -27.5 + i * 5.5, -6.2, 5.2, 5.4, 2.9 + K.rnd() * .3, { door: (K.rnd() - .5) * 2 });
+    for (const [x, z, w, d, r] of [[-18, 8, 8, 5.4, .1], [-4, 11, 6.4, 5, -.2], [10, 8.5, 9, 5.2, .15], [24, 12, 6, 5.6, -.4]]) boxHouse(K, x, z, w, d, 3 + K.rnd() * .3, { rot: Math.PI + r, door: (K.rnd() - .5) * 3 });
+    // a hoard hidden under a floor slab before the leaving (that hoards were hidden and never fetched is recorded; this hiding place is assumed)
+    K.mesh(new T.CircleGeometry(.42, 16), K.plain(0x241c14, { rough: 1 }), 3.4, .04, 1.2).rotation.x = -Math.PI / 2; K.mesh(new T.LatheGeometry([[0, 0], [.12, 0], [.2, .1], [.2, .22], [.13, .3], [.1, .34]].map((p) => new T.Vector2(p[0], p[1])), 14), K.plain(0xa9724a, { rough: .85, side: T.DoubleSide }), 3.4, -.12, 1.2);
+    const slab = K.mesh(new T.BoxGeometry(1, .09, .8), K.mat('rubble', 1, .8, { tile: 1.6, color: 0xe6dcc6 }), 4.5, .05, 1.5); slab.rotation.y = .4; K.person({ at: [2.6, 1.9], face: 60, clip: 'Sitting' });
+    // the leaving (assumed): people and a loaded donkey walk out along the lane
+    K.person({ at: [-6, 2.6], walk: [[-4, 2.6], [-16, 3.2], [-34, 3]], speed: .8, woman: true }); K.person({ at: [-9, 3.4], walk: [[-7, 3.4], [-19, 4], [-37, 3.8]], speed: .8 });
+    K.animal('donkey', { at: [-12, 2.8], h: 1.3, walk: [[-10, 2.8], [-22, 3.4], [-40, 3.2]], speed: .8 }); K.person({ at: [14, 3], walk: [[16, 3], [2, 2.4], [-14, 3]], speed: .75 });
+    for (const [x, z, s] of [[-40, 14, 2], [38, 18, 1.8], [-30, -18, 2.1], [34, -16, 1.7], [0, 26, 2]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 3.8, cut: null,
+      labels: [[-8, 4.6, -8, 'A ring of rooms: their backs make the wall of the place', 'note'], [3.8, .9, 1.4, 'Hoards of metal were hidden, and never fetched', 'note']],
+      note: { film: 'the tone of mud and stone, the light and the shadows.', recorded: 'a wall of rooms set side by side, taken to have run round the whole plateau of about seven hectares, which was densely built over; a life of less than fifty years; hoards of precious metal hidden and never fetched; a leaving that looks planned.', assumed: 'the size and height of the rooms, their flat roofs and doors, the houses inside, the hiding place of the hoard, the people and the donkey. A short stretch of the ring is drawn, as a straight row; the hill itself is not.' },
+      update() {},
+    };
+  },
 };

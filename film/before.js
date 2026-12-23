@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232151';
-import { buildGlyph } from '../city/before-glyphs.js?v=2612232151';
-import { createKit } from './before-kit.js?v=2612232151';
-import { SCENES } from './before-scenes.js?v=2612232151';
-import { createCinema } from './before-cinema.js?v=2612232151';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232208';
+import { buildGlyph } from '../city/before-glyphs.js?v=2612232208';
+import { createKit } from './before-kit.js?v=2612232208';
+import { SCENES } from './before-scenes.js?v=2612232208';
+import { createCinema } from './before-cinema.js?v=2612232208';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -20,7 +20,8 @@ const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7,
   cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0], 2: [1, 0, 46, 31, 14, .6, 0] } }, alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1] } },
   'hala-sultan': { scene: 'halasultan', near: { 1: [-4, 2, 92, 36, -24, 1.5, 0], 2: [11, 15, 34, 32, -38, 1.2, 0] } } ,
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0] } }, 'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0], 3: [0, 0, 30, 30, 30, 1, 0] } },
-  crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0] } }, aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0], 2: [1, 0, 23, 21, 26, 1.3, 0] } } };
+  crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0] } }, aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0], 2: [1, 0, 23, 21, 26, 1.3, 0] } } ,
+  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1], 2: [.9, .6, 5.4, 41, 10, -.5, 1] } }, strongholds: { scene: 'pyla', place: 1, near: { 2: [-2, 2, 58, 30, 18, 1.2, 0] } } };
 for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -722,7 +723,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612232151')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612232208')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
