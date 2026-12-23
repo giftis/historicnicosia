@@ -6,28 +6,44 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232310';
-import { buildGlyph } from './before-glyphs.js?v=2612232310'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612232310';
-import { SCENES } from './before-scenes.js?v=2612232310';
-import { createCinema } from './before-cinema.js?v=2612232310';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232345';
+import { buildGlyph } from './before-glyphs.js?v=2612232345'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612232345';
+import { SCENES } from './before-scenes.js?v=2612232345';
+import { createCinema } from './before-cinema.js?v=2612232345';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
 // close views of single sentences here, in this page only). step: [metres east, metres south, distance m, pitch, heading, height looked at, opened]
-const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0], 1: [1.5, 3.5, 50, 33, 12, .5, 1] } },
-  'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0] } }, forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0] } },
-  cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0], 2: [1, 0, 46, 31, 14, .6, 0] } }, alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1] } },
-  'hala-sultan': { scene: 'halasultan', near: { 1: [-4, 2, 92, 36, -24, 1.5, 0], 2: [11, 15, 34, 32, -38, 1.2, 0] } } ,
-  'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0] } }, 'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0], 3: [0, 0, 30, 30, 30, 1, 0] } },
-  crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0] } }, aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0], 2: [1, 0, 23, 21, 26, 1.3, 0] } } ,
-  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1], 2: [.9, .6, 5.4, 41, 10, -.5, 1] } }, strongholds: { scene: 'maa', near: { 1: [0, 4, 80, 31, 14, 2, 0], 2: [-2, 2, 58, 30, 18, 1.2, 0] }, by: { 2: ['pyla', 1] } },
-  vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0], 2: [-.06, 0, .78, 30, -62, .16, 0] } }, 'erimi-workshop': { scene: 'erimi', near: { 1: [0, 0, 62, 33, -20, 1, 0] } } };
+// which of a scene's labels stand in the picture of which sentence (by their place in the scene's list); a sentence not named here shows them all
+const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, khirokitia: { 1: [0, 1], 2: [2] }, philia: { 1: [1, 2, 3] }, uluburun: { 1: [1, 2] }, kition: { 1: [1] }, salamis: { 1: [2], 2: [0, 1] } };
+// a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
+const FILM_SCENES = {
+  sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
+  enkomi: { scene: 'enkomi2', near: { 2: [0, 0, 330, 40, 14, 0, 0, [0, 1, 2, 7]], 5: [-28, -77, 42, 31, 10, 1, 0, [4, 5]] } },
+  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-28, 17, 32, 37, 18, .4, 0, [6]], 4: [0, 6, 300, 46, -10, 0, 0, []] } },
+  'enkomi-end': { scene: 'enkomi2', near: { 0: [10, -8, 200, 48, -14, 0, 0, [2, 3]] } },
+  wells: { scene: 'well', near: { 3: [1, -6, 36, 38, -20, .5, 0, [3, 4, 5]] } },
+  'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0, [1]] } },
+  forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0, [0, 1]] } },
+  cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0, [0]], 2: [1, 0, 46, 31, 14, .6, 0, [0]] } },
+  alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1, [2, 0]] } },
+  'hala-sultan': { scene: 'halasultan', near: { 1: [0, 24, 700, 36, -24, 0, 0, [0]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
+  'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0, [0]] } },
+  'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0, [0, 1]], 3: [0, 0, 30, 30, 30, 1, 0, []] } },
+  crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0, [0]], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0, [1]] } },
+  aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0, [0, 1]], 2: [1, 0, 23, 21, 26, 1.3, 0, [1]] } },
+  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1, [2, 0]], 2: [.9, .6, 5.4, 41, 10, -.5, 1, [1]] } },
+  strongholds: { scene: 'maa', near: { 0: [0, -8, 170, 33, 8, 2, 0, [0, 1]], 1: [0, -16, 120, 28, 164, 2, 0, []], 2: [0, 8, 480, 39, 18, 0, 0, [0, 1]] }, by: { 2: ['pyla', 1] } },
+  vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0, [3, 1, 0]], 2: [-.06, 0, .78, 30, -62, .16, 0, [2]] } },
+  'erimi-workshop': { scene: 'erimi', near: { 1: [0, 0, 62, 33, -20, 1, 0, [0, 1]] } } };
 // film edition (owner, 23.12.2026: the cat of the cat's grave stood over the tombs of Enkomi; "every piece of grafic needs to be unique not repeating"): no two memories carry the same sign
-const FILM_GLYPHS = { 'enkomi-tombs': 'tombs', 'figure-makers': 'model', 'erimi-workshop': 'workshop', strongholds: 'headland', 'two-towns': 'hillwall', 'enkomi-end': 'grid', maroni: 'press' };
+const FILM_GLYPHS = { 'small-giants': 'giants', 'enkomi-tombs': 'tombs', 'figure-makers': 'model', 'erimi-workshop': 'workshop', strongholds: 'headland', 'two-towns': 'hillwall', 'enkomi-end': 'grid', maroni: 'press' };
 for (const m of MEMORIES) if (FILM_GLYPHS[m.id]) m.glyph = FILM_GLYPHS[m.id];
+{ const m = MEMORIES.find((q) => q.id === 'small-giants'); if (m) m.glyphAt = { lon: 33.25, lat: 35.0 }; } // (a memory without a place of its own: its sign floats over the middle of the island)
 { const seen9 = new Map(); for (const m of MEMORIES) if (m.glyph) { if (seen9.has(m.glyph)) console.error('two memories carry the sign ' + m.glyph + ': ' + seen9.get(m.glyph) + ', ' + m.id); seen9.set(m.glyph, m.id); } }
-for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
+for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; if (v[7]) st.lab9 = v[7]; } }
+for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].lab9 = f[k]; }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -70,6 +86,7 @@ const U = {
   uShoreOn: { value: 0 }, uShoreLv: { value: SHORES.map((s) => s[1]) }, uShoreCol: { value: SHORES.map((s) => new THREE.Color(s[2])) },
   // close to the ground: the land levelled at an open scene (x, z in km, height in m, strength), a rectangle of ground opened for a section (x0, z0, x1, z1 in km),
   // how near the camera is (0..1), and two ground textures of the city (dry grass, dry earth)
+  uLand: { value: null }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 }, /* film edition: the outline of land and sea round a close scene (a headland, a shore), as a small picture */
   uFlat: { value: new THREE.Vector4(0, 0, 0, 0) }, uCut: { value: new THREE.Vector4(1, 1, 0, 0) }, uNear: { value: 0 }, uG1: { value: null }, uG2: { value: null },
 };
 const NORTH = /* glsl */`
@@ -95,7 +112,7 @@ const FRAG = /* glsl */`
 precision highp float;
 uniform float uSea, uSalt, uTime, uDeep; uniform sampler2D uMask; uniform vec4 uMaskBox, uRing; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
 uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
-uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2;
+uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2; uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn;
 varying vec3 vW; varying float vH; varying vec2 vUv;
 #ifdef ISLAND
 uniform sampler2D uHt; uniform vec2 uTexel; uniform vec2 uCell;
@@ -134,6 +151,7 @@ void main() {
   h = -3000.; h0 = h; g = vec2(0.);
   #endif
 #endif
+  if (uLandOn > .5) { vec2 lu9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (lu9.x > 0. && lu9.x < 1. && lu9.y > 0. && lu9.y < 1.) { float ed9 = min(min(lu9.x, 1. - lu9.x), min(lu9.y, 1. - lu9.y)); h = mix(h, mix(uSea - 7., h, smoothstep(.42, .58, texture2D(uLand, lu9).r)), smoothstep(0., .05, ed9)); } } // film edition: where the scene says sea, the levelled ground is sea
   vec3 n = normalize(vec3(-g.x * 6., 1., -g.y * 6.));
   float shade = clamp(dot(n, normalize(vec3(-.52, .72, -.46))), 0., 1.);
   // every slope of the picture is taken here, before the branches below
@@ -202,11 +220,11 @@ void main() {
   { // film edition: water seen from close by (the ship off Lycia, a harbour): waves that run, the sky in the water where the eye looks along it, the sun's glint. An illustration: no record of the sea on a day
     float nk9 = uNear * (1. - smoothstep(.25, 2.6, length(vW - uCamP)));
     if (nk9 > .002 && isLand < .98) {
-      vec2 p9 = vW.xz * 1000., s9 = vec2(0.); float tw9 = uTime;
-      s9 += vec2(.94, .34) * cos(dot(p9, vec2(.94, .34)) * .698 + tw9 * 2.6) * .075;
-      s9 += vec2(.77, -.64) * cos(dot(p9, vec2(.77, -.64)) * 1.142 + tw9 * 3.3) * .07;
-      s9 += vec2(.98, -.17) * cos(dot(p9, vec2(.98, -.17)) * 2.027 + tw9 * 4.5 + 1.3) * .06;
-      s9 += vec2(.5, .87) * cos(dot(p9, vec2(.5, .87)) * 3.696 + tw9 * 5.9 + 2.1) * .05;
+      vec2 p9 = vW.xz * 1000., s9 = vec2(0.); float tw9 = uTime, jt9 = 5. * vnoise(p9 / 31.) + 3. * vnoise(p9 / 9.7 + 4.2), am9 = .4 + .6 * (1. - smoothstep(.12, .7, (fwX + fwZ) * 1000.)); // (each train of waves is bent by a slow unevenness and made flatter with distance: from 150 m they were ruled stripes)
+      s9 += vec2(.94, .34) * cos(dot(p9, vec2(.94, .34)) * .698 + tw9 * 2.6 + jt9) * .075 * am9;
+      s9 += vec2(.77, -.64) * cos(dot(p9, vec2(.77, -.64)) * 1.142 + tw9 * 3.3 - jt9 * .7) * .07 * am9;
+      s9 += vec2(.98, -.17) * cos(dot(p9, vec2(.98, -.17)) * 2.027 + tw9 * 4.5 + 1.3 + jt9 * 1.3) * .06 * am9;
+      s9 += vec2(.5, .87) * cos(dot(p9, vec2(.5, .87)) * 3.696 + tw9 * 5.9 + 2.1 - jt9) * .05 * am9;
       float fp9 = 1. - smoothstep(.08, .4, (fwX + fwZ) * 1000.);
       s9 += (vec2(vnoise(p9 * 1.9 + vec2(tw9 * .9, 0.)), vnoise(p9 * 1.9 + vec2(7.3, tw9 * .8))) - .5) * .24 * fp9;
       vec3 n9 = normalize(vec3(-s9.x, 1., -s9.y)), e9 = normalize(uCamP - vW);
@@ -320,7 +338,7 @@ function stepCamera(dt) {
   flat.on = flat.own ? fo : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
   // a ring of light on the ground round that place, always the same size in the picture: between the map (above 10 km) and the place itself
   // (below 350 m) the picture would otherwise be bare ground, and the ring says where the place is
-  U.uRing.value.set(flat.x, flat.z, cam.dist * .11, flat.own ? smooth((cam.dist - .1) / .25) * (1 - smooth((cam.dist - 5) / 5)) : 0);
+  U.uRing.value.set(flat.x, flat.z, cam.dist * .11, flat.own ? smooth((cam.dist - .95) / .5) * (1 - smooth((cam.dist - 5) / 5)) : 0); /* film edition: the ring marks the place only from above a kilometre: nearer, where whole towns are now drawn, it lay as a blue circle across the houses */
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0;
   const ty = Math.max(groundH(lon, lat), seaNow) * ex() * .001 + (cam.look || 0), p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
   const cin9 = !!(cine && cine.on), fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * (cin9 ? .04 : .075) : 0; // the card covers the lower part: look a little "below" the place
@@ -369,7 +387,7 @@ function placeLabels() {
     if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
     V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < (cine && cine.on ? cine.bar + 4 : 0) || y > cardTop - 26;
-    if (out || L.hide || (!L.world && closeup && cam.dist < 1.2) || (L.world ? cam.dist > .25 || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
+    if (out || L.hide || (!L.world && closeup && cam.dist < 1.2) || (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
     x = Math.round(x - L.w / 2); y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
@@ -474,13 +492,13 @@ const glyphs = [];
 function setGlyph(m) {
   const cur = glyphs.find((g) => !g.out); if (cur && cur.id === (m && m.id)) return;
   if (cur) cur.out = true;
-  if (!m || !m.glyph || !m.places) return;
-  const p = m.places[0], g = buildGlyph(m.glyph, THREE, { LineSegments2, LineSegmentsGeometry, LineMaterial }); g.id = m.id; g.lon = p.lon; g.lat = p.lat; g.t = -1.6; g.out = false; g.fade = 0; g.root.position.set(toX(p.lon), 0, toZ(p.lat)); g.update(0, 0); scene.add(g.root); glyphs.push(g);
+  if (!m || !m.glyph || !(m.places || m.glyphAt)) return;
+  const p = m.glyphAt || m.places[0], g = buildGlyph(m.glyph, THREE, { LineSegments2, LineSegmentsGeometry, LineMaterial }); g.id = m.id; g.lon = p.lon; g.lat = p.lat; g.t = -1.6; g.out = false; g.fade = 0; g.root.position.set(toX(p.lon), 0, toZ(p.lat)); g.update(0, 0); scene.add(g.root); glyphs.push(g);
 }
 function stepGlyphs(dt) {
   for (let i = glyphs.length - 1; i >= 0; i--) {
     // the sign forms once the camera is close; from far away it would cover its own patch
-    const g = glyphs[i], near = 1 - clamp((cam.dist - 320) / 60, 0, 1); /* film edition (owner, 23.12.2026): the sign floats over its place during the opening sentence of a memory. It used to show only nearer than 140 km, and the opening views stand at 170 to 260 km: it was seen for a moment on the way down and gone again */
+    const g = glyphs[i], near = 1 - clamp((cam.dist - 470) / 70, 0, 1); /* film edition (owner, 23.12.2026): the sign floats over its place during the opening sentence of a memory. It used to show only nearer than 140 km, and the opening views stand at 170 to 260 km: it was seen for a moment on the way down and gone again */
     if (near > .5) g.t += dt;
     if (g.out) g.fade += dt / .8;
     if (g.fade >= 1) { scene.remove(g.root); g.dispose(); glyphs.splice(i, 1); continue; }
@@ -490,7 +508,8 @@ function stepGlyphs(dt) {
   }
 }
 
-const SUN_DIR = new THREE.Vector3(-.6, .6, .52).normalize(); let SUN = null;
+const LAND0 = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat, THREE.UnsignedByteType); LAND0.needsUpdate = true; U.uLand.value = LAND0;
+const SUN_DIR = new THREE.Vector3(-.6, .6, .52).normalize(), sunFit = { x: 0, z: 0, r: .075, own: null }; let SUN = null;
 // ---- a close-up scene: the place itself at true size, with people (before-scenes.js, before-kit.js) ------------------------------
 // It belongs to one memory. Seen from far away it does not exist; when the camera comes down to the place the land is levelled there,
 // the scene forms out of white from the ground up, then its people appear. Where a scene asks for it, a rectangle of ground is opened.
@@ -505,9 +524,12 @@ function openScene(m) {
   { // film edition: the ground of the place takes the shadows of what stands on it (the land itself is drawn by its own program and cannot): a sheet that shows nothing but shadow, and not over opened ground
     const sm = new THREE.ShadowMaterial({ opacity: 0, transparent: true, depthWrite: false, depthTest: false }); // (no depth test: it lies on the land by definition; everything of the scene is drawn after it and covers it)
     sm.onBeforeCompile = (sh) => { sh.uniforms.uCut = U.uCut; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp9;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp9 = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp9; uniform vec4 uCut;').replace('void main() {', 'void main() {\n if (vWp9.x > uCut.x && vWp9.x < uCut.z && vWp9.z > uCut.y && vWp9.z < uCut.w) discard;'); };
-    const g9 = new THREE.Mesh(new THREE.CircleGeometry(74, 48), sm); g9.rotation.x = -Math.PI / 2; g9.position.y = .022; g9.receiveShadow = true; g9.userData.noShadow = 1; g9.renderOrder = -10; K.group.add(g9); closeup.shG = g9;
+    const g9 = new THREE.Mesh(new THREE.CircleGeometry(S.shadowR || 74, 64), sm); g9.rotation.x = -Math.PI / 2; g9.position.y = .022; g9.receiveShadow = true; g9.userData.noShadow = 1; g9.renderOrder = -10; K.group.add(g9); closeup.shG = g9;
   }
-  for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; closeup.labels.push(L); }
+  for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; L.i9 = closeup.labels.length; closeup.labels.push(L); }
+  if (S.land) { const N9 = 256, R9 = (S.landR || 320); let d9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) d9[j * N9 + i] = S.land((i + .5) / N9 * 2 * R9 - R9, (j + .5) / N9 * 2 * R9 - R9) ? 255 : 0;
+    for (let pass = 0; pass < 3; pass++) { const e9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) { let a9 = 0, n9 = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const x9 = i + u, y9 = j + v; if (x9 >= 0 && y9 >= 0 && x9 < N9 && y9 < N9) { a9 += d9[y9 * N9 + x9]; n9++; } } e9[j * N9 + i] = a9 / n9; } d9 = e9; } /* blurred: a hard outline came out in steps */
+    const t9 = new THREE.DataTexture(d9, N9, N9, THREE.RedFormat, THREE.UnsignedByteType); t9.magFilter = t9.minFilter = THREE.LinearFilter; t9.needsUpdate = true; closeup.landTex = t9; closeup.landBox = [closeup.fx - R9 / 1000, closeup.fz - R9 / 1000, 500 / R9, 500 / R9]; }
 }
 // The place is left: it is not taken away at once. Its people fade, its ground closes, it sinks back into white (stepScene), and then it goes.
 function leaveScene() {
@@ -525,18 +547,20 @@ function warmScene(c) {
   try { const p = renderer.compileAsync ? renderer.compileAsync(c.K.group, camera, scene) : null; if (p && p.catch) p.catch(() => {}); } catch (e) { /* drawn at first sight instead */ }
   for (const o of off) o.visible = false;
 }
-function dropScene(c) { if (!c) return; if (c === ghost) ghost = null; scene.remove(c.K.group); c.K.dispose(); }
+function dropScene(c) { if (!c) return; if (c === ghost) ghost = null; scene.remove(c.K.group); c.K.dispose(); if (c.landTex) { if (U.uLand.value === c.landTex) { U.uLandOn.value = 0; U.uLand.value = LAND0; } c.landTex.dispose(); } }
 function drawScene(c, dt) {
   const y0 = c.h * ex() * .001, near = cam.dist < 2.5;
   c.K.group.position.set(c.fx, y0, c.fz); c.K.group.visible = near; c.K.form.uBase.value = y0; c.K.form.uTop.value = c.S.top || 4;
   c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
-  c.K.form.uFade.value = 1; c.K.update(realDt, c.form); if (c.S.update) c.S.update(realDt, c.form, c.si != null ? c.si : si, c.cut);
+  c.K.form.uFade.value = 1; c.K.update(realDt, c.form); if (c.S.update) c.S.update(realDt, c.form, c.si != null ? c.si : si, c.cut, c.id);
   c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; if (o.isMesh && !o.castShadow && !o.userData.shadow && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } });
-  if (c.shG) c.shG.material.opacity = .56 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { SUN.target.position.set(c.fx, y0, c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, .3); } // what lies under the ground shows only while it is open
+  if (c.shG) c.shG.material.opacity = .56 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { const f9 = sunFit.own === c ? sunFit : null, r9 = f9 ? f9.r : .075, ld9 = Math.max(.3, r9 * 1.6 + .1); SUN.target.position.set(f9 ? f9.x : c.fx, y0, f9 ? f9.z : c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, ld9);
+    if (SUN.userData.r9 !== r9) { SUN.userData.r9 = r9; const sc = SUN.shadow.camera, tx9 = 2 * r9 / 2048; sc.left = sc.bottom = -r9; sc.right = sc.top = r9; sc.near = Math.max(.005, ld9 - r9 * 1.5 - .03); sc.far = ld9 + r9 * 1.5 + .03; sc.updateProjectionMatrix(); SUN.shadow.normalBias = tx9 * .6; SUN.shadow.bias = -tx9 * .18 / (sc.far - sc.near); } } // what lies under the ground shows only while it is open
   for (const L of c.labels) L.world.set(c.fx + L.at[0] / 1000, y0 + L.at[1] / 1000, c.fz + L.at[2] / 1000);
   return near && c.S.cut && c.cut > 0;
 }
 function stepScene(dt) {
+  { const c9 = closeup && closeup.landTex ? closeup : ghost && ghost.landTex ? ghost : null; if (c9 && cam.dist < 9) { U.uLand.value = c9.landTex; U.uLandBox.value.set(c9.landBox[0], c9.landBox[1], c9.landBox[2], c9.landBox[3]); U.uLandOn.value = 1; } else U.uLandOn.value = 0; }
   let open = null; // the one rectangle of opened ground: the place being left keeps it until it has closed
   if (ghost) { // by the camera's height while it flies away; by the clock if the camera stays
     const g = ghost, k = 1 - smooth(Math.log(cam.dist / g.d0) / Math.log(g.d1 / g.d0));
@@ -602,10 +626,11 @@ function go(i, s, opt) {
   for (const a of st.arrows || []) addArrow(a, 'step');
   $('year').textContent = st.when || m.when; $('era-name').textContent = (ERAS.find((e) => e.id === m.era) || {}).name || '';
   rise = st.rise ? { from: st.rise.from, secs: st.rise.secs, t: 0, label: st.when || m.when } : null;
-  if (closeup) closeup.cutOn = !!st.cut;
+  if (closeup) { closeup.cutOn = !!st.cut; closeup.lab9 = st.lab9 || null; }
   const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
   // a sentence stays for its reading time, counted from the camera's arrival; half of the flight (3 s at most) counts as reading, the text is already there
-  const v9 = view(st.cam), same9 = !newMem && lastView && cine && cine.on && ['x', 'z', 'dist', 'pitch', 'head', 'look'].every((k) => Math.abs((v9[k] || 0) - (lastView[k] || 0)) < 1e-6); // film edition: the next sentence in the same view: the camera goes on with its slow move, it does not jump back
+  const v9 = view(st.cam); if (closeup) { const R9 = (closeup.S.shadowR || 75) / 1000, nr9 = !!st.cam.near; sunFit.x = nr9 ? v9.x : closeup.fx; sunFit.z = nr9 ? v9.z : closeup.fz; sunFit.r = nr9 ? clamp(v9.dist * 1.3, .045, R9) : R9; sunFit.own = closeup; } /* film edition: the sun's shadows are fitted to what this sentence shows: a whole town from far, one yard from close */
+  const same9 = !newMem && lastView && cine && cine.on && ['x', 'z', 'dist', 'pitch', 'head', 'look'].every((k) => Math.abs((v9[k] || 0) - (lastView[k] || 0)) < 1e-6); // film edition: the next sentence in the same view: the camera goes on with its slow move, it does not jump back
   waitCam = same9 ? 0 : flyTo(v9, opt && opt.fast ? 1.2 : null); lastView = v9; stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (closeup && closeup.form < 1 ? 4 : 1) + (st.cut ? 2 : 0) : 0); // a scene needs time to form, and the ground to open
   if (cine && cine.on) { // film edition: a new memory is announced by its title while the camera flies; its first sentence comes once the title has left, and is read in full from then
     if (newMem) { stepDur += Math.min(3, waitCam * .5); cine.pass(m); cineArr = true; cineWait = Math.max(waitCam, 3.4); subAt = 0; }
@@ -729,7 +754,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612232310')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612232345')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

@@ -82,9 +82,9 @@ export function createKit() {
     return g;
   }
 
-  let fadeT = 0;
+  let fadeT = 0, quiet9 = false; /* film edition: a scene can send its people away (a place that is left) */
   function update(dt, formK) {
-    form.uForm.value = formK; fadeT = formK >= .8 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / .5); // people and plants come once the place has formed, and fade first when it is left
+    form.uForm.value = formK; fadeT = formK >= .8 && !quiet9 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / (quiet9 ? 2.4 : .5)); // people and plants come once the place has formed, and fade first when it is left
     for (const P of people) {
       P.g.visible = fadeT > 0; if (!P.mixer) continue; P.mixer.update(dt);
       P.model.traverse((c) => { if (c.isMesh) for (const mm of [].concat(c.material)) mm.opacity = fadeT; });
@@ -99,5 +99,5 @@ export function createKit() {
   function dispose() { group.traverse((c) => { if (c.geometry) c.geometry.dispose(); for (const mm of [].concat(c.material || [])) { if (mm.map) mm.map.dispose(); if (mm.normalMap) mm.normalMap.dispose(); if (mm.aoMap) mm.aoMap.dispose(); mm.dispose(); } }); }
   // an animal of the city's figures ('donkey', 'horse'): o as for a person, with h = its height in metres
   const animal = (name, o) => person({ ...o, model: name, keep: true });
-  return { THREE, group, form, mat, plain, formed, add, mesh, shadow, person, animal, prop, rnd, each: (f) => movers.push(f), update, dispose };
+  return { THREE, group, form, mat, plain, formed, add, mesh, shadow, person, animal, prop, rnd, each: (f) => movers.push(f), update, dispose, quiet: (v) => { quiet9 = !!v; } };
 }
