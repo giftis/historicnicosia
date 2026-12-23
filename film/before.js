@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232208';
-import { buildGlyph } from '../city/before-glyphs.js?v=2612232208';
-import { createKit } from './before-kit.js?v=2612232208';
-import { SCENES } from './before-scenes.js?v=2612232208';
-import { createCinema } from './before-cinema.js?v=2612232208';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612232243';
+import { buildGlyph } from '../city/before-glyphs.js?v=2612232243';
+import { createKit } from './before-kit.js?v=2612232243';
+import { SCENES } from './before-scenes.js?v=2612232243';
+import { createCinema } from './before-cinema.js?v=2612232243';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -21,8 +21,9 @@ const FILM_SCENES = { sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7,
   'hala-sultan': { scene: 'halasultan', near: { 1: [-4, 2, 92, 36, -24, 1.5, 0], 2: [11, 15, 34, 32, -38, 1.2, 0] } } ,
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0] } }, 'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0], 3: [0, 0, 30, 30, 30, 1, 0] } },
   crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0] } }, aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0], 2: [1, 0, 23, 21, 26, 1.3, 0] } } ,
-  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1], 2: [.9, .6, 5.4, 41, 10, -.5, 1] } }, strongholds: { scene: 'pyla', place: 1, near: { 2: [-2, 2, 58, 30, 18, 1.2, 0] } } };
-for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
+  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1], 2: [.9, .6, 5.4, 41, 10, -.5, 1] } }, strongholds: { scene: 'maa', near: { 1: [0, 4, 80, 31, 14, 2, 0], 2: [-2, 2, 58, 30, 18, 1.2, 0] }, by: { 2: ['pyla', 1] } },
+  vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0], 2: [-.06, 0, .78, 30, -62, .16, 0] } }, 'erimi-workshop': { scene: 'erimi', near: { 1: [0, 0, 62, 33, -20, 1, 0] } } };
+for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; } }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -75,7 +76,7 @@ float northOf(vec2 p) { // 1 on the northern range, 0 south of its foot
   return smoothstep(-2.5, 2.5, z - p.y) * step(uDiv[0].x - 30., p.x);
 }`;
 const VERT = /* glsl */`
-attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat; varying vec3 vW; varying float vH; varying vec2 vUv;
+attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat; uniform vec3 uCamP; varying vec3 vW; varying float vH; varying vec2 vUv;
 ${NORTH}
 void main() { vUv = uv; vH = aH; vec3 p = position;
 #ifdef ISLAND
@@ -85,7 +86,7 @@ void main() { vUv = uv; vH = aH; vec3 p = position;
 #else
   p.y = max(aH, uSea) * uEx * 0.001;
 #endif
-  vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+  vW = p; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * (p - uCamP), 1.0); }`; // film edition: measured from the camera (uCamP is the camera's place). With the whole island's coordinates in one number of 7 digits the land's depth jumped by up to a centimetre from picture to picture once the camera kept moving, and the sheet of ground shadows 2 cm above it flickered
 const FRAG = /* glsl */`
 precision highp float;
 uniform float uSea, uSalt, uTime, uDeep; uniform sampler2D uMask; uniform vec4 uMaskBox, uRing; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
@@ -498,9 +499,9 @@ function openScene(m) {
   K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
   closeup = { id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
   { // film edition: the ground of the place takes the shadows of what stands on it (the land itself is drawn by its own program and cannot): a sheet that shows nothing but shadow, and not over opened ground
-    const sm = new THREE.ShadowMaterial({ opacity: 0, transparent: true, depthWrite: false });
+    const sm = new THREE.ShadowMaterial({ opacity: 0, transparent: true, depthWrite: false, depthTest: false }); // (no depth test: it lies on the land by definition; everything of the scene is drawn after it and covers it)
     sm.onBeforeCompile = (sh) => { sh.uniforms.uCut = U.uCut; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp9;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp9 = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp9; uniform vec4 uCut;').replace('void main() {', 'void main() {\n if (vWp9.x > uCut.x && vWp9.x < uCut.z && vWp9.z > uCut.y && vWp9.z < uCut.w) discard;'); };
-    const g9 = new THREE.Mesh(new THREE.CircleGeometry(74, 48), sm); g9.rotation.x = -Math.PI / 2; g9.position.y = .022; g9.receiveShadow = true; g9.userData.noShadow = 1; g9.renderOrder = 1; K.group.add(g9); closeup.shG = g9;
+    const g9 = new THREE.Mesh(new THREE.CircleGeometry(74, 48), sm); g9.rotation.x = -Math.PI / 2; g9.position.y = .022; g9.receiveShadow = true; g9.userData.noShadow = 1; g9.renderOrder = -10; K.group.add(g9); closeup.shG = g9;
   }
   for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; closeup.labels.push(L); }
 }
@@ -581,6 +582,7 @@ function fillCard(m) {
 }
 function go(i, s, opt) {
   if (leaving) return; i = clamp(i, 0, MEMORIES.length - 1); const m = MEMORIES[i], newMem = i !== mi; s = clamp(s || 0, 0, m.steps.length - 1); const st = m.steps[s];
+  if (m.sceneBy) { const sb = m.sceneBy[s] || m.scene0; if (m.scene !== sb[0] || (m.scenePlace || 0) !== sb[1]) { m.scene = sb[0]; m.scenePlace = sb[1]; if (!newMem) { openScene(m); fillCard(m); } } } // film edition: a memory that tells of two places has a scene at each (Maa, then Pyla)
   if (newMem) { dropLabels('mem'); mi = i; openScene(m); fillCard(m); setGlyph(m); for (const p of m.places || []) addLabel(p.lon, p.lat, p.name, '', 'mem').place = 1; $('card').querySelector('.c-srcs').hidden = true; }
   si = s; dropLabels('step'); dropArrows('step');
   seaTarget = st.sea || 0; deepTarget = st.deep ? 1 : 0; saltTarget = st.salt || 0; dropTarget = st.drop || 0; shoresStep = !!st.shores;
@@ -723,7 +725,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612232208')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612232243')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

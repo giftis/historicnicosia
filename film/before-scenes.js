@@ -127,7 +127,7 @@ export const SCENES = {
     const T = K.THREE, cu = K.plain(0xb86a3c, { rough: .45, metal: .55 });
     for (let i = -7; i <= 7; i++) { if (i === 0) continue; const h = 1.7 + K.rnd() * .5; K.mesh(new T.BoxGeometry(3.4 + K.rnd() * .1, h, .85), K.mat('rubble', 3.4, h, { tile: 3.4, color: 0xf3ecdc }), i * 3.55, h / 2, -15); K.mesh(new T.BoxGeometry(3.5, 1.6, .7), K.mat('mud', 3.5, 1.6, { tile: 3.4, color: 0xeedcba }), i * 3.55, h + .8, -15); }
     for (const x of [-2.1, 2.1]) K.mesh(new T.BoxGeometry(.9, 4.4, 1.6), K.mat('rubble', 1.6, 4.4, { tile: 3, color: 0xf3ecdc }), x, 2.2, -15); // the jambs of the gate
-    const pave = (w, d, x, z) => { K.mesh(new T.PlaneGeometry(w, d), K.mat('earth', w, d, { tile: 4, color: 0xd9cdb4, normal: false }) /* film edition: a street of trodden earth; the photograph of gravel is so dark that the street lay there like tar */, x, .03, z).rotation.x = -Math.PI / 2; }; pave(3.4, 40, 0, 5); pave(36, 3.2, 0, 4);
+    let pv9 = 0; const pave = (w, d, x, z) => { K.mesh(new T.PlaneGeometry(w, d), K.mat('earth', w, d, { tile: 4, color: 0xd9cdb4, normal: false }) /* film edition: a street of trodden earth; the photograph of gravel is so dark that the street lay there like tar */, x, .03 + (pv9++) * .006, z).rotation.x = -Math.PI / 2; }; /* (each street 6 mm higher than the one before: two streets at one height flickered where they cross) */ pave(3.4, 40, 0, 5); pave(36, 3.2, 0, 4);
     for (const [x, z, w, d, r] of [[-7.6, -7, 8, 9, 1.57], [7.6, -7, 8, 9, -1.57], [-7.6, 13, 9, 9, 1.57], [7.6, 16, 8, 9, -1.57], [-18, -7, 9, 7, 1.57], [-18, 13, 9, 8, 1.57], [18.5, -7, 9, 8, -1.57]]) boxHouse(K, x, z, w, d, 3 + K.rnd() * .5, { rot: r, color: 0xf0e2c6, door: (K.rnd() - .5) * 3 });
     // a yard where copper is worked: a small clay furnace with its fire, and ingots cast in the shape of an ox hide
     K.mesh(new T.CylinderGeometry(.42, .55, .9, 16), K.mat('mud', 2, .9, { tile: 1.6, color: 0xd9a680 }), 8.2, .45, 8.4); const fire = K.mesh(new T.CircleGeometry(.3, 14), new T.MeshBasicMaterial({ color: 0xff8a30 }), 8.2, .91, 8.4); fire.rotation.x = -Math.PI / 2;
@@ -450,7 +450,7 @@ export const SCENES = {
   // quarter is drawn.
   halasultan(K) {
     const T = K.THREE, wood = K.plain(0x5b452f, { rough: 1 }), cu = K.plain(0xb86a3c, { rough: .45, metal: .55 }), mudW = (w, h) => K.mat('mud', w, h, { tile: 3.4, color: 0xeedcba });
-    const pave = (w, d, x, z) => { K.mesh(new T.PlaneGeometry(w, d), K.mat('earth', w, d, { tile: 4, color: 0xd9cdb4, normal: false }), x, .03, z).rotation.x = -Math.PI / 2; };
+    let pv9 = 0; const pave = (w, d, x, z) => { K.mesh(new T.PlaneGeometry(w, d), K.mat('earth', w, d, { tile: 4, color: 0xd9cdb4, normal: false }), x, .03 + (pv9++) * .006, z).rotation.x = -Math.PI / 2; };
     for (const x of [-13, 5]) pave(4, 62, x, 2); for (const z of [-7, 11]) pave(62, 4, -4, z); // the grid of streets, four metres wide
     const yard = (w, d, x, z) => K.mesh(new T.BoxGeometry(w, 1.7, d), mudW(Math.max(w, d), 1.7), x, .85, z);
     const X = [-22, -4, 14], Z = [-16, 2, 20], kinds = [['house', 'house', 'court'], ['house', 'well', 'copper'], ['house', 'house', 'dye']];
@@ -627,6 +627,101 @@ export const SCENES = {
       top: 3.8, cut: null,
       labels: [[-8, 4.6, -8, 'A ring of rooms: their backs make the wall of the place', 'note'], [3.8, .9, 1.4, 'Hoards of metal were hidden, and never fetched', 'note']],
       note: { film: 'the tone of mud and stone, the light and the shadows.', recorded: 'a wall of rooms set side by side, taken to have run round the whole plateau of about seven hectares, which was densely built over; a life of less than fifty years; hoards of precious metal hidden and never fetched; a leaving that looks planned.', assumed: 'the size and height of the rooms, their flat roofs and doors, the houses inside, the hiding place of the hoard, the people and the donkey. A short stretch of the ring is drawn, as a straight row; the hill itself is not.' },
+      update() {},
+    };
+  },
+  // FILM EDITION (23.12.2026): a scene the film adds. The bowl of Vounous, about 2000 BC, at its true size. Read on 23.12.2026: Cyprus Mail 27.7.2025 ("The Vounous
+  // bowl: a Bronze Age mystery in miniature") and the Vigla Archaeological Project's page at Reed College ("The Vounous Bowl"). Recorded: "just 37cm wide and 8cm deep";
+  // "in the shape of an enclosed room with a doorway", "a mysterious rectangular doorway"; "18 human figures" (the other page: "nineteen human figures and four
+  // cattle"); "Most of the figures are huddled into two inward-facing groups"; "seated individuals with crossed arms"; "The largest figure sits on four-legged chair
+  // with a distinctive back made up of three large pillars"; "a kneeling figure in front of the shrine"; "four miniature cows in fenced pens"; "Several figures are
+  // also tending to the cattle"; "one figure affixed to the outer edge of the bowl, peering into the scene inside".
+  // Assumed: where each figure, the chair, the shrine and the pens stand inside the bowl, the form of the shrine and of the doorway, every figure's shape (plain
+  // turned shapes), the stone it stands on. It lay in a tomb; here it stands in the light.
+  vounous(K) {
+    const T = K.THREE, TAU = Math.PI * 2, clay = () => K.plain(0x9a4a2d, { rough: .5 }), D0 = .3; // the doorway: a gap of D0 radians in the wall, towards the south
+    K.mesh(new T.BoxGeometry(1.3, .12, 1), K.mat('rubble', 1.3, 1, { tile: .9, color: 0xe6dcc6 }), 0, .06, 0); K.shadow(0, 0, .5, .4);
+    const Y = .12, wall = new T.LatheGeometry([[.0, 0], [.15, 0], [.186, .08], [.178, .082], [.146, .012], [0, .012]].map((p) => new T.Vector2(p[0], p[1])), 56, Math.PI / 2 + D0 / 2, TAU - D0);
+    const cm = () => K.plain(0x9a4a2d, { rough: .5, side: T.DoubleSide }); K.mesh(wall, cm(), 0, Y, 0);
+    K.mesh(new T.CylinderGeometry(.15, .15, .012, 40), clay(), 0, Y + .006, 0); // the floor of the bowl, also across the doorway
+    for (const s of [-1, 1]) { const a = Math.PI / 2 + s * D0 / 2; K.mesh(new T.BoxGeometry(.012, .07, .014), clay(), Math.sin(a - Math.PI / 2) * .0 + Math.cos(a) * .168, Y + .045, Math.sin(a) * .168); } K.mesh(new T.BoxGeometry(.075, .012, .016), clay(), 0, Y + .084, .168); // the doorway: two jambs and a lintel (its form is assumed)
+    // a figure: a small turned shape with a head; h = its height in metres
+    const prof = [[.17, 0], [.125, .1], [.1, .46], [.135, .66], [.06, .73], [.085, .79], [.1, .86], [.075, .94], [0, .985]].map((p) => new T.Vector2(p[0], p[1])), fg = new T.LatheGeometry(prof, 8);
+    const man = (x, z, h, lean) => { const m = K.mesh(fg, clay(), x, Y + .012, z); m.scale.set(h * .85, h, h * .85); if (lean) m.rotation.x = lean; return m; };
+    // the largest figure, on a chair with a back of three pillars, at the far side from the doorway
+    const TZ = -.1; K.mesh(new T.BoxGeometry(.034, .006, .03), clay(), 0, Y + .034, TZ); for (const [dx, dz] of [[-.014, -.012], [.014, -.012], [-.014, .012], [.014, .012]]) K.mesh(new T.CylinderGeometry(.003, .003, .022, 5), clay(), dx, Y + .023, TZ + dz);
+    for (const dx of [-.014, 0, .014]) K.mesh(new T.CylinderGeometry(.004, .004, .05, 6), clay(), dx, Y + .06, TZ - .014); man(0, TZ + .002, .05).position.y = Y + .036;
+    // the shrine-like thing beside it (three posts under a bar: its form is assumed), and the kneeling figure before it
+    const SX = .07, SZ = -.085; for (const dx of [-.016, 0, .016]) K.mesh(new T.CylinderGeometry(.0035, .0035, .05, 6), clay(), SX + dx, Y + .037, SZ); K.mesh(new T.BoxGeometry(.046, .006, .008), clay(), SX, Y + .064, SZ); man(SX - .002, SZ + .032, .032, -.5);
+    // two groups that face each other across the middle, seated along low benches (the benches are assumed)
+    for (const sx of [-1, 1]) { K.mesh(new T.BoxGeometry(.012, .01, .1), clay(), sx * .062, Y + .017, .0); for (let i = 0; i < 6; i++) man(sx * (.062 + (i % 2) * .012), -.045 + i * .018, .034 + (i % 3) * .003).position.y = Y + (i % 2 ? .012 : .022); }
+    // four cattle in two fenced pens, left and right of the doorway, with four people tending them
+    const cow = (x, z, ry) => { const g = new T.Group(); g.position.set(x, Y + .012, z); g.rotation.y = ry; K.add(g); const b = (w, h, d, px, py, pz) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), clay()); m.position.set(px, py, pz); g.add(m); }; b(.04, .016, .016, 0, .022, 0); b(.014, .012, .012, .026, .03, 0); for (const [lx, lz] of [[-.014, -.005], [-.014, .005], [.014, -.005], [.014, .005]]) b(.004, .016, .004, lx, .008, lz); b(.003, .01, .003, .03, .04, -.006); b(.003, .01, .003, .03, .04, .006); };
+    for (const sx of [-1, 1]) { K.mesh(new T.BoxGeometry(.006, .018, .07), clay(), sx * .055, Y + .021, .095); K.mesh(new T.BoxGeometry(.06, .018, .006), clay(), sx * .085, Y + .021, .062); cow(sx * .085, .085, sx * .4); cow(sx * .1, .112, sx * 1.2 + 1.2); man(sx * .12, .06, .034); man(sx * .045, .118, .033); }
+    // the one outside, at the wall, looking in (where on the wall is assumed)
+    man(-.2, -.02, .06).position.y = Y;
+    return {
+      top: .26, cut: null,
+      labels: [[0, .29, TZ, 'The largest figure, on a chair with a back of three pillars', 'note'], [.12, .2, .1, 'Four cattle in fenced pens', 'note'], [-.24, .2, -.02, 'One figure outside, looking in', 'note'], [0, .15, .25, 'The doorway. The bowl is 37 cm across', 'note']],
+      note: { film: 'the light.', recorded: 'a clay bowl 37 cm across and 8 cm deep, shaped as an enclosed room with a rectangular doorway; 18 or 19 people and four cattle inside (the two pages count differently); most of the people in two groups that face each other, some seated with crossed arms; the largest on a four-legged chair with a back of three pillars; a kneeling figure before a shrine; the cattle in fenced pens with people tending them; one figure on the outer edge, peering in.', assumed: 'where each figure, the chair, the shrine and the pens stand inside the bowl, the form of the shrine, of the benches and of the doorway, and every shape (plain turned figures, cattle of small blocks). The bowl lay in a tomb; here it stands on a stone in the light, at its true size.' },
+      update() {},
+    };
+  },
+
+  // FILM EDITION (23.12.2026): a scene the film adds. Maa-Palaeokastro, about 1200 BC. Read on 23.12.2026: Livius.org, "Maa-Palaiokastro". Recorded: the neck of the
+  // peninsula "was fortified with a 'Cyclopean' wall of irregular boulders and rubble that was about seventy meters long and 3½ meters wide"; "There was a large gate
+  // with a small postern gate next to it"; "several megaron houses (i.e., houses with a central hearth) on the promontory; some of them were made of well-cut blocks of
+  // local sandstone"; a building with "many large jars" for storage; "destroyed by humans after about a quarter of a century".
+  // Assumed: the height of the wall, where the two gates stood in it, the size, number and place of the houses, their flat roofs, the people. The sea round the
+  // headland is not drawn.
+  maa(K) {
+    const T = K.THREE, big = (w, h) => K.mat('rubble', w, h, { tile: 5.6, color: 0xf0e7d4 }), WH = 4.2;
+    for (const [x0, x1] of [[-35, -6.4], [-3.4, 4.6], [6.2, 35]]) K.mesh(new T.BoxGeometry(x1 - x0, WH + (x0 === -3.4 ? 0 : K.rnd() * .3), 3.5), big(x1 - x0, WH), (x0 + x1) / 2, WH / 2, 14); // the wall across the neck, with two openings
+    K.mesh(new T.BoxGeometry(3.6, .8, 3.5), big(3.6, .8), -4.9, WH - .4, 14); K.mesh(new T.BoxGeometry(2, 1.6, 3.5), big(2, 1.6), 5.4, WH - .8, 14); // stone over the large gate and over the small one
+    K.shadow(0, 14.5, 36, .14);
+    // houses on the headland: long halls, one of cut sandstone; each has a hearth in the middle of its floor (recorded for these halls)
+    boxHouse(K, -12, -2, 12, 6, 3.4, { door: 3 }); boxHouse(K, 6, -6, 10, 5.6, 3.3, { door: -2, color: 0xf6efdc }); boxHouse(K, 18, 3.5, 7, 5.4, 3.1, { rot: -1.2 }); boxHouse(K, -22, -14, 8, 5.2, 3.2, { rot: .3 }); boxHouse(K, -2, -19, 11, 5.8, 3.3, { door: 1 });
+    // the house of storage: large jars before its door (that it held many large jars is recorded; they are set outside so that they can be seen)
+    const jar = new T.LatheGeometry([[0, 0], [.2, 0], [.44, .3], [.56, .72], [.54, 1.1], [.4, 1.38], [.29, 1.48], [.32, 1.58], [.37, 1.62]].map((p) => new T.Vector2(p[0], p[1])), 16);
+    for (const [x, z] of [[15.2, 8.2], [16.6, 8.8], [18, 8.3], [19.3, 9]]) K.mesh(jar, K.plain(0xa9724a, { rough: .85, side: T.DoubleSide }), x, .02, z).scale.setScalar(.9 + K.rnd() * .15);
+    K.person({ at: [-4.9, 17], walk: [[-4.9, 24], [-4.9, 10], [-8, 4]], speed: .8 }); K.animal('donkey', { at: [-4, 18], h: 1.3, walk: [[-4, 25.2], [-4, 11.2], [-7.1, 5.2]], speed: .8 });
+    K.person({ at: [0, 6], face: 150 }); K.person({ at: [1.2, 6.6], face: -140, woman: true }); K.person({ at: [16, 6.6], face: 20 }); K.person({ at: [-14, 3.4], walk: [[-14, 3.4], [-2, 4], [8, -1.6]], speed: .85, woman: true });
+    for (const [x, z, s] of [[-40, 24, 2], [38, 26, 1.8], [-36, -24, 2.1], [34, -22, 1.7], [10, 30, 1.6]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 4.8, cut: null,
+      labels: [[14, WH + 1.2, 14, 'A wall of boulders and rubble across the neck: 70 m long, 3.5 m thick', 'note'], [-4.9, WH + 1.6, 15, 'The large gate; beside it a small one', 'note'], [6, 4.6, -6, 'Long houses with a hearth in the middle, some of cut sandstone', 'note']],
+      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'a wall of irregular boulders and rubble across the neck of the headland, about 70 m long and 3.5 m thick; a large gate with a small one beside it; several long houses with a central hearth, some of well-cut sandstone; a building of storage with many large jars; an end by violence after about a quarter of a century.', assumed: 'the height of the wall, where the two gates stood in it, the size, number and place of the houses and their flat roofs, the jars set outside, the people and the donkey. The sea round the headland is not drawn.' },
+      update() {},
+    };
+  },
+
+  // FILM EDITION (23.12.2026): a scene the film adds. The workshops of Erimi (Laonin tou Porakou), Middle Bronze Age. Read on 23.12.2026: Cyprus Mail 15.10.2021 and
+  // 30.9.2022 (reports of the Department of Antiquities on the Italian excavation). Recorded: "the highest plateau on the eastern Kouris riverbank"; "a central working
+  // open courtyard enclosed by three series of parallel closed building rooms to the North, West and South"; "equipped with large square basins"; "long drainage
+  // channels"; "numerous large ceramic containers emplaced into the floor"; "mainly intended for the production of dyed textiles"; spindle whorls; "a small entrance
+  // into a massive wall".
+  // Assumed: every size, the number of rooms, their flat roofs, the colour of the dye and of the cloth, the drying lines, where basins, channels and jars lie, the
+  // people.
+  erimi(K) {
+    const T = K.THREE, wood = K.plain(0x5b452f, { rough: 1 }), stone = (w, h) => K.mat('rubble', w, h, { tile: 1.4, color: 0xf0e7d4 });
+    for (let i = 0; i < 4; i++) boxHouse(K, -9.6 + i * 6.4, -12.6, 6, 5, 2.9 + K.rnd() * .3, { door: (K.rnd() - .5) * 2 }); // the row of rooms on the north side
+    for (let i = 0; i < 4; i++) boxHouse(K, -9.6 + i * 6.4, 12.6, 6, 5, 2.9 + K.rnd() * .3, { rot: Math.PI, door: (K.rnd() - .5) * 2 }); // on the south side
+    for (let i = 0; i < 3; i++) boxHouse(K, -16.2, -6 + i * 6, 5, 5.6, 3 + K.rnd() * .3, { rot: Math.PI / 2, door: (K.rnd() - .5) * 2 }); // on the west side
+    // the massive wall with its small entrance, on the open east side
+    for (const [z0, z1] of [[-15.4, -1], [1, 15.4]]) K.mesh(new T.BoxGeometry(2.2, 3.2, z1 - z0), K.mat('rubble', z1 - z0, 3.2, { tile: 3.6, color: 0xf0e7d4 }), 16.4, 1.6, (z0 + z1) / 2); K.mesh(new T.BoxGeometry(2.2, 1.1, 2), K.mat('rubble', 2, 1.1, { tile: 3.6, color: 0xf0e7d4 }), 16.4, 2.65, 0);
+    // in the court: large square basins, long drainage channels, large jars set into the floor
+    for (const [x, z, c] of [[-6, -4, 0x5a1f1c], [-1.6, -4, 0x6b2a24], [-6, .6, 0x4a2a1c], [-1.6, .6, 0x5a1f1c]]) { for (const [w, d, dx, dz] of [[2.6, .3, 0, -1.15], [2.6, .3, 0, 1.15], [.3, 2, -1.15, 0], [.3, 2, 1.15, 0]]) K.mesh(new T.BoxGeometry(w, .34, d), stone(Math.max(w, d), .34), x + dx, .17, z + dz); K.mesh(new T.PlaneGeometry(2, 2), K.plain(c, { rough: .2 }), x, .2, z).rotation.x = -Math.PI / 2; }
+    for (const [x, z, w, d] of [[-3.8, 3.6, .3, 5], [-.4, 6.2, 7, .3], [3.2, 4, .3, 4.6]]) K.mesh(new T.PlaneGeometry(w, d), K.plain(0x3a2a20, { rough: 1 }), x, .035, z).rotation.x = -Math.PI / 2;
+    const jar = new T.LatheGeometry([[.3, 0], [.5, .22], [.46, .5], [.3, .62], [.32, .7], [.37, .73]].map((p) => new T.Vector2(p[0], p[1])), 16); for (const [x, z] of [[6, -5.4], [7.6, -5], [9.2, -5.6], [6.6, -3.4], [8.4, -3.2]]) K.mesh(jar, K.plain(0xa9724a, { rough: .85, side: T.DoubleSide }), x, 0, z);
+    // cloth hung to dry (dyed cloth is recorded; its colours and the lines are assumed)
+    for (const z of [3.2, 5.4]) { for (const x of [5, 11]) K.mesh(new T.CylinderGeometry(.05, .06, 2, 6), wood, x, 1, z); K.mesh(new T.CylinderGeometry(.015, .015, 6, 4), wood, 8, 1.95, z).rotation.z = Math.PI / 2; for (let n = 0; n < 4; n++) K.mesh(new T.PlaneGeometry(1.2, 1.5), K.plain([0x9a3324, 0xb86a2a, 0x7a2a2a, 0xc48a3a][(n + (z > 4 ? 2 : 0)) % 4], { rough: .95, side: T.DoubleSide }), 5.9 + n * 1.4, 1.18, z); }
+    K.person({ at: [-3.8, -1.7], face: 150, woman: true }); K.person({ at: [-7.6, .8], face: 80 }); K.person({ at: [7.4, 2.4], face: 10, woman: true }); K.person({ at: [2.6, -7.6], face: -30, clip: 'Sitting', woman: true }); K.mesh(new T.DodecahedronGeometry(.3, 0), stone(.6, .6), 2.6, .17, -7.62).scale.set(1.2, .7, 1);
+    K.person({ at: [20, 0], walk: [[24, .4], [17, 0], [10, -1]], speed: .7 }); K.prop('wicker_basket_01', 4.2, 2.6, 1.1, .5);
+    for (const [x, z, s] of [[-30, -20, 2], [30, -22, 1.8], [-28, 22, 2.1], [32, 20, 1.7], [0, 30, 2]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: 3.8, cut: null,
+      labels: [[-3.8, 1.3, -1.7, 'Large square basins: cloth is dyed here', 'note'], [-9.6, 4.6, -12.6, 'Rows of rooms on three sides of a working court', 'note'], [16.4, 4.2, 0, 'A massive wall with a small entrance', 'note'], [7.6, 1.5, -4.4, 'Large jars set into the floor', 'note']],
+      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'workshops on the highest plateau above the east bank of the Kouris: a working court enclosed by rows of rooms on the north, west and south; large square basins; long drainage channels; many large jars set into the floor; the making of dyed cloth; spindle whorls; a small entrance in a massive wall.', assumed: 'every size, the number of rooms and their flat roofs, the colour of the dye and of the cloth, the drying lines, where the basins, channels and jars lie, the people. The houses on the terrace below and the tombs are not drawn.' },
       update() {},
     };
   },

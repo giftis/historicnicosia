@@ -35,7 +35,7 @@ export function createKit() {
           vec3 ghost = vec3(.96, .985, 1.) - .32 * step(.86, fract(hm * 5.)) * vec3(.55, .32, .18);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, ghost, edge); gl_FragColor.a *= uFade; }`);
     };
-    mat.customProgramCacheKey = () => 'formed'; mat.transparent = true; return mat;
+    mat.customProgramCacheKey = () => 'formed'; mat.transparent = true; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -24; return mat; /* (film edition: floors and streets a few centimetres above the land win against it for certain) */
   }
   // a textured material for a surface of about w x h metres (one texture tile covers "tile" metres)
   function mat(kind, w = 2, h = 2, o = {}) {
@@ -54,7 +54,7 @@ export function createKit() {
   let shadowTex = null;
   function shadow(x, z, r, strength = .42) {
     if (!shadowTex) { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(30,24,16,1)'); gr.addColorStop(.6, 'rgba(30,24,16,.55)'); gr.addColorStop(1, 'rgba(30,24,16,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); shadowTex = new THREE.CanvasTexture(c); }
-    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: strength, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .03, z); m.renderOrder = 2; m.userData.shadow = strength; return add(m);
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: strength, depthWrite: false, depthTest: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .03, z); m.renderOrder = -9; /* film edition: drawn before the things of the scene, without asking the land for its depth (3 cm above the land it flickered once the camera kept moving) */ m.userData.shadow = strength; return add(m);
   }
 
   // a person of the city's figures, in plain undyed cloth and bare legs (how people dressed is not known: an illustration)
