@@ -90,7 +90,7 @@ export function createPerf({ THREE, renderer, scene, camera, composer, grade, ao
     else if (!P.moving && P.fullFrames >= 2 && now >= slowUntil && now - lastRender < (evActive && evActive() ? EV_MS : IDLE_MS)) draw = false; // round 12: with an open event the still picture refreshes about 10 times a second (smoke, dust)
     if (!draw) { P.skipped++; lastBegin = now; prevMoving = false; return -1; }
     // frame-time controller (auto): consecutive moving frames only
-    if (P.mode === 'auto' && P.moving && prevMoving) {
+    if (P.mode === 'auto' && P.moving && prevMoving && now > (P.quietUntil || 0)) { /* quietUntil: frames in which geometry and textures are sent ahead are no measure of the steady state */
       const ft = now - lastBegin; if (ft < 400) win.push(ft);
       if (win.length >= 6) {
         let a = 0; for (const x of win) a += x; a /= win.length; win = []; P.avgMs = a;
