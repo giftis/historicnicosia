@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240855';
-import { buildGlyph } from './before-glyphs.js?v=2612240855'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612240855';
-import { SCENES } from './before-scenes.js?v=2612240855';
-import { createCinema } from './before-cinema.js?v=2612240855';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240910';
+import { buildGlyph } from './before-glyphs.js?v=2612240910'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612240910';
+import { SCENES } from './before-scenes.js?v=2612240910';
+import { createCinema } from './before-cinema.js?v=2612240910';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -23,21 +23,21 @@ const FILM_SCENES = {
   'two-towns': { scene: 'idalion', near: { 1: [0, 0, 118, 34, 24, 24, 0, [0, 1, 2, 3]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
-  enkomi: { scene: 'enkomi2', near: { 2: [8, -10, 740, 42, 14, 0, 0, [0, 1, 2, 7, 14]], 3: [-9.3, -192.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-22.5, -191, 46, 50, 4, .5, 0, [4, 5]] } },
-  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-42, 47, 34, 37, 18, .4, 0, [6]], 1: [-36.4, 50.2, 2.3, 44, -7, .08, 0, [16, 17, 18]], 2: [-36.32, 50.5, .75, 34, -7, .06, 0, [19, 18]], 3: [-42, 47, 70, 44, 18, .4, 0, [6, 20]], 4: [8, 0, 680, 46, -10, 0, 0, [8]] } },
+  enkomi: { scene: 'enkomi2', near: { 2: [40, -10, 780, 42, 14, 0, 0, [0, 1, 2, 7, 14, 21]], 3: [-9.3, -192.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-22.5, -191, 46, 50, 4, .5, 0, [4, 5]] } },
+  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-42, 47, 34, 37, 18, .4, 0, [6]], 1: [-36.4, 50.2, 2.3, 44, -7, .08, 0, [16, 17, 18]], 2: [-36.32, 50.5, .75, 34, -7, .06, 0, [19, 18]], 3: [-42, 47, 70, 44, 18, .4, 0, [6, 20]], 4: [40, 0, 720, 46, -10, 0, 0, [8, 21]] } },
   'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3, 15]], 1: [-15.25, -52.3, 1.9, 10, -7, .74, 0, [9, 10, 11]] } },
   wells: { scene: 'well', near: { 3: [1, -6, 36, 38, -20, .5, 0, [3, 4, 5]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0, [1]] } },
   forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0, [0, 1]] } },
   cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0, [0]], 2: [1, 0, 46, 31, 14, .6, 0, [0]] } },
   alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1, [2, 0]] } },
-  'hala-sultan': { scene: 'halasultan', near: { 1: [0, 24, 700, 36, -24, 0, 0, [0]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
+  'hala-sultan': { scene: 'halasultan', near: { 1: [40, 24, 760, 36, -24, 0, 0, [0, 5]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0, [0]] } },
   'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0, [0, 1]], 3: [0, 0, 30, 30, 30, 1, 0, []] } },
   crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0, [0]], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0, [1]] } },
   aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0, [0, 1]], 2: [1, 0, 23, 21, 26, 1.3, 0, [1]] } },
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1, [2, 0]], 2: [.9, .6, 5.4, 41, 10, -.5, 1, [1]] } },
-  strongholds: { scene: 'maa', near: { 0: [0, -8, 170, 33, 8, 2, 0, [0, 1]], 1: [0, -16, 120, 28, 164, 2, 0, []], 2: [0, 8, 480, 39, 18, 0, 0, [0, 1]] }, by: { 2: ['pyla', 1] } },
+  strongholds: { scene: 'maa', near: { 0: [0, -8, 170, 33, 8, 2, 0, [0, 1]], 1: [0, -16, 120, 28, 164, 2, 0, []], 2: [30, 8, 520, 39, 18, 0, 0, [0, 1, 3]] }, by: { 2: ['pyla', 1] } },
   vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0, [3, 1, 0]], 2: [-.06, 0, .78, 30, -62, .16, 0, [2]] } },
   'erimi-workshop': { scene: 'erimi', near: { 1: [0, 0, 62, 33, -20, 1, 0, [0, 1]] } } };
 // film edition (owner, 23.12.2026: the cat of the cat's grave stood over the tombs of Enkomi; "every piece of grafic needs to be unique not repeating"): no two memories carry the same sign
@@ -774,7 +774,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612240855')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612240910')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
