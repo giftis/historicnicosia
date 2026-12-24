@@ -196,9 +196,9 @@ export function buildGlyph(kind, THREE, FAT) {
     flatH([[-.3, .5], [-.36, .2], [-.3, -.2], [-.12, -.5], [.12, -.52], [.32, -.22], [.36, .2], [.3, .5]], 0, false);
     box(-.36, 0, .2, -.07, .16, .29, 2); box(.07, 0, .2, .36, .16, .29, 2); L(-.07, .16, .245, .07, .16, .245); box(-.2, 0, -.14, .12, .09, -.02); box(-.06, 0, -.36, .2, .09, -.24);
     for (const z of [-.62, -.7]) for (let i = 0; i < 5; i++) { const x = -.5 + i * .25; L(x, 0, z, x + .08, .03, z); L(x + .08, .03, z, x + .16, 0, z); } ring(0, 0, 0, .78, 36);
-  } else if (kind === 'hillwall') { // two towns by the copper hills: a hill with a walled holy place on its top, and beside it a hill with the mouth of a mine
-    flat2([[-.66, 0], [-.46, .16], [-.22, .3], [.02, .34], [.22, .26], [.38, .1], [.46, 0]], 0, false); box(-.24, .32, -.12, .08, .42, .12, 2); L(-.08, .42, 0, -.08, .5, 0); L(-.13, .5, 0, -.03, .5, 0);
-    flat2([[.3, 0], [.46, .2], [.6, .26], [.72, .14], [.8, 0]], .2, false); flat2([[.5, 0], [.5, .1], [.6, .1], [.6, 0]], .2, false); L(.5, .1, .2, .55, .15, .2); L(.55, .15, .2, .6, .1, .2); ring(.05, 0, 0, .8, 36);
+  } else if (kind === 'hillwall') { // two towns by the copper hills: one hill with a flat top, seen from the side, a wall along its top with a gate in the wall
+    slab([[-.7, 0], [-.5, .12], [-.32, .24], [-.2, .3], [.2, .3], [.32, .24], [.5, .12], [.7, 0]], .12);
+    box(-.22, .3, -.1, -.06, .46, .1, 2); box(.06, .3, -.1, .22, .46, .1, 2); box(-.06, .4, -.1, .06, .46, .1, 2); L(-.2, .3, .1, -.2, .46, .1); L(.2, .3, .1, .2, .46, .1); ring(.05, 0, 0, .8, 36);
   } else if (kind === 'grid') { // Enkomi rebuilt: straight streets and square blocks, one house of cut stone far larger than the others, and the god with the horned cap that lay in it
     poly([[-.6, 0, -.5], [.6, 0, -.5], [.6, 0, .5], [-.6, 0, .5]], true); L(0, 0, -.5, 0, 0, .5); for (let i = -2; i <= 2; i++) L(-.6, 0, i * .2, .6, 0, i * .2);
     for (let i = -2; i <= 2; i++) for (const x of [-.44, -.2, .22, .46]) { if (i === 0 && x === .22) continue; box(x - .09, 0, i * .2 - .07, x + .09, .05, i * .2 + .07); }
