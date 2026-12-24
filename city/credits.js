@@ -1,7 +1,7 @@
 // Round 12: the "Credits" button. The bottom bar keeps one short line; this box lists everything that used to crowd it:
 // the data credits (kept hidden in #credit-full in city.html, filled by city.js), the textures and HDRI (assets/manifest.json),
 // the people and vehicle models (assets/life/manifest.json), the picture licences (data/photos.json) and the Sentinel text.
-import { SOUND_CREDITS } from './sound.js?v=2612241204';
+import { SOUND_CREDITS } from './sound.js?v=2612241443';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const link = (u, t) => (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t));
 

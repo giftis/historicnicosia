@@ -6,11 +6,12 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241204';
-import { buildGlyph } from './before-glyphs.js?v=2612241204'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241204';
-import { SCENES } from './before-scenes.js?v=2612241204';
-import { createCinema } from './before-cinema.js?v=2612241204';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241443';
+import { buildGlyph } from './before-glyphs.js?v=2612241443'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241443';
+import { SCENES } from './before-scenes.js?v=2612241443';
+import { createCinema } from './before-cinema.js?v=2612241443';
+import { FILM_SOURCES } from './before-sources.js?v=2612241443';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -21,6 +22,9 @@ const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, p
 const FILM_SCENES = {
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [3, 7, 6]] } },
   'copper-mine': { scene: 'ambelikou', near: { 0: [.6, -10, 27, 14, -6, 4.2, 0, [0, 1, 2, 3]], 1: [44.4, 23.4, 14.5, 36, -12, 3, 0, [4, 5]] } },
+  'small-giants': { scene: 'dwarfs', at: { lon: 33.25, lat: 35.0 }, near: { 2: [.3, -.6, 9.6, 9, -5, 3.35, 0, [0, 1]] } },
+  wenamun: { scene: 'wenamun', at: { lon: 33.62, lat: 34.905 }, near: { 2: [.2, 1.6, 25, 27, 12, [1.1], 0, [0, 1, 3, 4, 5]] } },
+  'small-giants': { scene: 'dwarfs', at: { lon: 33.25, lat: 35.0 }, near: { 2: [.3, -.6, 9.6, 9, -5, 3.35, 0, [0, 1]] } },
   roudias: { scene: 'roudias', near: { 1: [.6, .3, 13.5, 26, -12, [.3], 0, [0, 1, 2]] } },
   akanthou: { scene: 'akanthou', near: { 0: [2, 20.02, .43, 46, -5, [.16], 0, [4, 5, 6]] } },
   vrysi: { scene: 'vrysi', near: { 0: [2, 14, 235, 30, 58, 8, 0, [0, 1, 2, 3, 4]], 1: [-.4, -.5, 26, 15, -5, 6.4, 0, [0, 1, 2, 3, 4]] }, by: { 1: ['vrysihouse', 0] } },
@@ -30,7 +34,7 @@ const FILM_SCENES = {
   kingdoms: { scene: 'paphos', near: { 1: [1, -9, 60, 41, -36, 3, 0, [0, 1, 2]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
-  enkomi: { scene: 'enkomi2', near: { 2: [40, -10, 780, 42, 14, 0, 0, [0, 1, 2, 7, 14, 21]], 3: [-9.3, -192.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-22.5, -191, 46, 50, 4, .5, 0, [4, 5]] } },
+  enkomi: { scene: 'enkomi2', near: { 1: [170, -40, 800, 25, -56, 0, 0, [7, 22, 23]], 2: [10, -10, 800, 42, 14, 0, 0, [0, 1, 2, 7, 14, 21]], 3: [-9.3, -192.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-22.5, -191, 46, 50, 4, .5, 0, [4, 5]] } },
   'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-42, 47, 34, 37, 18, .4, 0, [6]], 1: [-36.4, 50.2, 2.3, 44, -7, .08, 0, [16, 17, 18]], 2: [-36.32, 50.5, .75, 34, -7, .06, 0, [19, 18]], 3: [-42, 47, 70, 44, 18, .4, 0, [6, 20]], 4: [40, 0, 720, 46, -10, 0, 0, [8, 21]] } },
   'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3, 15]], 1: [-15.25, -52.3, 1.9, 10, -7, .74, 0, [9, 10, 11]] } },
   wells: { scene: 'well', near: { 3: [1, -6, 36, 38, -20, .5, 0, [3, 4, 5]] } },
@@ -41,7 +45,7 @@ const FILM_SCENES = {
   opheltas: { scene: 'opheltas', near: { 0: [-.2, -2.1, 4.5, 42, -21, 1.45, 0, [0, 1, 2]], 1: [-.64, -2.05, .44, 14, -82, 1.31, 0, [3]] } },
   cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0, [0]], 2: [1, 0, 46, 31, 14, .6, 0, [0]] } },
   alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1, [2, 0]] } },
-  'hala-sultan': { scene: 'halasultan', near: { 1: [40, 24, 760, 36, -24, 0, 0, [0, 5]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
+  'hala-sultan': { scene: 'halasultan', near: { 1: [96, 24, 860, 35, -28, 0, 0, [0, 5, 6]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0, [0]] } },
   'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0, [0, 1]], 3: [0, 0, 30, 30, 30, 1, 0, []] } },
   crosses: { scene: 'westcoast', near: { 0: [44, 12, 390, 38, 14, 4, 0, [2, 3, 4, 0]], 1: [1.8, 12.5, 4.8, 25, 8, 9.45, 0, [1]] } },
@@ -56,7 +60,7 @@ const FILM_GLYPHS = { 'small-giants': 'giants', 'enkomi-tombs': 'tombs', 'figure
 for (const m of MEMORIES) if (FILM_GLYPHS[m.id]) m.glyph = FILM_GLYPHS[m.id];
 { const m = MEMORIES.find((q) => q.id === 'small-giants'); if (m) m.glyphAt = { lon: 33.25, lat: 35.0 }; } // (a memory without a place of its own: its sign floats over the middle of the island)
 { const seen9 = new Map(); for (const m of MEMORIES) if (m.glyph) { if (seen9.has(m.glyph)) console.error('two memories carry the sign ' + m.glyph + ': ' + seen9.get(m.glyph) + ', ' + m.id); seen9.set(m.glyph, m.id); } }
-for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; if (v[7]) st.lab9 = v[7]; } }
+for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.at) m.sceneAt = f.at; /* a scene of a memory that has no place of its own on the map */ if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; if (v[7]) st.lab9 = v[7]; } }
 for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].lab9 = f[k]; }
 // film edition (24.12.2026, owner: "this 'I was working on a pre-conceived idea' doesnt make much sense as we dont know what the Swedish team meant"): the shared
 // sentence gives the quotation without the idea it speaks of. The page read (Wikipedia, Enkomi) goes on: "Since burial-grounds and settlements were topographically
@@ -75,6 +79,8 @@ const FILM_TEXT = { khirokitia: { 3: 'About 6000 BC Khirokitia is left empty, an
   collapse: { 4: 'In Egypt, Ramesses III has it carved on his temple in his eighth year, about 1175 BC, of the raiding peoples then on the move across the eastern Mediterranean, today called the Sea Peoples: "No land could stand before their arms, from Hatti, Kode, Carchemish, Arzawa, Alashiya on being cut off." Alashiya is the last land in his list.' },
   // Ambelikou (Webb and Frankel 2013, as read on ancientcyprus.com, "Pottery, Kilns and Firing"): the 39 jugs stood in the room beside the kiln (Unit I); the kiln itself (Unit II) was empty.
   'copper-mine': { 1: 'It is the earliest mining of the island\'s copper ore known so far. The village also has a potter\'s workshop. It was destroyed suddenly, and the last load of its kiln, 39 jugs, was left where it stood.' },
+  // the Report of Wenamon in E. F. Wente's translation: he pushes through the townsmen to the ruler, met between two of her houses; somebody near her understands Egyptian; only then does she answer him
+  wenamun: { 2: 'The people of the town come out to kill him. He pushes his way through them to their ruler, a woman he calls Hatbi, just as she walks from one of her houses to the other.' },
   tyre: { 1: 'Pieces of bronze found at Limassol in the 1870s carry a dedication of the 700s BC. The giver calls himself "Governor of the New City, servant of Hiram, the King of the Sidonians". A Hiram was king of Tyre from 737 to 729 BC; whether he is the one meant is not agreed. The pieces are in Paris now.' },
   walls: { 1: 'About 700 BC Salamis and Idalion, and perhaps Kition, are violently destroyed. No text says by whom. It may have been the kingdoms themselves, attacking each other: "events we know nothing about", in the words of the scholar who studied these walls.' } };
 for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].text = f[k]; }
@@ -83,7 +89,8 @@ for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f)
 const FILM_STEPS = {
   khirokitia: [2, 'Tenta, 6 km away, is far smaller: some forty buildings on a low hill, for 150 people at most.', [-26, 12, 215, 37, -22, 12, 0, [0, 1, 2, 3, 4]], ['tenta', 1], 'Tenta'],
   'erimi-workshop': [1, 'In the open courts of the workshops stand basins cut into the rock. The largest together held about 8,000 litres. Cloth was dyed here.', [0, 0, 62, 33, -20, 26, 0, [0, 1]], null, 'Erimi'],
-  kition: [0, 'The temples stand against the northern town wall. Behind them lies the ground of the town, a low plateau of about 600 by 1,500 m.', [30, 560, 1750, 40, -24, 0, 0, [2, 3, 4, 5]], null, 'Kition'],
+  kition: [0, 'The temples stand against the northern town wall. Behind them lies the ground of the town, a low plateau of about 600 by 1,500 m.', [60, 600, 1800, 36, -30, 0, 0, [2, 3, 4, 5, 6]], null, 'Kition'],
+  wenamun: [2, 'He asks: "Is there no one among you who understands Egyptian?" One man does. Through him Wenamun puts himself under her protection, and she tells him: "Be at rest."', [.6, .4, 12.5, 19, -24, [1.15], 0, [0, 1, 2]], null, 'A town of Alashiya'],
   akanthou: [1, 'Akanthou may have covered 210 by 200 m: groups of round houses, close together on a floor of white plaster, their walls painted. A long ditch closes the village on the south.', [4, -66, 340, 27, 156, 5, 0, [0, 1, 2, 3]], null, 'Akanthou', 'About 8000 BC'],
   'copper-mine': [1, 'Copper is melted here in a small cup of clay and poured into a mould in the shape of an axe. Almost no finished metal was found in the village: it was made to be sent away.', [46.6, 28.3, 2.5, 34, 6, 2.55, 0, [6, 7]], null, 'Ambelikou'],
   alashiya: [[4, 'Kalavasos is a planned town of about 11 hectares, for perhaps a thousand people. Its main street leads up to the great building of cut stone.', [-6, 106, 430, 36, -25, 6, 0, [0, 1, 2, 5]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC'],
@@ -101,7 +108,7 @@ for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const 
     const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); } }
 // film edition: where the film has rebuilt a scene whose shared note still describes the old one (Khirokitia: "level ground"), that part of the note gives way to the scene's own
 { const m9 = MEMORIES.find((m) => m.id === 'khirokitia'); if (m9) m9.assumed = m9.assumed.replace(/^in the close view:[^.]*\.\s*(The grave is shown as its pit only\.\s*)?/i, ''); }
-window.__beforeBoot = true;
+window.__beforeBoot = true; { const e9 = document.getElementById('errors'); if (e9 && /could not be shown/.test(e9.textContent)) { e9.hidden = true; e9.innerHTML = ''; } } /* film edition: the page was only slow: the notice that it did not start goes */
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -355,6 +362,10 @@ const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const flat = { x: 0, z: 0, h: 0, on: 0, own: null }, lift = { now: 0, want: 0, t: 0 };
 function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
 // a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
+for (const m of MEMORIES) if (FILM_SOURCES[m.id]) m.sources = (m.sources || []).concat(FILM_SOURCES[m.id]); // film edition: the records behind the film's own sentences and scenes, after those of the shared story
+// film edition: every close view of the film into a scene ({ scene: [{ x, z, dist (m), pitch, head }] }), so that the scene plants no tree between the eye and what it looks at
+const SIGHT9 = {}; for (const m of MEMORIES) if (m.scene) m.steps.forEach((st, i) => { if (!st.cam || !st.cam.near) return; const k = m.sceneBy && m.sceneBy[i] ? m.sceneBy[i][0] : m.scene0 ? m.scene0[0] : m.scene; (SIGHT9[k] = SIGHT9[k] || []).push({ x: st.cam.near[0], z: st.cam.near[1], dist: st.cam.dist * 1000, pitch: st.cam.pitch, head: st.cam.head }); });
+const kit9 = (key) => { const K = createKit(); K.sight = SIGHT9[key] || []; return K; };
 const turn9 = (c9, dx, dz) => { const th = c9.K.group.rotation.y, cs = Math.cos(th), sn = Math.sin(th); return [dx * cs + dz * sn, -dx * sn + dz * cs]; }; // film edition: a scene may lie turned against north (the grid of Enkomi): places inside it are turned with it
 const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + turn9(closeup, c.near[0], c.near[1])[0] / 1000, z: toZ(closeup.lat) + turn9(closeup, c.near[0], c.near[1])[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (Array.isArray(c.look) ? (closeup.S.yAt ? closeup.S.yAt(c.near[0], c.near[1]) : 0) + c.look[0] : c.look || 0) / 1000 }
   : { x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head, look: 0 });
@@ -577,14 +588,14 @@ function prepare9(dt) {
   if (!playing || flight || waitCam > 0 || mi < 0) { wait9 = 0; return; } if (ready9) { // a few of its things at a time, so that no picture of the film waits long
     if (ready9.n === 1) { const c = ready9.K.group.children; for (const o of ready9.now) { o.visible = false; } ready9.now = []; while (ready9.i < c.length && ready9.now.length < 5) { const o = c[ready9.i++]; if (ready9.vis.get(o)) { o.visible = true; ready9.now.push(o); } } if (!ready9.now.length) { ready9.n = 2; for (const [o, v] of ready9.vis) o.visible = v; ready9.K.group.visible = false; } } return; } if ((wait9 += dt) < 1.4) return;
   const m = MEMORIES[mi], last = si >= m.steps.length - 1, n = last ? MEMORIES[mi + 1] : m, k = last ? 0 : si + 1; if (!n) return; const sb = n.sceneBy ? n.sceneBy[k] || n.scene0 : [n.scene, n.scenePlace || 0]; if (!sb[0] || !SCENES[sb[0]] || (closeup && closeup.key === sb[0])) return;
-  const K = createKit(); ready9 = { key: sb[0], K, S: SCENES[sb[0]](K), n: 1 }; K.group.traverse((o) => { if (o.isMesh && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } }); K.group.scale.setScalar(1e-7); K.group.position.set(cam.x, .02, cam.z); K.group.visible = true; scene.add(K.group); ready9.vis = new Map(K.group.children.map((o) => [o, o.visible])); ready9.now = []; ready9.i = 0; for (const o of K.group.children) o.visible = false; /* drawn once, too small to see: its shapes, pictures and programs reach the graphics card now, not in the flight */
+  const K = kit9(sb[0]); ready9 = { key: sb[0], K, S: SCENES[sb[0]](K), n: 1 }; K.group.traverse((o) => { if (o.isMesh && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } }); K.group.scale.setScalar(1e-7); K.group.position.set(cam.x, .02, cam.z); K.group.visible = true; scene.add(K.group); ready9.vis = new Map(K.group.children.map((o) => [o, o.visible])); ready9.now = []; ready9.i = 0; for (const o of K.group.children) o.visible = false; /* drawn once, too small to see: its shapes, pictures and programs reach the graphics card now, not in the flight */
 }
 function openScene(m) {
-  const p = m.places && m.places[m.scenePlace || 0], want = !!(m.scene && SCENES[m.scene] && p); // (film edition: a scene may stand at another of the memory's places than the first)
+  const p = m.sceneAt || (m.places && m.places[m.scenePlace || 0]), want = !!(m.scene && SCENES[m.scene] && p); // (film edition: a scene may stand at another of the memory's places than the first)
   if (closeup && want && closeup.key === m.scene && closeup.lon === p.lon && closeup.lat === p.lat) { closeup.id = m.id; return; } // the next memory is at the same place: the place stays as it is
   leaveScene(); if (ready9 && !(want && ready9.key === m.scene)) { scene.remove(ready9.K.group); ready9.K.dispose(); ready9 = null; }
   if (!want) return;
-  const r9 = ready9 && ready9.key === m.scene ? ready9 : null, K = r9 ? r9.K : createKit(), S = r9 ? r9.S : SCENES[m.scene](K), v9_ = r9 && r9.n === 1 && r9.vis ? (r9.vis.forEach((v, o) => { o.visible = v; }), 1) : 0, h0 = hAt(p.lon, p.lat); ready9 = null; const sea0 = m.steps[0].sea || 0, h = S.shore != null ? sea0 + S.shore : h0 < sea0 - 3 ? sea0 : Math.max(h0, sea0 + 4); // (film edition: a town by the sea gives its own height above the water, S.shore) a scene at sea floats on the water; a place on land stands at least 4 m above it (film edition: ground at the very level of the sea was drawn as white surf: the town by the salt lake stood on a white floor)
+  const r9 = ready9 && ready9.key === m.scene ? ready9 : null, K = r9 ? r9.K : kit9(m.scene), S = r9 ? r9.S : SCENES[m.scene](K), v9_ = r9 && r9.n === 1 && r9.vis ? (r9.vis.forEach((v, o) => { o.visible = v; }), 1) : 0, h0 = hAt(p.lon, p.lat); ready9 = null; const sea0 = m.steps[0].sea || 0, h = S.shore != null ? sea0 + S.shore : h0 < sea0 - 3 ? sea0 : Math.max(h0, sea0 + 4); // (film edition: a town by the sea gives its own height above the water, S.shore) a scene at sea floats on the water; a place on land stands at least 4 m above it (film edition: ground at the very level of the sea was drawn as white surf: the town by the salt lake stood on a white floor)
   K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
   closeup = { id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
   { // film edition: the ground of the place takes the shadows of what stands on it (the land itself is drawn by its own program and cannot): a sheet that shows nothing but shadow, and not over opened ground
@@ -826,7 +837,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241204')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241443')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
