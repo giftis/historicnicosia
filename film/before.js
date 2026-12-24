@@ -6,12 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241443';
-import { buildGlyph } from './before-glyphs.js?v=2612241443'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241443';
-import { SCENES } from './before-scenes.js?v=2612241443';
-import { createCinema } from './before-cinema.js?v=2612241443';
-import { FILM_SOURCES } from './before-sources.js?v=2612241443';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241604';
+import { buildGlyph } from './before-glyphs.js?v=2612241604'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241604';
+import { SCENES } from './before-scenes.js?v=2612241604';
+import './before-scenes-b.js?v=2612241604'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612241604';
+import { FILM_SOURCES } from './before-sources.js?v=2612241604';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -101,7 +102,14 @@ const FILM_STEPS = {
     [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [14, 45.6, 12.5, 17, -14, 83.15, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
     [0, 'Kourion lies on a bluff of 1,200 by 500 m that rises nearly 100 m above the sea. Its first tombs, of the 1000s BC, are cut on the plain below.', [250, 150, 1330, 24, -30, 26, 0, [0, 1, 2, 3]], ['kourion', 4], 'Kourion'],
     [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [741.78, 150.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
-    [1, 'Salamis begins as a small town round its harbour, at the mouth of the river Pedieos.', [60, 40, 720, 27, -52, 0, 0, [0, 1, 2, 3, 4, 5]], ['salamistown', 5], 'Salamis']],
+    [1, 'Salamis begins as a small town round its harbour, at the mouth of the river Pedieos.', [60, 40, 720, 27, -52, 0, 0, [0, 1, 2, 3, 4, 5]], ['salamistown', 5], 'Salamis'],
+    [1, 'Lapethos lies on the north coast, on a narrow plain under the mountains, where a great spring rises. Its town has never been found.', [40, -330, 1080, 15, 172, 70, 0, [0, 1, 2, 3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'What is known are its tombs: some thirty of them, cut into the rock of a small plateau from about 1050 BC on.', [0, -6, 210, 38, -24, 62, 0, [0]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'They are family tombs, opened again for each burial. In two of them women lay with gold. In four, one to three people lay in the passage, outside the sealed chamber and without gifts; some scholars think they had to follow the dead.', [.1, -23.3, 6.2, 57, 0, 60.1, 0, [4, 5, 6, 7]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'Marion, in the west, is the first lasting town of its bay, on two low plateaus by a river.', [-10, 0, 780, 28, -30, 12, 0, [0, 1, 3, 5]], ['marion', 8], 'Marion', 'About 1000 BC'],
+    [1, 'Its tombs lie south of the houses, six of them in two rows. The copper comes from mines five kilometres to the east.', [350, 110, 470, 33, -12, 8, 0, [2, 4, 6]], ['marion', 8], 'Marion', 'About 1000 BC'],
+    [1, 'Soloi stands on the summit of a hill, a little back from the coast, with the richest copper of the island in the hills inland. Of its first centuries a single tomb is known.', [60, 0, 700, 27, -40, 40, 0, [0, 1, 2, 3, 4]], ['soloi', 7], 'Soloi', 'The 1000s to 800s BC'],
+    [2, 'Why a town stood at Chytroi, the ground itself tells: here the other great spring of the mountains comes out of the rock and waters the plain. No wall has been found round the town.', [10, 110, 700, 27, -20, 12, 0, [0, 1, 2, 3, 4]], ['chytroi', 11], 'Chytroi', 'After 1000 BC']],
   salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -120, 7, 0, [5, 6]], null, 'Salamis'] };
 for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
   for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 };
@@ -837,7 +845,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241443')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241604')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

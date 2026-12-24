@@ -4,7 +4,7 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612241443';
+import { beast } from './before-beasts.js?v=2612241604';
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
@@ -1929,3 +1929,4 @@ const COUNTRY9 = {
   irini: { r0: 19, r1: 190, n: 380 }, nitovikla: { r0: 34, r1: 300, n: 460 }, shillourokambos: { r0: 23, r1: 210, n: 420, kinds: ['oak', 'oak', 'pine', 'bush', 'bush'] }, alassa: { r0: 34, r1: 280, n: 460 },
   hillhouse: { r0: 13, r1: 170, n: 420 }, asprokremnos: { r0: 12, r1: 130, n: 380, kinds: ['oak', 'pine', 'pine', 'bush', 'bush'] }, idalion: { r0: 92, r1: 460, n: 620 }, enkomi2: { r0: 262, r1: 950, n: 900 }, halasultan: { r0: 290, r1: 950, n: 800 }, maa: { r0: 58, r1: 330, n: 420 }, kition: { r0: 34, r1: 620, n: 1500, y: -5.94, sheet: [-860, 460, -620, 2060, 13] }, pyla: { r0: 172, r1: 640, n: 560 } };
 for (const k9 in COUNTRY9) { const f9 = SCENES[k9]; SCENES[k9] = (K) => { const S = f9(K); country9(K, S, COUNTRY9[k9]); return S; }; }
+export { hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, pitch9, lathe9 }; // for before-scenes-b.js (the second file of scenes)
