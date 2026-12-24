@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241604';
-import { buildGlyph } from './before-glyphs.js?v=2612241604'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241604';
-import { SCENES } from './before-scenes.js?v=2612241604';
-import './before-scenes-b.js?v=2612241604'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612241604';
-import { FILM_SOURCES } from './before-sources.js?v=2612241604';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241635';
+import { buildGlyph } from './before-glyphs.js?v=2612241635'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241635';
+import { SCENES } from './before-scenes.js?v=2612241635';
+import './before-scenes-b.js?v=2612241635'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612241635';
+import { FILM_SOURCES } from './before-sources.js?v=2612241635';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -106,10 +106,13 @@ const FILM_STEPS = {
     [1, 'Lapethos lies on the north coast, on a narrow plain under the mountains, where a great spring rises. Its town has never been found.', [40, -330, 1080, 15, 172, 70, 0, [0, 1, 2, 3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
     [1, 'What is known are its tombs: some thirty of them, cut into the rock of a small plateau from about 1050 BC on.', [0, -6, 210, 38, -24, 62, 0, [0]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
     [1, 'They are family tombs, opened again for each burial. In two of them women lay with gold. In four, one to three people lay in the passage, outside the sealed chamber and without gifts; some scholars think they had to follow the dead.', [.1, -23.3, 6.2, 57, 0, 60.1, 0, [4, 5, 6, 7]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
-    [1, 'Marion, in the west, is the first lasting town of its bay, on two low plateaus by a river.', [-10, 0, 780, 28, -30, 12, 0, [0, 1, 3, 5]], ['marion', 8], 'Marion', 'About 1000 BC'],
-    [1, 'Its tombs lie south of the houses, six of them in two rows. The copper comes from mines five kilometres to the east.', [350, 110, 470, 33, -12, 8, 0, [2, 4, 6]], ['marion', 8], 'Marion', 'About 1000 BC'],
-    [1, 'Soloi stands on the summit of a hill, a little back from the coast, with the richest copper of the island in the hills inland. Of its first centuries a single tomb is known.', [60, 0, 700, 27, -40, 40, 0, [0, 1, 2, 3, 4]], ['soloi', 7], 'Soloi', 'The 1000s to 800s BC'],
-    [2, 'Why a town stood at Chytroi, the ground itself tells: here the other great spring of the mountains comes out of the rock and waters the plain. No wall has been found round the town.', [10, 110, 700, 27, -20, 12, 0, [0, 1, 2, 3, 4]], ['chytroi', 11], 'Chytroi', 'After 1000 BC']],
+    [1, 'Later Greeks said that Praxandros, a man of Laconia, founded Lapethos after the war of Troy. The Assyrian list of ten kings, of 673 BC, does not name it.', [0, -420, 900, 24, -8, 20, 0, [3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'Marion, in the west, is the first lasting town of its region, from about 1000 BC: houses on a low plateau above a river valley, some five kilometres from the sea.', [60, -10, 780, 28, -30, 12, 0, [0, 1, 3, 5]], ['marion', 8], 'Marion', 'About 1000 BC'],
+    [1, 'Its tombs lie south of the houses, six of them in two rows; in one, the dead were laid inside large jars. The copper comes from mines five kilometres to the east.', [350, 110, 470, 33, -12, 8, 0, [2, 4, 6]], ['marion', 8], 'Marion', 'About 1000 BC'],
+    [1, 'Soloi stands on a hill a little back from the coast, beside a river and a natural harbour, with the richest copper of the island in the hills inland.', [20, 0, 760, 27, -40, 44, 0, [0, 2, 3, 4, 5]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
+    [1, 'Its story begins about 1100 BC, and so far only its tombs tell it: round chambers cut into the rock, each reached by a passage. Later Greeks said that Akamas of Athens, a son of Theseus, founded the town.', [330, 80, 190, 34, -36, 8, 0, [1, 6]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
+    [2, 'Why a town stood at Chytroi, the ground itself tells: here the largest spring of the island comes out of the rock and waters the plain. No wall has been found round the town.', [40, 110, 760, 27, -20, 12, 0, [0, 1, 2, 4, 6]], ['chytroi', 11], 'Chytroi', 'After 1000 BC'],
+    [2, 'At its south-western edge lie tombs of the 800s BC. In one of them the dead wore two bronze brooches at the shoulders and had nearly 125 vases.', [-287, 219.4, 7.5, 40, -20, 11.6, 0, [3, 7, 8]], ['chytroi', 11], 'Chytroi', 'The 800s BC']],
   salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -120, 7, 0, [5, 6]], null, 'Salamis'] };
 for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
   for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 };
@@ -845,7 +848,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241604')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241635')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
