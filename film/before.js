@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240806';
-import { buildGlyph } from './before-glyphs.js?v=2612240806'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612240806';
-import { SCENES } from './before-scenes.js?v=2612240806';
-import { createCinema } from './before-cinema.js?v=2612240806';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240810';
+import { buildGlyph } from './before-glyphs.js?v=2612240810'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612240810';
+import { SCENES } from './before-scenes.js?v=2612240810';
+import { createCinema } from './before-cinema.js?v=2612240810';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -51,7 +51,14 @@ for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in 
 // separated, as far as was known, during the whole Bronze Age in Cyprus, there was no reason to suppose that there were other habits in Enkomi", and before it: "As
 // they assumed that burial and settlement areas were separated the excavators used a pit digging technique that ended up destroying settlement remains". The film
 // says so. (The shared data file is the other session's: it keeps its wording until that session changes it.)
-const FILM_TEXT = { 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' } };
+const FILM_TEXT = { 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' },
+  // the same fault in three more sentences (all quotations of the film were read through, 24.12.2026): whose "arms" (Wikipedia "Sea Peoples": the inscription "narrates a
+  // contemporary great movement of peoples in the eastern Mediterranean"; "a group of tribes who raided Egypt and other Eastern Mediterranean regions around 1200 BC");
+  // who Hiram was (Wikipedia "Hiram II": "the Phoenician king of Tyre from 737 to 729 BC"; which Hiram the bronze means is not agreed); whose words "events we know
+  // nothing about" are (C. Balandier, the study of the walls the memory cites).
+  collapse: { 4: 'In Egypt, Ramesses III has it carved on his temple in his eighth year, about 1175 BC, of the raiding peoples then on the move across the eastern Mediterranean, today called the Sea Peoples: "No land could stand before their arms, from Hatti, Kode, Carchemish, Arzawa, Alashiya on being cut off." Alashiya is the last land in his list.' },
+  tyre: { 1: 'Pieces of bronze found at Limassol in the 1870s carry a dedication of the 700s BC. The giver calls himself "Governor of the New City, servant of Hiram, the King of the Sidonians". A Hiram was king of Tyre from 737 to 729 BC; whether he is the one meant is not agreed. The pieces are in Paris now.' },
+  walls: { 1: 'About 700 BC Salamis and Idalion, and perhaps Kition, are violently destroyed. No text says by whom. It may have been the kingdoms themselves, attacking each other: "events we know nothing about", in the words of the scholar who studied these walls.' } };
 for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].text = f[k]; }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
@@ -764,7 +771,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612240806')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612240810')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
