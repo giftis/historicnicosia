@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241646';
-import { buildGlyph } from './before-glyphs.js?v=2612241646'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241646';
-import { SCENES } from './before-scenes.js?v=2612241646';
-import './before-scenes-b.js?v=2612241646'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612241646';
-import { FILM_SOURCES } from './before-sources.js?v=2612241646';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241732';
+import { buildGlyph } from './before-glyphs.js?v=2612241732'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241732';
+import { SCENES } from './before-scenes.js?v=2612241732';
+import './before-scenes-b.js?v=2612241732'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612241732';
+import { FILM_SOURCES } from './before-sources.js?v=2612241732';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -20,6 +20,9 @@ const Q0 = new URLSearchParams(location.search);
 // which of a scene's labels stand in the picture of which sentence (by their place in the scene's list); a sentence not named here shows them all
 const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, philia: { 1: [1, 2, 3, 4] }, uluburun: { 1: [1, 2] } };
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
+// film edition (24.12.2026, owner: "the cities' shapes and sizes ... need to match" the sites): where the shared data puts a place some way from the real site, the scene is set at the site itself.
+// maa: the headland of Maa-Palaeokastro at Coral Bay (OpenStreetMap: the site museum at 34.8528 N 32.3621 E, its entrance board at 34.8548 N 32.3634 E); the shared data had it 1 km to the north-west, inland on this map
+const PLACE9 = { maa: { lon: 32.3628, lat: 34.8538 } };
 const FILM_SCENES = {
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [3, 7, 6]] } },
   'copper-mine': { scene: 'ambelikou', near: { 0: [.6, -10, 27, 14, -6, 4.2, 0, [0, 1, 2, 3]], 1: [44.4, 23.4, 14.5, 36, -12, 3, 0, [4, 5]] } },
@@ -40,12 +43,12 @@ const FILM_SCENES = {
   'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3, 15]], 1: [-15.25, -52.3, 1.9, 10, -7, .74, 0, [9, 10, 11]] } },
   wells: { scene: 'well', near: { 3: [1, -6, 36, 38, -20, .5, 0, [3, 4, 5]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0, [1]] } },
-  forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0, [0, 1]], 2: [84, 92, 760, 31, 18, 14, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['nikolidhes', 1] } },
+  forts: { scene: 'nitovikla', near: { 1: [10, 0, 130, 28, 205, [8], 0, [0, 1, 3]], 2: [84, 92, 760, 31, 18, 14, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['nikolidhes', 1] } },
   salamis: { scene: 'salamis', near: { 1: [0, 8, 25, 30, -116, 1.6, 0, [0, 1, 2]], 2: [-3.3, 1.2, 5.6, 21, -102, 1.25, 0, [3, 4]] } },
-  maroni: { scene: 'maroni', near: { 1: [-3, 3, 66, 34, -34, [2], 0, [0, 1, 2, 3]], 2: [20, 520, 260, 25, -14, [2], 0, [4, 5, 6, 7]] } },
+  maroni: { scene: 'maroni', near: { 1: [-3, 3, 66, 34, -34, [2], 0, [0, 3, 9]], 2: [20, 520, 260, 25, -14, [2], 0, [4, 6, 7]] } },
   opheltas: { scene: 'opheltas', near: { 0: [-.2, -2.1, 4.5, 42, -21, 1.45, 0, [0, 1, 2]], 1: [-.64, -2.05, .44, 14, -82, 1.31, 0, [3]] } },
   cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0, [0]], 2: [1, 0, 46, 31, 14, .6, 0, [0]] } },
-  alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1, [2, 0]] } },
+  alashiya: { scene: 'alassa', place: 1, near: { 4: [16, 0, 150, 40, 270, 2, 1, [3, 1]] } },
   'hala-sultan': { scene: 'halasultan', near: { 1: [96, 24, 860, 35, -28, 0, 0, [0, 5, 6]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0, [0]] } },
   'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0, [0, 1]], 3: [0, 0, 30, 30, 30, 1, 0, []] } },
@@ -53,7 +56,7 @@ const FILM_SCENES = {
   'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 25, -62, 56, 0, [0, 1, 2, 3, 4]], 1: [284, 1.6, 15, 21, -128, 101, 0, [5, 6, 7]], 2: [-1.42, -1.84, 1.5, 50, -14, .1, 0, [0, 1, 2]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3]] }, by: { 2: ['lembalady', 1], 3: ['hoard', 1] } },
   aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0, [0, 1]], 2: [1, 0, 23, 21, 26, 1.3, 0, [1]] } },
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1, [2, 0]], 2: [.9, .6, 5.4, 41, 10, -.5, 1, [1]] } },
-  strongholds: { scene: 'maa', near: { 0: [0, -8, 170, 33, 8, 2, 0, [0, 1]], 1: [0, -16, 120, 28, 164, 2, 0, []], 2: [30, 8, 520, 39, 18, 0, 0, [0, 1, 3]] }, by: { 2: ['pyla', 1] } },
+  strongholds: { scene: 'maa', near: { 0: [0, -30, 190, 20, 272, 8, 0, [0, 1, 2, 6]], 1: [0, -60, 150, 30, 285, 6, 0, []], 2: [70, 30, 560, 30, 18, 0, 0, [4, 1, 2, 3]] }, by: { 2: ['pyla', 1] } },
   vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0, [3, 1, 0]], 2: [-.06, 0, .78, 30, -62, .16, 0, [2]] } },
 'erimi-workshop': { scene: 'erimi', near: { 1: [40, 20, 330, 38, -20, 10, 0, [4, 5, 6, 7, 8]] } } };
 // film edition (owner, 23.12.2026: the cat of the cat's grave stood over the tombs of Enkomi; "every piece of grafic needs to be unique not repeating"): no two memories carry the same sign
@@ -89,10 +92,11 @@ const FILM_TEXT = { // the film's own wording, by memory and shared sentence (24
   "nicosia-hill": { 1: "It is the oldest building found at Nicosia. Tools, grinding stones and obsidian, the black glass from Anatolia, are older still on this hill.", 3: "On this hill begins the story of Nicosia. It has an archive of its own, which opens when this one ends." },
   "philia": { 1: "At the same time come the plough, the loom with hanging weights, the donkey, and cattle again after five thousand years without them." },
   "copper-mine": { 1: "It is the earliest mining of the island's copper ore known so far. The village also has a potter's workshop. It was destroyed suddenly, and the last load of its kiln, 39 jugs, was left where it stood.", 3: "Far to the east, at Mari on the Euphrates, a clay tablet of the 1700s BC lists copper \"from the mountain of Alashiya\". Alashiya is the name by which the kings of the East know Cyprus: the island's copper has entered writing." },
-  "forts": { 0: "Towards the end of the Middle Bronze Age, about 1700 BC, forts are built in several parts of the island: a sign of troubled times.", 2: "In the middle of the island four forts stand on the cliffs of Ayios Sozomenos, south-east of where Nicosia will be, above a settlement by the river. This is the largest. Later it is strengthened with a tower of cut stone." },
+  "cat": { 0: "From about 8300 BC farmers live at Shillourokambos, near the south coast, a little east of where Limassol stands today. The island has no sheep, goats, cattle or deer of its own, so these animals arrive by boat, with people." },
+  "forts": { 0: "Towards the end of the Middle Bronze Age, about 1700 BC, forts are built in several parts of the island: a sign of troubled times.", 1: "One stands at Nitovikla, above the south shore of the Karpas, the long peninsula in the north-east. It is built of huge rough blocks and is used from about 1725 to 1450 BC.", 2: "In the middle of the island four forts stand on the cliffs of Ayios Sozomenos, south-east of where Nicosia will be, above a settlement by the river. This is the largest. Later it is strengthened with a tower of cut stone." },
   "enkomi": { 0: "From about 1550 BC, or a century earlier by another account, a town grows at Enkomi, near the east coast, on ground nobody had built on. Copper from the hills of Troodos is smelted here and shipped overseas.", 1: "It stands beside a lagoon at the mouth of the Pedieos, the river that flows past the place where Nicosia will stand. Ships come in to it from the sea. Today the lagoon is filled with silt and is dry land.", 2: "In time it has a wall of huge stone slabs, some 3.5 m long, at least three gates, and straight streets that cross at right angles." },
   "enkomi-tombs": { 4: "The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: \"I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea.\"" },
-  "maroni": { 0: "In the valley where the Maroni river reaches the south coast, a cluster of rich places grows between about 1650 and 1200 BC: a great house, a storehouse and a harbour." },
+  "maroni": { 0: "In the valley where the Maroni river reaches the south coast, a cluster of rich places grows between about 1650 and 1200 BC: a great house, a storehouse and a harbour.", 1: "On a low rise 500 m from the sea, at the place called Vournes, stands a great building of white cut stone, two floors high. Its core, 12 by 21.5 m, is about as large as a tennis court.", 2: "Down at the shore lies its harbour. The ground there is called Tsaroukkas: two large buildings stand above an open beach, and ships lie at anchor off it." },
   "alashiya": { 1: "He sends copper: \"I herewith send to you 500 talents of copper.\" That is probably about twelve tons.", 2: "And bad news: \"Behold, the Hand of Nergal is now in my country; he has slain all the men of my country, and there is not a single copper-worker.\" Nergal is a god of plague.", 3: "In another letter he complains of raiders from Lukka, on the coast of Anatolia to the north-west: \"men of Lukki, year by year, seize villages in my own country.\"", 4: "The clay of these letters was traced to the foothills of Troodos, most likely near Kalavasos or Alassa. At Alassa, in the 1200s BC, stands a great house of cut stone with its own wine press: 1,410 square metres, as large as five tennis courts." },
   "uluburun": { 1: "It carries 354 ingots of copper, about ten tons, most of them cast in the shape of an ox hide with four handles. The copper comes from Cyprus." },
   "hittites": { 0: "About 1400 BC a lord under the king of the Hittites raids the island. The king, far inland in Anatolia, tells him off: \"The land of Alasiya is mine— recognize it as such!\"" },
@@ -143,7 +147,12 @@ const FILM_STEPS = {
     [2, 'Why a town stood at Chytroi, the ground itself tells: here the largest spring of the island comes out of the rock and waters the plain. No wall has been found round the town.', [40, 110, 760, 27, -20, 12, 0, [0, 1, 2, 4, 6]], ['chytroi', 11], 'Chytroi', 'After 1000 BC'],
     [2, 'At its south-western edge lie tombs of the 800s BC. In one of them stood nearly 125 vases.', [-287, 219.4, 7.5, 40, -20, [.4], 0, [3, 7]], ['chytroi', 11], 'Chytroi', 'The 800s BC'],
     [2, 'The dead of that tomb wore two brooches of bronze, one at each shoulder, to pin the dress.', [-283.6, 218.52, .78, 54, 0, [.07], 0, [8]], ['chytroi', 11], 'Chytroi', 'The 800s BC']],
-  salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -120, 7, 0, [5, 6]], null, 'Salamis'] };
+  /*maroni*/maroni: [[1, 'In its east wing olive oil is pressed and stored in great jars. Four jars found here carry signs of a writing that nobody can read today. Across the street stands a storehouse of the same size.', [5.2, 6, 22, 40, -62, [1], 0, [1, 2, 10]], null, 'Vournes'],
+    [2, 'The ships are held by anchors of stone: slabs with a hole for the rope. Divers have counted 41 of them on the sea floor here, and some were left half made.', [44.1, 483, 5.6, 30, 24, [.3], 0, [11, 12]], null, 'Tsaroukkas'],
+    [2, 'In the low bank beside the harbour lie the tombs of the town, cut into the rock. At least 26 of them were opened in 1897.', [-100, 476, 54, 17, 8, [2], 0, [6]], null, 'Tsaroukkas'],
+    [2, 'Their gifts came from far away: more than 90 painted vases from Greece, one of them with fish, a flask from Crete, glass and gold, and two small boats of clay.', [-95.9, 495.9, 2.5, 40, 4, [.2], 0, [13, 14, 15, 16, 17]], null, 'Tsaroukkas']],
+  /*/maroni*//*forts*/forts: [1, 'The fort is a square of 40 by 36 m round a court. Its gate lies between two towers, and whoever comes in must turn to the left. One tower holds a cistern more than 7 m deep; inside are a kitchen with its hearth and rooms along the walls.', [2, -4, 64, 44, 205, [3], 0, [1, 2, 3, 4]], null, 'Nitovikla'],
+  /*/forts*/salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -120, 7, 0, [5, 6]], null, 'Salamis'] };
 for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
   for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 };
     const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); } }
@@ -638,7 +647,7 @@ function prepare9(dt) {
   const K = kit9(sb[0]); ready9 = { key: sb[0], K, S: SCENES[sb[0]](K), n: 1 }; K.group.traverse((o) => { if (o.isMesh && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } }); K.group.scale.setScalar(1e-7); K.group.position.set(cam.x, .02, cam.z); K.group.visible = true; scene.add(K.group); ready9.vis = new Map(K.group.children.map((o) => [o, o.visible])); ready9.now = []; ready9.i = 0; for (const o of K.group.children) o.visible = false; /* drawn once, too small to see: its shapes, pictures and programs reach the graphics card now, not in the flight */
 }
 function openScene(m) {
-  const p = m.sceneAt || (m.places && m.places[m.scenePlace || 0]), want = !!(m.scene && SCENES[m.scene] && p); // (film edition: a scene may stand at another of the memory's places than the first)
+  const p0 = m.sceneAt || (m.places && m.places[m.scenePlace || 0]), p = p0 && PLACE9[m.scene] ? { ...p0, ...PLACE9[m.scene] } : p0, want = !!(m.scene && SCENES[m.scene] && p); // (film edition: a scene may stand at another of the memory's places than the first)
   if (closeup && want && closeup.key === m.scene && closeup.lon === p.lon && closeup.lat === p.lat) { closeup.id = m.id; return; } // the next memory is at the same place: the place stays as it is
   leaveScene(); if (ready9 && !(want && ready9.key === m.scene)) { scene.remove(ready9.K.group); ready9.K.dispose(); ready9 = null; }
   if (!want) return;
@@ -892,7 +901,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241646')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241732')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
