@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241834';
-import { buildGlyph } from './before-glyphs.js?v=2612241834'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241834';
-import { SCENES } from './before-scenes.js?v=2612241834';
-import './before-scenes-b.js?v=2612241834'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612241834';
-import { FILM_SOURCES } from './before-sources.js?v=2612241834';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612242159';
+import { buildGlyph } from './before-glyphs.js?v=2612242159'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612242159';
+import { SCENES } from './before-scenes.js?v=2612242159';
+import './before-scenes-b.js?v=2612242159'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612242159';
+import { FILM_SOURCES } from './before-sources.js?v=2612242159';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -40,7 +40,7 @@ const FILM_SCENES = {
   akanthou: { scene: 'akanthou', near: { 0: [2, 20.02, .43, 46, -5, [.16], 0, [4, 5, 6]] } },
   vrysi: { scene: 'vrysi', near: { 0: [2, 14, 235, 30, 58, 8, 0, [0, 1, 2, 3, 4]], 1: [-.4, -.5, 26, 15, -5, 6.4, 0, [0, 1, 2, 3, 4]] }, by: { 1: ['vrysihouse', 0] } },
   'two-towns': { scene: 'idalion', near: { 1: [0, 0, 118, 34, 24, 24, 0, [0, 1, 2]], 2: [-10, 46, 400, 25, 152, 4, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['tamassos', 1] } },
-  philia: { scene: 'marki', near: { 3: [40, 4, 250, 41, -18, 0, 0, [5, 6]] } },
+  philia: { scene: 'marki', near: { 1: [-1.4, 5.4, 17, 25, 8, 1, 0, [1, 2, 3, 4]], 3: [40, 4, 250, 41, -18, 0, 0, [6, 7]] } },
   kition: { scene: 'kition', near: { 1: [-3.6, 14, 19, 12, 0, 8.2, 0, [1]] } },
   kingdoms: { scene: 'paphos', near: { 1: [1, -9, 60, 41, -36, 3, 0, [0, 1, 2]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
@@ -54,7 +54,7 @@ const FILM_SCENES = {
   salamis: { scene: 'salamis', near: { 1: [0, 8, 25, 30, -116, 1.6, 0, [0, 1, 2]], 2: [-3.3, 1.2, 5.6, 21, -102, 1.25, 0, [3, 4]] } },
   maroni: { scene: 'maroni', near: { 1: [-3, 3, 66, 34, -34, [2], 0, [0, 3, 9]], 2: [20, 520, 260, 25, -14, [2], 0, [4, 6, 7]] } },
   opheltas: { scene: 'opheltas', near: { 0: [-.2, -2.1, 4.5, 42, -21, 1.45, 0, [0, 1, 2]], 1: [-.64, -2.05, .44, 14, -82, 1.31, 0, [3]] } },
-  cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0, [0]], 2: [1, 0, 46, 31, 14, .6, 0, [0]] } },
+  cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0, [0, 1]], 2: [34, 20, 230, 38, 14, 0, 0, [2, 3, 5, 6, 7]], 3: [31, 13, 36, 30, 40, .5, 0, [3]] } },
   alashiya: { scene: 'alassa', place: 1, near: { 4: [16, 0, 150, 40, 270, 2, 1, [3, 1]] } },
   'hala-sultan': { scene: 'halasultan', near: { 1: [96, 24, 860, 35, -28, 0, 0, [0, 5, 6]], 2: [5, 9, 3.2, 40, -8, .1, 0, [7, 8, 9, 10, 11]], 3: [330, 90, 1600, 40, -28, 0, 0, [6, 12]] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0, [0]] } },
@@ -922,7 +922,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241834')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612242159')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

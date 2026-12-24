@@ -4,7 +4,7 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612241834';
+import { beast } from './before-beasts.js?v=2612242159';
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
@@ -417,9 +417,10 @@ export const SCENES = {
     for (const x of [-8.4, -6.8]) K.mesh(new T.CylinderGeometry(.05, .06, 2, 8), wood, x, 1, -.8); K.mesh(new T.CylinderGeometry(.05, .05, 1.8, 8), wood, -7.6, 1.95, -.8).rotation.z = Math.PI / 2;
     for (let i = 0; i < 11; i++) { const x = -8.3 + i * .14; K.mesh(new T.BoxGeometry(.012, 1.5, .012), K.plain(0xe9dfc8), x, 1.18, -.8); K.mesh(new T.SphereGeometry(.05, 8, 6), K.plain(0xb07a52, { rough: 1 }), x, .38, -.8); }
     K.person({ at: [-7.6, -.2], face: 180, woman: true }); K.person({ at: [.6, 3], face: 60, clip: 'Sitting' }); K.mesh(new T.DodecahedronGeometry(.3, 0), K.mat('rubble', .8, .8, { tile: 1 }), .6, .16, 2.98).scale.set(1.2, .7, 1);
-    K.person({ at: [3, 1.5], face: -60, woman: true }); K.person({ at: [4.2, 9], walk: [[4.2, 9], [12, 13], [21, 11]], speed: .8 });
-    K.animal('donkey', { at: [5.4, 9.8], h: 1.3, walk: [[5.4, 9.8], [13.2, 13.8], [22.2, 11.8]], speed: .8 });
-    { const g = new T.Group(); g.position.set(6.2, 0, 4.6); g.rotation.y = .5; K.add(g); const b = (geo, x, y, z, rz) => { const m = new T.Mesh(geo, wood); m.position.set(x, y, z); m.rotation.z = rz || 0; g.add(m); }; b(new T.CylinderGeometry(.04, .05, 2.6, 7), .6, .42, 0, 1.25); b(new T.CylinderGeometry(.05, .06, 1, 7), -.55, .32, 0, -.5); b(new T.CylinderGeometry(.03, .03, .8, 6), -.8, .72, 0, .15); } // film edition: the sentence names the plough: a wooden one, lying in the yard (its form is assumed)
+    K.person({ at: [3, 1.5], face: -60, woman: true }); K.person({ at: [6.2, 12], walk: [[6.2, 12], [13, 14], [21, 11]], speed: .8 });
+    K.animal('donkey', { at: [-2.8, 7.4], h: 1.3, face: 120 }); /* the donkey, the plough and two cattle stand on the open ground before the yard (film edition: the sentence names plough, loom, donkey and cattle) */
+    beast(K, 'ox', { at: [3.3, 7.6], y: 0, face: 150, act: 'stand' }); beast(K, 'ox', { at: [1.9, 10.2], y: 0, face: 40, act: 'graze', size: .94 });
+    { const g = new T.Group(); g.position.set(.2, 0, 6.6); g.rotation.y = .5; K.add(g); const b = (geo, x, y, z, rz) => { const m = new T.Mesh(geo, wood); m.position.set(x, y, z); m.rotation.z = rz || 0; g.add(m); }; b(new T.CylinderGeometry(.04, .05, 2.6, 7), .6, .42, 0, 1.25); b(new T.CylinderGeometry(.05, .06, 1, 7), -.55, .32, 0, -.5); b(new T.CylinderGeometry(.03, .03, .8, 6), -.8, .72, 0, .15); } // film edition: the sentence names the plough: a wooden one, lying on the ground (its form is assumed)
     K.prop('planter_pot_clay', -3.2, -.4, 1.6, .3); K.prop('jug_01', 2.4, -2.9, 1.5, 1); K.prop('planter_pot_clay', 6.4, 1.4, 1.4, 2); K.prop('wicker_basket_01', 1.4, 2.4, 1, .7);
     for (const [x, z, s] of [[-19, -10, 2], [18, -13, 1.8], [-18, 15, 2.1], [2, 20, 2], [24, 3, 1.7]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
     // FILM EDITION (24.12.2026): the village at its two recorded sizes. Read (Wikipedia "Marki Alonia"): "The settlement began as a very small village which gradually
@@ -429,10 +430,13 @@ export const SCENES = {
     // on one alignment for about 400 people. Assumed: the number of houses at each time (five or six people to a house), where they stand, the ground the village covers.
     boxHouse(K, -20, -4, 7, 4.6, 2.5, { rot: .05 }); boxHouse(K, 18.5, -5, 6, 4.4, 2.4, { rot: .1, door: -1 }); boxHouse(K, -21, 9.5, 6, 4.5, 2.4, { rot: 3.1 }); boxHouse(K, -2, -15, 7, 4.5, 2.5);
     const n0 = K.group.children.length, fld = townField(K, { x0: -60, x1: 60, z0: -50, z1: 50, bx: 36, bz: 22, st: 3.5, streets: false, keep: (x, z, rr) => !(Math.abs(x) < 27 + rr && Math.abs(z) < 21 + rr) }); pitch9(K, 112, .25, 0, Math.PI / 2);
+    /* film edition (24.12.2026): the middle of the grown village was empty (the first village stood there and nothing round it): now the houses of the grown village stand between and round the first ones, on the same alignment, five or six people to a house for some 400 */
+    const early = [[-7, -3.5, 6], [3.6, -5.5, 4.5], [9.5, 4, 5], [-8.5, 7, 4.5], [-20, -4, 4.5], [18.5, -5, 4], [-21, 9.5, 4], [-2, -15, 4.5], [0, 2, 8]];
+    const mid = townField(K, { x0: -30, x1: 30, z0: -24, z1: 24, bx: 27, bz: 21, st: 3.5, streets: false, keep: (x, z, rr) => Math.abs(x) < 29 && Math.abs(z) < 23 && early.every((q) => Math.hypot(q[0] - x, q[1] - z) > q[2] + rr + 1.2) });
     const late = K.group.children.slice(n0); for (const o of late) o.visible = false;
-    return { top: 3, cut: null, shadowR: 150, labels: [[-7, 3.2, -3.5, 'Mud brick on stone footings', 'note'], [-7.6, 2.5, -.8, 'A loom with hanging weights', 'note'], [10, 1.9, 11, 'The donkey is new to the island', 'note'], [6.2, 1.1, 4.6, 'A plough', 'note'],
+    return { top: 3, cut: null, shadowR: 150, labels: [[-7, 3.2, -3.5, 'Mud brick on stone footings', 'note'], [-7.6, 2.5, -.8, 'A loom with hanging weights', 'note'], [.2, 1.2, 6.6, 'A plough', 'note', 60], [2.9, 2.0, 8.6, 'Cattle', 'note', 60], [-2.8, 2.0, 7.4, 'A donkey', 'note', 60],
         [3.6, 3.7, -5.5, 'The first village: forty or fifty people', 'note', 120], [0, 12, -30, 'Some 400 years later: about 400 people', 'note', 600], [112, 5, -66, 'For size: a football pitch, 105 by 68 m', 'note', 600]],
-      note: { film: 'the beams and rims of the roofs, the door frames, the tone of the mud, the light and the shadows.', recorded: 'square-cornered buildings of mould-made mud brick on stone footings, with open yards; the loom with weights; the donkey; a village that grew from a founding group of forty or fifty people to some 400 inhabitants about 400 years later, its walls keeping one alignment.', assumed: 'the plan of the houses and yards, their heights and flat roofs, the people, the jars; how many houses stood at each time (eight at first, ' + (fld.length + 8) + ' when grown: five or six people to a house), where they stood and how much ground they covered.' },
+      note: { film: 'the beams and rims of the roofs, the door frames, the tone of the mud, the light and the shadows.', recorded: 'square-cornered buildings of mould-made mud brick on stone footings, with open yards; the loom with weights; the donkey; a village that grew from a founding group of forty or fifty people to some 400 inhabitants about 400 years later, its walls keeping one alignment.', assumed: 'the plan of the houses and yards, their heights and flat roofs, the people, the jars; how many houses stood at each time (eight at first, ' + (fld.length + mid.length + 8) + ' when grown: five or six people to a house), where they stood and how much ground they covered.' },
       update(dt, form, step) { const on = step >= 3; for (const o of late) o.visible = on; } }; // the grown village shows only in the last sentence
   },
   // Enkomi, 1550 to 1200 BC. Recorded: a town wall of huge stone slabs up to 3.5 m long, at least three gates, streets thought to cross at right angles, copper smelted in the town,
@@ -831,35 +835,58 @@ export const SCENES = {
       update() {},
     };
   },
-  // FILM EDITION (23.12.2026): a scene the film adds. Shillourokambos, about 7500 BC. Read on 23.12.2026: Wikipedia "Shillourokambos" (the grave after Vigne and
-  // others 2004). Recorded: "skeletons, of both a human and a cat, laid close together"; the cat eight months old; the grave 9,500 years old; in the middle and late
-  // phases "circular stone houses"; "The site contains wells and cattle enclosures as well".
-  // Assumed: how far the cat lay from the person (the page says only "close together"), the size and form of both pits, the houses' sizes, heights and flat roofs, the
-  // form of the enclosure (posts and rails) and of the well's mouth, where each thing stands, the people. Nobody is shown in the grave: the two pits only.
+  // FILM EDITION (24.12.2026): Shillourokambos, rebuilt as a whole settlement. Read: Wikipedia "Shillourokambos" ("a Pre-Pottery Neolithic B (PPNB) site near Parekklisia, 6 km east of Limassol ... located on a low plateau";
+  // "The architecture of phases A and B (8200-7500 BC, calibrated) is characterised by circular wattle and daub structures, with post holes cut into the bedrock. Some deep pits may have served as wells."; "The site
+  // contains wells and cattle enclosures as well. The middle and late phases (7500 BC) conform more closely to the Khirokitia culture with circular stone houses"; "a Neolithic grave was excavated ... that contained skeletons,
+  // of both a human and a cat, laid close together. The grave is estimated to be 9,500 years old"; "8-month-old cat"; "The cat specimen is large and closely resembles the African wildcat"); French Wikipedia "Shillourokambos"
+  // ("Le site se trouve sur un petit plateau encadre par deux vallons ... Il a une superficie de deux hectares."); ancientcyprus.com, compendium "Neolithic round houses": "the earliest phase (Early Phase A) left its buildings
+  // only 'in negative': features cut into the soft havara bedrock. There are cylindrical wells and basins, ditches, and post-holes and stake holes outlining trapezoidal and circular enclosures, some of them possibly animal pens.
+  // The first buildings there were of wood, and only in later phases were house foundations laid with boulders brought from the Troodos"; wells "cylindrical shafts in the havara, belling out at the base".
+  // The settlement is drawn at its recorded 2 hectares (an oval of 176 by 144 m: pi x 88 x 72 = 2 ha). The number and places of the houses, pens, wells and the ditch, and the form of the cattle and the cat, are assumed.
+  // The grave is two pits only.
   shillourokambos(K) {
-    const T = K.THREE, TAU = Math.PI * 2, stone = () => K.mat('rubble', 1, 1, { tile: 1.5 }), wood = K.plain(0x5b452f, { rough: 1 }), dark = K.plain(0x1d1610, { rough: 1 });
-    function house(x, z, d, da) { const r = d / 2, h = 1.9 + r * .1; arcWall(K, r, .45, 0, h, 0, TAU, stone(), x, z); K.mesh(new T.CylinderGeometry(r + .1, r + .06, .22, 28), K.mat('mud', d, d, { tile: 3.6, color: 0xd6c4a0 }), x, h + .11, z);
-      K.mesh(new T.TorusGeometry(r + .03, .09, 6, 28), K.mat('mud', d * 3, .6, { tile: 2.6, color: 0xbfa680 }), x, h + .2, z).rotation.x = Math.PI / 2;
-      const dr = K.mesh(new T.BoxGeometry(.75, 1.3, .5), dark, x + Math.sin(da) * (r - .2), .65, z + Math.cos(da) * (r - .2)); dr.rotation.y = da; K.shadow(x, z, r * 1.45, .34); }
-    for (const [x, z, d, da] of [[-9, -6, 5.6, .6], [-2.5, -9.5, 4.4, .2], [4.5, -8, 6.2, -.3], [-12, 2, 4.8, 1.3], [10.5, -2.5, 4.6, -1], [-5.5, -2.5, 3.8, .9]]) house(x, z, d, da);
-    // the grave: the pit of a person and, close beside it, the small pit of the cat. The dug-out earth lies in a low bank round each
-    const pit = (x, z, a, b, rot) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rot; K.add(g); const f = new T.Mesh(new T.CircleGeometry(1, 28), K.plain(0x2c2118, { rough: 1 })); f.rotation.x = -Math.PI / 2; f.scale.set(a, b, 1); f.position.y = .035; g.add(f);
-      const rim = new T.Mesh(new T.TorusGeometry(1, .09, 5, 30), K.mat('mud', 4, .6, { tile: 2, color: 0xd9c4a0 })); rim.rotation.x = Math.PI / 2; rim.scale.set(a + .12, b + .12, .28); rim.position.y = .02; g.add(rim); };
-    pit(2.2, 4.2, .85, .5, .35); pit(3.25, 3.25, .3, .2, .35); K.shadow(2.5, 3.9, 1.6, .22);
-    // a well: its round mouth, ringed with the stone that was dug out
-    K.mesh(new T.TorusGeometry(.75, .2, 8, 22), K.mat('rubble', 3, .6, { tile: 1.2 }), -4.5, .1, 6.5).rotation.x = Math.PI / 2; K.mesh(new T.CircleGeometry(.6, 22), K.plain(0x15120d, { rough: 1 }), -4.5, .06, 6.5).rotation.x = -Math.PI / 2;
-    // an enclosure for cattle: posts and two rails (its form is assumed), open on one side
-    const EX = 13, EZ = 8.5, ER = 6.5; for (let i = 0; i < 44; i++) { const a = .35 + i / 44 * (TAU - .7); K.mesh(new T.CylinderGeometry(.055, .07, 1.25, 6), wood, EX + Math.cos(a) * ER, .62, EZ + Math.sin(a) * ER); }
-    for (const y of [.45, .95]) { const r = K.mesh(new T.TorusGeometry(ER, .035, 5, 80, TAU - .7), wood, EX, y, EZ); r.rotation.x = Math.PI / 2; r.rotation.z = -.35; }
-    // people (assumed): three stand at the grave, one draws water, one walks to the enclosure
-    K.person({ at: [.4, 5.4], face: 60 }); K.person({ at: [1.5, 6.3], face: 25, woman: true }); K.person({ at: [4.4, 5.3], face: -55 });
-    K.person({ at: [-5.5, 7.1], face: 130, woman: true }); K.person({ at: [-1, -4], walk: [[-1, -4], [5, 1], [8.6, 5.2]], speed: .8 });
+    const T = K.THREE, TAU = Math.PI * 2, stone = () => K.mat('rubble', 1, 1, { tile: 1.5 }), wood = K.plain(0x5b452f, { rough: 1 }), dark = K.plain(0x1d1610, { rough: 1 }), AX = 88, AZ = 72;
+    const inst = (geo, mat, L) => { const m = new T.InstancedMesh(geo, mat, L.length), M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), V = new T.Vector3(), S = new T.Vector3(); L.forEach(([x, y, z, sx, sy, sz, ry, rz], i) => { M.compose(V.set(x, y, z), Q.setFromEuler(E.set(0, ry || 0, rz || 0)), S.set(sx, sy, sz)); m.setMatrixAt(i, M); }); m.frustumCulled = false; K.add(m); return m; };
+    const taken = [[2.6, 4, 9], [-4.5, 6.5, 6], [31, 13, 20], [-30, -22, 15], [60, 28, 14], [0, 0, 0]]; /* grave, well, the pens */
+    const free = (x, z, r) => (x / (AX - 6)) ** 2 + (z / (AZ - 6)) ** 2 < 1 && !taken.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r);
+    /* round houses of wattle and daub (phases A and B): a ring of posts with daub between them and a roof of reed on poles; the later ones of stone */
+    const reed = K.mat('grass', 6, 2, { tile: 1.2, color: new T.Color(1.28, 1.04, .62), normal: false }), daub = (d) => K.mat('mud', d * 2, 1.4, { tile: 3, color: 0xe2cca4 });
+    function wattle(x, z, d, da) { const r = d / 2, h = 1.5; arcWall(K, r, .24, 0, h, 0, TAU, daub(d), x, z); const c = K.mesh(new T.ConeGeometry(r + .55, 1.5 + r * .22, 22, 1, true), reed, x, h + (1.5 + r * .22) / 2 - .06, z); c.material.side = T.DoubleSide;
+      K.mesh(new T.TorusGeometry(r + .02, .06, 5, 22), wood, x, h + .03, z).rotation.x = Math.PI / 2; const dr = K.mesh(new T.BoxGeometry(.7, 1.15, .4), dark, x + Math.sin(da) * (r - .1), .58, z + Math.cos(da) * (r - .1)); dr.rotation.y = da; K.shadow(x, z, r * 1.5, .3); }
+    function stoneHouse(x, z, d, da) { const r = d / 2, h = 1.9 + r * .1; arcWall(K, r, .45, 0, h, 0, TAU, stone(), x, z); K.mesh(new T.CylinderGeometry(r + .1, r + .06, .22, 28), K.mat('mud', d, d, { tile: 3.6, color: 0xd6c4a0 }), x, h + .11, z);
+      K.mesh(new T.TorusGeometry(r + .03, .09, 6, 28), K.mat('mud', d * 3, .6, { tile: 2.6, color: 0xbfa680 }), x, h + .2, z).rotation.x = Math.PI / 2; const dr = K.mesh(new T.BoxGeometry(.75, 1.3, .5), dark, x + Math.sin(da) * (r - .2), .65, z + Math.cos(da) * (r - .2)); dr.rotation.y = da; K.shadow(x, z, r * 1.45, .34); }
+    const SH = [[-9, -6, 5.6, .6], [-2.5, -11, 4.4, .2], [9, -9, 6.2, -.3], [-14, 3, 4.8, 1.3]]; for (const [x, z, d, da] of SH) { stoneHouse(x, z, d, da); taken.push([x, z, d / 2 + 2]); }
+    let n = 0; for (let i = 0; i < 900 && n < 36; i++) { const x = (K.rnd() * 2 - 1) * (AX - 8), z = (K.rnd() * 2 - 1) * (AZ - 8), d = 3.4 + K.rnd() * 2.6; if (!free(x, z, d / 2 + 3.2)) continue; wattle(x, z, d, K.rnd() * TAU); taken.push([x, z, d / 2 + 3.2]); n++; }
+    (K.keep9 = K.keep9 || []).push(...taken.map((q) => [q[0], q[1], q[2] + 2]));
+    /* the grave: the pit of a person and, close beside it, the small pit of the cat; the earth dug out lies in a low bank round each */
+    const pit = (x, z, a, b, rot, dp) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = rot; K.add(g); const ear = K.mat('mud', 3, 1, { tile: 1.4, color: 0xb59a73, side: T.DoubleSide, normal: false });
+      /* a bowl dug in the ground: dark earth floor and steep wall, the dug-out earth heaped in a lighter bank round it */
+      const inn = [[0, .02], [.8, .02], [.86, .09]], out = [[.86, .09], [.97, .13], [1.12, .08], [1.3, .0]]; void dp; /* a pit seen from above: its dark floor, and the earth thrown out in a low ring a hand high (as a bowl with a wide bank it stood on the ground like a hat) */
+      const f = new T.Mesh(new T.LatheGeometry(inn.map((p) => new T.Vector2(p[0], p[1])), 36), K.plain(0x2c2118, { rough: 1, side: T.DoubleSide })); f.scale.set(a, 1, b); g.add(f); const bk = new T.Mesh(new T.LatheGeometry(out.map((p) => new T.Vector2(p[0], p[1])), 36), ear); bk.scale.set(a, 1, b); g.add(bk); };
+    pit(2.1, 4.3, 1.3, .75, .35, .5); pit(4.1, 2.9, .55, .33, .35, .3); K.shadow(2.5, 3.9, 1.6, .22);
+    /* wells: a round shaft cut in the soft rock, its mouth ringed with the earth dug out */
+    for (const [x, z] of [[-4.5, 6.5], [-38, 20], [47, -30]]) { K.mesh(new T.TorusGeometry(.8, .24, 8, 22), K.mat('mud', 3, .6, { tile: 1.6, color: 0xd9c4a0 }), x, .1, z).rotation.x = Math.PI / 2; K.mesh(new T.CircleGeometry(.62, 22), K.plain(0x15120d, { rough: 1 }), x, .07, z).rotation.x = -Math.PI / 2; }
+    /* basins cut in the rock */
+    for (const [x, z, r] of [[12, 8, .6], [-20, -26, .7], [22, 34, .55], [-52, 8, .65]]) K.mesh(new T.CircleGeometry(r, 18), K.plain(0x3a2d21, { rough: 1 }), x, .04, z).rotation.x = -Math.PI / 2;
+    /* pens of posts and rails: one with sides that are not parallel (a trapezoid), one round; cattle stand in them */
+    { const post = new T.CylinderGeometry(.055, .07, 1.25, 6), L = [], rails = [], side = (x0, z0, x1, z1) => { const len = Math.hypot(x1 - x0, z1 - z0), k = Math.max(2, Math.round(len / 1.3)); for (let i = 0; i <= k; i++) L.push([x0 + (x1 - x0) * i / k, .62, z0 + (z1 - z0) * i / k, 1, 1, 1]); for (const y of [.45, .95]) rails.push([(x0 + x1) / 2, y, (z0 + z1) / 2, len, 1, 1, -Math.atan2(z1 - z0, x1 - x0)]); };
+      const P = [[24, 3], [40, 5], [38, 24], [24, 24]]; for (let i = 0; i < 4; i++) { if (i === 3) { const [a, b] = [P[3], P[0]]; const gx = (a[0] + b[0]) / 2, gz = (a[1] + b[1]) / 2; side(a[0], a[1], gx, gz - 2.2); side(gx, gz + 2.2, b[0], b[1]); } else side(P[i][0], P[i][1], P[(i + 1) % 4][0], P[(i + 1) % 4][1]); }
+      const cx = -30, cz = -22, cr = 7, k = 34; for (let i = 0; i < k; i++) { const a = .3 + i / k * (TAU - .6); L.push([cx + Math.cos(a) * cr, .62, cz + Math.sin(a) * cr, 1, 1, 1]); } for (const y of [.45, .95]) { const r = K.mesh(new T.TorusGeometry(cr, .035, 5, 60, TAU - .6), wood, cx, y, cz); r.rotation.x = Math.PI / 2; r.rotation.z = .3 - 0; }
+      inst(post, wood, L); inst(new T.BoxGeometry(1, .07, .07), wood, rails.map(([x, y, z, l, a, b, ry]) => [x, y, z, l, 1, 1, ry]));
+      /* cattle in the pens (the modelled ox of before-beasts.js) */
+      for (const [x, z, a, act] of [[31, 12, .5, 'stand'], [34, 18, 2.2, 'graze'], [28, 16, 4, 'stand'], [-31, -21, 1, 'graze'], [-28, -24, 3.3, 'stand']]) beast(K, 'ox', { at: [x, z], y: 0, face: 90 - a * 180 / Math.PI, act, size: .92 + ((x * 7) % 5) * .03 }); }
+    /* a wildcat-like cat, sitting at the edge of the houses nearest the grave */
+    { const g = new T.Group(), cc = K.plain(0x8a7455, { rough: 1 }); g.position.set(4.9, 0, 5.0); g.rotation.y = 3.6; K.add(g); const part = (geo, x, y, z, rx, rz) => { const m = new T.Mesh(geo, cc); m.position.set(x, y, z); m.rotation.set(rx || 0, 0, rz || 0); g.add(m); return m; };
+      part(new T.CapsuleGeometry(.1, .2, 3, 8), 0, .2, 0, .6, 0); part(new T.SphereGeometry(.085, 9, 7), 0, .37, .12); part(new T.ConeGeometry(.03, .06, 4), -.05, .45, .12); part(new T.ConeGeometry(.03, .06, 4), .05, .45, .12); part(new T.CylinderGeometry(.02, .025, .5, 6), .08, .06, -.14, 0, 1.5); part(new T.CylinderGeometry(.04, .04, .2, 6), .07, .1, .07); part(new T.CylinderGeometry(.04, .04, .2, 6), -.07, .1, .07); }
+    /* people: three stand at the grave, one draws water, one carries, some at the houses and the pens */
+    K.person({ at: [-.6, 6.6], face: 60 }); K.person({ at: [1.2, 7.6], face: 25, woman: true }); K.person({ at: [5.6, 6.2], face: -55 });
+    K.person({ at: [-5.5, 7.1], face: 130, woman: true }); K.person({ at: [-1, -4], walk: [[-1, -4], [5, 1], [8.6, 5.2]], speed: .8 }); K.person({ at: [36, 14], face: 200 }); K.person({ at: [-34, -18], face: 40, woman: true }); K.person({ at: [20, -20], walk: [[20, -20], [14, -4], [4, 10]], speed: .75, woman: true });
     K.prop('wicker_basket_01', -3.7, 7.3, 1.1, .5);
-    for (const [x, z, s] of [[-24, -12, 2], [22, -15, 1.8], [-22, 14, 2.1], [26, 2, 1.7], [-4, -22, 2], [6, 22, 1.9], [-14, 21, 2.2]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    pitch9(K, 140, .25, 0, Math.PI / 2);
     return {
       top: 3, cut: null,
-      labels: [[2.6, 2.3, 2.6, 'The grave of a person; close beside it, a cat of eight months', 'note'], [4.5, 3.4, -8, 'Round houses of stone', 'note'], [EX, 1.9, EZ, 'An enclosure for cattle', 'note'], [-4.5, .9, 6.5, 'A well', 'note']],
-      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'a person and a cat of eight months buried close together, about 9,500 years ago; round houses of stone in these centuries; wells and enclosures for cattle.', assumed: 'how far the cat lay from the person, the size and form of both pits, the size, height and flat roofs of the houses, the form of the enclosure and of the well\'s mouth, where each thing stands, the people. Nobody is shown in the grave: the two pits only.' },
+      labels: [[1.4, 1.1, 4.4, 'The grave of a person', 'note', 40], [3.9, .7, 3.0, 'The cat, eight months old', 'note', 40], [-9, 4.6, -6, 'Round houses of stone', 'note', 400], [31, 2.6, 13, 'A pen for cattle', 'note', 400], [-4.5, .9, 6.5, 'A well', 'note', 60], [-45, 5, -45, 'The settlement: about 2 hectares, as much as three football pitches', 'note', 900], [140, 6, 0, 'For size: a football pitch, 105 by 68 m', 'note', 900], [2.6, 3, 4.2, 'The grave of a person and a cat', 'note', 400]],
+      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'a settlement on a low plateau of about 2 hectares; circular wattle and daub houses with post-holes cut in the rock (8200 to 7500 BC), round stone houses from about 7500 BC; wells, basins and enclosures of posts, some for cattle; a person and a cat of eight months buried close together, about 9,500 years ago.', assumed: 'the oval outline of the 2 hectares, the number, size and places of the houses, pens, wells and basins, the form of the pens, the cattle and the cat (made of plain shapes), how far the cat lay from the person, the size and form of both pits, the people. Nobody is shown in the grave: the two pits only.' },
       update() {},
     };
   },
@@ -2719,7 +2746,7 @@ export const SCENES = {
 // FILM EDITION (24.12.2026): the country round the places that stand on level ground (see country9): r0 where the green begins, r1 where it ends (m), n trees tried
 const COUNTRY9 = {
   klimonas: { r0: 74, r1: 220, n: 460, kinds: ['oak', 'oak', 'pine', 'bush', 'bush'] }, marki: { r0: 74, r1: 480, n: 560 }, well: { r0: 14, r1: 140, n: 300, kinds: ['oak', 'pine', 'bush', 'bush'] }, sotira: { r0: 34, r1: 280, n: 460 },
-  irini: { r0: 19, r1: 190, n: 380 }, nitovikla: { r0: 34, r1: 300, n: 460 }, shillourokambos: { r0: 23, r1: 210, n: 420, kinds: ['oak', 'oak', 'pine', 'bush', 'bush'] }, alassa: { r0: 34, r1: 280, n: 460 },
+  irini: { r0: 19, r1: 190, n: 380 }, nitovikla: { r0: 34, r1: 300, n: 460 }, shillourokambos: { r0: 230, r1: 420, n: 420, kinds: ['oak', 'oak', 'pine', 'bush', 'bush'] }, alassa: { r0: 34, r1: 280, n: 460 },
   hillhouse: { r0: 13, r1: 170, n: 420 }, asprokremnos: { r0: 12, r1: 130, n: 380, kinds: ['oak', 'pine', 'pine', 'bush', 'bush'] }, idalion: { r0: 92, r1: 460, n: 620 }, enkomi2: { r0: 262, r1: 950, n: 900 }, halasultan: { r0: 290, r1: 950, n: 800 }, maa: { r0: 58, r1: 330, n: 420 }, kition: { r0: 34, r1: 620, n: 1500, y: -5.94, sheet: [-860, 460, -620, 2060, 13] }, pyla: { r0: 172, r1: 640, n: 560 } };
 for (const k9 in COUNTRY9) { const f9 = SCENES[k9]; SCENES[k9] = (K) => { const S = f9(K); country9(K, S, COUNTRY9[k9]); return S; }; }
 export { hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, pitch9, lathe9 }; // for before-scenes-b.js (the second file of scenes)
