@@ -6,22 +6,24 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240944';
-import { buildGlyph } from './before-glyphs.js?v=2612240944'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612240944';
-import { SCENES } from './before-scenes.js?v=2612240944';
-import { createCinema } from './before-cinema.js?v=2612240944';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241020';
+import { buildGlyph } from './before-glyphs.js?v=2612241020'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241020';
+import { SCENES } from './before-scenes.js?v=2612241020';
+import { createCinema } from './before-cinema.js?v=2612241020';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
 // close views of single sentences here, in this page only). step: [metres east, metres south, distance m, pitch, heading, height looked at, opened]
 // which of a scene's labels stand in the picture of which sentence (by their place in the scene's list); a sentence not named here shows them all
-const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, philia: { 1: [1, 2, 3, 4] }, uluburun: { 1: [1, 2] }, kition: { 1: [1] }, salamis: { 1: [2], 2: [0, 1] } };
+const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, philia: { 1: [1, 2, 3, 4] }, uluburun: { 1: [1, 2] }, salamis: { 1: [2], 2: [0, 1] } };
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
 const FILM_SCENES = {
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [3, 7, 6]] } },
   'two-towns': { scene: 'idalion', near: { 1: [0, 0, 118, 34, 24, 24, 0, [0, 1, 2, 3]] } },
   philia: { scene: 'marki', near: { 3: [40, 4, 250, 41, -18, 0, 0, [5, 6]] } },
+  kition: { scene: 'kition', near: { 1: [-3.6, 14, 19, 12, 0, 8.2, 0, [1]] } },
+  kingdoms: { scene: 'paphos', near: { 1: [0, -7, 54, 44, -20, 0, 0, [0, 1, 2]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
   enkomi: { scene: 'enkomi2', near: { 2: [40, -10, 780, 42, 14, 0, 0, [0, 1, 2, 7, 14, 21]], 3: [-9.3, -192.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-22.5, -191, 46, 50, 4, .5, 0, [4, 5]] } },
@@ -41,7 +43,7 @@ const FILM_SCENES = {
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1, [2, 0]], 2: [.9, .6, 5.4, 41, 10, -.5, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [0, -8, 170, 33, 8, 2, 0, [0, 1]], 1: [0, -16, 120, 28, 164, 2, 0, []], 2: [30, 8, 520, 39, 18, 0, 0, [0, 1, 3]] }, by: { 2: ['pyla', 1] } },
   vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0, [3, 1, 0]], 2: [-.06, 0, .78, 30, -62, .16, 0, [2]] } },
-  'erimi-workshop': { scene: 'erimi', near: { 1: [0, 0, 62, 33, -20, 1, 0, [0, 1]] } } };
+'erimi-workshop': { scene: 'erimi', near: { 1: [40, 20, 330, 38, -20, 10, 0, [4, 5, 6, 7, 8]] } } };
 // film edition (owner, 23.12.2026: the cat of the cat's grave stood over the tombs of Enkomi; "every piece of grafic needs to be unique not repeating"): no two memories carry the same sign
 const FILM_GLYPHS = { 'small-giants': 'giants', 'enkomi-tombs': 'tombs', 'figure-makers': 'model', 'erimi-workshop': 'workshop', strongholds: 'headland', 'two-towns': 'hillwall', 'enkomi-end': 'grid', maroni: 'press' };
 for (const m of MEMORIES) if (FILM_GLYPHS[m.id]) m.glyph = FILM_GLYPHS[m.id];
@@ -54,7 +56,11 @@ for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in 
 // separated, as far as was known, during the whole Bronze Age in Cyprus, there was no reason to suppose that there were other habits in Enkomi", and before it: "As
 // they assumed that burial and settlement areas were separated the excavators used a pit digging technique that ended up destroying settlement remains". The film
 // says so. (The shared data file is the other session's: it keeps its wording until that session changes it.)
-const FILM_TEXT = { 'figure-makers': { 2: 'At Lemba a much larger figure, of limestone and 36 cm high, was found lying on its back against the wall of a building, behind the storage jars.' }, /* the shared sentence says "still standing"; the page read says it lay on its back and that its base cannot hold it upright */ 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' },
+// film edition (24.12.2026, owner: "people know what u are doing are fillers, the idea is to understand history ... i hope the film doesnt broadcast that these are fillers please
+// remove it"): the film no longer says in the picture, in the labels or in the lower bar what is assumed, drawn or placed by us. All of it stays in the Sources panel of each
+// memory (fillCard), which opens on a click.
+for (const m of MEMORIES) if (m.where && m.where[1]) { m.whereAll = m.where[1]; const own = /\b(placed|drawn|ours|are lit|excavation report)\b/i; m.where = [m.where[0], m.where[1].replace(/ and is not drawn/, '').split(/(?<=\.)\s+/).map((x) => { const q = x.split(/;\s+/); return own.test(q[0]) ? '' : q.filter((y) => !own.test(y)).join('; ').replace(/[^.]$/, '$&.'); }).filter(Boolean).join(' ')]; }
+const FILM_TEXT = { khirokitia: { 3: 'About 6000 BC Khirokitia is left empty, and nobody knows why. The sources differ on how long it takes before new villages appear: from 500 to 1,500 years.' }, 'figure-makers': { 2: 'At Lemba a much larger figure, of limestone and 36 cm high, was found lying on its back against the wall of a building, behind the storage jars.' }, /* the shared sentence says "still standing"; the page read says it lay on its back and that its base cannot hold it upright */ 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' },
   // the same fault in three more sentences (all quotations of the film were read through, 24.12.2026): whose "arms" (Wikipedia "Sea Peoples": the inscription "narrates a
   // contemporary great movement of peoples in the eastern Mediterranean"; "a group of tribes who raided Egypt and other Eastern Mediterranean regions around 1200 BC");
   // who Hiram was (Wikipedia "Hiram II": "the Phoenician king of Tyre from 737 to 729 BC"; which Hiram the bronze means is not agreed); whose words "events we know
@@ -63,6 +69,15 @@ const FILM_TEXT = { 'figure-makers': { 2: 'At Lemba a much larger figure, of lim
   tyre: { 1: 'Pieces of bronze found at Limassol in the 1870s carry a dedication of the 700s BC. The giver calls himself "Governor of the New City, servant of Hiram, the King of the Sidonians". A Hiram was king of Tyre from 737 to 729 BC; whether he is the one meant is not agreed. The pieces are in Paris now.' },
   walls: { 1: 'About 700 BC Salamis and Idalion, and perhaps Kition, are violently destroyed. No text says by whom. It may have been the kingdoms themselves, attacking each other: "events we know nothing about", in the words of the scholar who studied these walls.' } };
 for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].text = f[k]; }
+// film edition (24.12.2026, owner: "I would like kids and people seeing this film to understand the scale of these villages"): sentences of the film's own, put in after a
+// sentence of the shared story: { memory: [after which sentence, text, view as in FILM_SCENES, [scene, place]] }. Put in last, so that all numbers above mean the shared story.
+const FILM_STEPS = {
+  khirokitia: [2, 'Tenta, 6 km away, is far smaller: some forty buildings on a low hill, for 150 people at most.', [-26, 12, 215, 37, -22, 12, 0, [0, 1, 2, 3, 4]], ['tenta', 1], 'Tenta'],
+  'erimi-workshop': [1, 'In the open courts of the workshops stand basins cut into the rock. The largest together held about 8,000 litres. Cloth was dyed here.', [0, 0, 62, 33, -20, 26, 0, [0, 1]], null, 'Erimi'],
+  kition: [0, 'The temples stand against the northern town wall. Behind them lies the ground of the town, a low plateau of about 600 by 1,500 m.', [30, 560, 1750, 40, -24, 0, 0, [2, 3, 4, 5]], null, 'Kition'],
+  salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -30, 4, 0, [3, 4]], null, 'Salamis'] };
+for (const m of MEMORIES) { const f = FILM_STEPS[m.id]; if (!f) continue; const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4] };
+  const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); }
 // film edition: where the film has rebuilt a scene whose shared note still describes the old one (Khirokitia: "level ground"), that part of the note gives way to the scene's own
 { const m9 = MEMORIES.find((m) => m.id === 'khirokitia'); if (m9) m9.assumed = m9.assumed.replace(/^in the close view:[^.]*\.\s*(The grave is shown as its pit only\.\s*)?/i, ''); }
 window.__beforeBoot = true;
@@ -70,7 +85,7 @@ const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-let RATE = clamp(+Q.get('rate') || 1, 1, 8), realDt = 0, cine = null, cineArr = false, cineWait = 0, drift = { t: 0, a: 0, k: 0 }; // film edition: speed of Play, the words in the picture (film/before-cinema.js), the slow move of the camera while a sentence is read
+let RATE = clamp(+Q.get('rate') || 1, 1, 8), realDt = 0, cine = null, cineArr = false, cineWait = 0, open9 = null, hold9 = 0, drift = { t: 0, a: 0, k: 0 }; // film edition: speed of Play, the words in the picture (film/before-cinema.js), the slow move of the camera while a sentence is read
 const EX = 2.5, NP = 48, SEEN_KEY = 'cyprus-before-seen', TODAY_KM2 = 9251;
 // The line between the Troodos side and the northern (Kyrenia, Pentadaktylos) range, west to east: in the sketch of the island's making
 // the northern range is held down until its own, later rise (uDropN). Lon, lat of the foot of the range.
@@ -360,7 +375,7 @@ function stepCamera(dt) {
   flat.on = flat.own ? fo : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
   // a ring of light on the ground round that place, always the same size in the picture: between the map (above 10 km) and the place itself
   // (below 350 m) the picture would otherwise be bare ground, and the ring says where the place is
-  U.uRing.value.set(flat.x, flat.z, cam.dist * .11, flat.own ? smooth((cam.dist - .95) / .5) * (1 - smooth((cam.dist - 5) / 5)) : 0); /* film edition: the ring marks the place only from above a kilometre: nearer, where whole towns are now drawn, it lay as a blue circle across the houses */
+  U.uRing.value.set(flat.x, flat.z, cam.dist * .11, flat.own ? smooth((cam.dist - .95) / .5) * (1 - smooth((cam.dist - 5) / 5)) * (!flight && mi >= 0 && MEMORIES[mi].steps[si] && MEMORIES[mi].steps[si].cam.near ? 0 : 1) : 0); /* film edition: the ring marks the place only from above a kilometre: nearer, where whole towns are now drawn, it lay as a blue circle across the houses */
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0;
   const ty = Math.max(groundH(lon, lat), seaNow) * ex() * .001 + (cam.look || 0), p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
   const cin9 = !!(cine && cine.on), fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * (cin9 ? .04 : .075) : 0; // the card covers the lower part: look a little "below" the place
@@ -410,7 +425,7 @@ function placeLabels() {
     if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
     V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < (cine && cine.on ? cine.bar + 4 : 0) || y > cardTop - 26;
-    if (out || L.hide || (!L.world && closeup && cam.dist < 1.2) || (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
+    if (out || L.hide || (L.world && !L.at[3]) || (!L.world && closeup && cam.dist < 1.2) || (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
     x = Math.round(x - L.w / 2); if (L.world) x = clamp(x, 8, Math.max(8, W - L.w - 8)); /* film edition: a label of a scene is never cut by the edge of the picture */ y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
@@ -625,14 +640,14 @@ function fillCard(m) {
   const sn = (closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? ' In the close view: ' + closeup.S.note.assumed : '') // what a scene adds of its own is said too
     + (closeup && closeup.id === m.id && closeup.S.note && closeup.S.note.film ? ' In the film also: ' + closeup.S.note.film : ''); // and what the film edition adds to a scene
   m.sceneNote = sn; m.sceneRec = closeup && closeup.id === m.id && closeup.S.note ? closeup.S.note.recorded : '';
-  let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed + sn) + '</p><h4>Sources</h4><ol>';
+  let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed + sn) + '</p>' + (m.whereAll ? '<p><b>The place:</b> ' + esc(m.whereAll) + '</p>' : '') + '<h4>Sources</h4><ol>';
   for (const x of m.sources) h += '<li>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '. ' + esc(x.by || '') + (x.year ? ', ' + x.year : '') + (x.where ? '. <small>' + esc(x.where) + '</small>' : '') + (x.quote ? '<q>' + esc(x.quote) + '</q>' : '') + '</li>';
   h += '</ol>' + (m.steps.some((x) => x.sea && !x.deep) ? '<p><small>' + esc(SEA_NOTE) + '</small></p>' : '');
   c.querySelector('.c-srcs').innerHTML = h; c.hidden = false; cardOpen = true;
   const w = $('where'); if (m.where) { w.hidden = false; w.querySelector('b').textContent = m.where[0]; w.querySelector('span').textContent = m.where[1]; } else w.hidden = true;
 }
 function go(i, s, opt) {
-  if (leaving) return; i = clamp(i, 0, MEMORIES.length - 1); const m = MEMORIES[i], newMem = i !== mi; s = clamp(s || 0, 0, m.steps.length - 1); const st = m.steps[s];
+  if (leaving) return; open9 = null; i = clamp(i, 0, MEMORIES.length - 1); const m = MEMORIES[i], newMem = i !== mi; s = clamp(s || 0, 0, m.steps.length - 1); const st = m.steps[s];
   if (m.sceneBy) { const sb = m.sceneBy[s] || m.scene0; if (m.scene !== sb[0] || (m.scenePlace || 0) !== sb[1]) { m.scene = sb[0]; m.scenePlace = sb[1]; if (!newMem) { openScene(m); fillCard(m); } } } // film edition: a memory that tells of two places has a scene at each (Maa, then Pyla)
   if (newMem) { dropLabels('mem'); mi = i; openScene(m); fillCard(m); setGlyph(m); for (const p of m.places || []) addLabel(p.lon, p.lat, p.name, '', 'mem').place = 1; $('card').querySelector('.c-srcs').hidden = true; }
   si = s; dropLabels('step'); dropArrows('step');
@@ -654,7 +669,11 @@ function go(i, s, opt) {
   // a sentence stays for its reading time, counted from the camera's arrival; half of the flight (3 s at most) counts as reading, the text is already there
   const v9 = view(st.cam); if (closeup) { const R9 = (closeup.S.shadowR || 75) / 1000, nr9 = !!st.cam.near; sunFit.x = nr9 ? v9.x : closeup.fx; sunFit.z = nr9 ? v9.z : closeup.fz; sunFit.r = nr9 ? clamp(v9.dist * 1.3, .045, R9) : R9; sunFit.own = closeup; } /* film edition: the sun's shadows are fitted to what this sentence shows: a whole town from far, one yard from close */
   const same9 = !newMem && lastView && cine && cine.on && ['x', 'z', 'dist', 'pitch', 'head', 'look'].every((k) => Math.abs((v9[k] || 0) - (lastView[k] || 0)) < 1e-6); // film edition: the next sentence in the same view: the camera goes on with its slow move, it does not jump back
-  waitCam = same9 ? 0 : flyTo(v9, opt && opt.fast ? 1.2 : null); lastView = v9; stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (closeup && closeup.form < 1 ? 4 : 1) + (st.cut ? 2 : 0) : 0); // a scene needs time to form, and the ground to open
+  // film edition (24.12.2026, owner: "when u present the topic ... you dont see that line drawing ... this issue exists everywhere in all starting topics"): a memory whose
+  // first sentence is told from close opens on the map over its place: the title, then the drawing in clear view for three seconds, and only then down to the place
+  const p9 = newMem && !s && cine && cine.on && st.cam.near && m.places && m.places[m.scenePlace || 0]; if (p9) open9 = v9;
+  const w9 = p9 ? { x: toX(p9.lon), z: toZ(p9.lat), dist: 150, pitch: 52, head: 0, look: 0 } : v9;
+  waitCam = same9 ? 0 : flyTo(w9, opt && opt.fast ? 1.2 : null); lastView = w9; stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (closeup && closeup.form < 1 ? 4 : 1) + (st.cut ? 2 : 0) : 0); // a scene needs time to form, and the ground to open
   if (cine && cine.on) { // film edition: a new memory is announced by its title while the camera flies; its first sentence comes once the title has left, and is read in full from then
     if (newMem) { stepDur += Math.min(3, waitCam * .5); cine.pass(m); cineArr = true; cineWait = Math.max(waitCam, 3.4); subAt = 0; }
     else if (waitCam > 3.5) { cine.close(); subAt = 2.2; stepDur += Math.min(3, waitCam * .5) - 1.1; } // a long flight inside a memory (down to the place, or up and away): the next sentence waits until the camera is nearly there. Before, it stood for ten seconds over a picture of something else
@@ -663,7 +682,7 @@ function go(i, s, opt) {
   seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
 }
 let lastView = null, subAt = 0;
-const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '', long: stepDur >= 9 ? stepDur / RATE : 0 }; };
+const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: st.kick ? st.kick : m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '', long: stepDur >= 9 ? stepDur / RATE : 0 }; };
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
 function prev() { if (si > 0) go(mi, si - 1); else if (mi > 0) go(mi - 1, MEMORIES[mi - 1].steps.length - 1); }
 function setPlaying(p) { playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; }
@@ -671,7 +690,9 @@ function stepStory(dt) {
   if (mi < 0) return; const bar = $('card').querySelectorAll('.c-bars b')[si];
   if (waitCam > 0) { waitCam -= dt; cineWait -= dt; if (subAt && waitCam <= subAt) { subAt = 0; if (cine && cine.on && !cineArr) cine.step(subOf()); } return; }
   if (subAt) { subAt = 0; if (cine && cine.on && !cineArr) cine.step(subOf()); }
-  if (cineArr) { if (cine && cine.on && (cineWait -= dt) > 0) return; cineArr = false; if (cine && cine.on) { cine.open(MEMORIES[mi]); cine.step(subOf()); stepT = -1.6; } } // the title stands for as long as the flight, and three seconds at least
+  if (cineArr) { if (cine && cine.on && (cineWait -= dt) > 0) return; cineArr = false; if (cine && cine.on) { cine.open(MEMORIES[mi]); if (open9) hold9 = 4.2; else { cine.step(subOf()); stepT = -1.6; } } }
+  if (open9) { if ((hold9 -= dt) > 0) return; const v = open9; open9 = null; lastView = v; waitCam = flyTo(v); subAt = 2.2; return; } // the drawing has been seen: down to the place, the sentence comes as the camera arrives
+  void 0; // the title stands for as long as the flight, and three seconds at least
   if (!playing || hover || !$('about').hidden || !$('card').querySelector('.c-srcs').hidden) return; // the story waits while somebody reads
   stepT += dt; if (bar) bar.style.width = Math.min(100, stepT / stepDur * 100) + '%';
   if (stepT >= stepDur) next();
@@ -727,7 +748,7 @@ function frame(now) {
 }
 function readout() {
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0; let t = lat.toFixed(2) + '° N  ' + lon.toFixed(2) + '° E  ·  ' + (cam.dist < 1 ? Math.round(cam.dist * 1000) + ' m' : Math.round(cam.dist) + ' km');
-  if (U.uDeep.value > .5) t += '\nSketch: outline not known'; else if (Math.abs(seaNow) >= 1) t += '\nSea ' + Math.round(Math.abs(seaNow)) + ' m ' + (seaNow < 0 ? 'below' : 'above') + ' today\'s  ·  island about ' + nf(fmtArea(seaNow)) + ' km²';
+  if (U.uDeep.value > .5) t += ''; else if (Math.abs(seaNow) >= 1) t += '\nSea ' + Math.round(Math.abs(seaNow)) + ' m ' + (seaNow < 0 ? 'below' : 'above') + ' today\'s  ·  island about ' + nf(fmtArea(seaNow)) + ' km²';
   $('readout').textContent = t; if (cine) cine.note(t.indexOf('\n') > 0 ? t.slice(t.indexOf('\n') + 1) : '');
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const L of labels) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } }
@@ -777,7 +798,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612240944')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241020')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

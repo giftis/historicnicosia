@@ -1,8 +1,8 @@
 // Film edition (22.12.2026): Play as a film. While Play runs the interface steps back and the page's own words stand inside the picture:
 // the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
 // Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
-// Upright letters: recorded. Slanted letters: assumed. Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612240944';
+// Pause, the mouse or Esc bring the interface back.
+import { KIND } from './events.js?v=2612241020';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
@@ -93,10 +93,9 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
   function picture(e) { clearTimeout(picT); set('pic-on', false); picFor = null; const L = pics ? pics(e) : []; if (!L.length) return; const p = L[0]; picFor = p; picImg.onload = () => { p.ok = true; }; picImg.src = p.file; picImg.alt = p.title; picCap.textContent = ''; picCap.append(el('b', '', (KINDS[p.kind] || 'Picture') + ', ' + p.when), el('span', '', p.title), el('small', '', [p.author, p.licence].filter(Boolean).join(' \u00b7 ')), el('small', '', p.d > 1e8 ? 'The town in those years, not this very place' : p.d > 30 ? 'About ' + Math.round(p.d / 10) * 10 + ' m from this place' : 'This place')); }
   function showPic(delay) { if (!picFor || root.classList.contains('pic-on')) return; clearTimeout(picT); picT = setTimeout(() => { if (picFor && picFor.ok) set('pic-on', true); }, delay); }
   const prog = el('div', 'cn-prog'), bar = el('i'); prog.append(bar);
-  const key = el('div', 'cn-key'); key.innerHTML = 'Upright: recorded &nbsp;&middot;&nbsp; <i>slanted: assumed</i>';
   const ctl = el('div', 'cn-ctl');
   for (const [k, t, tip] of [['prev', '\u25c0 Previous', 'The memory before this one'], ['pause', 'Pause', 'Pause and bring the interface back (Space or Esc)'], ['next', 'Next \u25b6', 'The next memory'], ['speed', 'Speed', 'Speed of Play'], ['sources', 'Sources', 'Pause and show the sources of this memory'], ['full', 'Full screen', 'Full screen on or off (F)']]) { const b = el('button', '', t); b.type = 'button'; b.title = tip; b.dataset.k = k; b.onclick = () => { act(k); wake(); }; ctl.append(b); }
-  root.append(top, bot, shade, pic, str, head, slug, sub, ev, key, ctl, prog); document.body.appendChild(root);
+  root.append(top, bot, shade, pic, str, head, slug, sub, ev, ctl, prog); document.body.appendChild(root);
   const fit = () => { const w = innerWidth, h = innerHeight, b = w / h < 1 ? Math.round(h * 0.075) : Math.round(Math.min(h * 0.14, Math.max(h * 0.085, (h - w / 2.2) / 2))); root.style.setProperty('--bar', b + 'px'); document.documentElement.style.setProperty('--cbar', b + 'px'); return b; };
   let barH = fit(); addEventListener('resize', () => { barH = fit(); });
 
@@ -122,10 +121,10 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
     picture(e); document.body.classList.add('cine-where'); clearTimeout(whereT); whereT = setTimeout(() => document.body.classList.remove('cine-where'), 9000);
   }
   let pending = null;
-  function evidence(text) { // "Recorded: ... Assumed: ..." -> upright and slanted parts; any other note stays as it is
+  function evidence(text) { // "Recorded: ... Assumed: ..." -> the recorded part; any other note stays as it is
     ev.textContent = ''; if (!text) return; const re = /(Recorded[^:.]{0,32}|Assumed|The sources disagree|Found)\s*:\s*/g; let m, last = 0, lab = null; const parts = [];
     while ((m = re.exec(text))) { if (lab != null || m.index > last) parts.push([lab, text.slice(last, m.index)]); lab = m[1]; last = re.lastIndex; } parts.push([lab, text.slice(last)]);
-    for (const [l, t] of parts) { const s = t.trim().replace(/[.;]\s*$/, ''); if (!s) continue; const q = el('span', l && /^Assumed/.test(l) ? 'as' : ''); if (l) q.appendChild(el('b', '', l)); q.append(s); ev.appendChild(q); }
+    for (const [l, t] of parts) { const s = t.trim().replace(/[.;]\s*$/, ''); if (!s || /^Assumed/.test(l || '')) continue; /* what is assumed is not said in the picture (owner, 24.12.2026: "i hope the film doesnt broadcast that these are fillers please remove it"); it stays with the sources */ const q = el('span', l && /^Assumed/.test(l) ? 'as' : ''); if (l) q.appendChild(el('b', '', l)); q.append(s); ev.appendChild(q); }
   }
   function show(q) { // q = { text, note }
     if (root.classList.contains('head-on')) { pending = q; return; }

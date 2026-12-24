@@ -1,7 +1,7 @@
 // Film edition of "Before Ledra" (23.12.2026): Play as a film, in the same hand as the film of the city (film/cinema.js).
 // While Play runs the interface steps back and the page's own words stand inside the picture: the date and the title of the memory that
-// comes, then one sentence at a time, and in the lower bar what is recorded, what is assumed and how the place was fixed.
-// Nothing is added to the texts: every word comes from the memory itself (city/before-data.js). Upright letters: recorded. Slanted: assumed.
+// comes, then one sentence at a time, and in the lower bar what is recorded, what the picture shows and where the place lies.
+// Nothing is added to the texts: every word comes from the memory itself (city/before-data.js). What is assumed is not said here (owner, 24.12.2026): it stands in the Sources panel.
 // Pause, the mouse or Esc bring the interface back.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction' };
@@ -69,10 +69,9 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
   const slug = el('div', 'cn-slug'), slugL = el('span'), slugM = el('u'), slugR = el('em'); slug.append(slugL, slugM, slugR);
   const sub = el('div', 'cn-sub'), kick = el('span', 'cn-kick'), line = el('p'), ev = el('div', 'cn-ev'); sub.append(kick, line);
   const prog = el('div', 'cn-prog'), bar = el('i'); prog.append(bar);
-  const key = el('div', 'cn-key'); key.innerHTML = 'Upright: recorded &nbsp;&middot;&nbsp; <i>slanted: assumed</i>';
   const ctl = el('div', 'cn-ctl');
   for (const [k, t, tip] of [['prev', '\u25c0 Previous', 'The memory before this one'], ['pause', 'Pause', 'Pause and bring the interface back (Space or Esc)'], ['next', 'Next \u25b6', 'The next memory'], ['speed', 'Speed', 'Speed of Play'], ['sources', 'Sources', 'Pause and show the sources of this memory'], ['full', 'Full screen', 'Full screen on or off (F)']]) { const b = el('button', '', t); b.type = 'button'; b.title = tip; b.dataset.k = k; b.onclick = () => { act(k); wake(); }; ctl.append(b); }
-  root.append(top, bot, shade, dim, head, slug, sub, ev, key, ctl, prog); document.body.appendChild(root);
+  root.append(top, bot, shade, dim, head, slug, sub, ev, ctl, prog); document.body.appendChild(root);
   const fit = () => { const w = innerWidth, h = innerHeight, b = w / h < 1 ? Math.round(h * 0.075) : Math.round(Math.min(h * 0.14, Math.max(h * 0.085, (h - w / 2.2) / 2))); root.style.setProperty('--bar', b + 'px'); document.documentElement.style.setProperty('--cbar', b + 'px'); return b; };
   let barH = fit(); addEventListener('resize', () => { barH = fit(); });
 
@@ -92,7 +91,7 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
     tie(m); era.textContent = (ERAS.find((e) => e.id === m.era) || {}).name || ''; when(m.when); name.textContent = m.title;
     meta.textContent = ''; meta.appendChild(el('i')); meta.append([kindOf(m)[1], RECORD[m.status] || '', m.sources.length + (m.sources.length === 1 ? ' record' : ' records')].filter(Boolean).join('  \u00b7  '));
     pages = []; page = 0; const add = (l, t, as) => { t = String(t || '').trim(); if (t) pages.push([l, t.replace(/[.;]\s*$/, ''), as]); };
-    add('Recorded', m.recorded); add('In this picture', m.sceneRec); add('Assumed', m.assumed + (m.sceneNote || ''), 1); if (m.where && m.where[1]) add('The place', m.where[1]);
+    add('Recorded', m.recorded); add('In this picture', m.sceneRec); if (m.where && m.where[1]) add('The place', m.where[1]);
     set('head-on', true); requestAnimationFrame(() => set('name-on', true));
   }
   // arrived: the title steps up into the bar, the sentences begin
@@ -101,10 +100,10 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
     const i = list.indexOf(m); slugL.textContent = ''; slugL.appendChild(el('i')); slugL.appendChild(el('b', '', m.when)); slugL.append(m.title); slugR.textContent = 'Memory ' + (i + 1) + ' of ' + list.length;
     clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); if (pending) { const q = pending; pending = null; show(q); } }, Math.max(450, 1200 / Math.max(1, rate ? rate() : 1)));
   }
-  function evidence() { // one of: what is recorded, what is assumed, how the place was fixed. The next one with every sentence
-    ev.textContent = ''; if (!pages.length) { set('ev-on', false); return; } let [l, t, as] = pages[page % pages.length]; page++;
-    if (as && cur) t = (cur.assumed + (cur.sceneNote || '')).trim().replace(/[.;]\s*$/, ''); if (l === 'In this picture') t = cur && cur.sceneRec ? cur.sceneRec.replace(/[.;]\s*$/, '') : ''; if (!t) { [l, t, as] = pages[page % pages.length]; page++; } // a memory may have two scenes: the note is that of the scene now shown
-    const s = el('span', as ? 'as' : ''); s.appendChild(el('b', '', l)); s.append(t); ev.appendChild(s); set('ev-on', true);
+  function evidence() { // one of: what is recorded, what the picture shows, where the place lies. The next one with every sentence
+    ev.textContent = ''; if (!pages.length) { set('ev-on', false); return; } let [l, t] = pages[page % pages.length]; page++;
+    if (l === 'In this picture') t = cur && cur.sceneRec ? cur.sceneRec.replace(/[.;]\s*$/, '') : ''; if (!t) { [l, t] = pages[page % pages.length]; page++; } // a memory may have two scenes: the note is that of the scene now shown
+    const s = el('span'); s.appendChild(el('b', '', l)); s.append(t); ev.appendChild(s); set('ev-on', true);
   }
   function show(q) { // q = { text, kick, long }
     if (root.classList.contains('head-on')) { pending = q; return; }
