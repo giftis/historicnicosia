@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240153';
-import { buildGlyph } from './before-glyphs.js?v=2612240153'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612240153';
-import { SCENES } from './before-scenes.js?v=2612240153';
-import { createCinema } from './before-cinema.js?v=2612240153';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240210';
+import { buildGlyph } from './before-glyphs.js?v=2612240210'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612240210';
+import { SCENES } from './before-scenes.js?v=2612240210';
+import { createCinema } from './before-cinema.js?v=2612240210';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -20,9 +20,9 @@ const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, k
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
 const FILM_SCENES = {
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
-  enkomi: { scene: 'enkomi2', near: { 2: [0, 0, 720, 40, 14, 0, 0, [0, 1, 2, 7]], 3: [-22, -185.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-30, -182, 31, 34, 10, .6, 0, [4, 5]] } },
-  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-42, 60, 34, 37, 18, .4, 0, [6]], 4: [0, 10, 660, 46, -10, 0, 0, [8]] } },
-  'enkomi-end': { scene: 'enkomi2', near: { 0: [16, -14, 340, 48, -14, 0, 0, [2, 3]], 1: [3.6, -24.75, 1.9, 10, 83, .74, 0, [9, 10, 11]] } },
+  enkomi: { scene: 'enkomi2', near: { 2: [8, -10, 740, 42, 14, 0, 0, [0, 1, 2, 7, 14]], 3: [-9.3, -192.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-22.5, -191, 46, 50, 4, .5, 0, [4, 5]] } },
+  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-42, 47, 34, 37, 18, .4, 0, [6]], 4: [8, 0, 680, 46, -10, 0, 0, [8]] } },
+  'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3, 15]], 1: [-15.25, -52.3, 1.9, 10, -7, .74, 0, [9, 10, 11]] } },
   wells: { scene: 'well', near: { 3: [1, -6, 36, 38, -20, .5, 0, [3, 4, 5]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0, [1]] } },
   forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0, [0, 1]] } },
@@ -755,7 +755,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612240153')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612240210')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
