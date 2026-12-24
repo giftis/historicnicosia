@@ -114,6 +114,7 @@ export const SCENES = {
   // still 3 m high; the dead buried crouched under the house floors; no pottery yet. Assumed: flat roofs (as in the reconstruction at the site),
   // the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people.
   khirokitia(K) {
+    let gone9 = 0;
     const T = K.THREE, TAU = Math.PI * 2, stone = () => K.mat('rubble', 1, 1, { tile: 1.6 }), mud = () => K.mat('mud', 1, 1, { tile: 3.4, color: 0xeedcba }), roofM = () => K.mat('mud', 1, 1, { tile: 2.6, color: 0xcdb590 }), dark = K.plain(0x241c14, { rough: 1 });
     const lift = []; // the parts of the opened house that are taken away to look inside
     function house(x, z, d, open) {
@@ -144,9 +145,9 @@ export const SCENES = {
     for (const [x, z, s] of [[-26, -8, 2], [-28, 9, 1.7], [22, -14, 2.1], [24, 9, 1.8], [-2, -22, 2], [10, 21, 1.9], [-14, 22, 2.2], [20, 18, 1.6]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
     return {
       top: 3.2, cut: null,
-      labels: [[-19.5, 3.4, 1, 'The village wall: 2.5 m thick', 'note'], [-6, 3.6, -2, 'Stone below, mud above', 'note'], [1, .5, 3.4, 'A grave under the floor', 'note']],
+      labels: [[-19.5, 3.4, 1, 'The village wall: 2.5 m thick', 'note'], [-6, 3.6, -2, 'Stone below, mud above', 'note'], [1, .5, 3.4, 'A grave under the floor', 'note'], [0, 6, -4, 'About 6000 BC: left empty, and nobody knows why', 'note', 200]],
       note: { film: 'the rounded rims of the roofs, the tone of the mud, the light and the shadows.', recorded: 'round houses 2 to 9 m across of stone and mud, close together; a wall 2.5 m thick and still 3 m high; graves under the house floors.', assumed: 'flat roofs (as rebuilt at the site), the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people. The grave is shown as its pit only.' },
-      update(dt, form, step, cut) { for (const o of lift) o.visible = cut < .5; },
+      update(dt, form, step, cut) { for (const o of lift) o.visible = cut < .5; gone9 = step >= 3 ? gone9 + dt : 0; K.quiet(gone9 > 2.5); }, // film edition: in the last sentence the village is left: the people go
     };
   },
 
