@@ -6,24 +6,28 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241053';
-import { buildGlyph } from './before-glyphs.js?v=2612241053'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241053';
-import { SCENES } from './before-scenes.js?v=2612241053';
-import { createCinema } from './before-cinema.js?v=2612241053';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241204';
+import { buildGlyph } from './before-glyphs.js?v=2612241204'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241204';
+import { SCENES } from './before-scenes.js?v=2612241204';
+import { createCinema } from './before-cinema.js?v=2612241204';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
 // close views of single sentences here, in this page only). step: [metres east, metres south, distance m, pitch, heading, height looked at, opened]
 // which of a scene's labels stand in the picture of which sentence (by their place in the scene's list); a sentence not named here shows them all
-const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, philia: { 1: [1, 2, 3, 4] }, uluburun: { 1: [1, 2] }, salamis: { 1: [2], 2: [0, 1] } };
+const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, philia: { 1: [1, 2, 3, 4] }, uluburun: { 1: [1, 2] } };
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
 const FILM_SCENES = {
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [3, 7, 6]] } },
+  'copper-mine': { scene: 'ambelikou', near: { 0: [.6, -10, 27, 14, -6, 4.2, 0, [0, 1, 2, 3]], 1: [44.4, 23.4, 14.5, 36, -12, 3, 0, [4, 5]] } },
+  roudias: { scene: 'roudias', near: { 1: [.6, .3, 13.5, 26, -12, [.3], 0, [0, 1, 2]] } },
+  akanthou: { scene: 'akanthou', near: { 0: [2, 20.02, .43, 46, -5, [.16], 0, [4, 5, 6]] } },
+  vrysi: { scene: 'vrysi', near: { 0: [2, 14, 235, 30, 58, 8, 0, [0, 1, 2, 3, 4]], 1: [-.4, -.5, 26, 15, -5, 6.4, 0, [0, 1, 2, 3, 4]] }, by: { 1: ['vrysihouse', 0] } },
   'two-towns': { scene: 'idalion', near: { 1: [0, 0, 118, 34, 24, 24, 0, [0, 1, 2]], 2: [-10, 46, 400, 25, 152, 4, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['tamassos', 1] } },
   philia: { scene: 'marki', near: { 3: [40, 4, 250, 41, -18, 0, 0, [5, 6]] } },
   kition: { scene: 'kition', near: { 1: [-3.6, 14, 19, 12, 0, 8.2, 0, [1]] } },
-  kingdoms: { scene: 'paphos', near: { 1: [0, -7, 54, 44, -20, 0, 0, [0, 1, 2]] } },
+  kingdoms: { scene: 'paphos', near: { 1: [1, -9, 60, 41, -36, 3, 0, [0, 1, 2]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
   enkomi: { scene: 'enkomi2', near: { 2: [40, -10, 780, 42, 14, 0, 0, [0, 1, 2, 7, 14, 21]], 3: [-9.3, -192.95, .6, 50, -7, .5, 0, [12, 13]], 5: [-22.5, -191, 46, 50, 4, .5, 0, [4, 5]] } },
@@ -31,7 +35,10 @@ const FILM_SCENES = {
   'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3, 15]], 1: [-15.25, -52.3, 1.9, 10, -7, .74, 0, [9, 10, 11]] } },
   wells: { scene: 'well', near: { 3: [1, -6, 36, 38, -20, .5, 0, [3, 4, 5]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0, [1]] } },
-  forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0, [0, 1]] } },
+  forts: { scene: 'nitovikla', near: { 1: [0, 2, 84, 33, -28, 2, 0, [0, 1]], 2: [84, 92, 760, 31, 18, 14, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['nikolidhes', 1] } },
+  salamis: { scene: 'salamis', near: { 1: [0, 8, 25, 30, -116, 1.6, 0, [0, 1, 2]], 2: [-3.3, 1.2, 5.6, 21, -102, 1.25, 0, [3, 4]] } },
+  maroni: { scene: 'maroni', near: { 1: [-3, 3, 66, 34, -34, [2], 0, [0, 1, 2, 3]], 2: [20, 520, 260, 25, -14, [2], 0, [4, 5, 6, 7]] } },
+  opheltas: { scene: 'opheltas', near: { 0: [-.2, -2.1, 4.5, 42, -21, 1.45, 0, [0, 1, 2]], 1: [-.64, -2.05, .44, 14, -82, 1.31, 0, [3]] } },
   cat: { scene: 'shillourokambos', near: { 1: [2.6, 4, 10.5, 30, -20, .3, 0, [0]], 2: [1, 0, 46, 31, 14, .6, 0, [0]] } },
   alashiya: { scene: 'alassa', place: 1, near: { 4: [3, -3, 60, 27, 66, 2.2, 1, [2, 0]] } },
   'hala-sultan': { scene: 'halasultan', near: { 1: [40, 24, 760, 36, -24, 0, 0, [0, 5]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
@@ -66,6 +73,8 @@ const FILM_TEXT = { khirokitia: { 3: 'About 6000 BC Khirokitia is left empty, an
   // who Hiram was (Wikipedia "Hiram II": "the Phoenician king of Tyre from 737 to 729 BC"; which Hiram the bronze means is not agreed); whose words "events we know
   // nothing about" are (C. Balandier, the study of the walls the memory cites).
   collapse: { 4: 'In Egypt, Ramesses III has it carved on his temple in his eighth year, about 1175 BC, of the raiding peoples then on the move across the eastern Mediterranean, today called the Sea Peoples: "No land could stand before their arms, from Hatti, Kode, Carchemish, Arzawa, Alashiya on being cut off." Alashiya is the last land in his list.' },
+  // Ambelikou (Webb and Frankel 2013, as read on ancientcyprus.com, "Pottery, Kilns and Firing"): the 39 jugs stood in the room beside the kiln (Unit I); the kiln itself (Unit II) was empty.
+  'copper-mine': { 1: 'It is the earliest mining of the island\'s copper ore known so far. The village also has a potter\'s workshop. It was destroyed suddenly, and the last load of its kiln, 39 jugs, was left where it stood.' },
   tyre: { 1: 'Pieces of bronze found at Limassol in the 1870s carry a dedication of the 700s BC. The giver calls himself "Governor of the New City, servant of Hiram, the King of the Sidonians". A Hiram was king of Tyre from 737 to 729 BC; whether he is the one meant is not agreed. The pieces are in Paris now.' },
   walls: { 1: 'About 700 BC Salamis and Idalion, and perhaps Kition, are violently destroyed. No text says by whom. It may have been the kingdoms themselves, attacking each other: "events we know nothing about", in the words of the scholar who studied these walls.' } };
 for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].text = f[k]; }
@@ -75,14 +84,18 @@ const FILM_STEPS = {
   khirokitia: [2, 'Tenta, 6 km away, is far smaller: some forty buildings on a low hill, for 150 people at most.', [-26, 12, 215, 37, -22, 12, 0, [0, 1, 2, 3, 4]], ['tenta', 1], 'Tenta'],
   'erimi-workshop': [1, 'In the open courts of the workshops stand basins cut into the rock. The largest together held about 8,000 litres. Cloth was dyed here.', [0, 0, 62, 33, -20, 26, 0, [0, 1]], null, 'Erimi'],
   kition: [0, 'The temples stand against the northern town wall. Behind them lies the ground of the town, a low plateau of about 600 by 1,500 m.', [30, 560, 1750, 40, -24, 0, 0, [2, 3, 4, 5]], null, 'Kition'],
+  akanthou: [1, 'Akanthou may have covered 210 by 200 m: groups of round houses, close together on a floor of white plaster, their walls painted. A long ditch closes the village on the south.', [4, -66, 340, 27, 156, 5, 0, [0, 1, 2, 3]], null, 'Akanthou', 'About 8000 BC'],
+  'copper-mine': [1, 'Copper is melted here in a small cup of clay and poured into a mould in the shape of an axe. Almost no finished metal was found in the village: it was made to be sent away.', [46.6, 28.3, 2.5, 34, 6, 2.55, 0, [6, 7]], null, 'Ambelikou'],
+  alashiya: [[4, 'Kalavasos is a planned town of about 11 hectares, for perhaps a thousand people. Its main street leads up to the great building of cut stone.', [-6, 106, 430, 36, -25, 6, 0, [0, 1, 2, 5]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC'],
+    [4, 'The jars in its hall stand as tall as a man. Together they held about 33,500 litres of olive oil.', [-9, .4, 25, 33, 40, 7, 0, [3, 4]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC']],
   'two-towns': [2, 'Beside the sanctuary of the goddess smiths melt the copper in small furnaces and pour it into moulds.', [-33, 33, 38, 24, -20, [1], 0, [6, 7]], ['tamassos', 1], 'Tamassos'],
   'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill, houses down to the sea, and a wall round them all.', [150, 196, 930, 25, -30, 26, 0, [0, 1, 2, 3, 4, 5, 8]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings. It was begun about 800 BC, the oldest palace known from the kingdoms of the island.', [6, 208, 150, 27, 24, 52, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [14, 45.6, 12.5, 17, -14, 79.6, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings. It was begun about 800 BC, the oldest palace known from the kingdoms of the island.', [6, 208, 150, 27, 24, 55.5, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [14, 45.6, 12.5, 17, -14, 83.15, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
     [0, 'Kourion lies on a bluff of 1,200 by 500 m that rises nearly 100 m above the sea. Its first tombs, of the 1000s BC, are cut on the plain below.', [250, 150, 1330, 24, -30, 26, 0, [0, 1, 2, 3]], ['kourion', 4], 'Kourion'],
     [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [741.78, 150.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
     [1, 'Salamis begins as a small town round its harbour, at the mouth of the river Pedieos.', [60, 40, 720, 27, -52, 0, 0, [0, 1, 2, 3, 4, 5]], ['salamistown', 5], 'Salamis']],
-  salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -30, 4, 0, [3, 4]], null, 'Salamis'] };
+  salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -120, 7, 0, [5, 6]], null, 'Salamis'] };
 for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
   for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 };
     const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); } }
@@ -390,7 +403,7 @@ function stepCamera(dt) {
   const tx = cam.x - fwd.x * drop, tz = cam.z - fwd.z * drop;
   camera.position.set(tx - fwd.x * cam.dist * Math.cos(p), ty + cam.dist * Math.sin(p), tz - fwd.z * cam.dist * Math.cos(p));
   camera.lookAt(tx, ty - (cardOpen && !cin9 ? cam.dist * .14 * (1 - smooth(cam.pitch / 34)) : 0), tz); // in a low, level view the card would cover the subject: look a little lower, so it sits higher in the picture
-  camera.near = Math.max(.0004, cam.dist * .02); camera.far = cam.dist < 6 ? 420 : cam.dist * 6 + 2500;
+  camera.near = Math.min(Math.max(.0004, cam.dist * .02), Math.max(.00008, cam.dist * .3)); /* film edition: things as small as a sign on a spit are looked at from half a metre */ camera.far = cam.dist < 6 ? 420 : cam.dist * 6 + 2500;
   // on a phone the card covers the lower half of the window: the picture is moved up, so the middle of the view comes to lie three quarters
   // of the way down the part left free (not half way: many views are already aimed below their place, to clear the card of a wide screen)
   if (innerWidth <= 560) {
@@ -580,7 +593,7 @@ function openScene(m) {
     const g9 = new THREE.Mesh(new THREE.CircleGeometry(S.shadowR || 74, 64), sm); g9.rotation.x = -Math.PI / 2; g9.position.y = .022; g9.receiveShadow = true; g9.userData.noShadow = 1; g9.renderOrder = -10; K.group.add(g9); closeup.shG = g9;
   }
   for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; L.i9 = closeup.labels.length; closeup.labels.push(L); }
-  if (S.land) { const N9 = 256, R9 = (S.landR || 320); let d9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) d9[j * N9 + i] = S.land((i + .5) / N9 * 2 * R9 - R9, (j + .5) / N9 * 2 * R9 - R9) ? 255 : 0;
+  if (S.land) { const R9 = (S.landR || 320), N9 = R9 > 1500 ? 512 : 256; let d9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) d9[j * N9 + i] = S.land((i + .5) / N9 * 2 * R9 - R9, (j + .5) / N9 * 2 * R9 - R9) ? 255 : 0;
     for (let pass = 0; pass < 3; pass++) { const e9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) { let a9 = 0, n9 = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const x9 = i + u, y9 = j + v; if (x9 >= 0 && y9 >= 0 && x9 < N9 && y9 < N9) { a9 += d9[y9 * N9 + x9]; n9++; } } e9[j * N9 + i] = a9 / n9; } d9 = e9; } /* blurred: a hard outline came out in steps */
     const t9 = new THREE.DataTexture(d9, N9, N9, THREE.RedFormat, THREE.UnsignedByteType); t9.magFilter = t9.minFilter = THREE.LinearFilter; t9.needsUpdate = true; closeup.landTex = t9; closeup.landBox = [closeup.fx - R9 / 1000, closeup.fz - R9 / 1000, 500 / R9, 500 / R9]; }
 }
@@ -813,7 +826,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241053')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241204')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
