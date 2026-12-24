@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240802';
-import { buildGlyph } from './before-glyphs.js?v=2612240802'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612240802';
-import { SCENES } from './before-scenes.js?v=2612240802';
-import { createCinema } from './before-cinema.js?v=2612240802';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240806';
+import { buildGlyph } from './before-glyphs.js?v=2612240806'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612240806';
+import { SCENES } from './before-scenes.js?v=2612240806';
+import { createCinema } from './before-cinema.js?v=2612240806';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -46,6 +46,13 @@ for (const m of MEMORIES) if (FILM_GLYPHS[m.id]) m.glyph = FILM_GLYPHS[m.id];
 { const seen9 = new Map(); for (const m of MEMORIES) if (m.glyph) { if (seen9.has(m.glyph)) console.error('two memories carry the sign ' + m.glyph + ': ' + seen9.get(m.glyph) + ', ' + m.id); seen9.set(m.glyph, m.id); } }
 for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = 1; if (v[7]) st.lab9 = v[7]; } }
 for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].lab9 = f[k]; }
+// film edition (24.12.2026, owner: "this 'I was working on a pre-conceived idea' doesnt make much sense as we dont know what the Swedish team meant"): the shared
+// sentence gives the quotation without the idea it speaks of. The page read (Wikipedia, Enkomi) goes on: "Since burial-grounds and settlements were topographically
+// separated, as far as was known, during the whole Bronze Age in Cyprus, there was no reason to suppose that there were other habits in Enkomi", and before it: "As
+// they assumed that burial and settlement areas were separated the excavators used a pit digging technique that ended up destroying settlement remains". The film
+// says so. (The shared data file is the other session's: it keeps its wording until that session changes it.)
+const FILM_TEXT = { 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' } };
+for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].text = f[k]; }
 window.__beforeBoot = true;
 const $ = (id) => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -757,7 +764,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612240802')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612240806')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
