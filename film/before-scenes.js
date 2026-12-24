@@ -102,6 +102,15 @@ function bronzeGods(K, x, y, z, ry) {
   return g;
 }
 
+// FILM EDITION (24.12.2026, owner: "I would like kids and people seeing this film to understand the scale of these villages"): a measure everybody knows, drawn
+// beside a whole village or town as white lines on the ground: a football pitch, 105 by 68 m. It is labelled as a measure wherever it is used.
+function pitch9(K, x, y, z, rot) {
+  const T = K.THREE, g = new T.Group(); g.position.set(x, y, z); g.rotation.y = rot || 0; K.add(g); const m = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -90 }); /* the kit's grounds are pulled towards the eye in depth so that they win against the land; the lines must be pulled further, or from afar the ground hides them */
+  const bar = (w, d, px, pz) => { const me = new T.Mesh(new T.PlaneGeometry(w, d), m); me.rotation.x = -Math.PI / 2; me.position.set(px, 0, pz); me.renderOrder = 6; g.add(me); }; /* drawn after the ground it lies on, whichever is nearer to the camera */
+  const LW = 1.5; /* the lines are drawn 1.5 m wide so that they can be seen from the distance of a whole village */
+  for (const s of [-1, 1]) { bar(105 + LW, LW, 0, s * 34); bar(LW, 68, s * 52.5, 0); bar(LW, 40.3, s * 36, 0); bar(16.5, LW, s * 44.25, 20.15); bar(16.5, LW, s * 44.25, -20.15); } bar(LW, 68, 0, 0);
+  const ring = new T.Mesh(new T.RingGeometry(8.4, 9.9, 48), m); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 6; g.add(ring); return g;
+}
 function ashlarMaker(K) {
   const T = K.THREE, cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = '#b6a98c'; c.fillRect(0, 0, 512, 256);
   for (let r = 0; r < 6; r++) { let x = -((r * 67) % 90); while (x < 512) { const w = 72 + ((r * 31 + x * 7) % 78), t = 196 + ((r * 53 + x * 3) % 22); c.fillStyle = 'rgb(' + (t + 16) + ',' + (t + 5) + ',' + (t - 22) + ')'; c.fillRect(x + 1, r * 42.67 + 1, w - 2, 40.67); c.fillStyle = 'rgba(120,104,78,.16)'; c.fillRect(x + 5, r * 42.67 + 5, w - 10, 32.67); x += w; } }
@@ -143,10 +152,63 @@ export const SCENES = {
     K.person({ at: [-16.6, 3], face: 80 });
     K.prop('wicker_basket_01', 5.2, -.4, 1.1, .6); K.prop('wicker_basket_01', -.7, 9.9, 1, 2.1); K.prop('wicker_basket_01', 9.2, 1.4, 1.2, 1.2);
     for (const [x, z, s] of [[-26, -8, 2], [-28, 9, 1.7], [22, -14, 2.1], [24, 9, 1.8], [-2, -22, 2], [10, 21, 1.9], [-14, 22, 2.2], [20, 18, 1.6]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    // FILM EDITION (24.12.2026): the WHOLE village at its recorded size, on its hill, round the houses above (which stay as the part seen from close).
+    // Read (ancientcyprus.com, "Khirokitia", word for word in fragments; the French, Italian, Spanish and German Wikipedia pages agree on the figures they give):
+    // built-up area "About 1.5 ha over all phases", whole site "about 2.5 ha" (French page: 3 ha); "from the summit down to the foot of the slope over a distance of
+    // more than 180 m"; "a small, steep-sided spur that pushes out into the valley of the Maroni river"; "The river wraps round it on the north, east and south-east";
+    // "only the west side joins the higher ground behind, across a narrow saddle"; the long wall "exposed for about 185 m from the river cliff up the south slope and
+    // across the saddle, up to 3.5 m wide and 2.5 m high as preserved": "From the river cliff on the south-east it runs 30 m from east to west at a gradient of 1 in
+    // 3", "about 100 m north-west at no more than 1 in 4", "and then curves across the saddle and runs north"; a later wall "up to 2.50 m thick, preserved to more
+    // than 3 m high and traced for more than 60 m" with, "Against the outer face", "a massive block of stone, 10 m long and 1.60 m deep" and "a stair only 0.80 m
+    // wide" that "climbs in three flights at right angles"; houses with "external diameters ... from about 2.3 to 9.2 m"; "A household occupied several round
+    // buildings": "Three or four buildings usually stand round the court with their doors facing inwards"; "The roofs were flat."; "between 300 and 600 inhabitants".
+    // The scene is turned so that its "north" is the true north-west (the long leg of the wall). Assumed: the exact form of the hill (drawn from these sentences, not
+    // from a survey), its height, where each household stands, how many there are (they fill the recorded built-up area at the recorded grouping), the line of the
+    // later wall, the river's exact bed.
+    K.group.rotation.y = Math.PI / 4;
+    const L = 30, F = -L + .12, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const hAt9 = (x, z) => { const pz = z > 70 ? -15.4 - (z - 70) * .5 : z > -30 ? -.22 * z : 6.6 + Math.min(2.6, (-30 - z) * .08), e = x > 25 ? -(x - 25) * .33 : 0, w = x < -52 ? -(-52 - x) * .25 * sm(-70, 10, z) : 0, n = z < -85 ? -(-85 - z) * .3 * sm(-40, 40, x) : 0;
+      const R = Math.hypot(x, z + 10), cap = 9.2 - Math.max(0, R - 95) * .3; let h = pz + e + w + n; h = h > cap + 4 ? cap : h > cap - 4 ? h - (h - cap + 4) * (h - cap + 4) / 16 : h; /* the far ground comes down: rounded, no crease */
+      const rc = Math.hypot(x, z); if (rc < 34) h *= sm(22, 34, rc); return R > 232 ? F - (R - 232) * .13 : Math.max(F, h); };
+    { const g = new T.PlaneGeometry(640, 640, 160, 160); g.rotateX(-Math.PI / 2); const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) pos.setY(i, hAt9(pos.getX(i), pos.getZ(i)) - .03); g.computeVertexNormals();
+      K.mesh(g, K.mat('grass', 640, 640, { tile: 4.6, color: new T.Color(1.03, .97, .83), normal: false }), 0, 0, 0); }
+    // the river Maroni round the foot of the hill on the north, east and south-east: a ribbon of water on the valley floor
+    { const pts = []; for (let a = -80; a <= 100; a += 3) { const t = a * Math.PI / 180; let rr = 30; while (rr < 215 && hAt9(Math.cos(t) * rr, Math.sin(t) * rr) > F + .05) rr += 2; pts.push([t, Math.min(rr + 13, 214)]); }
+      const sr = pts.map((q, i) => { let u = 0, n = 0; for (let k = -3; k <= 3; k++) if (pts[i + k]) { u += pts[i + k][1]; n++; } return [q[0], u / n]; });
+      const strip = (half, y, mat) => { const v = [], idx = []; sr.forEach(([t, rr], i) => { v.push(Math.cos(t) * (rr - half), y, Math.sin(t) * (rr - half), Math.cos(t) * (rr + half), y, Math.sin(t) * (rr + half)); if (i) { const b = i * 2; idx.push(b - 2, b, b - 1, b - 1, b, b + 1); } });
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(idx); g.computeVertexNormals(); return K.mesh(g, mat, 0, 0, 0); };
+      { const q = sr[sr.length - 1], ex = Math.cos(q[0]) * q[1], ez = Math.sin(q[0]) * q[1]; for (let k = 1; k <= 9; k++) { const x = ex - .707 * k * 9, z = ez + .5 * k * 9; sr.push([Math.atan2(z, x), Math.hypot(x, z)]); } } /* and on, towards the south and the sea */
+      strip(9, F + .1, K.plain(0xcfc6ae, { rough: 1, side: T.DoubleSide })); strip(4.5, F + .17, K.plain(0x6f93a4, { rough: .5, side: T.DoubleSide }));
+      var riverAt = [Math.cos(sr[30][0]) * sr[30][1], Math.sin(sr[30][0]) * sr[30][1]]; }
+    // the lines of the two walls
+    const WALL = [[2, 91], [-19.5, 70], [-19.5, -30], [-10, -53], [11, -74]], wallX = (z) => (z > 70 ? -19.5 + (z - 70) * 1.02 : z > -30 ? -19.5 : z > -53 ? -19.5 + (-30 - z) * .413 : -10 + (-53 - z)), W2 = [[-48, 42], [-47, -26]];
+    const inV = (x, z) => Math.hypot(x, z) > 24.5 && hAt9(x, z) > F + 2.5 && ((z > -72 && z < 86 && x > wallX(z) + 4.5 && x < 52) || (x > -44.5 && x < -24 && z > -24 && z < 40));
+    // the households: three or four round buildings round a small yard, doors to the yard
+    const units = [], yards = []; for (let gz = -70; gz < 88; gz += 9.6) for (let gx = -46; gx < 54; gx += 9.6) { const cx = gx + (K.rnd() - .5) * 2.4, cz = gz + (K.rnd() - .5) * 2.4; if (!inV(cx, cz)) continue; const n = K.rnd() < .45 ? 4 : 3, a0 = K.rnd() * 6.28; let made = 0;
+      for (let i = 0; i < n; i++) { const q = K.rnd(), d = q < .16 ? 2.3 + K.rnd() * .9 : q < .88 ? 3.3 + K.rnd() * 2.3 : 6 + K.rnd() * 3.2, an = a0 + i * 6.283 / n + (K.rnd() - .5) * .3, ux = cx + Math.cos(an) * (1.9 + d / 2), uz = cz + Math.sin(an) * (1.9 + d / 2);
+        if (Math.hypot(ux, uz) < 22 + d / 2 || Math.abs(ux - wallX(uz)) < 3.2 + d / 2 || units.some((u) => Math.hypot(u[0] - ux, u[1] - uz) < (u[2] + d) / 2 + .25)) continue; units.push([ux, uz, d, Math.atan2(cx - ux, cz - uz)]); made++; }
+      if (made) yards.push([cx, cz]); }
+    { const cyl = new T.CylinderGeometry(1, 1, 1, 18), st = new T.InstancedMesh(cyl, K.mat('rubble', 4, 1.2, { tile: 1.6 }), units.length), md = new T.InstancedMesh(cyl, K.mat('mud', 4, 1.4, { tile: 3.4, color: 0xeedcba }), units.length), rf = new T.InstancedMesh(cyl, K.mat('mud', 5, 5, { tile: 3.6, color: 0xd6c4a0 }), units.length), dr = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), dark, units.length);
+      const M = new T.Matrix4(), Q = new T.Quaternion(), Q0 = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), Y = new T.Vector3(0, 1, 0), C = new T.Color();
+      units.forEach(([x, z, d, da], i) => { const rr = d / 2, y = hAt9(x, z), hs = .9 + K.rnd() * .4, h = 2.3 + rr * .12; V.set(x, y + hs / 2 - 1, z); S.set(rr, hs + 2, rr); M.compose(V, Q0, S); st.setMatrixAt(i, M); V.set(x, y + (hs + h) / 2, z); S.set(rr - .04, h - hs, rr - .04); M.compose(V, Q0, S); md.setMatrixAt(i, M);
+        V.set(x, y + h + .12, z); S.set(rr + .12, .24, rr + .12); M.compose(V, Q0, S); rf.setMatrixAt(i, M); Q.setFromAxisAngle(Y, da); V.set(x + Math.sin(da) * (rr - .2), y + .68, z + Math.cos(da) * (rr - .2)); S.set(.6, 1.35, .5); M.compose(V, Q, S); dr.setMatrixAt(i, M);
+        const t = .9 + K.rnd() * .18; C.setRGB(t, t, t); st.setColorAt(i, C); md.setColorAt(i, C); rf.setColorAt(i, C); });
+      for (const m of [st, md, rf, dr]) { m.frustumCulled = false; K.add(m); } }
+    // the long wall (185 m) and the later wall with its entrance: stretches of rough stone that follow the ground
+    { const segs = [], run = (pts, wd, ht) => { for (let k = 0; k + 1 < pts.length; k++) { const a = pts[k], b = pts[k + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / 3)); for (let j = 0; j < n; j++) { const t = (j + .5) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; if (wd > 3 && x < -19 && z > -19.5 && z < 21.5) continue; segs.push([x, z, len / n, Math.atan2(-(b[1] - a[1]), b[0] - a[0]), wd, ht + K.rnd() * .4]); } } };
+      run(WALL, 3.2, 2.3); run(W2, 2.5, 2.8);
+      const wm = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), K.mat('rubble', 3, 3, { tile: 2.8, color: 0xf2ece0 }), segs.length), M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+      segs.forEach(([x, z, l, ry, wd, ht], i) => { Q.setFromAxisAngle(Y, ry); V.set(x, hAt9(x, z) + ht / 2 - 1.2, z); S.set(l + .5, ht + 2.4, wd); M.compose(V, Q, S); wm.setMatrixAt(i, M); }); wm.frustumCulled = false; K.add(wm);
+      const ey = hAt9(-50, 6); K.mesh(new T.BoxGeometry(1.6, 4.6, 10), K.mat('rubble', 10, 4.6, { tile: 2.8, color: 0xf2ece0 }), -50.1, ey + .5, 6); for (let i = 0; i < 5; i++) K.mesh(new T.BoxGeometry(.8, .36 * (i + 1) + 2, .46), stone(), -51.3, ey - 2.6 + (.36 * (i + 1) + 2) / 2, 10.4 - i * .46); }
+    pitch9(K, 176, F + .22, 4, Math.PI / 2);
+    const y4 = yards.length ? yards[Math.floor(yards.length * .62)] : [30, 30];
     return {
-      top: 3.2, cut: null,
-      labels: [[-19.5, 3.4, 1, 'The village wall: 2.5 m thick', 'note'], [-6, 3.6, -2, 'Stone below, mud above', 'note'], [1, .5, 3.4, 'A grave under the floor', 'note'], [0, 6, -4, 'About 6000 BC: left empty, and nobody knows why', 'note', 200]],
-      note: { film: 'the rounded rims of the roofs, the tone of the mud, the light and the shadows.', recorded: 'round houses 2 to 9 m across of stone and mud, close together; a wall 2.5 m thick and still 3 m high; graves under the house floors.', assumed: 'flat roofs (as rebuilt at the site), the heights, the doorways, where each house stands, level ground (the real village climbs a steep slope), the people. The grave is shown as its pit only.' },
+      top: 14, lift: L, cut: null, shadowR: 240,
+      labels: [[-19.5, 3.4, 1, 'The village wall: 2.5 m thick', 'note'], [-6, 3.6, -2, 'Stone below, mud above', 'note'], [1, .5, 3.4, 'A grave under the floor', 'note'], [0, 16, -4, 'About 6000 BC: left empty, and nobody knows why', 'note', 900],
+        [18, 12, 42, 'The whole village: about 1.5 hectares, ' + (units.length + 14) + ' round buildings drawn, for 300 to 600 people', 'note', 900], [-19.5, hAt9(-19.5, 50) + 5, 50, 'The long wall: 185 m, from the river cliff up to the top', 'note', 900],
+        [-52, hAt9(-52, 6) + 5, 6, 'A later wall, as the village grew: its entrance is a stair hidden in a block of stone', 'note', 900], [riverAt[0], F + 6, riverAt[1], 'The river Maroni bends round the hill', 'note', 900],
+        [y4[0], hAt9(y4[0], y4[1]) + 5, y4[1], 'One household: three or four round buildings round a small yard', 'note', 300], [176, F + 4, -68, 'A football pitch, drawn as a measure: 105 by 68 m', 'note', 900]],
+      note: { film: 'the rounded rims of the roofs, the tone of the mud, the light and the shadows.', recorded: 'round buildings about 2.3 to 9.2 m across, of stone below and mud above, with flat roofs, three or four of them round a small yard making one household, their doors to the yard; the built-up ground about 1.5 hectares, reaching more than 180 m from the top of a steep hill to its foot; the river round the hill on the north, east and south-east; a wall traced for about 185 m from the river cliff up the slope and across the saddle, up to 3.5 m wide; a later wall further out, with a stair of three flights hidden in a block of stone 10 m long; 300 to 600 inhabitants; graves under the house floors.', assumed: 'the exact form and height of the hill (drawn from descriptions, not from a survey), where each household stands and how many there are (they fill the recorded built-up ground at the recorded grouping), the line of the later wall, the bed of the river, the heights, the doorways, the people. The houses seen from close stand on a level shelf of the slope. The grave is shown as its pit only.' },
       update(dt, form, step, cut) { for (const o of lift) o.visible = cut < .5; gone9 = step >= 3 ? gone9 + dt : 0; K.quiet(gone9 > 2.5); }, // film edition: in the last sentence the village is left: the people go
     };
   },
