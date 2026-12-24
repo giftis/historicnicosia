@@ -143,11 +143,12 @@ export function buildGlyph(kind, THREE, FAT) {
     for (const y of [0, .08]) { poly(w.map((p) => [p[0], y, p[1]])); poly(w.map((p) => [p[0] * .93, y, p[1] * .93])); }
     for (const i of [0, 4, 8, 12]) { L(w[i][0], 0, w[i][1], w[i][0], .08, w[i][1]); L(w[i][0] * .93, 0, w[i][1] * .93, w[i][0] * .93, .08, w[i][1] * .93); L(w[i][0], .08, w[i][1], w[i][0] * .93, .08, w[i][1] * .93); }
     person(.33, .42, .1);
-  } else if (kind === 'pot') { // a jug turned on the hand, with combed wavy lines round its belly
-    const pr = [[0, .04], [.13, .04], [.24, .16], [.3, .34], [.28, .52], [.19, .66], [.12, .74], [.13, .86], [.19, .93]];
-    for (const [r, y] of pr) if (r > 0) ring(0, y, 0, r, 26);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; poly(pr.map(([r, y]) => [Math.cos(a) * r, y, Math.sin(a) * r])); }
-    for (const y0 of [.3, .4]) { const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, r = .3 - Math.abs(y0 - .36) * .12; pts.push([Math.cos(a) * r * 1.01, y0 + Math.sin(a * 9) * .025, Math.sin(a) * r * 1.01]); } poly(pts); }
+  } else if (kind === 'pot') { // a jug turned on the hand: its outline, its rim and foot, and three combed bands round its belly (nothing else)
+    let pr = [[.13, .04], [.24, .16], [.3, .34], [.28, .52], [.19, .66], [.12, .74], [.13, .86], [.19, .93]];
+    for (let it = 0; it < 2; it++) { const q = [pr[0]]; for (let i = 0; i + 1 < pr.length; i++) { const a = pr[i], b = pr[i + 1]; q.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); } q.push(pr[pr.length - 1]); pr = q; }
+    poly(pr.map(([r, y]) => [-r, y, 0]).reverse().concat([[-pr[0][0], pr[0][1], 0], [pr[0][0], pr[0][1], 0]]).concat(pr.map(([r, y]) => [r, y, 0])));
+    ring(0, .04, 0, .13, 26); ring(0, .93, 0, .19, 26);
+    for (const y0 of [.3, .4, .5]) { const pts = [], rr = (y) => { for (let i = 0; i + 1 < pr.length; i++) if (y <= pr[i + 1][1]) return pr[i][0] + (pr[i + 1][0] - pr[i][0]) * (y - pr[i][1]) / (pr[i + 1][1] - pr[i][1]); return .2; }; for (let i = 0; i <= 64; i++) { const a = i / 64 * TAU, r = rr(y0 + Math.sin(a * 6) * .02); pts.push([Math.cos(a) * r * 1.01, y0 + Math.sin(a * 6) * .02, Math.sin(a) * r * 1.01]); } poly(pts); }
     fills.push(['c', 0, 0, .26, .16, .56, 1]);
   } else if (kind === 'figure') { // a figure in the shape of a cross: long neck, arms held out, knees drawn up
     const h = [[-.06, 1.0], [.06, 1.0], [.07, .88], [.04, .83], [.04, .64], [.36, .64], [.36, .53], [.06, .53], [.07, .3], [.14, .22], [.11, .03], [.02, .03], [0, .17], [-.02, .03], [-.11, .03], [-.14, .22], [-.07, .3], [-.06, .53], [-.36, .53], [-.36, .64], [-.04, .64], [-.04, .83], [-.07, .88]];
