@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612242245';
-import { buildGlyph } from './before-glyphs.js?v=2612242245'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612242245';
-import { SCENES } from './before-scenes.js?v=2612242245';
-import './before-scenes-b.js?v=2612242245'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612242245';
-import { FILM_SOURCES } from './before-sources.js?v=2612242245';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612242323';
+import { buildGlyph } from './before-glyphs.js?v=2612242323'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612242323';
+import { SCENES } from './before-scenes.js?v=2612242323';
+import './before-scenes-b.js?v=2612242323'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612242323';
+import { FILM_SOURCES } from './before-sources.js?v=2612242323';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -29,7 +29,7 @@ const PLACEFIX9 = { 'Enkomi': [33.87028, 35.16583], 'Tamassos': [33.24389, 35.02
 for (const m of MEMORIES) for (const p of m.places || []) { const f = PLACEFIX9[p.name] || PLACEFIX9[String(p.name).split(':')[0]]; if (f) { p.lon = f[0]; p.lat = f[1]; } } /* also 'Tamassos: king Admetos' */
 const PLACE9 = {}; /* by scene name: for a scene that must stand somewhere else than its memory's place */
 const FILM_SCENES = {
-  walls: { scene: 'citywall', place: 1, near: { 1: [74, -10, 52, 14, 170, [3], 0, [8]] } },
+  walls: { scene: 'citywall', place: 1, near: {} }, /* (the picture of the burnt wall is taken out, 24.12.2026 23:25: black blocks on a dark plate before box houses; the sentence plays over the map until the wall is built properly) */
   klimonas: { scene: 'klimonas', near: { 1: [0, 6, 58, 44, 18, 0, 1, [0, 1, 2]], 2: [11, -4, 22, 36, 24, .4, 1, [3, 4, 5]] } },
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 10, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [7, 6]] } },
   'copper-mine': { scene: 'ambelikou', near: { 0: [-7.4, -10, 10.5, 10, -8, 2.8, 0, [0, 1, 2]], 1: [44.4, 23.4, 14.5, 36, -12, 3, 0, [4, 5]] } },
@@ -926,7 +926,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612242245')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612242323')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

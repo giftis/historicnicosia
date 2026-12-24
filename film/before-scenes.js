@@ -4,7 +4,7 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612242245';
+import { beast } from './before-beasts.js?v=2612242323';
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
@@ -2343,7 +2343,7 @@ export const SCENES = {
       for (let i = 0; i < 26; i++) { const a = K.rnd() * 6.283, d = .25 + K.rnd() * .75, c = K.mesh(new T.TetrahedronGeometry(.025 + K.rnd() * .04, 0), am, AX + Math.cos(a) * d, ay + .03, AZ + Math.sin(a) * d * .8); c.rotation.set(a, a * 2, 0); }
       const hm = K.mesh(new T.DodecahedronGeometry(.075, 1), K.plain(0x4c4a45, { rough: .8 }), AX - .2, ay + .3, AZ + .12); hm.scale.set(1.3, .8, 1); /* the hammer: a hard round stone held in the hand */ const seat = K.mesh(new T.DodecahedronGeometry(.3, 1), am, AX - .98, ay + .16, AZ - .52); seat.scale.set(1, .78, .9);
       const BX = AX + 1.5, BZ = AZ + .5, by = y9(BX, BZ), fin = K.mesh(ag, am, BX, by + .03, BZ); fin.rotation.y = -.4; fin.scale.setScalar(1.3); const rp = [[BX + .1, by + .2, BZ - .27], [BX + .5, by + .16, BZ - .9], [BX + 1.3, by + .06, BZ - .6], [BX + 2.2, by + .05, BZ + .5], [BX + 2.6, by + .05, BZ + 2.2]].map((q) => new T.Vector3(q[0], q[1], q[2]));
-      K.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rp), 40, .022, 6), K.plain(0xc9b68a, { rough: 1 }), 0, 0, 0); K.person({ at: [AX - .95, AZ - .5], y: y9(AX - .95, AZ - .5), face: 115, clip: 'Sitting' }); }
+      K.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(rp), 40, .022, 6), K.plain(0xc9b68a, { rough: 1 }), 0, 0, 0); } /* (the worker who sat at the half-made anchor is taken out: at 3 m he was a coarse figure) */
     for (const [x, z, ry, len] of [[30, 566, 1.35, 16], [96, 590, 1.7, 15], [-46, 604, 1.2, 17]]) { const k = len / 15, bx9 = x + Math.sin(ry) * 7.2 * k, bz9 = z + Math.cos(ry) * 7.2 * k, ex = bx9 + Math.sin(ry) * 7, ez = bz9 + Math.cos(ry) * 7, r = K.mesh(new T.CylinderGeometry(.03, .03, 1, 5), K.plain(0xc9b68a, { rough: 1 }), (bx9 + ex) / 2, 1.05 * k, (bz9 + ez) / 2), d = new T.Vector3(ex - bx9, -2.6 * k - .5, ez - bz9); r.scale.y = d.length(); r.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); } /* each ship lies to a rope that runs down to its anchor */
     for (const [x, z, a, l] of [[58, 495, .2, 10], [70, 494, .1, 9], [20, 494.5, -.15, 11]]) { const b = boat9(K, x, y9(x, z) + .5, z, a, l, { mast: false }); b.rotation.x = -.05; } boat9(K, 30, .05, 566, 1.35, 16, { load: true }); boat9(K, 96, .05, 590, 1.7, 15, {}); boat9(K, -46, .05, 604, 1.2, 17, { sail: true, load: true }); boat9(K, 60, .08, 530, .3, 7, { mast: false }); boat9(K, 190, .05, 660, 2, 15, { sail: 0xd8b98a });
     for (const [x, z, f, w] of [[62, 488, 180, 0], [66, 487, 200, 0], [24, 487, 170, 0], [80, 476, 40, 1], [81.4, 477, 230, 0], [36, 470, 180, 1], [-96, 447, 90, 1], [-94, 448.4, 80, 0]]) K.person({ at: [x, z], y: y9(x, z), face: f, woman: !!w }); K.person({ at: [54, 476], walk: [[56, 484], [60, 462], [40, 430]], speed: .9, yAt: y9 }); K.person({ at: [30, 470], walk: [[22, 486], [34, 462], [20, 428]], speed: .85, woman: true, yAt: y9 });
