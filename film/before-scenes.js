@@ -970,4 +970,42 @@ export const SCENES = {
       update() {},
     };
   },
+  // FILM EDITION (24.12.2026): Idalion, the walled settlement on its western hill (memory "Two towns by the copper hills", second sentence).
+  // Read (Wikipedia "Swedish Cyprus Expedition", section Idalion, word for word): "The acropolis was fortified with a rampart made of mud-brick on a stone foundation.
+  // The fortification followed the natural formation of the hill and was therefore curved. It had three gates, The north, west, and west side gate."; "The houses were
+  // made of mud-brick walls on a rubble foundation. The floors were rammed earth and the roofs were probably made of reed and mud."; rooms "rectangular in Late Cypriote
+  // III B and C"; "the houses were not built as a complex although separate rooms with a cult house in the center, surrounded by storehouses and a house for the priest
+  // and chief of the city, was recognized. Inside the cult room, the archaeologists found a small altar and a deposit of carbonized vegetables, terracotta bulls,
+  // terracotta jugs that were probably used for libations". Wikipedia "Idalion": the "complete excavation of the upper portion of the West Acropolis (Ambelleri)";
+  // "Periods 1-3 were dated to the Late Cypriote III (1200-1050 BC)". Looked at: the expedition's photograph "Akropolen fran oster" (a table hill with steep sides).
+  // Assumed: the height of the hill and the size of its top (no page read gives them; the expedition's photographs name squares G to L and 4 to 8, so the dug top is
+  // at least six squares by five), the height and thickness of the wall, where its gates stand, the number of houses, their sizes and places, every height.
+  idalion(K) {
+    const T = K.THREE, H = 24, A = 36, B = 28, dark = K.plain(0x1d1610, { rough: 1 });
+    const hill = K.mesh(new T.LatheGeometry([[A + 64, -1.2], [A + 40, H - 23.5], [A + 28, H - 19], [A + 16, H - 11], [A + 4, H - 2.5], [A, H - .05], [0, H - .05]].map((q) => new T.Vector2(q[0], q[1])), 72), K.mat('grass', 380, 76, { tile: 9, color: new T.Color(1.03, .97, .83), normal: false }), 0, 0, 0); hill.scale.z = B / A;
+    const topG = K.mesh(new T.CircleGeometry(A - .4, 64), K.mat('earth', 2 * A, 2 * A, { tile: 5, color: 0xd9cdb4, normal: false }), 0, H + .02, 0); topG.rotation.x = -Math.PI / 2; topG.scale.y = B / A;
+    // the curved wall: mud brick on a stone foundation, three gates (north, west, and one more on the west side)
+    const a = A - 2.6, b = B - 2.6, N = 76, segs = [], gates = [-Math.PI / 2, Math.PI, Math.PI - .62], P = (t) => [a * Math.cos(t), b * Math.sin(t)];
+    for (let i = 0; i < N; i++) { const t0 = i / N * Math.PI * 2, t1 = (i + 1) / N * Math.PI * 2, tm = (t0 + t1) / 2; if (gates.some((g) => Math.abs(Math.atan2(Math.sin(tm - g), Math.cos(tm - g))) < .05)) continue; const p0 = P(t0), p1 = P(t1); segs.push([(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), Math.atan2(-(p1[1] - p0[1]), p1[0] - p0[0])]); }
+    const st = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), K.mat('rubble', 3, 1, { tile: 2.4, color: 0xf3ecdc }), segs.length), mb = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), K.mat('mud', 3, 2.6, { tile: 3.4, color: 0xeedcba }), segs.length), M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), Y = new T.Vector3(0, 1, 0);
+    segs.forEach(([x, z, l, ry], i) => { Q.setFromAxisAngle(Y, ry); V.set(x, H + .5, z); S.set(l + .3, 1, 2.6); M.compose(V, Q, S); st.setMatrixAt(i, M); V.set(x, H + 2.3, z); S.set(l + .3, 2.6, 2.1); M.compose(V, Q, S); mb.setMatrixAt(i, M); });
+    st.frustumCulled = mb.frustumCulled = false; K.add(st); K.add(mb);
+    for (const g of gates) for (const s of [-1, 1]) { const t = g + s * .085, q = P(t); K.mesh(new T.BoxGeometry(2.6, 4.4, 2.6), K.mat('mud', 2.6, 4.4, { tile: 3.4, color: 0xe6d3b0 }), q[0], H + 2.2, q[1]).rotation.y = -t; }
+    // separate one-room houses of mud brick on rubble footings, flat roofs of reed and mud
+    const house = (x, z, w, d, h, rot, col) => { const g = new T.Group(); g.position.set(x, H, z); g.rotation.y = rot; K.add(g); const put = (geo, m, px, py, pz) => { const me = new T.Mesh(geo, m); me.position.set(px, py, pz); g.add(me); return me; };
+      put(new T.BoxGeometry(w + .16, .5, d + .16), K.mat('rubble', w, .5, { tile: 1.6 }), 0, .25, 0); put(new T.BoxGeometry(w, h - .5, d), K.mat('mud', w, h, { tile: 3.4, color: col || 0xeedcba }), 0, .5 + (h - .5) / 2, 0);
+      put(new T.BoxGeometry(w + .3, .2, d + .3), K.mat('mud', w, d, { tile: 2.6, color: 0xcdb98f }), 0, h + .1, 0); put(new T.BoxGeometry(w - .2, .05, d - .2), K.mat('mud', w, d, { tile: 4.4, color: 0xdccba6 }), 0, h + .22, 0); put(new T.BoxGeometry(.8, 1.5, .1), dark, w * .16, .78, d / 2 + .03); };
+    house(0, 0, 6.6, 4.6, 3.3, 0, 0xf2e2c2); house(-7.2, -5.2, 4, 3.2, 2.6, .3); house(7.6, -4.6, 3.8, 3.4, 2.6, -.4); house(6.2, 6.6, 4.2, 3, 2.6, 2.8); house(-10.5, 6, 9, 5.6, 3.4, .15);
+    let count = 5; for (let i = 0; i < 17; i++) { const t = i / 17 * Math.PI * 2 + .2, rr = i % 2 ? .72 : .5, x = (A - 6) * rr * Math.cos(t), z = (B - 6) * rr * Math.sin(t); if (Math.hypot(x, z) < 13 || (Math.abs(x + 10.5) < 7.5 && Math.abs(z - 6) < 5.5) || gates.some((g) => Math.hypot(x - P(g)[0], z - P(g)[1]) < 9)) continue; house(x, z, 4.8 + K.rnd() * 1.8, 3.6 + K.rnd(), 2.6 + K.rnd() * .5, -t + Math.PI / 2 + (K.rnd() - .5) * .6); count++; }
+    K.mesh(new T.BoxGeometry(.7, .55, .55), K.mat('rubble', .7, .55, { tile: 1, color: 0xf3ecdc }), 1.2, H + .28, 3.6); // an altar stone is also drawn before the door, so that the cult house can be told apart (the recorded altar stood inside)
+    for (const [x, z, f, w] of [[2.4, 4.6, 200, 0], [-.6, 4.2, 150, 1], [-12, -1, 60, 0], [10, 1.5, -80, 1], [-3, -12, 20, 0], [14, -8, 250, 1], [-20, 4, 90, 0]]) K.person({ at: [x, z], y: H, face: f, woman: !!w });
+    K.person({ at: [0, -B + 8], y: H, walk: [[0, -B + 6], [-3, -10], [2, 6]], speed: .8 });
+    for (const [x, z, s] of [[-120, -30, 2], [118, -50, 1.8], [-110, 60, 2.1], [112, 70, 1.7], [-20, -105, 2], [40, 108, 1.9]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    return {
+      top: H + 6, cut: null, shadowR: 150,
+      labels: [[0, H + 6.5, -2, 'The cult house in the middle: inside, a small altar, clay bulls and jugs', 'note', 400], [-A + 1, H + 5.5, 2, 'A curved wall of mud brick on stone, with three gates', 'note', 400], [15, H + 5, 12, 'Separate houses of mud brick; roofs probably of reed and mud', 'note', 400], [-A - 20, 13, -8, 'The hill: its height and the size of its top are assumed', 'note', 400]],
+      note: { film: 'the tone of the mud, the light and the shadows.', recorded: 'on the western hill of Idalion (Ambelleri) a settlement that began towards the end of the Bronze Age; a curved rampart of mud brick on a stone foundation that follows the hill, with three gates (north, west, and a side gate on the west); houses of mud brick on rubble foundations, floors of rammed earth, roofs probably of reed and mud, standing apart from each other; in the middle a cult house with a small altar, burnt plants, bulls and jugs of fired clay, and round it storehouses and a house for the priest and chief.', assumed: 'the height of the hill and the size of its top, the height and thickness of the wall and where exactly its gates stand, the number of houses (' + count + ' are drawn), their sizes and places, all heights, the people. The altar stone before the door of the cult house is ours: the recorded altar stood inside.' },
+      update() {},
+    };
+  },
 };
