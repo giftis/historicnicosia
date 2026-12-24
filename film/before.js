@@ -6,19 +6,19 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241811';
-import { buildGlyph } from './before-glyphs.js?v=2612241811'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241811';
-import { SCENES } from './before-scenes.js?v=2612241811';
-import './before-scenes-b.js?v=2612241811'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612241811';
-import { FILM_SOURCES } from './before-sources.js?v=2612241811';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241834';
+import { buildGlyph } from './before-glyphs.js?v=2612241834'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241834';
+import { SCENES } from './before-scenes.js?v=2612241834';
+import './before-scenes-b.js?v=2612241834'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612241834';
+import { FILM_SOURCES } from './before-sources.js?v=2612241834';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
 // close views of single sentences here, in this page only). step: [metres east, metres south, distance m, pitch, heading, height looked at, opened]
 // which of a scene's labels stand in the picture of which sentence (by their place in the scene's list); a sentence not named here shows them all
-const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, philia: { 1: [1, 2, 3, 4] }, uluburun: { 1: [1, 2] } };
+const FILM_LABELS = { klimonas: { 1: [0, 1, 2], 2: [3, 4, 5] }, wells: { 1: [], 2: [1, 0, 2] }, philia: { 1: [1, 2, 3, 4] }, uluburun: { 1: [1, 2] } };
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
 // film edition (24.12.2026, owner: "please make sure the cities shapes and sizes to be historic ... we have a lot of references and excavation sites and they need to match"): the shared data
 // puts some places a good way from the real site. The film corrects its own copy of the data (the file city/before-data.js is not changed), so the name on the map, the lit ground, the sign and
@@ -29,6 +29,8 @@ const PLACEFIX9 = { 'Enkomi': [33.87028, 35.16583], 'Tamassos': [33.24389, 35.02
 for (const m of MEMORIES) for (const p of m.places || []) { const f = PLACEFIX9[p.name] || PLACEFIX9[String(p.name).split(':')[0]]; if (f) { p.lon = f[0]; p.lat = f[1]; } } /* also 'Tamassos: king Admetos' */
 const PLACE9 = {}; /* by scene name: for a scene that must stand somewhere else than its memory's place */
 const FILM_SCENES = {
+  walls: { scene: 'citywall', place: 1, near: { 1: [74, -10, 52, 14, 170, [3], 0, [8]] } },
+  klimonas: { scene: 'klimonas', near: { 1: [0, 6, 58, 44, 18, 0, 1, [0, 1, 2]], 2: [11, -4, 22, 36, 24, .4, 1, [3, 4, 5]] } },
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [3, 7, 6]] } },
   'copper-mine': { scene: 'ambelikou', near: { 0: [.6, -10, 27, 14, -6, 4.2, 0, [0, 1, 2, 3]], 1: [44.4, 23.4, 14.5, 36, -12, 3, 0, [4, 5]] } },
   'small-giants': { scene: 'dwarfs', at: { lon: 33.25, lat: 35.0 }, near: { 2: [.3, -.6, 9.6, 9, -5, 3.35, 0, [0, 1]] } },
@@ -59,10 +61,10 @@ const FILM_SCENES = {
   'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0, [0, 1]], 3: [0, 0, 30, 30, 30, 1, 0, []] } },
   crosses: { scene: 'westcoast', near: { 0: [44, 12, 390, 38, 14, 4, 0, [2, 3, 4, 0]], 1: [1.8, 12.5, 4.8, 25, 8, 9.45, 0, [1]] } },
   'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 25, -62, 56, 0, [0, 1, 2, 3, 4]], 1: [284, 1.6, 15, 21, -128, 101, 0, [5, 6, 7]], 2: [-1.42, -1.84, 1.5, 50, -14, .1, 0, [0, 1, 2]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3]] }, by: { 2: ['lembalady', 1], 3: ['hoard', 1] } },
-  aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0, [0, 1]], 2: [1, 0, 23, 21, 26, 1.3, 0, [1]] } },
-  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1, [2, 0]], 2: [.9, .6, 5.4, 41, 10, -.5, 1, [1]] } },
+  aetokremnos: { scene: 'aetokremnos', near: { 1: [0, 0, 19, 32, 45, 43.3, 0, [0, 1, 3]], 2: [3, 0, 34, 20, 95, 43.6, 0, [1, 2]] } },
+  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 4, 24, 40, -16, .2, 1, [2, 0, 3]], 2: [.85, 1.7, 1.15, 45, 10, -.05, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [0, -30, 190, 20, 272, 8, 0, [0, 1, 2, 6]], 1: [0, -60, 150, 30, 285, 6, 0, []], 2: [70, 30, 560, 30, 18, 0, 0, [4, 1, 2, 3]] }, by: { 2: ['pyla', 1] } },
-  vounous: { scene: 'vounous', near: { 1: [0, .02, .98, 40, 12, .16, 0, [3, 1, 0]], 2: [-.06, 0, .78, 30, -62, .16, 0, [2]] } },
+  vounous: { scene: 'vounous', near: { 0: [-60, -105, 2300, 12, 165, [20], 0, [0, 1, 3, 4]], 1: [0, .02, .98, 40, 12, .16, 0, [3, 1, 0]], 2: [-.18, -.02, .5, 26, -62, .16, 0, [2]] }, by: { 0: ['vounouscem', 0] } },
 'erimi-workshop': { scene: 'erimi', near: { 1: [40, 20, 330, 38, -20, 10, 0, [4, 5, 6, 7, 8]] } } };
 // film edition (owner, 23.12.2026: the cat of the cat's grave stood over the tombs of Enkomi; "every piece of grafic needs to be unique not repeating"): no two memories carry the same sign
 const FILM_GLYPHS = { 'small-giants': 'giants', 'enkomi-tombs': 'tombs', 'figure-makers': 'model', 'erimi-workshop': 'workshop', strongholds: 'headland', 'two-towns': 'hillwall', 'enkomi-end': 'grid', maroni: 'press' };
@@ -124,6 +126,11 @@ for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f)
 // film edition (24.12.2026, owner: "I would like kids and people seeing this film to understand the scale of these villages"): sentences of the film's own, put in after a
 // sentence of the shared story: { memory: [after which sentence, text, view as in FILM_SCENES, [scene, place]] }. Put in last, so that all numbers above mean the shared story.
 const FILM_STEPS = {
+  walls: [[0, 'A town wall is as high as a house of two floors and as thick as a small room is wide. At Idalion the wall of the lower town is 4.25 m thick, with a bastion 8.25 m across, and on the west terrace it still stands 7.8 m high.', [-38, -4, 48, 11, 180, [4], 0, [0, 1, 2, 3]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms'],
+    [0, 'The builders first lay a foot of two faces of big stones with rubble between. On it they build with bricks of mud and straw, dried in the sun, course on course. At Kition such a wall, 2.4 m thick, carried three courses of brick that are still there.', [16, -6, 40, 21, 160, 3, 0, [4, 5, 6, 7]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms']],
+  vounous: [[0, 'Between 1931 and 1938 archaeologists open 164 tombs on the north slope of the hill. A second group lies about 460 m to the east.', [-60, -105, 430, 24, 172, [8], 0, [0, 1, 2]], ['vounouscem', 0], 'Vounous', 'About 2000 BC'],
+    [0, 'Each tomb is a room cut into the soft rock. A passage leads down to a low door, shut with a slab, and behind it lies a round chamber. Pots, daggers and pins were set beside the dead, and the passage was filled with earth again after each burial.', [0, 3.3, 9, 13, -90, 2.5, 0, [0, 1, 2, 3]], ['vounoustomb', 0], 'Vounous', 'About 2000 BC'],
+    [2, 'Robbers left one more clay scene in another tomb: two pairs of oxen, yoked and pulling ploughs, each pair followed by a person, and two more people swinging a trough. The table under them is 41 cm long.', [0, 0, .62, 40, 0, .17, 0, [0, 1, 2]], ['vounousplough', 0], 'Vounous', 'About 2000 BC']],
   khirokitia: [2, 'Tenta, 6 km away, is far smaller: some forty buildings on a low hill, for 150 people at most.', [-26, 12, 215, 37, -22, 12, 0, [0, 1, 2, 3, 4]], ['tenta', 1], 'Tenta'],
   'erimi-workshop': [1, 'In the open courts of the workshops stand basins cut into the rock. The largest together held about 8,000 litres. Cloth was dyed here.', [0, 0, 62, 33, -20, 26, 0, [0, 1]], null, 'Erimi'],
   kition: [0, 'The temples stand against the northern town wall. Behind them lies the ground of the town, a low plateau of about 600 by 1,500 m.', [60, 600, 1800, 36, -30, 0, 0, [2, 3, 4, 5, 6]], null, 'Kition'],
@@ -915,7 +922,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241811')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241834')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
