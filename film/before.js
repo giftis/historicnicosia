@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241635';
-import { buildGlyph } from './before-glyphs.js?v=2612241635'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241635';
-import { SCENES } from './before-scenes.js?v=2612241635';
-import './before-scenes-b.js?v=2612241635'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612241635';
-import { FILM_SOURCES } from './before-sources.js?v=2612241635';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241646';
+import { buildGlyph } from './before-glyphs.js?v=2612241646'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241646';
+import { SCENES } from './before-scenes.js?v=2612241646';
+import './before-scenes-b.js?v=2612241646'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612241646';
+import { FILM_SOURCES } from './before-sources.js?v=2612241646';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -71,19 +71,46 @@ for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in 
 // film edition (24.12.2026, owner: "people know what u are doing are fillers, the idea is to understand history ... i hope the film doesnt broadcast that these are fillers please
 // remove it"): the film no longer says in the picture, in the labels or in the lower bar what is assumed, drawn or placed by us. All of it stays in the Sources panel of each
 // memory (fillCard), which opens on a click.
-for (const m of MEMORIES) if (m.where && m.where[1]) { m.whereAll = m.where[1]; const own = /\b(placed|drawn|ours|are lit|excavation report)\b/i; m.where = [m.where[0], m.where[1].replace(/ and is not drawn/, '').split(/(?<=\.)\s+/).map((x) => { const q = x.split(/;\s+/); return own.test(q[0]) ? '' : q.filter((y) => !own.test(y)).join('; ').replace(/[^.]$/, '$&.'); }).filter(Boolean).join(' ')]; }
-const FILM_TEXT = { khirokitia: { 3: 'About 6000 BC Khirokitia is left empty, and nobody knows why. The sources differ on how long it takes before new villages appear: from 500 to 1,500 years.' }, 'figure-makers': { 2: 'At Lemba a much larger figure, of limestone and 36 cm high, was found lying on its back against the wall of a building, behind the storage jars.' }, /* the shared sentence says "still standing"; the page read says it lay on its back and that its base cannot hold it upright */ 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' },
+const FILM_WHERE = { 'island-rises': ['The sea round Troodos', 'Troodos rises first, the northern mountains later.'] }; for (const id in FILM_WHERE) { const m = MEMORIES.find((q) => q.id === id); if (m) { m.whereAll9 = m.where && m.where.join('. '); m.where = FILM_WHERE[id]; } }
+for (const m of MEMORIES) if (m.where && m.where[1]) { m.whereAll = m.where[1]; const own = /\b(placed|drawn|ours|are lit|excavation report|not known|not recorded|does not name|no place|not a survey|sketch|beyond the|no road of|different scholars|to within)\b/i; m.where = [m.where[0], m.where[1].replace(/ and is not drawn/, '').split(/(?<=\.)\s+/).map((x) => { const q = x.split(/;\s+/); return own.test(q[0]) ? '' : q.filter((y) => !own.test(y)).join('; ').replace(/[^.]$/, '$&.'); }).filter(Boolean).join(' ')]; }
   // the same fault in three more sentences (all quotations of the film were read through, 24.12.2026): whose "arms" (Wikipedia "Sea Peoples": the inscription "narrates a
   // contemporary great movement of peoples in the eastern Mediterranean"; "a group of tribes who raided Egypt and other Eastern Mediterranean regions around 1200 BC");
   // who Hiram was (Wikipedia "Hiram II": "the Phoenician king of Tyre from 737 to 729 BC"; which Hiram the bronze means is not agreed); whose words "events we know
   // nothing about" are (C. Balandier, the study of the walls the memory cites).
-  collapse: { 4: 'In Egypt, Ramesses III has it carved on his temple in his eighth year, about 1175 BC, of the raiding peoples then on the move across the eastern Mediterranean, today called the Sea Peoples: "No land could stand before their arms, from Hatti, Kode, Carchemish, Arzawa, Alashiya on being cut off." Alashiya is the last land in his list.' },
   // Ambelikou (Webb and Frankel 2013, as read on ancientcyprus.com, "Pottery, Kilns and Firing"): the 39 jugs stood in the room beside the kiln (Unit I); the kiln itself (Unit II) was empty.
-  'copper-mine': { 1: 'It is the earliest mining of the island\'s copper ore known so far. The village also has a potter\'s workshop. It was destroyed suddenly, and the last load of its kiln, 39 jugs, was left where it stood.' },
   // the Report of Wenamon in E. F. Wente's translation: he pushes through the townsmen to the ruler, met between two of her houses; somebody near her understands Egyptian; only then does she answer him
-  wenamun: { 2: 'The people of the town come out to kill him. He pushes his way through them to their ruler, a woman he calls Hatbi, just as she walks from one of her houses to the other.' },
-  tyre: { 1: 'Pieces of bronze found at Limassol in the 1870s carry a dedication of the 700s BC. The giver calls himself "Governor of the New City, servant of Hiram, the King of the Sidonians". A Hiram was king of Tyre from 737 to 729 BC; whether he is the one meant is not agreed. The pieces are in Paris now.' },
-  walls: { 1: 'About 700 BC Salamis and Idalion, and perhaps Kition, are violently destroyed. No text says by whom. It may have been the kingdoms themselves, attacking each other: "events we know nothing about", in the words of the scholar who studied these walls.' } };
+const FILM_TEXT = { // the film's own wording, by memory and shared sentence (24.12.2026: read through as a visitor of twelve would; what the scholars leave open stands in the Sources panel)
+  "island-rises": { 2: "Then the sea returns. For some three million years open sea lies north of Troodos and lays down a soft, chalky mud, the marl that is named after Nicosia. The mountains of the north coast do not exist yet." },
+  "small-giants": { 1: "So every animal on it has crossed the sea. Elephants can swim far, and most likely came over from the south-east of Anatolia. How the heavy hippos came is a riddle to this day." },
+  "roudias": { 0: "The first people do not stay on the shore. Between 10,000 and 9500 BC hunters camp inland at Roudias, by a river in the foothills of Troodos." },
+  "klimonas": { 0: "From about 9100 to 8600 BC villagers live at Klimonas, above the south coast. It is the earliest village known on Cyprus.", 2: "They grow cereals brought from the Levant, the coast to the east, and hunt the island's only large animal, a small wild boar. Cats and small dogs have come with them from the mainland." },
+  "khirokitia": { 3: "About 6000 BC Khirokitia is left empty, and nobody knows why. The sources differ on how long it takes before new villages appear: from 500 to 1,500 years." },
+  "figure-makers": { 2: "At Lemba a much larger figure, of limestone and 36 cm high, was found lying on its back against the wall of a building, behind the storage jars.", 3: "And at Kissonerga nineteen small figures, of stone and of clay, are buried in a pit, some of them packed into a clay model of a round house, with a large sea shell and a tiny stool. Nobody is buried with them." },
+  "nicosia-hill": { 1: "It is the oldest building found at Nicosia. Tools, grinding stones and obsidian, the black glass from Anatolia, are older still on this hill.", 3: "On this hill begins the story of Nicosia. It has an archive of its own, which opens when this one ends." },
+  "philia": { 1: "At the same time come the plough, the loom with hanging weights, the donkey, and cattle again after five thousand years without them." },
+  "copper-mine": { 1: "It is the earliest mining of the island's copper ore known so far. The village also has a potter's workshop. It was destroyed suddenly, and the last load of its kiln, 39 jugs, was left where it stood.", 3: "Far to the east, at Mari on the Euphrates, a clay tablet of the 1700s BC lists copper \"from the mountain of Alashiya\". Alashiya is the name by which the kings of the East know Cyprus: the island's copper has entered writing." },
+  "forts": { 0: "Towards the end of the Middle Bronze Age, about 1700 BC, forts are built in several parts of the island: a sign of troubled times.", 2: "In the middle of the island four forts stand on the cliffs of Ayios Sozomenos, south-east of where Nicosia will be, above a settlement by the river. This is the largest. Later it is strengthened with a tower of cut stone." },
+  "enkomi": { 0: "From about 1550 BC, or a century earlier by another account, a town grows at Enkomi, near the east coast, on ground nobody had built on. Copper from the hills of Troodos is smelted here and shipped overseas.", 1: "It stands beside a lagoon at the mouth of the Pedieos, the river that flows past the place where Nicosia will stand. Ships come in to it from the sea. Today the lagoon is filled with silt and is dry land.", 2: "In time it has a wall of huge stone slabs, some 3.5 m long, at least three gates, and straight streets that cross at right angles." },
+  "enkomi-tombs": { 4: "The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: \"I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea.\"" },
+  "maroni": { 0: "In the valley where the Maroni river reaches the south coast, a cluster of rich places grows between about 1650 and 1200 BC: a great house, a storehouse and a harbour." },
+  "alashiya": { 1: "He sends copper: \"I herewith send to you 500 talents of copper.\" That is probably about twelve tons.", 2: "And bad news: \"Behold, the Hand of Nergal is now in my country; he has slain all the men of my country, and there is not a single copper-worker.\" Nergal is a god of plague.", 3: "In another letter he complains of raiders from Lukka, on the coast of Anatolia to the north-west: \"men of Lukki, year by year, seize villages in my own country.\"", 4: "The clay of these letters was traced to the foothills of Troodos, most likely near Kalavasos or Alassa. At Alassa, in the 1200s BC, stands a great house of cut stone with its own wine press: 1,410 square metres, as large as five tennis courts." },
+  "uluburun": { 1: "It carries 354 ingots of copper, about ten tons, most of them cast in the shape of an ox hide with four handles. The copper comes from Cyprus." },
+  "hittites": { 0: "About 1400 BC a lord under the king of the Hittites raids the island. The king, far inland in Anatolia, tells him off: \"The land of Alasiya is mine— recognize it as such!\"" },
+  "collapse": { 0: "About 1200 BC the great kingdoms round the eastern Mediterranean fall, one after another. Enkomi is destroyed too, the whole town, about 1220 BC.", 2: "The king of Ugarit, the trading city on the coast opposite, answers his \"father\" on Alashiya: \"My father behold, the enemy's ships came here; my cities were burned, and they did evil things in my country.\"", 3: "His soldiers are in the land of the Hittites and his ships on the coast of Lukka. \"The seven ships of the enemy that came here inflicted much damage upon us.\" Within a few years Ugarit is destroyed.", 4: "In Egypt, Ramesses III has it carved on his temple, about 1175 BC, of the raiders today called the Sea Peoples: \"No land could stand before their arms, from Hatti, Kode, Carchemish, Arzawa, Alashiya on being cut off.\" The last land on his list is Cyprus.", 5: "Enkomi is rebuilt, and destroyed once more about 1125 BC." },
+  "wenamun": { 0: "A papyrus tells: about 1075 BC an Egyptian priest, Wenamun, is sent to Byblos, on the coast of Phoenicia, to buy cedar logs for the sacred boat of the god Amun.", 2: "The people of the town come out to kill him. He pushes his way through them to their ruler, a woman he calls Hatbi, just as she walks from one of her houses to the other." },
+  "two-towns": { 0: "Inland, where the foothills of Troodos hold the copper, two towns grow. Idalion stands in the valley of the Yialias, close to the mines." },
+  "opheltas": { 2: "Later legend gives the new towns Greek founders. Salamis, it says, was founded by Teucer, a Greek hero who could not go home after the war at Troy." },
+  "kingdoms": { 0: "After the old trading towns fall, new towns rise, most of them in the 1000s BC. Later each will have a king of its own. Here they are, the oldest first." },
+  "kingdoms-1000s": { 0: "In the 1000s BC people of the island itself, from the valleys of Kalavasos and Maroni, found Amathus on a hill where nobody lived before. People of the Kouris valley make Kourion their harbour town.", 2: "Two inland towns appear last. Tamassos has tombs and copper works from the Bronze Age. Of Chytroi almost nothing has been found: only its name on a later list of kings, and a legend of a founder called Chytros." },
+  "kition": { 2: "After about 850 BC settlers from Phoenicia, on the coast opposite, rebuild the temples for their own gods. One becomes a sanctuary of Astarte, the great goddess of the Phoenicians." },
+  "copper-roads": { 0: "The copper lies inland, in the foothills of Troodos, and two kingdoms sit on it: Tamassos and Idalion. The Greek poet Homer names a market for copper called Temese; that is probably Tamassos.", 2: "As Enkomi fades, its wide lands in the east lie open. The inland towns Ledra and Tamassos seem to reach for them, and Idalion, rising beside the ore, takes from Kition the richest copper ground it had." },
+  "salamis": { 0: "Salamis, which took the place of Enkomi, has grown rich. In the 700s and 600s BC its rulers are buried in great tombs with rich gifts, some brought from Egypt and Syria.", 1: "The dead come to the grave on a hearse. A war chariot goes with them, and the horses are killed there in their honour.", 2: "In one tomb stand thrones decorated with ivory and a bronze cauldron ringed with the heads of griffins. These are the funerals that Homer, the poet of the war at Troy, describes." },
+  "kingdom-ties": { 2: "In the copper hills, near Vavla, stands another one, perhaps where the lands of Amathus, Idalion, Kition and Tamassos met." },
+  "walls": { 0: "Then walls go up again. Before 750 BC Salamis, Idalion and Kition are walled. About 750 BC almost every capital is; Paphos follows before 700 BC. Chytroi and Lapethos seem to have none.", 1: "About 700 BC Salamis and Idalion, and perhaps Kition, are violently destroyed. No text says by whom. It may have been the kingdoms themselves, attacking each other." },
+  "tyre": { 1: "Pieces of bronze found at Limassol in the 1870s carry a dedication of the 700s BC to the god Baal of Lebanon. The giver calls himself \"Governor of the New City, servant of Hiram, the King of the Sidonians\". Hiram is a name of the kings of Tyre. The pieces are in Paris now.", 2: "The \"New City\" has long been taken for Kition. Other scholars find no sign that Tyre ever ruled Kition: it had its own king, and Tyre kept on good terms with it to reach the copper of Tamassos." },
+  "ten-kings": { 4: "Ledra stands where Nicosia is now. Its own story starts earlier, on the hill by the river where the round house stood. The archive returns there." } };
+const FILM_FIND = [['two-towns', 'The stone of Sargon', "Each of the two has a king of its own. In 673 BC both stand on a list made for the king of Assyria, the great empire in the east: the list with which this story will end."]]; for (const [id, w, t] of FILM_FIND) for (const st of (MEMORIES.find((m) => m.id === id) || { steps: [] }).steps) if (st.text.startsWith(w)) st.text = t;
+for (const m of MEMORIES) for (const st of m.steps) { st.text = st.text.replace('the "New Town"', 'the "New City"'); for (const l of st.labels || []) l[2] = l[2].replace(/^Which town of Alashiya is not recorded$/, '').replace('A battle at sea. Where is not recorded', 'A battle at sea').replace(/New Town, probably Kition/, 'New City, probably Kition'); if (st.labels) st.labels = st.labels.filter((l) => l[2]); for (const r of st.arrows || []) if (r.label) r.label = r.label.replace('Elephants, probably swimming: 60 km or more', 'Elephants swim over: 60 km or more'); }
 for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].text = f[k]; }
 // film edition (24.12.2026, owner: "I would like kids and people seeing this film to understand the scale of these villages"): sentences of the film's own, put in after a
 // sentence of the shared story: { memory: [after which sentence, text, view as in FILM_SCENES, [scene, place]] }. Put in last, so that all numbers above mean the shared story.
@@ -96,11 +123,13 @@ const FILM_STEPS = {
   'copper-mine': [1, 'Copper is melted here in a small cup of clay and poured into a mould in the shape of an axe. Almost no finished metal was found in the village: it was made to be sent away.', [46.6, 28.3, 2.5, 34, 6, 2.55, 0, [6, 7]], null, 'Ambelikou'],
   alashiya: [[4, 'Kalavasos is a planned town of about 11 hectares, for perhaps a thousand people. Its main street leads up to the great building of cut stone.', [-6, 106, 430, 36, -25, 6, 0, [0, 1, 2, 5]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC'],
     [4, 'The jars in its hall stand as tall as a man. Together they held about 33,500 litres of olive oil.', [-9, .4, 25, 33, 40, 7, 0, [3, 4]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC']],
-  'two-towns': [2, 'Beside the sanctuary of the goddess smiths melt the copper in small furnaces and pour it into moulds.', [-33, 33, 38, 24, -20, [1], 0, [6, 7]], ['tamassos', 1], 'Tamassos'],
-  'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill, houses down to the sea, and a wall round them all.', [150, 196, 930, 25, -30, 26, 0, [0, 1, 2, 3, 4, 5, 8]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+  'two-towns': [2, 'Beside the sanctuary of the goddess Aphrodite smiths melt the copper in small furnaces and pour it into moulds.', [-33, 33, 38, 24, -20, [1], 0, [6, 7]], ['tamassos', 1], 'Tamassos'],
+  'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill, houses down to the sea, and a wall round them all.', [84, 214, 700, 15, 24, 34, 0, [0, 1, 3, 4]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'A gate in the west and one in the east lead into the town. The road climbs from the houses past the palace to the goddess on the top.', [-108, 331, 62, 14, 82, [5], 0, [12, 13]], ['amathus', 3], 'Amathus', 'About 700 BC'],
     [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings. It was begun about 800 BC, the oldest palace known from the kingdoms of the island.', [6, 208, 150, 27, 24, 55.5, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [14, 45.6, 12.5, 17, -14, 83.15, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'Kourion lies on a bluff of 1,200 by 500 m that rises nearly 100 m above the sea. Its first tombs, of the 1000s BC, are cut on the plain below.', [250, 150, 1330, 24, -30, 26, 0, [0, 1, 2, 3]], ['kourion', 4], 'Kourion'],
+    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [14, 47, 13.5, 12, 166, 84.2, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'Kourion lies on a bluff of 1,200 by 500 m that rises nearly 100 m above the sea.', [250, 150, 1040, 21, -30, 30, 0, [0, 2, 3]], ['kourion', 4], 'Kourion'],
+    [0, 'Its first tombs, of the 1000s BC, are cut on the plain below the bluff.', [744, 150, 56, 15, -62, [4], 0, [1]], ['kourion', 4], 'Kourion'],
     [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [741.78, 150.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
     [1, 'Salamis begins as a small town round its harbour, at the mouth of the river Pedieos.', [60, 40, 720, 27, -52, 0, 0, [0, 1, 2, 3, 4, 5]], ['salamistown', 5], 'Salamis'],
     [1, 'Lapethos lies on the north coast, on a narrow plain under the mountains, where a great spring rises. Its town has never been found.', [40, -330, 1080, 15, 172, 70, 0, [0, 1, 2, 3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
@@ -112,7 +141,8 @@ const FILM_STEPS = {
     [1, 'Soloi stands on a hill a little back from the coast, beside a river and a natural harbour, with the richest copper of the island in the hills inland.', [20, 0, 760, 27, -40, 44, 0, [0, 2, 3, 4, 5]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
     [1, 'Its story begins about 1100 BC, and so far only its tombs tell it: round chambers cut into the rock, each reached by a passage. Later Greeks said that Akamas of Athens, a son of Theseus, founded the town.', [330, 80, 190, 34, -36, 8, 0, [1, 6]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
     [2, 'Why a town stood at Chytroi, the ground itself tells: here the largest spring of the island comes out of the rock and waters the plain. No wall has been found round the town.', [40, 110, 760, 27, -20, 12, 0, [0, 1, 2, 4, 6]], ['chytroi', 11], 'Chytroi', 'After 1000 BC'],
-    [2, 'At its south-western edge lie tombs of the 800s BC. In one of them the dead wore two bronze brooches at the shoulders and had nearly 125 vases.', [-287, 219.4, 7.5, 40, -20, 11.6, 0, [3, 7, 8]], ['chytroi', 11], 'Chytroi', 'The 800s BC']],
+    [2, 'At its south-western edge lie tombs of the 800s BC. In one of them stood nearly 125 vases.', [-287, 219.4, 7.5, 40, -20, [.4], 0, [3, 7]], ['chytroi', 11], 'Chytroi', 'The 800s BC'],
+    [2, 'The dead of that tomb wore two brooches of bronze, one at each shoulder, to pin the dress.', [-283.6, 218.52, .78, 54, 0, [.07], 0, [8]], ['chytroi', 11], 'Chytroi', 'The 800s BC']],
   salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -120, 7, 0, [5, 6]], null, 'Salamis'] };
 for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
   for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 };
@@ -158,7 +188,7 @@ const U = {
   uMask: { value: null }, uMaskBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uScan: { value: new THREE.Vector4(0, 0, 0, 0) }, uRing: { value: new THREE.Vector4(0, 0, 1, 0) },
   uCamP: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector2(400, 1200) },
   uDropN: { value: 0 }, uDiv: { value: DIVIDE.map(() => new THREE.Vector2()) },
-  uShoreOn: { value: 0 }, uShoreLv: { value: SHORES.map((s) => s[1]) }, uShoreCol: { value: SHORES.map((s) => new THREE.Color(s[2])) },
+  uLandK: { value: 30 }, uShoreOn: { value: 0 }, uShoreLv: { value: SHORES.map((s) => s[1]) }, uShoreCol: { value: SHORES.map((s) => new THREE.Color(s[2])) },
   // close to the ground: the land levelled at an open scene (x, z in km, height in m, strength), a rectangle of ground opened for a section (x0, z0, x1, z1 in km),
   // how near the camera is (0..1), and two ground textures of the city (dry grass, dry earth)
   uLand: { value: null }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 }, /* film edition: the outline of land and sea round a close scene (a headland, a shore), as a small picture */
@@ -172,12 +202,14 @@ float northOf(vec2 p) { // 1 on the northern range, 0 south of its foot
   return smoothstep(-2.5, 2.5, z - p.y) * step(uDiv[0].x - 30., p.x);
 }`;
 const VERT = /* glsl */`
-attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat; uniform vec3 uCamP; varying vec3 vW; varying float vH; varying vec2 vUv;
+attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat, uLandBox; uniform float uLandOn; uniform vec3 uCamP; varying vec3 vW; varying float vH; varying vec2 vUv;
 ${NORTH}
 void main() { vUv = uv; vH = aH; vec3 p = position;
 #ifdef ISLAND
   float hh = aH - uDropN * northOf(position.xz);
-  hh = mix(hh, uFlat.z, uFlat.w * (1. - smoothstep(.7, 2.4, distance(position.xz, uFlat.xy))));
+  float fk9 = uFlat.w * (1. - smoothstep(.7, 2.4, distance(position.xz, uFlat.xy)));
+  if (uLandOn > .5 && aH < uSea) { vec2 b9 = abs((position.xz - uLandBox.xy) * uLandBox.zw - .5); if (max(b9.x, b9.y) > .44) fk9 = 0.; } // film edition: the sea beyond the shore of the scene stays sea (levelled up to the ground of the place it came out of the water as a white band)
+  hh = mix(hh, uFlat.z, fk9);
   p.y = max(hh, uSea) * uEx * 0.001;
 #else
   p.y = max(aH, uSea) * uEx * 0.001;
@@ -187,7 +219,7 @@ const FRAG = /* glsl */`
 precision highp float;
 uniform float uSea, uSalt, uTime, uDeep; uniform sampler2D uMask; uniform vec4 uMaskBox, uRing; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
 uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
-uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2; uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn;
+uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2; uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn, uLandK;
 varying vec3 vW; varying float vH; varying vec2 vUv;
 #ifdef ISLAND
 uniform sampler2D uHt; uniform vec2 uTexel; uniform vec2 uCell;
@@ -215,7 +247,7 @@ void main() {
   g = vec2((texture2D(uHt, vUv + vec2(uTexel.x, 0.)).r - texture2D(uHt, vUv - vec2(uTexel.x, 0.)).r) / (2. * uCell.x),
            (texture2D(uHt, vUv + vec2(0., uTexel.y)).r - texture2D(uHt, vUv - vec2(0., uTexel.y)).r) / (2. * uCell.y));
   if (vW.x > uCut.x && vW.x < uCut.z && vW.z > uCut.y && vW.z < uCut.w) discard; // the ground is opened here: the scene shows what lies below
-  float fl = uFlat.w * (1. - smoothstep(.7, 2.4, distance(vW.xz, uFlat.xy))); h = mix(h, uFlat.z, fl); g *= 1. - fl;
+  float fl = uFlat.w * (1. - smoothstep(.7, 2.4, distance(vW.xz, uFlat.xy))); if (uLandOn > .5 && h0 < uSea) { vec2 b9 = abs((vW.xz - uLandBox.xy) * uLandBox.zw - .5); if (max(b9.x, b9.y) > .44) fl = 0.; } h = mix(h, uFlat.z, fl); g *= 1. - fl;
 #else
   if (vW.x > uHole.x && vW.x < uHole.z && vW.z > uHole.y && vW.z < uHole.w) discard;
   #ifdef REGION
@@ -234,7 +266,8 @@ void main() {
 #ifdef ISLAND
   vec2 gm = vW.xz * 1000., gmx = dFdx(gm), gmy = dFdy(gm);
 #endif
-  float land = h - uSea, gw = max(fwH, 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw;
+  float land = h - uSea, gw = max(fwH, 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw, sf9 = 1.;
+  if (uLandOn > .5) { vec2 l9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (l9.x > .06 && l9.x < .94 && l9.y > .06 && l9.y < .94) { float s9 = (texture2D(uLand, l9).r - .5) * uLandK, q9 = max(1e-4, (fwX + fwZ) * 620.); isLand = smoothstep(-.8, .8, s9 / q9); cd = abs(s9) / q9; sf9 = 1. - smoothstep(1.2, 5., abs(s9)); } }
   vec3 mist = vec3(.933, .957, .980), cyan = vec3(.27, .70, .86);
 
   // which blocks of the picture are unlocked: one dot of a small picture per block of 0.7 km (kept up to date by stepPatches)
@@ -309,7 +342,7 @@ void main() {
       sea = mix(sea, wc9, nk9);
     } }
   un = mix(sea, col, isLand);
-  un = mix(un, vec3(.98), (1. - smoothstep(.5, 2.4, cd)) * (1. - isLand * .5) * .8);
+  un = mix(un, vec3(.98), (1. - smoothstep(.5, 2.4, cd)) * (1. - isLand * .5) * .8 * sf9);
   }
 
   vec3 colr = mix(lk, un, m);
@@ -375,7 +408,7 @@ function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h
 // a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
 for (const m of MEMORIES) if (FILM_SOURCES[m.id]) m.sources = (m.sources || []).concat(FILM_SOURCES[m.id]); // film edition: the records behind the film's own sentences and scenes, after those of the shared story
 // film edition: every close view of the film into a scene ({ scene: [{ x, z, dist (m), pitch, head }] }), so that the scene plants no tree between the eye and what it looks at
-const SIGHT9 = {}; for (const m of MEMORIES) if (m.scene) m.steps.forEach((st, i) => { if (!st.cam || !st.cam.near) return; const k = m.sceneBy && m.sceneBy[i] ? m.sceneBy[i][0] : m.scene0 ? m.scene0[0] : m.scene; (SIGHT9[k] = SIGHT9[k] || []).push({ x: st.cam.near[0], z: st.cam.near[1], dist: st.cam.dist * 1000, pitch: st.cam.pitch, head: st.cam.head }); });
+const SIGHT9 = {}; for (const m of MEMORIES) if (m.scene || m.sceneBy) m.steps.forEach((st, i) => { if (!st.cam || !st.cam.near) return; const k = m.sceneBy && m.sceneBy[i] ? m.sceneBy[i][0] : m.scene0 ? m.scene0[0] : m.scene; (SIGHT9[k] = SIGHT9[k] || []).push({ x: st.cam.near[0], z: st.cam.near[1], dist: st.cam.dist * 1000, pitch: st.cam.pitch, head: st.cam.head }); });
 const kit9 = (key) => { const K = createKit(); K.sight = SIGHT9[key] || []; return K; };
 const turn9 = (c9, dx, dz) => { const th = c9.K.group.rotation.y, cs = Math.cos(th), sn = Math.sin(th); return [dx * cs + dz * sn, -dx * sn + dz * cs]; }; // film edition: a scene may lie turned against north (the grid of Enkomi): places inside it are turned with it
 const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + turn9(closeup, c.near[0], c.near[1])[0] / 1000, z: toZ(closeup.lat) + turn9(closeup, c.near[0], c.near[1])[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (Array.isArray(c.look) ? (closeup.S.yAt ? closeup.S.yAt(c.near[0], c.near[1]) : 0) + c.look[0] : c.look || 0) / 1000 }
@@ -433,7 +466,7 @@ function stepCamera(dt) {
     lift.now += (lift.want - lift.now) * Math.min(1, dt * 3); camera.setViewOffset(innerWidth, innerHeight, 0, Math.round(lift.now), innerWidth, innerHeight);
   } else if (lift.now) { lift.now = 0; camera.clearViewOffset(); }
   camera.updateProjectionMatrix();
-  U.uCamP.value.copy(camera.position); U.uFog.value.set(cam.dist * 1.15 + 40, cam.dist * 2.7 + 160);
+  U.uCamP.value.copy(camera.position); { const n9 = U.uNear.value; U.uFog.value.set(lerp(cam.dist * 1.15 + 40, cam.dist * 1.2 + 2.6, n9), lerp(cam.dist * 2.7 + 160, cam.dist * 1.7 + 8, n9)); } /* film edition: haze over the far country in the close views */
 }
 function bindPointer() {
   const el = renderer.domElement, pts = new Map(); let pinch = 0;
@@ -463,14 +496,17 @@ function dropLabels(group) { for (const L of labels) if (L.group === group && !L
 function placeLabels() {
   const W = innerWidth, H = innerHeight, used = [];
   { const mm = $('mini'); if (mm && !mm.hidden) { const b = mm.getBoundingClientRect(); if (b.width) used.push({ x: b.left, y: b.top, w: b.width, h: b.height }); } } // film edition: labels keep clear of the small map
-  for (const L of labels.slice().sort((a, b) => a.pr - b.pr)) {
+  const ord9 = (L) => (L.place ? .5 : L.pr); /* the names of places first: the label of an arrow gives way */
+  for (const L of labels.slice().sort((a, b) => ord9(a) - ord9(b))) { L.shown = false;
     // a label of the map hangs over its place; a label of a close-up scene (L.world, in km) hangs at a point of the scene and shows only from close by
     if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
     V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < (cine && cine.on ? cine.bar + 4 : 0) || y > cardTop - 26;
-    if (out || L.hide || (L.world && !L.at[3]) || (!L.world && closeup && cam.dist < 1.2) || (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
-    x = Math.round(x - L.w / 2); if (L.world) x = clamp(x, 8, Math.max(8, W - L.w - 8)); /* film edition: a label of a scene is never cut by the edge of the picture */ y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
+    if (out || L.hide || (L.world && !L.at[3]) || (L.world && /football pitch/.test(L.at[3])) || /* film edition: no football pitch in the pictures (owner: "why football fields everywhere"); with its label hidden the pitch itself stays out too */ (!L.world && closeup && cam.dist < 1.2) || (L.place && closeup && closeup.form >= 1 && closeup.lab9 && closeup.lab9.length && cam.dist < 2.6) || /* a town seen from close carries the labels of its picture, not its name a second time */ (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
+    x = Math.round(x - L.w / 2); if (L.world) x = clamp(x, 8, Math.max(8, W - L.w - 8)); /* film edition: a label of a scene is never cut by the edge of the picture */ y = Math.round(y + (L.pr === 1 ? -L.h - 13 : L.pr === 4 ? -L.h / 2 : 9)); const y9 = y;
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
+    if ((!L.world && L.pr < 4 && (x < 5 || x + L.w > W - 5)) || y + L.h > cardTop - 30 || (y - y9 > 34 && (L.place || L.pr === 0 || L.pr === 3))) { L.el.style.visibility = 'hidden'; continue; } /* half a label, a label under the words, a name pushed away from its place: rather none */
+    L.shown = true;
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
   }
 }
@@ -487,13 +523,13 @@ function addArrow(a, group) {
   const C = A.clone().add(B).multiplyScalar(.5).add(nrm.clone().multiplyScalar(len * (a.bend || 0))), N = 56, w = clamp(len * .018, 1.6, 5), pos = [], uv = [], aU = [], idx = [];
   const at = (t) => new THREE.Vector2((1 - t) * (1 - t) * A.x + 2 * t * (1 - t) * C.x + t * t * B.x, (1 - t) * (1 - t) * A.y + 2 * t * (1 - t) * C.y + t * t * B.y);
   const yAt = (p) => Math.max(hAt(p.x / META.kmPerDegLon + META.lon0, -p.y / META.kmPerDegLat + META.lat0), seaTarget) * EX * .001 + .5;
-  const headT = 1 - Math.min(.3, w * 3.4 / len);
+  const headT = 1 - Math.min(.3, w * 3.4 / len); let top9 = 0; for (let i = 0; i <= 40; i++) top9 = Math.max(top9, yAt(at(i / 40))); const y09 = yAt(at(0)), y19 = yAt(at(1)), flat9 = (t) => { const b = y09 + (y19 - y09) * t; return b + (top9 + .35 - b) * Math.min(1, Math.sin(Math.PI * Math.max(.0, Math.min(1, t))) * 2.2); }; /* it followed every hill and came out in pieces */
   for (let i = 0; i <= N; i++) {
-    const t = i / N * headT, p = at(t), q = at(Math.min(1, t + .01)), d = q.sub(p).normalize(), s = new THREE.Vector2(-d.y, d.x), y = yAt(p);
+    const t = i / N * headT, p = at(t), q = at(Math.min(1, t + .01)), d = q.sub(p).normalize(), s = new THREE.Vector2(-d.y, d.x), y = flat9(t);
     pos.push(p.x + s.x * w, y, p.y + s.y * w, p.x - s.x * w, y, p.y - s.y * w); uv.push(1, t, -1, t); aU.push(t, t);
     if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
   }
-  const p = at(headT), d = at(1).sub(p).normalize(), s = new THREE.Vector2(-d.y, d.x), k = pos.length / 3, y = yAt(at(1));
+  const p = at(headT), d = at(1).sub(p).normalize(), s = new THREE.Vector2(-d.y, d.x), k = pos.length / 3, y = flat9(headT);
   pos.push(p.x + s.x * w * 2.5, y, p.y + s.y * w * 2.5, p.x - s.x * w * 2.5, y, p.y - s.y * w * 2.5, B.x, y, B.y); uv.push(.4, headT, -.4, headT, 0, 1); aU.push(headT, headT, 1); idx.push(k, k + 1, k + 2);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('aU', new THREE.Float32BufferAttribute(aU, 1)); geo.setIndex(idx);
   const mesh = new THREE.Mesh(geo, ARROW_MAT()); mesh.material.uniforms.uLen.value = len; mesh.renderOrder = 6; mesh.frustumCulled = false; scene.add(mesh);
@@ -615,9 +651,14 @@ function openScene(m) {
     const g9 = new THREE.Mesh(new THREE.CircleGeometry(S.shadowR || 74, 64), sm); g9.rotation.x = -Math.PI / 2; g9.position.y = .022; g9.receiveShadow = true; g9.userData.noShadow = 1; g9.renderOrder = -10; K.group.add(g9); closeup.shG = g9;
   }
   for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; L.i9 = closeup.labels.length; closeup.labels.push(L); }
-  if (S.land) { const R9 = (S.landR || 320), N9 = R9 > 1500 ? 512 : 256; let d9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) d9[j * N9 + i] = S.land((i + .5) / N9 * 2 * R9 - R9, (j + .5) / N9 * 2 * R9 - R9) ? 255 : 0;
-    for (let pass = 0; pass < 3; pass++) { const e9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) { let a9 = 0, n9 = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const x9 = i + u, y9 = j + v; if (x9 >= 0 && y9 >= 0 && x9 < N9 && y9 < N9) { a9 += d9[y9 * N9 + x9]; n9++; } } e9[j * N9 + i] = a9 / n9; } d9 = e9; } /* blurred: a hard outline came out in steps */
-    const t9 = new THREE.DataTexture(d9, N9, N9, THREE.RedFormat, THREE.UnsignedByteType); t9.magFilter = t9.minFilter = THREE.LinearFilter; t9.needsUpdate = true; closeup.landTex = t9; closeup.landBox = [closeup.fx - R9 / 1000, closeup.fz - R9 / 1000, 500 / R9, 500 / R9]; }
+  if (S.land) { // the line between land and water runs where the ground of the scene comes out of the water. A coarse picture first; then, near the line, every dot is measured at 16 points (as yes or no for each dot the shore came out in steps, and a few metres off the beach)
+    const R9 = S.landR || 320, N9 = R9 > 600 ? 512 : 256, c9 = N9 / 2, px = 2 * R9 / N9, at = (i) => (i + .5) * px - R9, th = K.group.rotation.y, cs = Math.cos(th), sn = Math.sin(th), turn = (f) => (f && th ? (x, z) => f(x * cs - z * sn, x * sn + z * cs) : f), L = turn(S.land), Y = turn(S.yAt), /* a town that lies turned against north has its shore turned with it (the river of Enkomi ran partly under the ground) */ co = new Uint8Array(c9 * c9), nr = new Uint8Array(c9 * c9), w = Math.max(1, Math.ceil(13 / (px * 2)));
+    const dry = (x, z) => L(x, z) && !(Y && Y(x, z) < -.22 && (!L(x + 13, z) || !L(x - 13, z) || !L(x, z + 13) || !L(x, z - 13) || !L(x + 9, z + 9) || !L(x - 9, z - 9) || !L(x + 9, z - 9) || !L(x - 9, z + 9)));
+    for (let j = 0; j < c9; j++) for (let i = 0; i < c9; i++) co[j * c9 + i] = L(at(i * 2 + .5), at(j * 2 + .5)) ? 255 : 0;
+    for (let j = 0; j < c9; j++) for (let i = 0; i < c9; i++) { const k = j * c9 + i; if ((i + 1 < c9 && co[k + 1] !== co[k]) || (j + 1 < c9 && co[k + c9] !== co[k])) for (let v = -w; v <= w + 1; v++) for (let u = -w; u <= w + 1; u++) { const x = i + u, y = j + v; if (x >= 0 && y >= 0 && x < c9 && y < c9) nr[y * c9 + x] = 1; } }
+    let d9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) { const k = (j >> 1) * c9 + (i >> 1); if (!nr[k]) { d9[j * N9 + i] = co[k]; continue; } const x = at(i), z = at(j); let n = 0; for (let v = -1.5; v < 2; v++) for (let u = -1.5; u < 2; u++) if (dry(x + u * px / 4, z + v * px / 4)) n++; d9[j * N9 + i] = Math.round(n * 255 / 16); }
+    { const e9 = new Uint8Array(N9 * N9); for (let j = 0; j < N9; j++) for (let i = 0; i < N9; i++) { if (!nr[(j >> 1) * c9 + (i >> 1)]) { e9[j * N9 + i] = d9[j * N9 + i]; continue; } let a9 = 0, n9 = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const x9 = i + u, y9 = j + v; if (x9 >= 0 && y9 >= 0 && x9 < N9 && y9 < N9) { a9 += d9[y9 * N9 + x9]; n9++; } } e9[j * N9 + i] = a9 / n9; } d9 = e9; }
+    const t9 = new THREE.DataTexture(d9, N9, N9, THREE.RedFormat, THREE.UnsignedByteType); t9.magFilter = t9.minFilter = THREE.LinearFilter; t9.needsUpdate = true; closeup.landTex = t9; closeup.landK = px / .33; closeup.landBox = [closeup.fx - R9 / 1000, closeup.fz - R9 / 1000, 500 / R9, 500 / R9]; }
 }
 // The place is left: it is not taken away at once. Its people fade, its ground closes, it sinks back into white (stepScene), and then it goes.
 function leaveScene() {
@@ -642,13 +683,14 @@ function drawScene(c, dt) {
   c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
   c.K.form.uFade.value = 1; c.K.update(realDt, c.form); if (c.S.update) c.S.update(realDt, c.form, c.si != null ? c.si : si, c.cut, c.id);
   c.K.group.traverse((o) => { if (o.userData.below) o.visible = c.cut > .02; else if (o.userData.closedOnly) o.visible = c.cut <= .02; if (o.isMesh && !o.castShadow && !o.userData.shadow && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } });
-  if (c.shG) c.shG.material.opacity = .56 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { const f9 = sunFit.own === c ? sunFit : null, r9 = f9 ? f9.r : .075, ld9 = Math.max(.3, r9 * 1.6 + .1); SUN.target.position.set(f9 ? f9.x : c.fx, y0, f9 ? f9.z : c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, ld9);
+  if (c.shG) c.shG.material.opacity = .56 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { const f9 = sunFit.own === c ? sunFit : null, r9 = f9 ? f9.r : .075, ld9 = Math.max(.3, r9 * 1.6 + .1); SUN.target.position.set(f9 ? f9.x : c.fx, y0 + (f9 && f9.y || 0), f9 ? f9.z : c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, ld9);
     if (SUN.userData.r9 !== r9) { SUN.userData.r9 = r9; const sc = SUN.shadow.camera, tx9 = 2 * r9 / 2048; sc.left = sc.bottom = -r9; sc.right = sc.top = r9; sc.near = Math.max(.005, ld9 - r9 * 1.5 - .03); sc.far = ld9 + r9 * 1.5 + .03; sc.updateProjectionMatrix(); SUN.shadow.normalBias = tx9 * .6; SUN.shadow.bias = -tx9 * .18 / (sc.far - sc.near); } } // what lies under the ground shows only while it is open
+  { if (!c.pit9) { c.pit9 = []; c.K.group.traverse((o) => { if (o.userData.pitch) c.pit9.push(o); }); c.pw9 = 0; } if (c.pit9.length) { const on9 = c.labels.some((L) => L.shown && /football pitch/.test(L.at[3])); c.pw9 = clamp(c.pw9 + (on9 ? dt / .5 : -dt / .35), 0, 1); for (const o of c.pit9) { o.visible = c.pw9 > .02; o.traverse((q) => { if (q.isMesh) q.material.opacity = .82 * c.pw9; }); } } }
   for (const L of c.labels) { const r9 = turn9(c, L.at[0], L.at[2]); L.world.set(c.fx + r9[0] / 1000, y0 + L.at[1] / 1000, c.fz + r9[1] / 1000); }
   return near && c.S.cut && c.cut > 0;
 }
 function stepScene(dt) {
-  { const c9 = closeup && closeup.landTex ? closeup : ghost && ghost.landTex ? ghost : null; if (c9 && cam.dist < 9) { U.uLand.value = c9.landTex; U.uLandBox.value.set(c9.landBox[0], c9.landBox[1], c9.landBox[2], c9.landBox[3]); U.uLandOn.value = 1; } else U.uLandOn.value = 0; }
+  { const c9 = closeup && closeup.landTex ? closeup : ghost && ghost.landTex ? ghost : null; if (c9 && cam.dist < 9) { U.uLand.value = c9.landTex; U.uLandBox.value.set(c9.landBox[0], c9.landBox[1], c9.landBox[2], c9.landBox[3]); U.uLandK.value = c9.landK || 30; U.uLandOn.value = 1; } else U.uLandOn.value = 0; }
   let open = null; // the one rectangle of opened ground: the place being left keeps it until it has closed
   if (ghost) { // by the camera's height while it flies away; by the clock if the camera stays
     const g = ghost, k = 1 - smooth(Math.log(cam.dist / g.d0) / Math.log(g.d1 / g.d0));
@@ -689,7 +731,7 @@ function fillCard(m) {
   for (const sp of c.querySelectorAll('.c-steps span')) sp.onclick = () => go(mi, +sp.dataset.i);
   const sn = (closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? ' In the close view: ' + closeup.S.note.assumed : '') // what a scene adds of its own is said too
     + (closeup && closeup.id === m.id && closeup.S.note && closeup.S.note.film ? ' In the film also: ' + closeup.S.note.film : ''); // and what the film edition adds to a scene
-  m.sceneNote = sn; m.sceneRec = closeup && closeup.id === m.id && closeup.S.note ? closeup.S.note.recorded : '';
+  m.sceneNote = sn; m.sceneRec = closeup && closeup.id === m.id && closeup.S.note ? closeup.S.note.recorded : ''; m.recNear = m.sceneRec;
   let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed + sn) + '</p>' + (m.whereAll ? '<p><b>The place:</b> ' + esc(m.whereAll) + '</p>' : '') + '<h4>Sources</h4><ol>';
   for (const x of m.sources) h += '<li>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '. ' + esc(x.by || '') + (x.year ? ', ' + x.year : '') + (x.where ? '. <small>' + esc(x.where) + '</small>' : '') + (x.quote ? '<q>' + esc(x.quote) + '</q>' : '') + '</li>';
   h += '</ol>' + (m.steps.some((x) => x.sea && !x.deep) ? '<p><small>' + esc(SEA_NOTE) + '</small></p>' : '');
@@ -704,7 +746,7 @@ function go(i, s, opt) {
   seaTarget = st.sea || 0; deepTarget = st.deep ? 1 : 0; saltTarget = st.salt || 0; dropTarget = st.drop || 0; shoresStep = !!st.shores;
   setPatchTargets(mi, st.upto);
   for (const L of labels) if (L.place) L.hide = st.upto != null && m.places.findIndex((p) => p.name === L.el.textContent) >= st.upto;
-  for (const L of labels) if (L.lock) L.hide = !!st.deep || seaTarget > 50 || L.lock.mems.some((k) => k.mi <= mi || seen.has(MEMORIES[k.mi].id)); // places whose memory is still locked show as an empty diamond
+  for (const L of labels) if (L.lock) L.hide = (cine && cine.on) || !!st.deep || seaTarget > 50 || L.lock.mems.some((k) => k.mi <= mi || seen.has(MEMORIES[k.mi].id)); // places whose memory is still locked show as an empty diamond
   for (const l of st.labels || []) { addLabel(l[0], l[1], l[2], l[3] || 'note', 'step'); for (const L of labels) if (L.place && Math.hypot(L.lon - l[0], L.lat - l[1]) < .03) L.hide = true; }
   if (st.area) addLabel(33.1, 35.02, 'About ' + nf(fmtArea(seaTarget)) + ' km² of land. Today: ' + nf(TODAY_KM2) + ' km²', 'note', 'step');
   if (st.gap && META.gapKm && META.gapKm[st.gap]) { // the narrowest water to the mainland at this sea level, measured on the map's own data (scripts/build_cyprus.py)
@@ -715,9 +757,10 @@ function go(i, s, opt) {
   $('year').textContent = st.when || m.when; $('era-name').textContent = (ERAS.find((e) => e.id === m.era) || {}).name || '';
   rise = st.rise ? { from: st.rise.from, secs: st.rise.secs, t: 0, label: st.when || m.when } : null;
   if (closeup) { closeup.cutOn = !!st.cut; closeup.lab9 = st.lab9 || null; }
+  m.sceneRec = st.cam.near && closeup && closeup.id === m.id && closeup.S.note ? short9(closeup.S.note.recorded) : ''; /* 'In this picture' stood over the map too, and ran to three lines */
   const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
   // a sentence stays for its reading time, counted from the camera's arrival; half of the flight (3 s at most) counts as reading, the text is already there
-  const v9 = view(st.cam); if (closeup) { const R9 = (closeup.S.shadowR || 75) / 1000, nr9 = !!st.cam.near; sunFit.x = nr9 ? v9.x : closeup.fx; sunFit.z = nr9 ? v9.z : closeup.fz; sunFit.r = nr9 ? clamp(v9.dist * 1.3, .045, R9) : R9; sunFit.own = closeup; } /* film edition: the sun's shadows are fitted to what this sentence shows: a whole town from far, one yard from close */
+  const v9 = view(st.cam); if (closeup) { const R9 = (closeup.S.shadowR || 75) / 1000, nr9 = !!st.cam.near; sunFit.x = nr9 ? v9.x : closeup.fx; sunFit.z = nr9 ? v9.z : closeup.fz; sunFit.r = nr9 ? clamp(v9.dist * 1.3, .045, R9) : R9; sunFit.y = !nr9 ? 0 : closeup.S.yAt ? closeup.S.yAt(st.cam.near[0], st.cam.near[1]) / 1000 : Math.max(0, (+st.cam.look || 0) - (closeup.S.lift || 0)) / 1000; /* (24.12.2026) a summit 88 m up lay outside the box of the sun at the foot of its hill: nothing on it threw a shadow */ sunFit.own = closeup; } /* film edition: the sun's shadows are fitted to what this sentence shows: a whole town from far, one yard from close */
   const same9 = !newMem && lastView && cine && cine.on && ['x', 'z', 'dist', 'pitch', 'head', 'look'].every((k) => Math.abs((v9[k] || 0) - (lastView[k] || 0)) < 1e-6); // film edition: the next sentence in the same view: the camera goes on with its slow move, it does not jump back
   // film edition (24.12.2026, owner: "when u present the topic ... you dont see that line drawing ... this issue exists everywhere in all starting topics"): a memory whose
   // first sentence is told from close opens on the map over its place: the title, then the drawing in clear view for three seconds, and only then down to the place
@@ -732,6 +775,7 @@ function go(i, s, opt) {
   seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
 }
 let lastView = null, subAt = 0;
+const short9 = (t) => { let o = ''; for (const c of (t || '').split(/;\s+/)) { if (o && o.length + c.length > 185) break; o += (o ? '; ' : '') + c; } return o; }; // the first whole clauses, up to about 185 letters; everything stands in the Sources panel
 const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: (st.kick ? st.kick : m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '') + (st.when && st.when !== m.when ? '  \u00b7  ' + st.when : ''), /* a sentence that tells of another time says when */ long: stepDur >= 9 ? stepDur / RATE : 0, own: !!st.own }; };
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
 function prev() { if (si > 0) go(mi, si - 1); else if (mi > 0) go(mi - 1, MEMORIES[mi - 1].steps.length - 1); }
@@ -767,7 +811,7 @@ function drawMini() {
   g.fillStyle = 'rgba(70,180,216,.55)'; for (const P of patches) if (P.w > .05) { g.beginPath(); g.arc(px(P.lon), py(P.lat), Math.max(2.5, P.r / (I.w * I.dLon * META.kmPerDegLon) * W), 0, 6.3); g.fill(); }
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0, x = px(lon), y = py(lat);
   g.strokeStyle = '#1c84b8'; g.lineWidth = 1.5; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.fill(); g.stroke();
-  const m = MEMORIES[mi]; $('mini-t').textContent = m.where ? m.where[0] : '';
+  const m = MEMORIES[mi], q9 = m.steps[si]; $('mini-t').textContent = (q9 && q9.kick) || (m.where ? m.where[0] : '');
 }
 
 // ---- frame ---------------------------------------------------------------------------------------------------------------------
@@ -848,7 +892,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241635')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241646')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

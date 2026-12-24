@@ -31,6 +31,10 @@ const SKIN = [0xb07f5c, 0xa87452, 0xba8a66, 0x9c6b4c], HAIR = [0x1f1610, 0x2b1d1
 
 for (const k9 of ['plaster', 'rubble', 'earth', 'grass', 'soil']) for (const s9 of ['_diffuse_1k.jpg', '_normal_1k.jpg', '_ao_1k.jpg']) image(TEX[k9] + s9); // asked for as the page opens
 
+const SKIRTS = {}; /* film edition: the tunics' skirts, one for each figure */
+// the name of the material a part of a figure had before it was given its own colours
+function gltfName(gltf, c) { if (!gltf.userData.names9) { const n = gltf.userData.names9 = {}; gltf.scene.traverse((q) => { if (q.isMesh) n[q.name] = [].concat(q.material).map((k) => k.name || ''); }); } return gltf.userData.names9[c.name] || ''; }
+
 export function createKit() {
   const group = new THREE.Group(), people = [], movers = [], form = { uForm: { value: 0 }, uBase: { value: 0 }, uTop: { value: 6 }, uFade: { value: 1 } };
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -70,6 +74,14 @@ export function createKit() {
     const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: strength, depthWrite: false, depthTest: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .03, z); m.renderOrder = -9; /* film edition: drawn before the things of the scene, without asking the land for its depth (3 cm above the land it flickered once the camera kept moving) */ m.userData.shadow = strength; return add(m);
   }
 
+  // film edition (24.12.2026, found by a reader of the pictures: "the people wear a short modern T-shirt and nothing below it"): the figure's shirt becomes a tunic. A skirt of cloth is made
+  // once for each figure, hangs from the hips and is bound to the hip and to both thighs, so that it swings with the step; a belt of darker cloth; for women it reaches below the knee.
+  function skirt(name, src, woman) {
+    const B = src.skeleton.bones, id = (n) => Math.max(0, B.findIndex((b) => b.name.replace('.', '') === n)), hip = id('Body'), L = id('UpperLegL'), R = id('UpperLegR');
+    if (!SKIRTS[name]) { const N = 28, M = 9, z0 = woman ? .0262 : .0268, z1 = woman ? .0098 : .0148, P = [], C = [], SI = [], SW = [], ix = []; for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const t = j / M, a = i / N * Math.PI * 2, f = 1 + .055 * t * Math.cos(a * 9 + 1) + .03 * t * Math.cos(a * 5), rx = (.0052 + .0026 * t) * f, ry = (.0044 + .0024 * t) * f, x = Math.cos(a) * rx, y = .0003 + Math.sin(a) * ry; P.push(x, y, z0 + (z1 - z0) * t); const k = j < 1 ? .5 : 1; C.push(k, k, k); const w = Math.min(1, Math.max(0, (t - .08) / .8)) * .82, s = Math.min(1, Math.max(0, .5 + x / .0062)); SI.push(hip, L, R, 0); SW.push(1 - w, w * s, w * (1 - s), 0); if (i && j) { const q = j * (N + 1) + i; ix.push(q - N - 2, q - 1, q - N - 1, q - 1, q, q - N - 1); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); g.setIndex(ix); g.computeVertexNormals(); SKIRTS[name] = g; }
+    return SKIRTS[name];
+  }
   // a person of the city's figures, in plain undyed cloth and bare legs (how people dressed is not known: an illustration)
   // o: at [x, z], y, face (deg, 0 = looking south), woman, clip ('Idle' | 'Walk' | 'Sitting' | 'Standing' | 'Clapping'), walk [[x, z], ...], speed, h (height in m), cloth, wait
   function person(o) {
@@ -80,6 +92,9 @@ export function createKit() {
       const m = SkeletonUtils.clone(gltf.scene), col = (n) => (/skin|socks|shoes|pants/i.test(n) ? (/pants/i.test(n) && o.legs != null ? o.legs : skin) : /hair|brow/i.test(n) ? hair : /eye/i.test(n) ? 0x1a1410 : cloth);
       // people are recoloured into plain cloth; animals (o.keep) keep their own colours
       m.traverse((c) => { if (c.isMesh) { c.frustumCulled = false; const one = (mm) => { if (o.keep) { const k = mm.clone(); k.transparent = true; return k; } return new THREE.MeshStandardMaterial({ color: col(mm.name || ''), roughness: .92, metalness: 0, transparent: true }); }; c.material = Array.isArray(c.material) ? c.material.map(one) : one(c.material); } });
+      if (!o.keep) { let src = null; const more = []; m.traverse((c) => { if (!c.isSkinnedMesh) return; const nm = [].concat(gltfName(gltf, c)).join(); if (!src || /pants/i.test(nm)) src = c; if (/eyes/i.test(nm) && c.geometry.attributes.position.count > 500) more.push(c); });
+        for (const c of more) { const p = c.geometry.attributes.position; if (!c.geometry.attributes.color) { const q = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const shoe = p.getZ(i) < .012, k = shoe ? [.62, .5, .42] : [.1, .08, .07]; q[i * 3] = k[0]; q[i * 3 + 1] = k[1]; q[i * 3 + 2] = k[2]; } c.geometry.setAttribute('color', new THREE.BufferAttribute(q, 3)); } c.material.color.setHex(0xffffff).lerp(new THREE.Color(skin), .6); c.material.vertexColors = true; } /* the figure's shoes share a material with its eyes: shoes of leather, dark eyes */
+        if (src && src.skeleton) { const sk = new THREE.SkinnedMesh(skirt(o.model || (o.woman ? 'woman' : 'man'), src, !!o.woman), new THREE.MeshStandardMaterial({ color: new THREE.Color(cloth).multiplyScalar(.96), roughness: .95, metalness: 0, transparent: true, side: THREE.DoubleSide, vertexColors: true })); sk.position.copy(src.position); sk.quaternion.copy(src.quaternion); sk.scale.copy(src.scale); src.parent.add(sk); sk.bind(src.skeleton, src.bindMatrix); sk.frustumCulled = false; sk.castShadow = sk.receiveShadow = true; } }
       m.updateMatrixWorld(true); let lo = 1e9, hi = -1e9; const v = new THREE.Vector3(); m.traverse((c) => { if (c.isBone) { c.getWorldPosition(v); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } });
       const s = (o.h || (o.woman ? 1.5 : 1.6)) / Math.max(1e-6, (hi - lo) * 1.08); m.scale.multiplyScalar(s); m.position.y = -lo * s; g.add(m);
       P.mixer = new THREE.AnimationMixer(m); const want = o.walk ? 'Walk' : (o.clip || 'Idle'), clip = gltf.animations.find((a) => a.name === want || a.name.endsWith('_' + want) || a.name.endsWith('|' + want)) || gltf.animations.find((a) => /Idle/.test(a.name)) || gltf.animations[0];

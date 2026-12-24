@@ -4,7 +4,7 @@
 // Nothing is added to the texts: every word comes from the memory itself (city/before-data.js). What is assumed is not said here (owner, 24.12.2026): it stands in the Sources panel.
 // Pause, the mouse or Esc bring the interface back.
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction' };
+const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'read from the rocks' };
 
 const CSS = `
 #cine{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .9s,visibility 0s .9s;font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',sans-serif;color:#fff;--bar:9vh;--g:#46b4d8;overflow:hidden}
