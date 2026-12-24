@@ -111,6 +111,39 @@ function pitch9(K, x, y, z, rot) {
   for (const s of [-1, 1]) { bar(105 + LW, LW, 0, s * 34); bar(LW, 68, s * 52.5, 0); bar(LW, 40.3, s * 36, 0); bar(16.5, LW, s * 44.25, 20.15); bar(16.5, LW, s * 44.25, -20.15); } bar(LW, 68, 0, 0);
   const ring = new T.Mesh(new T.RingGeometry(8.4, 9.9, 48), m); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 6; g.add(ring); return g;
 }
+// FILM EDITION (24.12.2026): many round houses at once, as instances: units = [[x, z, diameter, door angle], ...], yAt(x, z) = the height of the ground
+function roundField(K, units, yAt = () => 0) {
+  const T = K.THREE, n = units.length, cyl = new T.CylinderGeometry(1, 1, 1, 20), box = new T.BoxGeometry(1, 1, 1), M = new T.Matrix4(), Q = new T.Quaternion(), Q0 = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), Y = new T.Vector3(0, 1, 0), C = new T.Color();
+  const st = new T.InstancedMesh(cyl, K.mat('rubble', 4, 1.2, { tile: 1.6 }), n), md = new T.InstancedMesh(cyl, K.mat('mud', 4, 1.4, { tile: 3.4, color: 0xeedcba }), n), rf = new T.InstancedMesh(cyl, K.mat('mud', 5, 5, { tile: 3.6, color: 0xd6c4a0 }), n), dr = new T.InstancedMesh(box, K.plain(0x1d1610, { rough: 1 }), n);
+  units.forEach(([x, z, d, da], i) => { const rr = d / 2, y = yAt(x, z), hs = .7 + K.rnd() * .4, h = 2.1 + rr * .13; V.set(x, y + hs / 2 - .6, z); S.set(rr, hs + 1.2, rr); M.compose(V, Q0, S); st.setMatrixAt(i, M); V.set(x, y + (hs + h) / 2, z); S.set(rr - .04, h - hs, rr - .04); M.compose(V, Q0, S); md.setMatrixAt(i, M);
+    V.set(x, y + h + .12, z); S.set(rr + .12, .24, rr + .12); M.compose(V, Q0, S); rf.setMatrixAt(i, M); Q.setFromAxisAngle(Y, da); V.set(x + Math.sin(da) * (rr - .2), y + .68, z + Math.cos(da) * (rr - .2)); S.set(.7, 1.35, .5); M.compose(V, Q, S); dr.setMatrixAt(i, M);
+    const t = .9 + K.rnd() * .18; C.setRGB(t, t, t); st.setColorAt(i, C); md.setColorAt(i, C); rf.setColorAt(i, C); });
+  for (const m of [st, md, rf, dr]) { m.frustumCulled = false; K.add(m); }
+}
+// FILM EDITION (24.12.2026): the ground of a whole hill or terrace. The photograph repeats every few metres; from the distance of a whole village that showed as a
+// regular pattern of dots. With distance this material goes over to the same photograph at a much larger, blurred scale, so nothing repeats.
+function ground9(K, w, h, tile = 5) {
+  const T = K.THREE, m = K.mat('grass', w, h, { tile, color: new T.Color(1.03, .97, .83), normal: false }), f = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, rd) => { f(sh, rd); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP
+      { float d9 = smoothstep(.03, .16, length(vViewPosition)); vec3 a9 = texture2D(map, vMapUv).rgb, b9 = texture2D(map, vMapUv * .061 + .37, 3.).rgb, c9 = texture2D(map, vMapUv.yx * .023 + .11, 4.).rgb;
+        diffuseColor.rgb *= mix(a9, b9 * .55 + c9 * .45, d9); }
+    #endif`); };
+  m.customProgramCacheKey = () => 'formed-ground9'; m.vertexColors = true; return m;
+}
+function tint9(g) { // steep ground shows its rock (greyer, darker), level ground the dry earth; and no two places have quite the same tone
+  const p = g.attributes.position, n = g.attributes.normal, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), st = Math.max(0, Math.min(1, (.93 - n.getY(i)) / .22)), v = 1 + .06 * Math.sin(x / 23 + Math.sin(z / 31) * 2) + .05 * Math.sin(z / 17 - x / 47); c[i * 3] = v * (1.02 - .4 * st); c[i * 3 + 1] = v * (1 - .33 * st); c[i * 3 + 2] = v * (.97 - .2 * st); }
+  g.setAttribute('color', new p.constructor(c, 3)); return g;
+}
+function axis9(a, b, c, d, fine, coarse) { const o = []; for (let x = a; x < c; x += coarse) o.push(x); for (let x = c; x < d; x += fine) o.push(x); for (let x = d; x < b; x += coarse) o.push(x); o.push(b); return o; } // coordinates from a to b, close together between c and d
+function hill9(K, xs, zs, y, tile) {
+  const T = K.THREE, v = [], uv = [], ix = [], n = xs.length, w = xs[n - 1] - xs[0], h = zs[zs.length - 1] - zs[0];
+  for (const z of zs) for (const x of xs) { v.push(x, y(x, z) - .03, z); uv.push((x - xs[0]) / w, 1 - (z - zs[0]) / h); } for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < n; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return K.mesh(tint9(g), ground9(K, w, h, tile), 0, 0, 0);
+}
+function water9(K, pts, half, up) { // a stream: a ribbon through points [x, y, z]
+  const T = K.THREE, v = [], ix = []; pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, nx = -dz / l * half, nz = dx / l * half; v.push(q[0] + nx, q[1] + up, q[2] + nz, q[0] - nx, q[1] + up, q[2] - nz); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); return K.mesh(g, K.plain(0x6f93a4, { rough: .5, side: T.DoubleSide }), 0, 0, 0);
+}
 function ashlarMaker(K) {
   const T = K.THREE, cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const c = cv.getContext('2d'); c.fillStyle = '#b6a98c'; c.fillRect(0, 0, 512, 256);
   for (let r = 0; r < 6; r++) { let x = -((r * 67) % 90); while (x < 512) { const w = 72 + ((r * 31 + x * 7) % 78), t = 196 + ((r * 53 + x * 3) % 22); c.fillStyle = 'rgb(' + (t + 16) + ',' + (t + 5) + ',' + (t - 22) + ')'; c.fillRect(x + 1, r * 42.67 + 1, w - 2, 40.67); c.fillStyle = 'rgba(120,104,78,.16)'; c.fillRect(x + 5, r * 42.67 + 5, w - 10, 32.67); x += w; } }
@@ -171,7 +204,7 @@ export const SCENES = {
       const R = Math.hypot(x, z + 10), cap = 9.2 - Math.max(0, R - 95) * .3; let h = pz + e + w + n; h = h > cap + 4 ? cap : h > cap - 4 ? h - (h - cap + 4) * (h - cap + 4) / 16 : h; /* the far ground comes down: rounded, no crease */
       const rc = Math.hypot(x, z); if (rc < 34) h *= sm(22, 34, rc); return R > 232 ? F - (R - 232) * .13 : Math.max(F, h); };
     { const g = new T.PlaneGeometry(640, 640, 160, 160); g.rotateX(-Math.PI / 2); const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) pos.setY(i, hAt9(pos.getX(i), pos.getZ(i)) - .03); g.computeVertexNormals();
-      K.mesh(g, K.mat('grass', 640, 640, { tile: 4.6, color: new T.Color(1.03, .97, .83), normal: false }), 0, 0, 0); }
+      K.mesh(tint9(g), ground9(K, 640, 640, 4.6), 0, 0, 0); }
     // the river Maroni round the foot of the hill on the north, east and south-east: a ribbon of water on the valley floor
     { const pts = []; for (let a = -80; a <= 100; a += 3) { const t = a * Math.PI / 180; let rr = 30; while (rr < 215 && hAt9(Math.cos(t) * rr, Math.sin(t) * rr) > F + .05) rr += 2; pts.push([t, Math.min(rr + 13, 214)]); }
       const sr = pts.map((q, i) => { let u = 0, n = 0; for (let k = -3; k <= 3; k++) if (pts[i + k]) { u += pts[i + k][1]; n++; } return [q[0], u / n]; });
@@ -683,10 +716,22 @@ export const SCENES = {
     K.person({ at: [CX + 2.6, CZ - 1.4], face: -150, woman: true }); K.person({ at: [-2, 4], walk: [[-2, 4], [1, -3], [9, -1.5]], speed: .85 }); K.person({ at: [-9.5, -.6], face: 40, woman: true }); K.person({ at: [-8.4, -1.2], face: -130 });
     K.prop('wicker_basket_01', -9.2, .3, 1, .8); K.prop('jug_01', 6.8, 10.4, 1.3, 2);
     for (const [x, z, s] of [[-24, -10, 2], [23, -14, 1.8], [-22, 16, 2.1], [25, 13, 1.7], [-3, -24, 2], [9, 25, 1.9], [-15, 24, 2.2]]) K.prop(K.rnd() < .5 ? 'shrub_02' : 'shrub_04', x, z, s, K.rnd() * 6);
+    // FILM EDITION (24.12.2026): the whole village of Lemba. Read (ancientcyprus.com, "Lemba-Lakkous", word for word): "The site covers about 3 ha on an old sea terrace
+    // ..., facing west towards the sea"; "Two ravines cut into the calcarenite of the marine terraces ... bound it to the north and south"; "Round houses in Area II
+    // grouped round open yards"; its round buildings "faced south and south-east"; "Building 2 was the largest, about 8.5 m across"; one season uncovered "Nine
+    // circular stone-based buildings" in "500 square metres"; about 3500 to 2400 BC. Assumed: the outline and height of the terrace, the depth of the ravines, how
+    // many houses stood at one time (no page gives a number), where each stands.
+    const H9 = 9, sm9 = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const y9 = (x, z) => { let h = -8.88 * sm9(-104, -138, x); const rv = (c) => { const d = Math.abs(z - c - Math.sin(x / 38) * 5); return -7.4 * (1 - sm9(3, 17, d)) * (1 - sm9(120, 190, x)); }; h = Math.min(h, h + rv(-96), h + rv(98)); const R = Math.hypot(x, z); return R > 205 ? Math.max(-14, h - (R - 205) * .24) : Math.max(-8.88, h); };
+    { const g = new T.PlaneGeometry(560, 560, 150, 150); g.rotateX(-Math.PI / 2); const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) pos.setY(i, y9(pos.getX(i), pos.getZ(i)) - .03); g.computeVertexNormals(); K.mesh(tint9(g), ground9(K, 560, 560), 0, 0, 0); }
+    const units = []; for (let gz = -66; gz <= 68; gz += 24) for (let gx = -92; gx <= 108; gx += 25) { const cx = gx + (K.rnd() - .5) * 9, cz = gz + (K.rnd() - .5) * 8; if (Math.hypot(cx, cz) < 34 || K.rnd() < .12) continue; const n = 2 + Math.floor(K.rnd() * 4), a0 = K.rnd() * 6.28;
+      for (let i = 0; i < n; i++) { const d = i ? 3.6 + K.rnd() * 3 : 5.6 + K.rnd() * 2.9, an = a0 + i * 6.283 / n, x = cx + Math.cos(an) * (3.4 + d / 2), z = cz + Math.sin(an) * (3.4 + d / 2); if (Math.hypot(x, z) < 22 + d || y9(x, z) < -.4 || units.some((u) => Math.hypot(u[0] - x, u[1] - z) < (u[2] + d) / 2 + .8)) continue; units.push([x, z, d, .4 + (K.rnd() - .5) * .9]); } }
+    roundField(K, units, y9); pitch9(K, 166, .3, 4, Math.PI / 2);
     return {
-      top: 3.4, cut: null,
-      labels: [[4, 3.9, 6.5, 'Round houses of stone and mud, with no wall round the village', 'note'], [CX + 1.5, .5, CZ + 1.3, 'Figures in the shape of a cross, carved from picrolite', 'note']],
-      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'villages of round houses in clusters, built of stone and mud, with no wall round them; small cross-shaped figures carved from the stone picrolite.', assumed: 'the size and number of the houses, their flat roofs and doors, where they stand, the size and colour of the figures (drawn as plain crosses), the people.' },
+      top: 3.4, lift: H9, cut: null, shadowR: 190,
+      labels: [[4, 3.9, 6.5, 'Round houses of stone and mud, with no wall round the village', 'note', 500], [CX + 1.5, .5, CZ + 1.3, 'Figures in the shape of a cross, carved from picrolite', 'note'],
+        [-30, 9, -52, 'Lemba: about 3 hectares on an old sea terrace, ' + (units.length + 9) + ' houses drawn', 'note', 900], [30, -3, -98, 'A ravine on either side', 'note', 900], [166, 4, -62, 'A football pitch, drawn as a measure: 105 by 68 m', 'note', 900]],
+      note: { film: 'the tone of stone and mud, the light and the shadows.', recorded: 'at Lemba a village of about 3 hectares on an old sea terrace facing west, between two ravines, lived in from about 3500 to 2400 BC; round houses of stone and mud, the largest about 8.5 m across, in groups round open yards, their doors to the south and south-east; no wall round it; small cross-shaped figures carved from the stone picrolite.', assumed: 'how many houses stood at one time (no page read gives a number; ' + (units.length + 9) + ' are drawn), where each stands, their flat roofs, the outline of the terrace and the depth of the ravines, the size and colour of the figures (drawn as plain crosses), the people.' },
       update() {},
     };
   },
@@ -1057,7 +1102,7 @@ export const SCENES = {
   // at least six squares by five), the height and thickness of the wall, where its gates stand, the number of houses, their sizes and places, every height.
   idalion(K) {
     const T = K.THREE, H = 24, A = 36, B = 28, dark = K.plain(0x1d1610, { rough: 1 });
-    const hill = K.mesh(new T.LatheGeometry([[A + 64, -1.2], [A + 40, H - 23.5], [A + 28, H - 19], [A + 16, H - 11], [A + 4, H - 2.5], [A, H - .05], [0, H - .05]].map((q) => new T.Vector2(q[0], q[1])), 72), K.mat('grass', 380, 76, { tile: 9, color: new T.Color(1.03, .97, .83), normal: false }), 0, 0, 0); hill.scale.z = B / A;
+    const hill = K.mesh(tint9(new T.LatheGeometry([[A + 64, -1.2], [A + 40, H - 23.5], [A + 28, H - 19], [A + 16, H - 11], [A + 4, H - 2.5], [A, H - .05], [0, H - .05]].map((q) => new T.Vector2(q[0], q[1])), 72)), ground9(K, 380, 76, 9), 0, 0, 0); hill.scale.z = B / A;
     const topG = K.mesh(new T.CircleGeometry(A - .4, 64), K.mat('earth', 2 * A, 2 * A, { tile: 5, color: 0xd9cdb4, normal: false }), 0, H + .02, 0); topG.rotation.x = -Math.PI / 2; topG.scale.y = B / A;
     // the curved wall: mud brick on a stone foundation, three gates (north, west, and one more on the west side)
     const a = A - 2.6, b = B - 2.6, N = 76, segs = [], gates = [-Math.PI / 2, Math.PI, Math.PI - .62], P = (t) => [a * Math.cos(t), b * Math.sin(t)];
@@ -1082,5 +1127,101 @@ export const SCENES = {
       note: { film: 'the tone of the mud, the light and the shadows.', recorded: 'on the western hill of Idalion (Ambelleri) a settlement that began towards the end of the Bronze Age; a curved rampart of mud brick on a stone foundation that follows the hill, with three gates (north, west, and a side gate on the west); houses of mud brick on rubble foundations, floors of rammed earth, roofs probably of reed and mud, standing apart from each other; in the middle a cult house with a small altar, burnt plants, bulls and jugs of fired clay, and round it storehouses and a house for the priest and chief.', assumed: 'the height of the hill and the size of its top, the height and thickness of the wall and where exactly its gates stand, the number of houses (' + count + ' are drawn), their sizes and places, all heights, the people. The altar stone before the door of the cult house is ours: the recorded altar stood inside.' },
       update() {},
     };
+  },
+  // FILM EDITION (24.12.2026): the large limestone figure of Lemba where it was found. Read (ancientcyprus.com, "Lemba-Lakkous", word for word): "The figure is of
+  // limestone and 36 cm high"; "It is flat, with outstretched arms, a long neck and a tilted oval head with eyes in relief, a rectangular nose and an incised hairline";
+  // "its splayed base cannot hold it upright"; "The Lemba Lady lay on its back against the wall in the earth-floored part of the building, behind storage jars, one of
+  // which had fallen over it"; Building 1: about 6 or 7 m across, "probably circular", only its eastern part survives; "A radiating groove lined with pebbles divided
+  // the surviving part into two"; "On one side the floor was earth; on the other it was paved with a thick plaster"; "a cache of stone axes".
+  // Assumed: which stretch of the wall, the number and form of the jars, the height of the wall as drawn, that the building is shown open and whole.
+  lembalady(K) {
+    const T = K.THREE, TAU = Math.PI * 2, R = 3.4, stone = () => K.mat('rubble', 1, 1, { tile: 1.4 }), mud = () => K.mat('mud', 1, 1, { tile: 3, color: 0xeedcba }), lime = K.plain(0xe3dac3, { rough: .95 });
+    arcWall(K, R, .5, 0, .5, .35, TAU - 1.5, stone()); arcWall(K, R - .04, .42, .5, 1.15, .5, TAU - 1.7, mud());
+    const half = (a0, a1, m, y) => { K.mesh(new T.CircleGeometry(R - .5, 40, a0, a1 - a0), m, 0, y, 0).rotation.x = -Math.PI / 2; }; half(0, TAU, K.mat('mud', 6, 6, { tile: 4, color: 0xa88b62, normal: false }), .035); half(-.55, 1.35, K.mat('mud', 6, 6, { tile: 4, color: 0xf6efdc, normal: false }), .05);
+    for (let i = 0; i < 26; i++) { const t = .5 + i * .092; K.mesh(new T.DodecahedronGeometry(.05 + K.rnd() * .02, 0), stone(), Math.cos(1.35) * t, .06, -Math.sin(1.35) * t); } // the groove with its pebbles
+    // the figure, 36 cm, flat on its back, head to the wall
+    const g = new T.Group(); g.position.set(-1.5, .05, -1.72); g.rotation.y = .72; K.add(g); const sh = new T.Shape();
+    [[-.052, 0], [-.05, .018], [-.04, .05], [-.05, .1], [-.062, .14], [-.05, .185], [-.045, .205], [-.115, .212], [-.12, .236], [-.05, .25], [-.02, .258], [-.017, .3], [-.03, .318], [-.034, .338], [-.022, .357], [0, .36], [.022, .357], [.034, .338], [.03, .318], [.017, .3], [.02, .258], [.05, .25], [.12, .236], [.115, .212], [.045, .205], [.05, .185], [.062, .14], [.05, .1], [.04, .05], [.05, .018], [.052, 0]].forEach((q, i) => (i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1]))); sh.closePath();
+    const bg = new T.ExtrudeGeometry(sh, { depth: .03, bevelEnabled: true, bevelThickness: .008, bevelSize: .006, bevelSegments: 3 }); bg.rotateX(-Math.PI / 2); g.add(new T.Mesh(bg, lime));
+    const bit = (geo, x, y, z) => { const m = new T.Mesh(geo, lime); m.position.set(x, y, z); g.add(m); }; for (const q of [-1, 1]) { const e = new T.SphereGeometry(.0055, 10, 8); bit(e, q * .012, .038, -.336); const b = new T.SphereGeometry(.013, 12, 8); b.scale(1, .5, 1); bit(b, q * .02, .036, -.226); } bit(new T.BoxGeometry(.007, .009, .02), 0, .04, -.33); bit(new T.BoxGeometry(.003, .004, .09), 0, .037, -.05);
+    // the storage jars in front of it, one fallen across
+    const jar = new T.LatheGeometry([[0, 0], [.1, 0], [.21, .12], [.25, .28], [.2, .44], [.11, .52], [.12, .6], [.1, .6], [.09, .52], [0, .5]].map((q) => new T.Vector2(q[0], q[1])), 26), jm = () => K.plain(0xe0cda6, { rough: .8, side: T.DoubleSide }), red = K.plain(0x8a3520, { rough: .8, side: T.DoubleSide });
+    for (const [x, z, k] of [[-.62, -2.44, .92], [-2.3, -.92, 1], [-.02, -2.5, .85], [-2.5, -.3, .9]]) { K.mesh(jar, jm(), x, .04, z).scale.setScalar(k); for (const [yy, rr] of [[.2, .236], [.3, .252], [.4, .217]]) K.mesh(new T.CylinderGeometry(rr * k, rr * k, .018, 26, 1, true), red, x, .04 + yy * k, z); }
+    const fj = K.mesh(jar, jm(), -.8, .23, -1.78); fj.scale.setScalar(.86); fj.rotation.order = 'YXZ'; fj.rotation.set(0, .22, Math.PI / 2);
+    for (let i = 0; i < 7; i++) { const a = K.mesh(new T.CapsuleGeometry(.022, .07, 4, 10), K.plain([0x5d6a5a, 0x6b6e66, 0x4e5a52][i % 3], { rough: .5 }), 1.2 + (i % 3) * .1, .075, -1.55 - Math.floor(i / 3) * .1); a.rotation.set(Math.PI / 2, 0, .3 + i * .5); a.scale.z = .6; } // the stone axes
+    K.person({ at: [1.7, .7], face: 235 });
+    for (const [x, z, k] of [[-9, -6, 2], [8, -8, 1.8], [-10, 7, 2]]) K.prop('shrub_04', x, z, k, K.rnd() * 6);
+    return { top: 2, cut: null, shadowR: 45,
+      labels: [[-1.72, .34, -2.02, 'Limestone, 36 cm high: found lying on its back', 'note'], [-.6, .78, -2.36, 'Storage jars stood before it; one had fallen over it', 'note'], [1.4, .3, -1.7, 'A store of stone axes', 'note'], [.3, 1.5, -3.3, 'A round building of 6 or 7 m, drawn open', 'note']],
+      note: { film: 'the light and the shadows.', recorded: 'a figure of limestone 36 cm high, flat, with outstretched arms, a long neck and a tilted oval head, found lying on its back against the wall of a building, behind storage jars, one of them fallen over it; the building probably round, 6 or 7 m across, its floor half earth and half plaster, divided by a groove lined with pebbles; a store of stone axes. It stood apart, about 100 m from the houses.', assumed: 'which stretch of the wall it lay at, the number, form and painting of the jars, the height of the wall. Only the eastern part of the building survives; it is drawn whole and open. The figure is modelled from the description, not from a cast. The person gives the scale.' }, update() {} };
+  },
+  // FILM EDITION (24.12.2026): the buried hoard of Kissonerga. Read (ancientcyprus.com, "Kissonerga", word for word): "a pit 1 by 1.5 m and 0.36 m deep, Unit 1015",
+  // beneath "the floor of Building 994"; "Against its south side stood a stack of vessels, and in and around the lowest of them lay figurines and other objects"; "a
+  // model of a round building, with its doorway, a door that could be taken out, a central hearth and low ridges on the floor"; "Its walls were painted inside, but
+  // ... covered with an unfired buff slip"; "ten limestone figures and nine of pottery"; "a large triton shell, a model stool with four legs, a pierced clay cone,
+  // pestles, pounders, rubbing stones ..."; about 3000 BC. Assumed: the size of the model and of the figures, their forms (plain shapes), where each lay.
+  hoard(K) {
+    const T = K.THREE, TAU = Math.PI * 2, U = .7, clay = (c = 0xc08a5c) => K.plain(c, { rough: .85, side: T.DoubleSide }), lime = () => K.plain(0xe3dac3, { rough: .95 }), dirt = () => K.mat('earth', 1.6, 1.6, { tile: 1.2, color: 0xb89c74, normal: false });
+    const fl = new T.Shape(); fl.absarc(0, 0, 3.1, 0, TAU, false); const ho = new T.Path(); ho.moveTo(-.75, -.5); ho.lineTo(-.75, .5); ho.lineTo(.75, .5); ho.lineTo(.75, -.5); ho.closePath(); fl.holes.push(ho);
+    const fg = new T.ShapeGeometry(fl, 48); K.mesh(fg, K.mat('mud', 1, 1, { tile: 2.6, color: 0xf3ead4, normal: false }), 0, 0, 0).rotation.x = -Math.PI / 2; // the plastered floor of the later building, opened over the pit
+    const sl = K.mesh(new T.CylinderGeometry(3.5, 7.5, U, 48, 1, true), K.mat('grass', 34, 4, { tile: 4, color: new T.Color(1.03, .97, .83), normal: false }), 0, -U / 2, 0); void sl;
+    arcWall(K, 3.5, .45, -.05, .55, .2, TAU - 2.2, K.mat('rubble', 1, 1, { tile: 1.4 }));
+    for (const [w, h, x, z, ry] of [[1.5, .36, 0, -.5, 0], [1.5, .36, 0, .5, Math.PI], [1, .36, -.75, 0, Math.PI / 2], [1, .36, .75, 0, -Math.PI / 2]]) K.mesh(new T.PlaneGeometry(w, h), dirt(), x, -h / 2, z).rotation.y = ry; K.mesh(new T.PlaneGeometry(1.5, 1), dirt(), 0, -.355, 0).rotation.x = -Math.PI / 2;
+    // the model of a round house: a low clay ring with a doorway, its door beside it, a hearth and ridges
+    const BX = -.08, BZ = .16, BY = -.35, D0 = .5, wall = new T.LatheGeometry([[0, 0], [.17, 0], [.215, .1], [.225, .17], [.213, .17], [.2, .1], [.158, .014], [0, .014]].map((q) => new T.Vector2(q[0], q[1])), 60, D0 / 2, TAU - D0); K.mesh(wall, clay(0xd2ae7c), BX, BY, BZ).rotation.y = Math.PI; K.mesh(new T.CylinderGeometry(.165, .165, .014, 40), clay(0xd2ae7c), BX, BY + .007, BZ);
+    const dr = K.mesh(new T.BoxGeometry(.09, .012, .13), clay(0xb9925f), BX + .33, BY + .012, BZ - .02); dr.rotation.y = .4; K.mesh(new T.CylinderGeometry(.03, .034, .012, 4), clay(0x9a5a34), BX, BY + .02, BZ); for (const a of [.7, 2.4]) { const rd = K.mesh(new T.BoxGeometry(.11, .012, .012), clay(0xb9925f), BX + Math.cos(a) * .1, BY + .02, BZ + Math.sin(a) * .1); rd.rotation.y = -a; }
+    const fig = new T.LatheGeometry([[0, 0], [.02, .002], [.022, .016], [.013, .04], [.017, .062], [.02, .072], [.009, .082], [.0075, .1], [.011, .108], [.01, .12], [0, .126]].map((q) => new T.Vector2(q[0], q[1])), 14), arm = new T.CapsuleGeometry(.005, .05, 3, 8);
+    const man = (x, y, z, k, ry, lie, m) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.set(lie ? -1.45 : 0, ry, 0, 'YXZ'); g.scale.setScalar(k); const b = new T.Mesh(fig, m); g.add(b); const a = new T.Mesh(arm, m); a.position.y = .07; a.rotation.z = Math.PI / 2; g.add(a); K.add(g); };
+    let nf = 0; for (let i = 0; i < 12; i++) { const a = i * 2.4, rr = .035 + (i % 4) * .032, pot = i % 2; man(BX + Math.cos(a) * rr, BY + .03 + (i % 3) * .022, BZ + Math.sin(a) * rr, .8 + (i % 5) * .1, a, i % 4 !== 1, pot ? clay(0xb5764a) : lime()); nf++; }
+    for (const [x, z, a, pot] of [[.34, .3, .3, 1], [.42, .1, 1.4, 0], [-.42, .28, 2.2, 0], [-.46, .02, .8, 1], [.2, -.14, 2.7, 0], [-.2, -.16, 1.1, 1], [.5, .34, .1, 0]]) { man(x, BY + .02, z, 1.1, a, 1, pot ? clay(0xb5764a) : lime()); nf++; }
+    // the tiny stool, the triton shell, the pierced cone, rubbing stones, the stack of bowls against the south side
+    { const g = new T.Group(); g.position.set(-.33, BY, -.26); g.rotation.y = .5; K.add(g); const m = clay(0xa9683f); const t = new T.Mesh(new T.BoxGeometry(.075, .012, .06), m); t.position.y = .045; g.add(t); for (const x of [-1, 1]) for (const z of [-1, 1]) { const l = new T.Mesh(new T.CylinderGeometry(.006, .005, .042, 7), m); l.position.set(x * .029, .021, z * .022); g.add(l); } }
+    { const g = new T.Group(); g.position.set(.3, BY + .06, -.27); g.rotation.set(0, -.35, 0); K.add(g); const m = K.plain(0xd9b489, { rough: .45 }); for (let i = 0; i < 9; i++) { const rr = .062 * Math.pow(.76, i), b = new T.Mesh(new T.SphereGeometry(rr, 16, 12), m); b.scale.set(.8, 1, 1); b.position.x = -.06 + .27 * (1 - Math.pow(.78, i)); g.add(b); } const mo = new T.Mesh(new T.SphereGeometry(.04, 14, 10), K.plain(0xe9c7a4, { rough: .4 })); mo.scale.set(1.25, .6, .85); mo.position.set(-.085, -.01, .034); g.add(mo); }
+    K.mesh(new T.ConeGeometry(.025, .07, 14), clay(0xa9683f), .03, BY + .035, -.33); for (const [x, z, k] of [[-.58, -.3, 1], [-.6, .4, .8], [.6, -.12, .9], [.1, -.4, .7]]) K.mesh(new T.SphereGeometry(.045 * k, 14, 10), K.plain(0x7d7a70, { rough: .8 }), x, BY + .028, z).scale.set(1.5, .7, 1);
+    const bw = new T.LatheGeometry([[0, 0], [.07, 0], [.15, .05], [.19, .13], [.182, .13], [.143, .056], [.066, .01], [0, .01]].map((q) => new T.Vector2(q[0], q[1])), 34); for (let i = 0; i < 4; i++) K.mesh(bw, clay([0xe0cda6, 0xa7492e, 0xd8bf94, 0x9c4028][i]), .55, BY + i * .062, .3).scale.setScalar(.72 - i * .03);
+    K.person({ at: [-1.6, -1.1], face: 40 }); for (const [x, z, k] of [[-12, -8, 2], [12, -9, 1.8]]) K.prop('shrub_04', x, z, k, K.rnd() * 6, -U);
+    return { top: 1.4, lift: U, cut: null, shadowR: 45,
+      labels: [[BX - .02, -.1, BZ - .24, 'A clay model of a round house, packed with figures', 'note'], [.36, -.1, -.4, 'A large sea shell', 'note'], [-.42, -.16, -.4, 'A tiny stool', 'note'], [.62, .02, .42, 'The pit: 1 by 1.5 m, 36 cm deep', 'note']],
+      note: { film: 'the light and the shadows.', recorded: 'a pit 1 by 1.5 m and 36 cm deep under the floor of a building; in it a stack of vessels and a clay model of a round building with its doorway, a door that can be taken out, a hearth and ridges on its floor; ten figures of limestone and nine of pottery, a large triton shell, a model stool with four legs, a pierced clay cone, pestles and rubbing stones; about 3000 BC.', assumed: 'the size of the model (45 cm as drawn) and of the figures, their forms (plain shapes, not copies), where in the pit each thing lay. The model was painted inside and the painting covered over before it was buried; it is drawn plain.' }, update() {} };
+  },
+  // FILM EDITION (24.12.2026): Souskiou, the village of the figure makers. Read word for word (preview of E. Peltenburg, D. Bolger, L. Crewe (eds), Figurine Makers of
+  // Prehistoric Cyprus, Oxbow 2019, at everand.com; a press report of the dig of 2007 at megalithic.co.uk; P. Croft's chapter 17 at the Archaeology Data Service):
+  // "The 1 km long narrow ridge, flanked by the Dhiarizos and Vathyrkakas rivers" "terminates in a spur at the confluence of the two"; "with precipitous falls of 100 m
+  // down to the valley floor" (Dhiarizos side); "a 1.4 ha ... settlement"; "settlement is confined to the crown and gentler slopes facing away from, and so hidden from,
+  // the Dhiarizos"; "A declivity, the Saddle ... neatly divides it into two sections"; "The Laona cemetery existed on the Laona ridge some 280 m NE of the settlement";
+  // "Another three were placed on the other side of the Vathyrkakas gorge"; "carved series of terraces on which to place their houses"; "multiple inhumations were
+  // interred in deep rock-cut tombs"; "people chose to found a new settlement at Souskiou about 3400 BC"; waste of the figures lay "throughout the settlement".
+  // The ridge runs from north-east to south-west: the scene is turned so (+x = north-east, +z = south-east, the side of the Vathyrkakas).
+  // Assumed: the exact form of the ridge and of the gorge, how deep the Saddle is, the number of houses and tombs and where each stood, round houses of the size known
+  // from Lemba and Kissonerga (one curved and one straight wall are recorded here), the size of the tomb mouths; how deep the shafts are is not said on a page read.
+  souskiou(K) {
+    const T = K.THREE, L = 100, F = -L + .12, X0 = -560, X1 = 760, Z0 = -230, Z1 = 500, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    K.group.rotation.y = Math.PI / 4;
+    const y9 = (x, z) => { const zz = z - Math.sin(x / 90) * 6, crest = -9 * Math.exp(-(((x - 150) / 42) ** 2)) - 5 * sm(300, 560, x) - 3 * sm(-150, -380, x); let h = crest;
+      if (zz < -14) { const d = -zz - 14; h -= d < 22 ? d * .4 : 8.8 + (d - 22) * 1.28; } else if (zz > 14) { const d = zz - 14; h -= d < 92 ? d * .28 : 25.8 + (d - 92) * .74; h = Math.max(h, z > 176 ? Math.min(-62, -88 + Math.max(0, z - 206) * .6) - Math.max(0, z - 372) * .5 : -88); }
+      if (x < -390) h -= (-390 - x) * 1.05; if (x > 560) h -= (x - 560) * .62;
+      const q = sm(-128, -104, x) * (1 - sm(104, 128, x)) * sm(8, 16, zz) * (1 - sm(92, 104, zz)); if (q > 0) { const st = 2.3, t = (h - crest) / st, f = Math.floor(t), rr = t - f; h += (crest + st * (f + sm(.02, .3, rr) ) - h) * q; }
+      const e = Math.min(x - X0, X1 - x, z - Z0, Z1 - z); return Math.max(F, h) - (e < 30 ? (30 - e) * .12 : 0); };
+    hill9(K, axis9(X0, X1, -132, 132, 2.4, 13), axis9(Z0, Z1, 0, 112, 1.3, 9), y9, 5);
+    { const a = [], b = []; for (let x = X0 + 34; x <= X1 - 34; x += 14) { a.push([x, F, -168 + Math.sin(x / 70) * 12]); if (x > -430 && x < 640) b.push([x, Math.max(F, y9(x, 197 + Math.sin(x / 60) * 4)), 197 + Math.sin(x / 60) * 4]); } water9(K, a, 6, .2); water9(K, b, 2.6, .35); }
+    // the houses, on the terraces and along the crown
+    const units = []; for (let gz = -4; gz <= 92; gz += 8.1) for (let gx = -100; gx <= 100; gx += 11.5) { const x = gx + (K.rnd() - .5) * 5, d = K.rnd() < .2 ? 7 + K.rnd() * 1.4 : 4 + K.rnd() * 2.4, z = gz + (K.rnd() - .5) * 1.6 + Math.sin(x / 90) * 6; if (K.rnd() < .42 || units.some((u) => Math.hypot(u[0] - x, u[1] - z) < (u[2] + d) / 2 + .9)) continue; units.push([x, z, d, (K.rnd() - .5) * .8]); }
+    roundField(K, units, y9);
+    // the cemetery on the same ridge, about 280 m to the north-east: the mouths of the tombs in the rock
+    const CX = 285, mouths = []; for (let i = 0; i < 90 && mouths.length < 44; i++) { const x = CX + (K.rnd() - .5) * 74, z = Math.sin(x / 90) * 6 + (K.rnd() - .5) * 24; if (Math.hypot(x - CX, z - 2) < 4.2 || mouths.some((q) => Math.hypot(q[0] - x, q[1] - z) < 3.4)) continue; mouths.push([x, z, K.rnd() * 3.1, .8 + K.rnd() * .4]); } mouths.push([CX - 1.4, 2.6, .3, 1.05]);
+    { const ho = new T.InstancedMesh(new T.CircleGeometry(.62, 22), new T.MeshBasicMaterial({ color: 0x1c1613, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -90 }), mouths.length), rim = new T.InstancedMesh(new T.TorusGeometry(.7, .1, 6, 22), K.mat('rubble', 4, .4, { tile: 1.4, color: 0xf3ecdc }), mouths.length), sl = new T.InstancedMesh(new T.CylinderGeometry(.72, .76, .16, 9), K.mat('rubble', 2, 2, { tile: 1.8, color: 0xe9e0cc }), mouths.length);
+      const M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), E = new T.Euler(); mouths.forEach(([x, z, a, k], i) => { const y = y9(x, z); E.set(-Math.PI / 2, 0, a); Q.setFromEuler(E); S.set(k * 1.25, k, k); V.set(x, y + .07, z); M.compose(V, Q, S); ho.setMatrixAt(i, M); V.y = y + .05; M.compose(V, Q, S); rim.setMatrixAt(i, M); E.set(0, a, 0); Q.setFromEuler(E); S.set(k * 1.2, 1, k); V.set(x + Math.cos(a) * 1.7 * k, y9(x + Math.cos(a) * 1.7 * k, z - Math.sin(a) * 1.7 * k) + .08, z - Math.sin(a) * 1.7 * k); M.compose(V, Q, S); sl.setMatrixAt(i, M); });
+      for (const m of [ho, rim, sl]) { m.frustumCulled = false; K.add(m); } }
+    // beside one tomb: small cross figures of picrolite on a flat stone, before they are laid with the dead
+    const cy = y9(CX, 0), pic = K.plain(0x86b39a, { rough: .5 }); const sb = K.mesh(new T.BoxGeometry(.9, .12, .55), K.plain(0xd8ccb2, { rough: 1 }), CX + .6, cy + .06, 1); sb.rotation.y = .5;
+    for (const [dx, dz, k, a] of [[-.24, -.06, 1.2, .2], [0, .1, 1.5, -.3], [.24, -.04, 1, .8], [.02, -.15, .8, 1.3]]) { const g = new T.Group(); g.position.set(CX + .6 + dx, cy + .13, 1 + dz); g.rotation.y = .5 + a; g.scale.setScalar(k * 1.3); K.add(g); const u = new T.Mesh(new T.BoxGeometry(.028, .014, .11), pic), w = new T.Mesh(new T.BoxGeometry(.075, .014, .026), pic); w.position.z = -.012; g.add(u, w); }
+    for (const [x, z, f, w] of [[CX + 1.9, .2, 260, 1], [CX - 2.6, .6, 90, 0], [CX - 3.2, 1.9, 60, 1]]) K.person({ at: [x, z], y: y9(x, z), face: f, woman: !!w });
+    for (const [x, z, f, w] of [[-20, 3, 120, 0], [-17, 4, 200, 1], [30, 2, 40, 0]]) K.person({ at: [x, z], y: y9(x, z), face: f, woman: !!w });
+    pitch9(K, 330, -61.8, 262, 0);
+    return {
+      top: 5, lift: L, cut: null, shadowR: 330,
+      labels: [[0, 13, 30, 'Souskiou: about 1.4 hectares of houses on terraces, ' + units.length + ' drawn', 'note', 1400], [CX, 12, 0, 'The cemetery, about 280 m along the same ridge', 'note', 1400], [-210, 9, 0, 'A narrow ridge, 1 km long', 'note', 1400], [430, -40, -70, 'On this side the rock falls 100 m to the river Dhiarizos', 'note', 1400], [330, -52, 214, 'A football pitch, drawn as a measure: 105 by 68 m', 'note', 1400],
+        [CX - 1.4, cy + 1.1, 2.6, 'The mouth of a tomb: several people were buried in each', 'note', 200], [CX + .7, cy + .75, .8, 'Cross figures were laid beside the dead', 'note', 200], [0, 12, 10, 'The village, on the other side of the Saddle', 'note', 600]],
+      note: { film: 'the light and the shadows.', recorded: 'a village founded about 3400 BC on a narrow ridge 1 km long between two rivers, its rock falling 100 m on the side of the Dhiarizos; finds spread over 1.4 hectares, only on the crown and on the gentler slopes that face away from the river; houses on terraces cut into the hillside; waste from the making of picrolite figures all over the village; a cemetery about 280 m to the north-east on the same ridge and three more across the gorge; several people buried in each of the deep tombs cut into the rock.', assumed: 'the exact form of the ridge and the gorge, how many houses stood at one time (' + units.length + ' are drawn) and where, round houses of the size known from Lemba, their flat roofs, how many tombs there were (' + mouths.length + ' mouths are drawn) and how wide, the slabs beside them. How deep the shafts go is not said on a page we read. The three cemeteries across the gorge are not drawn, nor are the dead.' }, update() {} };
   },
 };

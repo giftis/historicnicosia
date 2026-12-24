@@ -92,7 +92,7 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
     tie(m); era.textContent = (ERAS.find((e) => e.id === m.era) || {}).name || ''; when(m.when); name.textContent = m.title;
     meta.textContent = ''; meta.appendChild(el('i')); meta.append([kindOf(m)[1], RECORD[m.status] || '', m.sources.length + (m.sources.length === 1 ? ' record' : ' records')].filter(Boolean).join('  \u00b7  '));
     pages = []; page = 0; const add = (l, t, as) => { t = String(t || '').trim(); if (t) pages.push([l, t.replace(/[.;]\s*$/, ''), as]); };
-    add('Recorded', m.recorded); add('Assumed', m.assumed + (m.sceneNote || ''), 1); if (m.where && m.where[1]) add('The place', m.where[1]);
+    add('Recorded', m.recorded); add('In this picture', m.sceneRec); add('Assumed', m.assumed + (m.sceneNote || ''), 1); if (m.where && m.where[1]) add('The place', m.where[1]);
     set('head-on', true); requestAnimationFrame(() => set('name-on', true));
   }
   // arrived: the title steps up into the bar, the sentences begin
@@ -102,7 +102,8 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
     clearTimeout(headT); headT = setTimeout(() => { set('head-on', false); set('name-on', false); set('slug-on', true); if (pending) { const q = pending; pending = null; show(q); } }, Math.max(450, 1200 / Math.max(1, rate ? rate() : 1)));
   }
   function evidence() { // one of: what is recorded, what is assumed, how the place was fixed. The next one with every sentence
-    ev.textContent = ''; if (!pages.length) { set('ev-on', false); return; } const [l, t, as] = pages[page % pages.length]; page++;
+    ev.textContent = ''; if (!pages.length) { set('ev-on', false); return; } let [l, t, as] = pages[page % pages.length]; page++;
+    if (as && cur) t = (cur.assumed + (cur.sceneNote || '')).trim().replace(/[.;]\s*$/, ''); if (l === 'In this picture') t = cur && cur.sceneRec ? cur.sceneRec.replace(/[.;]\s*$/, '') : ''; if (!t) { [l, t, as] = pages[page % pages.length]; page++; } // a memory may have two scenes: the note is that of the scene now shown
     const s = el('span', as ? 'as' : ''); s.appendChild(el('b', '', l)); s.append(t); ev.appendChild(s); set('ev-on', true);
   }
   function show(q) { // q = { text, kick, long }

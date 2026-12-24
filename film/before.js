@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240918';
-import { buildGlyph } from './before-glyphs.js?v=2612240918'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612240918';
-import { SCENES } from './before-scenes.js?v=2612240918';
-import { createCinema } from './before-cinema.js?v=2612240918';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612240944';
+import { buildGlyph } from './before-glyphs.js?v=2612240944'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612240944';
+import { SCENES } from './before-scenes.js?v=2612240944';
+import { createCinema } from './before-cinema.js?v=2612240944';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -35,7 +35,8 @@ const FILM_SCENES = {
   'hala-sultan': { scene: 'halasultan', near: { 1: [40, 24, 760, 36, -24, 0, 0, [0, 5]], 2: [11, 15, 34, 32, -38, 1.2, 0, [3]] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 1.25, 0, [0]] } },
   'nicosia-hill': { scene: 'hillhouse', near: { 1: [.6, 1.6, 19, 21, -22, 1.1, 0, [0, 1]], 3: [0, 0, 30, 30, 30, 1, 0, []] } },
-  crosses: { scene: 'westcoast', near: { 0: [1, 1, 52, 31, 12, .6, 0, [0]], 1: [1.8, 12.5, 4.8, 25, 8, .45, 0, [1]] } },
+  crosses: { scene: 'westcoast', near: { 0: [44, 12, 390, 38, 14, 4, 0, [2, 3, 4, 0]], 1: [1.8, 12.5, 4.8, 25, 8, 9.45, 0, [1]] } },
+  'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 25, -62, 56, 0, [0, 1, 2, 3, 4]], 1: [284, 1.6, 15, 21, -128, 101, 0, [5, 6, 7]], 2: [-1.42, -1.84, 1.5, 50, -14, .1, 0, [0, 1, 2]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3]] }, by: { 2: ['lembalady', 1], 3: ['hoard', 1] } },
   aetokremnos: { scene: 'aetokremnos', near: { 1: [.2, .4, 16, 12, 4, 1.4, 0, [0, 1]], 2: [1, 0, 23, 21, 26, 1.3, 0, [1]] } },
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 1.4, 17, 29, -16, .2, 1, [2, 0]], 2: [.9, .6, 5.4, 41, 10, -.5, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [0, -8, 170, 33, 8, 2, 0, [0, 1]], 1: [0, -16, 120, 28, 164, 2, 0, []], 2: [30, 8, 520, 39, 18, 0, 0, [0, 1, 3]] }, by: { 2: ['pyla', 1] } },
@@ -53,7 +54,7 @@ for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in 
 // separated, as far as was known, during the whole Bronze Age in Cyprus, there was no reason to suppose that there were other habits in Enkomi", and before it: "As
 // they assumed that burial and settlement areas were separated the excavators used a pit digging technique that ended up destroying settlement remains". The film
 // says so. (The shared data file is the other session's: it keeps its wording until that session changes it.)
-const FILM_TEXT = { 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' },
+const FILM_TEXT = { 'figure-makers': { 2: 'At Lemba a much larger figure, of limestone and 36 cm high, was found lying on its back against the wall of a building, behind the storage jars.' }, /* the shared sentence says "still standing"; the page read says it lay on its back and that its base cannot hold it upright */ 'enkomi-tombs': { 4: 'The Swedish archaeologists dig pits to reach the tombs, and the pits destroy remains of the town. They did not look for houses here: as far as anyone then knew, the people of Bronze Age Cyprus always buried their dead away from where they lived. One of them wrote afterwards: "I made the worst kind of mistake a scholar can make: I was working on a pre-conceived idea."' },
   // the same fault in three more sentences (all quotations of the film were read through, 24.12.2026): whose "arms" (Wikipedia "Sea Peoples": the inscription "narrates a
   // contemporary great movement of peoples in the eastern Mediterranean"; "a group of tribes who raided Egypt and other Eastern Mediterranean regions around 1200 BC");
   // who Hiram was (Wikipedia "Hiram II": "the Phoenician king of Tyre from 737 to 729 BC"; which Hiram the bronze means is not agreed); whose words "events we know
@@ -403,13 +404,14 @@ function addLabel(lon, lat, text, cls, group, onclick) {
 function dropLabels(group) { for (const L of labels) if (L.group === group && !L.dead) { L.dead = true; L.el.classList.add('off'); setTimeout(() => L.el.remove(), 600); } for (let i = labels.length - 1; i >= 0; i--) if (labels[i].dead) labels.splice(i, 1); }
 function placeLabels() {
   const W = innerWidth, H = innerHeight, used = [];
+  { const mm = $('mini'); if (mm && !mm.hidden) { const b = mm.getBoundingClientRect(); if (b.width) used.push({ x: b.left, y: b.top, w: b.width, h: b.height }); } } // film edition: labels keep clear of the small map
   for (const L of labels.slice().sort((a, b) => a.pr - b.pr)) {
     // a label of the map hangs over its place; a label of a close-up scene (L.world, in km) hangs at a point of the scene and shows only from close by
     if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
     V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < (cine && cine.on ? cine.bar + 4 : 0) || y > cardTop - 26;
     if (out || L.hide || (!L.world && closeup && cam.dist < 1.2) || (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !closeup.showLabels : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
-    x = Math.round(x - L.w / 2); y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
+    x = Math.round(x - L.w / 2); if (L.world) x = clamp(x, 8, Math.max(8, W - L.w - 8)); /* film edition: a label of a scene is never cut by the edge of the picture */ y = Math.round(y + (L.pr === 1 || L.pr === 4 ? -L.h / 2 : 9));
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
   }
@@ -622,7 +624,7 @@ function fillCard(m) {
   for (const sp of c.querySelectorAll('.c-steps span')) sp.onclick = () => go(mi, +sp.dataset.i);
   const sn = (closeup && closeup.id === m.id && closeup.S.note && !/close view/.test(m.assumed) ? ' In the close view: ' + closeup.S.note.assumed : '') // what a scene adds of its own is said too
     + (closeup && closeup.id === m.id && closeup.S.note && closeup.S.note.film ? ' In the film also: ' + closeup.S.note.film : ''); // and what the film edition adds to a scene
-  m.sceneNote = sn;
+  m.sceneNote = sn; m.sceneRec = closeup && closeup.id === m.id && closeup.S.note ? closeup.S.note.recorded : '';
   let h = '<h4>What is recorded, what is assumed</h4><p><b>Recorded:</b> ' + esc(m.recorded) + ' <b>Assumed:</b> ' + esc(m.assumed + sn) + '</p><h4>Sources</h4><ol>';
   for (const x of m.sources) h += '<li>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '. ' + esc(x.by || '') + (x.year ? ', ' + x.year : '') + (x.where ? '. <small>' + esc(x.where) + '</small>' : '') + (x.quote ? '<q>' + esc(x.quote) + '</q>' : '') + '</li>';
   h += '</ol>' + (m.steps.some((x) => x.sea && !x.deep) ? '<p><small>' + esc(SEA_NOTE) + '</small></p>' : '');
@@ -775,7 +777,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612240918')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612240944')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
