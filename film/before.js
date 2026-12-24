@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241732';
-import { buildGlyph } from './before-glyphs.js?v=2612241732'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241732';
-import { SCENES } from './before-scenes.js?v=2612241732';
-import './before-scenes-b.js?v=2612241732'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612241732';
-import { FILM_SOURCES } from './before-sources.js?v=2612241732';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241748';
+import { buildGlyph } from './before-glyphs.js?v=2612241748'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241748';
+import { SCENES } from './before-scenes.js?v=2612241748';
+import './before-scenes-b.js?v=2612241748'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612241748';
+import { FILM_SOURCES } from './before-sources.js?v=2612241748';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -22,7 +22,8 @@ const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, p
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
 // film edition (24.12.2026, owner: "the cities' shapes and sizes ... need to match" the sites): where the shared data puts a place some way from the real site, the scene is set at the site itself.
 // maa: the headland of Maa-Palaeokastro at Coral Bay (OpenStreetMap: the site museum at 34.8528 N 32.3621 E, its entrance board at 34.8548 N 32.3634 E); the shared data had it 1 km to the north-west, inland on this map
-const PLACE9 = { maa: { lon: 32.3628, lat: 34.8538 } };
+// maroni: the great building of Vournes (ancientcyprus.com, "Maroni": "Larnaca District, 34°44′46″ N, 33°22′53″ E", "about 500 m from the sea"); the shared data has the village, 1.1 km to the north-west
+const PLACE9 = { maa: { lon: 32.3628, lat: 34.8538 }, maroni: { lon: 33.38139, lat: 34.74611 } };
 const FILM_SCENES = {
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [3, 7, 6]] } },
   'copper-mine': { scene: 'ambelikou', near: { 0: [.6, -10, 27, 14, -6, 4.2, 0, [0, 1, 2, 3]], 1: [44.4, 23.4, 14.5, 36, -12, 3, 0, [4, 5]] } },
@@ -276,7 +277,7 @@ void main() {
   vec2 gm = vW.xz * 1000., gmx = dFdx(gm), gmy = dFdy(gm);
 #endif
   float land = h - uSea, gw = max(fwH, 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw, sf9 = 1.;
-  if (uLandOn > .5) { vec2 l9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (l9.x > .06 && l9.x < .94 && l9.y > .06 && l9.y < .94) { float s9 = (texture2D(uLand, l9).r - .5) * uLandK, q9 = max(1e-4, (fwX + fwZ) * 620.); isLand = smoothstep(-.8, .8, s9 / q9); cd = abs(s9) / q9; sf9 = 1. - smoothstep(1.2, 5., abs(s9)); } }
+  if (uLandOn > .5) { vec2 l9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (l9.x > .06 && l9.x < .94 && l9.y > .06 && l9.y < .94) { float t9 = texture2D(uLand, l9).r, s9 = (t9 - .5) * uLandK, q9 = max(1e-4, (fwX + fwZ) * 620.), a9 = smoothstep(.40, .49, abs(t9 - .5)); isLand = mix(smoothstep(-.8, .8, s9 / q9), step(.5, t9), a9); cd = mix(abs(s9) / q9, 40., a9); sf9 = 1. - smoothstep(1.2, 5., abs(s9)); } } /* (a9: away from the shore the small picture says land or sea outright; measured against a dot of the screen that covers 50 m of ground it came out half sea) */
   vec3 mist = vec3(.933, .957, .980), cyan = vec3(.27, .70, .86);
 
   // which blocks of the picture are unlocked: one dot of a small picture per block of 0.7 km (kept up to date by stepPatches)
@@ -901,7 +902,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241732')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241748')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

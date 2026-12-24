@@ -4,7 +4,7 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612241732';
+import { beast } from './before-beasts.js?v=2612241748';
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
