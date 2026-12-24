@@ -103,7 +103,7 @@ export function createKit() {
       P.model.traverse((c) => { if (c.isMesh) for (const mm of [].concat(c.material)) mm.opacity = fadeT; });
       if (P.segs && P.len > 0) { // walks its way there and back
         P.s += dt * (P.o.speed || 1.05); if (P.s < 0) continue; let d = P.s % (2 * P.len); const back = d > P.len; if (back) d = 2 * P.len - d;
-        for (let i = 0; i < P.segs.length; i++) { const [a, b, l] = P.segs[i]; if (d <= l || i === P.segs.length - 1) { const t = Math.min(1, d / l); P.g.position.x = a[0] + (b[0] - a[0]) * t; P.g.position.z = a[1] + (b[1] - a[1]) * t; P.g.rotation.y = Math.atan2((b[0] - a[0]) * (back ? -1 : 1), (b[1] - a[1]) * (back ? -1 : 1)); break; } d -= l; }
+        for (let i = 0; i < P.segs.length; i++) { const [a, b, l] = P.segs[i]; if (d <= l || i === P.segs.length - 1) { const t = Math.min(1, d / l); P.g.position.x = a[0] + (b[0] - a[0]) * t; P.g.position.z = a[1] + (b[1] - a[1]) * t; if (P.o.yAt) P.g.position.y = P.o.yAt(P.g.position.x, P.g.position.z); /* film edition: on sloping ground */ P.g.rotation.y = Math.atan2((b[0] - a[0]) * (back ? -1 : 1), (b[1] - a[1]) * (back ? -1 : 1)); break; } d -= l; }
       }
     }
     group.traverse((c) => { if (c.userData.shadow) { c.material.opacity = c.userData.shadow * .5 * Math.min(1, formK * 1.2); /* film edition: the sun throws the real shadow; the soft patch is only the darkness right under a thing */ if (c.userData.follow) { c.position.x = c.userData.follow.position.x; c.position.z = c.userData.follow.position.z; c.visible = fadeT > 0; } } });

@@ -91,7 +91,7 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
     tie(m); era.textContent = (ERAS.find((e) => e.id === m.era) || {}).name || ''; when(m.when); name.textContent = m.title;
     meta.textContent = ''; meta.appendChild(el('i')); meta.append([kindOf(m)[1], RECORD[m.status] || '', m.sources.length + (m.sources.length === 1 ? ' record' : ' records')].filter(Boolean).join('  \u00b7  '));
     pages = []; page = 0; const add = (l, t, as) => { t = String(t || '').trim(); if (t) pages.push([l, t.replace(/[.;]\s*$/, ''), as]); };
-    add('Recorded', m.recorded); add('In this picture', m.sceneRec); if (m.where && m.where[1]) add('The place', m.where[1]);
+    add('Recorded', m.recorded); pages.push(['In this picture', m.sceneRec || '']); if (m.where && m.where[1]) add('The place', m.where[1]);
     set('head-on', true); requestAnimationFrame(() => set('name-on', true));
   }
   // arrived: the title steps up into the bar, the sentences begin
@@ -109,8 +109,8 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
     if (root.classList.contains('head-on')) { pending = q; return; }
     const k = q.text; if (k === lastKey && root.classList.contains('sub-on')) return; lastKey = k;
     set('sub-on', false); set('ev-on', false); clearTimeout(subT); clearTimeout(evT);
-    subT = setTimeout(() => { kick.textContent = q.kick || ''; kick.style.display = kick.textContent ? '' : 'none'; line.textContent = q.text || ''; set('sub-on', !!q.text); evidence();
-      if (q.long && pages.length > 1) evT = setTimeout(() => { set('ev-on', false); setTimeout(evidence, 420); }, q.long * 500); /* a long sentence: the second half of its time shows the next of the three */ }, 380);
+    subT = setTimeout(() => { kick.textContent = q.kick || ''; kick.style.display = kick.textContent ? '' : 'none'; line.textContent = q.text || ''; set('sub-on', !!q.text); if (q.own) { const i = pages.findIndex((p) => p[0] === 'In this picture'); if (i >= 0) page = i; } evidence(); /* a sentence of the film's own is about the place in view: its line comes first */
+      if (q.long && pages.length > 1 && !q.own) evT = setTimeout(() => { set('ev-on', false); setTimeout(evidence, 420); }, q.long * 500); /* a long sentence: the second half of its time shows the next of the three */ }, 380);
   }
   function wake() { if (!on) return; set('ctl-on', true); document.body.classList.add('cine-ctl'); clearTimeout(ctlT); ctlT = setTimeout(() => { set('ctl-on', false); document.body.classList.remove('cine-ctl'); }, 2800); }
   addEventListener('pointermove', (e) => { if (on && (Math.abs(e.movementX) + Math.abs(e.movementY) > 1 || e.pointerType === 'touch')) wake(); }, { passive: true }); addEventListener('pointerdown', wake, { passive: true });

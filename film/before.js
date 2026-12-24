@@ -6,11 +6,11 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241020';
-import { buildGlyph } from './before-glyphs.js?v=2612241020'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612241020';
-import { SCENES } from './before-scenes.js?v=2612241020';
-import { createCinema } from './before-cinema.js?v=2612241020';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612241053';
+import { buildGlyph } from './before-glyphs.js?v=2612241053'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612241053';
+import { SCENES } from './before-scenes.js?v=2612241053';
+import { createCinema } from './before-cinema.js?v=2612241053';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -20,7 +20,7 @@ const FILM_LABELS = { klimonas: { 1: [0, 1] }, wells: { 1: [], 2: [1, 0, 2] }, p
 // a view: [metres east, metres south, distance m, pitch, heading, height looked at, opened ground (1), the labels that belong to this sentence]
 const FILM_SCENES = {
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5, 9]], 2: [2, 4.6, 17, 36, -37, 30.6, 1, [2, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [3, 7, 6]] } },
-  'two-towns': { scene: 'idalion', near: { 1: [0, 0, 118, 34, 24, 24, 0, [0, 1, 2, 3]] } },
+  'two-towns': { scene: 'idalion', near: { 1: [0, 0, 118, 34, 24, 24, 0, [0, 1, 2]], 2: [-10, 46, 400, 25, 152, 4, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['tamassos', 1] } },
   philia: { scene: 'marki', near: { 3: [40, 4, 250, 41, -18, 0, 0, [5, 6]] } },
   kition: { scene: 'kition', near: { 1: [-3.6, 14, 19, 12, 0, 8.2, 0, [1]] } },
   kingdoms: { scene: 'paphos', near: { 1: [0, -7, 54, 44, -20, 0, 0, [0, 1, 2]] } },
@@ -75,9 +75,17 @@ const FILM_STEPS = {
   khirokitia: [2, 'Tenta, 6 km away, is far smaller: some forty buildings on a low hill, for 150 people at most.', [-26, 12, 215, 37, -22, 12, 0, [0, 1, 2, 3, 4]], ['tenta', 1], 'Tenta'],
   'erimi-workshop': [1, 'In the open courts of the workshops stand basins cut into the rock. The largest together held about 8,000 litres. Cloth was dyed here.', [0, 0, 62, 33, -20, 26, 0, [0, 1]], null, 'Erimi'],
   kition: [0, 'The temples stand against the northern town wall. Behind them lies the ground of the town, a low plateau of about 600 by 1,500 m.', [30, 560, 1750, 40, -24, 0, 0, [2, 3, 4, 5]], null, 'Kition'],
+  'two-towns': [2, 'Beside the sanctuary of the goddess smiths melt the copper in small furnaces and pour it into moulds.', [-33, 33, 38, 24, -20, [1], 0, [6, 7]], ['tamassos', 1], 'Tamassos'],
+  'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill, houses down to the sea, and a wall round them all.', [150, 196, 930, 25, -30, 26, 0, [0, 1, 2, 3, 4, 5, 8]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings. It was begun about 800 BC, the oldest palace known from the kingdoms of the island.', [6, 208, 150, 27, 24, 52, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [14, 45.6, 12.5, 17, -14, 79.6, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'Kourion lies on a bluff of 1,200 by 500 m that rises nearly 100 m above the sea. Its first tombs, of the 1000s BC, are cut on the plain below.', [250, 150, 1330, 24, -30, 26, 0, [0, 1, 2, 3]], ['kourion', 4], 'Kourion'],
+    [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [741.78, 150.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
+    [1, 'Salamis begins as a small town round its harbour, at the mouth of the river Pedieos.', [60, 40, 720, 27, -52, 0, 0, [0, 1, 2, 3, 4, 5]], ['salamistown', 5], 'Salamis']],
   salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -30, 4, 0, [3, 4]], null, 'Salamis'] };
-for (const m of MEMORIES) { const f = FILM_STEPS[m.id]; if (!f) continue; const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4] };
-  const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); }
+for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
+  for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 };
+    const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); } }
 // film edition: where the film has rebuilt a scene whose shared note still describes the old one (Khirokitia: "level ground"), that part of the note gives way to the scene's own
 { const m9 = MEMORIES.find((m) => m.id === 'khirokitia'); if (m9) m9.assumed = m9.assumed.replace(/^in the close view:[^.]*\.\s*(The grave is shown as its pit only\.\s*)?/i, ''); }
 window.__beforeBoot = true;
@@ -335,7 +343,7 @@ const flat = { x: 0, z: 0, h: 0, on: 0, own: null }, lift = { now: 0, want: 0, t
 function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
 // a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
 const turn9 = (c9, dx, dz) => { const th = c9.K.group.rotation.y, cs = Math.cos(th), sn = Math.sin(th); return [dx * cs + dz * sn, -dx * sn + dz * cs]; }; // film edition: a scene may lie turned against north (the grid of Enkomi): places inside it are turned with it
-const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + turn9(closeup, c.near[0], c.near[1])[0] / 1000, z: toZ(closeup.lat) + turn9(closeup, c.near[0], c.near[1])[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (c.look || 0) / 1000 }
+const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + turn9(closeup, c.near[0], c.near[1])[0] / 1000, z: toZ(closeup.lat) + turn9(closeup, c.near[0], c.near[1])[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (Array.isArray(c.look) ? (closeup.S.yAt ? closeup.S.yAt(c.near[0], c.near[1]) : 0) + c.look[0] : c.look || 0) / 1000 }
   : { x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head, look: 0 });
 function flyTo(v, dur) {
   const a = { ...cam }, travel = Math.hypot(v.x - a.x, v.z - a.z), zoom = Math.abs(Math.log(v.dist / a.dist)), dive = zoom > 2.5;
@@ -551,12 +559,19 @@ const SUN_DIR = new THREE.Vector3(-.6, .6, .52).normalize(), sunFit = { x: 0, z:
 // ---- a close-up scene: the place itself at true size, with people (before-scenes.js, before-kit.js) ------------------------------
 // It belongs to one memory. Seen from far away it does not exist; when the camera comes down to the place the land is levelled there,
 // the scene forms out of white from the ground up, then its people appear. Where a scene asks for it, a rectangle of ground is opened.
+let ready9 = null, wait9 = 0; // film edition (24.12.2026): a whole town takes half a second to build. It was built as the camera set off, and the flight began with a jolt; now it is built during the sentence before
+function prepare9(dt) {
+  if (!playing || flight || waitCam > 0 || mi < 0) { wait9 = 0; return; } if (ready9) { // a few of its things at a time, so that no picture of the film waits long
+    if (ready9.n === 1) { const c = ready9.K.group.children; for (const o of ready9.now) { o.visible = false; } ready9.now = []; while (ready9.i < c.length && ready9.now.length < 5) { const o = c[ready9.i++]; if (ready9.vis.get(o)) { o.visible = true; ready9.now.push(o); } } if (!ready9.now.length) { ready9.n = 2; for (const [o, v] of ready9.vis) o.visible = v; ready9.K.group.visible = false; } } return; } if ((wait9 += dt) < 1.4) return;
+  const m = MEMORIES[mi], last = si >= m.steps.length - 1, n = last ? MEMORIES[mi + 1] : m, k = last ? 0 : si + 1; if (!n) return; const sb = n.sceneBy ? n.sceneBy[k] || n.scene0 : [n.scene, n.scenePlace || 0]; if (!sb[0] || !SCENES[sb[0]] || (closeup && closeup.key === sb[0])) return;
+  const K = createKit(); ready9 = { key: sb[0], K, S: SCENES[sb[0]](K), n: 1 }; K.group.traverse((o) => { if (o.isMesh && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } }); K.group.scale.setScalar(1e-7); K.group.position.set(cam.x, .02, cam.z); K.group.visible = true; scene.add(K.group); ready9.vis = new Map(K.group.children.map((o) => [o, o.visible])); ready9.now = []; ready9.i = 0; for (const o of K.group.children) o.visible = false; /* drawn once, too small to see: its shapes, pictures and programs reach the graphics card now, not in the flight */
+}
 function openScene(m) {
   const p = m.places && m.places[m.scenePlace || 0], want = !!(m.scene && SCENES[m.scene] && p); // (film edition: a scene may stand at another of the memory's places than the first)
   if (closeup && want && closeup.key === m.scene && closeup.lon === p.lon && closeup.lat === p.lat) { closeup.id = m.id; return; } // the next memory is at the same place: the place stays as it is
-  leaveScene();
+  leaveScene(); if (ready9 && !(want && ready9.key === m.scene)) { scene.remove(ready9.K.group); ready9.K.dispose(); ready9 = null; }
   if (!want) return;
-  const K = createKit(), S = SCENES[m.scene](K), h0 = hAt(p.lon, p.lat), sea0 = m.steps[0].sea || 0, h = h0 < sea0 - 3 ? sea0 : Math.max(h0, sea0 + 4); // a scene at sea floats on the water; a place on land stands at least 4 m above it (film edition: ground at the very level of the sea was drawn as white surf: the town by the salt lake stood on a white floor)
+  const r9 = ready9 && ready9.key === m.scene ? ready9 : null, K = r9 ? r9.K : createKit(), S = r9 ? r9.S : SCENES[m.scene](K), v9_ = r9 && r9.n === 1 && r9.vis ? (r9.vis.forEach((v, o) => { o.visible = v; }), 1) : 0, h0 = hAt(p.lon, p.lat); ready9 = null; const sea0 = m.steps[0].sea || 0, h = S.shore != null ? sea0 + S.shore : h0 < sea0 - 3 ? sea0 : Math.max(h0, sea0 + 4); // (film edition: a town by the sea gives its own height above the water, S.shore) a scene at sea floats on the water; a place on land stands at least 4 m above it (film edition: ground at the very level of the sea was drawn as white surf: the town by the salt lake stood on a white floor)
   K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
   closeup = { id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [] };
   { // film edition: the ground of the place takes the shadows of what stands on it (the land itself is drawn by its own program and cannot): a sheet that shows nothing but shadow, and not over opened ground
@@ -682,7 +697,7 @@ function go(i, s, opt) {
   seen.add(m.id); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...seen])); } catch (e) { /* nothing kept */ } paintTicks(); mini.dirty = true;
 }
 let lastView = null, subAt = 0;
-const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: st.kick ? st.kick : m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '', long: stepDur >= 9 ? stepDur / RATE : 0 }; };
+const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: (st.kick ? st.kick : m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '') + (st.when && st.when !== m.when ? '  \u00b7  ' + st.when : ''), /* a sentence that tells of another time says when */ long: stepDur >= 9 ? stepDur / RATE : 0, own: !!st.own }; };
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
 function prev() { if (si > 0) go(mi, si - 1); else if (mi > 0) go(mi - 1, MEMORIES[mi - 1].steps.length - 1); }
 function setPlaying(p) { playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; }
@@ -742,7 +757,7 @@ function frame(now) {
   U.uSea.value = seaNow; U.uDeep.value = lerp(U.uDeep.value, deepTarget, 1 - Math.exp(-dt / .8)); U.uSalt.value = lerp(U.uSalt.value, saltTarget, 1 - Math.exp(-dt / 1.2));
   U.uDropN.value = Math.abs(dropTarget - U.uDropN.value) < .5 ? dropTarget : lerp(U.uDropN.value, dropTarget, 1 - Math.exp(-dt / 1.5));
   const shores = (shoresStep || shoresUser) && deepTarget < .5 ? 1 : 0; U.uShoreOn.value = lerp(U.uShoreOn.value, shores, 1 - Math.exp(-dt / .7)); $('shores').hidden = !shores;
-  stepStory(dt); stepCamera(dt); stepScene(dt); stepPatches(dt); stepArrows(dt); stepGlyphs(dt); placeLabels();
+  stepStory(dt); stepCamera(dt); prepare9(dt); stepScene(dt); stepPatches(dt); stepArrows(dt); stepGlyphs(dt); placeLabels();
   if ((roT += dt) > .2) { roT = 0; readout(); drawMini(); cardTop = cine && cine.on ? cine.free[1] + 26 : cardOpen ? $('card').getBoundingClientRect().top : innerHeight; }
   renderer.render(scene, camera);
 }
@@ -798,7 +813,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612241020')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612241053')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
