@@ -945,4 +945,29 @@ export const SCENES = {
       update() { if (fire) fire.material.color.setHSL(.07, 1, .55 + Math.sin(performance.now() / 130) * .06); },
     };
   },
+  // FILM EDITION (24.12.2026): the bronze pieces with the dedication of the "Governor of the New City" (memory "Tyre, the New City and Assyria", second sentence).
+  // Read (Wikipedia "Baal Lebanon inscription"): "found in Limassol, Cyprus in eight bronze fragments in the 1870s"; "purchased in 1874-75 by a Limassol merchant
+  // named Laniti" "from a scrap metal dealer, who did not know of their previous provenance"; Renan's title speaks of "huit fragments de pateres de bronze" (pieces of
+  // shallow bowls); kept in the "Cabinet des Medailles, Paris"; "Phoenician inscription from the 8th century BC"; six pieces were joined by Renan into one line,
+  // two have "no certain placement".
+  // Shown: the drawing of the joined pieces published in 1883 (I. Taylor, The Alphabet; public domain, file on Wikimedia Commons "Baal Lebanon inscription
+  // reconstructed.png"), laid on shapes of bronze traced from it, so the letters are the real ones. Assumed: the size (about 36 cm across all six: my estimate from
+  // Renan's plate of 1877, which is marked natural size), the thickness, the colour of the bronze, the cloth and the stone under them.
+  bronzebowl(K) {
+    const T = K.THREE, W = 670, H = 311, sc = .36 / W;
+    K.mesh(new T.BoxGeometry(.9, .1, .6), K.mat('rubble', .9, .6, { tile: 1, color: 0xe6dcc6 }), 0, .05, 0); K.mesh(new T.BoxGeometry(.52, .006, .3), K.plain(0x3d2f2a, { rough: 1 }), 0, .103, 0); K.shadow(0, 0, .5, .3);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.fillStyle = '#b89152'; c.fillRect(0, 0, W, H);
+    const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { c.globalCompositeOperation = 'multiply'; c.drawImage(im, 0, 0, W, H); c.globalCompositeOperation = 'source-over'; tex.needsUpdate = true; }; im.src = 'film/img/baal-lebanon-1883.png';
+    const mat = K.formed(new T.MeshStandardMaterial({ map: tex, roughness: .5, metalness: .3 }));
+    const pieces = [[[22, 186], [133, 100], [188, 160], [197, 185], [75, 213], [45, 212]], [[133, 100], [203, 61], [206, 120], [206, 178], [160, 128]], [[203, 61], [255, 47], [313, 55], [323, 98], [300, 150], [278, 197], [207, 178]], [[313, 55], [380, 61], [453, 91], [441, 139], [395, 119], [350, 100], [323, 98]], [[453, 91], [505, 111], [554, 140], [521, 171], [500, 151], [455, 136], [441, 139]], [[554, 140], [600, 165], [636, 196], [629, 209], [560, 197], [512, 187], [521, 171]], [[199, 211], [367, 211], [367, 241], [199, 241]], [[385, 211], [537, 213], [537, 243], [385, 241]]];
+    pieces.forEach((pts, n) => { const sh = new T.Shape(); pts.forEach((q, i) => { const x = (q[0] - W / 2) * sc, y = (H / 2 - q[1]) * sc; if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }); sh.closePath();
+      const g = new T.ExtrudeGeometry(sh, { depth: .0025, bevelEnabled: false }), pos = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (sc * W) + .5, pos.getY(i) / (sc * H) + .5); uv.needsUpdate = true; g.rotateX(-Math.PI / 2);
+      K.mesh(g, mat, 0, .1065 + (n % 2) * .0004, n > 5 ? .012 : 0); });
+    return {
+      top: .3, cut: null,
+      labels: [[0, .11, -.145, 'Eight pieces of bronze bowls, with Phoenician letters under the rim', 'note'], [.1, .11, .07, 'Two more pieces: where they belong is not certain', 'note'], [-.13, .11, .115, 'The letters are those of the drawing published in 1883', 'note']],
+      note: { film: 'the light.', recorded: 'eight pieces of bronze bowls bought in 1874 to 1875 by a merchant of Limassol from a dealer in scrap metal who did not know where they came from; Phoenician letters of the 8th century BC; six pieces joined into one line by the scholar who published them, two of no certain place; kept in Paris.', assumed: 'the size of the pieces (about 36 cm across the six, our estimate from the plate of 1877), their thickness and the colour of the bronze, the cloth and the stone. The letters are those of the drawing published in 1883.' },
+      update() {},
+    };
+  },
 };
