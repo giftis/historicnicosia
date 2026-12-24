@@ -11,12 +11,25 @@ const TEX = {
   rubble: 'wall_rubble/rustic_stone_wall', mudbrick: 'wall_mudbrick/clay_block_wall', plaster: 'roof_flat_earth/clay_plaster', earth: 'ground_dry_earth/dry_ground_01',
   grass: 'ground_dry_grass/withered_grass', mud: 'roof_flat_earth/clay_plaster', gravel: 'ground_gravel/gravel', sandstone: 'wall_sandstone/sandstone_brick_wall_01', castle: 'wall_castle/medieval_wall_02', soil: 'ground_ploughed/farm_soil',
 };
-function image(file) { if (!IMG.has(file)) { const t = TL.load('assets/textures/' + file); t.wrapS = t.wrapT = THREE.RepeatWrapping; IMG.set(file, t); } return IMG.get(file); }
+// film edition (24.12.2026): on a first visit the photographs for walls and roofs arrive after the page; until one had arrived every surface that uses it was drawn black
+// (seen in pictures taken from the live site: a whole town of black houses for some seconds). Now (1) the photographs the island film uses are asked for as soon as the
+// page opens, and (2) a surface whose photograph has not arrived yet is drawn in that photograph's average colour and gets its photograph the moment it arrives.
+const WAIT = new Map();
+function image(file) { if (!IMG.has(file)) { const t = TL.load('assets/textures/' + file, () => { const w = WAIT.get(t.source); WAIT.delete(t.source); if (w) w.forEach((f) => f()); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; IMG.set(file, t); } return IMG.get(file); }
+const AVG = { plaster: [114, 90, 60], rubble: [119, 102, 76], earth: [132, 121, 105], grass: [172, 147, 121], gravel: [80, 62, 44], sandstone: [74, 51, 37] }; // measured averages of the photographs
+function hold(m, kind) {
+  const full = m.color.clone(), a = AVG[kind] || [110, 92, 70], avg = new THREE.Color().setRGB(a[0] / 255, a[1] / 255, a[2] / 255, THREE.SRGBColorSpace);
+  for (const k of ['map', 'normalMap', 'aoMap']) { const t = m[k]; if (!t || t.source.data) continue; m[k] = null; if (k === 'map') m.color.multiply(avg);
+    if (!WAIT.has(t.source)) WAIT.set(t.source, []); WAIT.get(t.source).push(() => { m[k] = t; t.needsUpdate = true; if (k === 'map') m.color.copy(full); m.needsUpdate = true; }); }
+  return m;
+}
 function model(path) { if (!MODELS.has(path)) MODELS.set(path, new Promise((res, rej) => GL.load(path, res, undefined, rej))); return MODELS.get(path); }
 // film edition: the photographs are dark (clay plaster averages 114,90,60 of 255; rubble 119,102,76; dry ground 132,121,105): with the scenes' tints a mud wall came out dark khaki and limestone dark brown.
 // Each kind is lifted so that a sunlit mud wall is a warm pale beige (about 188,169,129), rubble and local rock pale stone (about 165,145,110 and 170,155,130). Measured 23.12.2026.
 const LIFT = { mud: [3.5, 5.2, 10.2], rubble: [2.2, 2.4, 2.8], earth: [2, 2.1, 2.3], sandstone: [5, 7.4, 9.6] }; // (cut sandstone averages 74,51,37: lifted to a pale limestone, about 170,155,128)
 const SKIN = [0xb07f5c, 0xa87452, 0xba8a66, 0x9c6b4c], HAIR = [0x1f1610, 0x2b1d12, 0x3a2a1c, 0x15100c], CLOTH = [0xcbb999, 0xa98e6c, 0x8c7458, 0xd9ceb6, 0x9a7f63, 0xb7a183];
+
+for (const k9 of ['plaster', 'rubble', 'earth', 'grass', 'soil']) for (const s9 of ['_diffuse_1k.jpg', '_normal_1k.jpg', '_ao_1k.jpg']) image(TEX[k9] + s9); // asked for as the page opens
 
 export function createKit() {
   const group = new THREE.Group(), people = [], movers = [], form = { uForm: { value: 0 }, uBase: { value: 0 }, uTop: { value: 6 }, uFade: { value: 1 } };
@@ -44,7 +57,7 @@ export function createKit() {
     const base = TEX[kind]; let map = null, normalMap = null, aoMap = null;
     if (base) { map = image(base + '_diffuse_1k.jpg').clone(); map.colorSpace = THREE.SRGBColorSpace; map.repeat.set(w / (o.tile || 2), h / (o.tile || 2)); map.needsUpdate = true; if (o.normal !== false) { normalMap = image(base + '_normal_1k.jpg').clone(); normalMap.repeat.copy(map.repeat); normalMap.needsUpdate = true; aoMap = image(base + '_ao_1k.jpg').clone(); aoMap.repeat.copy(map.repeat); aoMap.needsUpdate = true; } }
     const col9 = new THREE.Color(o.color != null ? o.color : 0xffffff), lf9 = mud9 ? LIFT.mud : LIFT[kind]; if (lf9) { col9.r *= lf9[0]; col9.g *= lf9[1]; col9.b *= lf9[2]; }
-    return formed(new THREE.MeshStandardMaterial({ map, normalMap, aoMap, aoMapIntensity: 1.15, color: col9, roughness: o.rough != null ? o.rough : .95, metalness: 0, side: o.side || THREE.FrontSide }));
+    return hold(formed(new THREE.MeshStandardMaterial({ map, normalMap, aoMap, aoMapIntensity: 1.15, color: col9, roughness: o.rough != null ? o.rough : .95, metalness: 0, side: o.side || THREE.FrontSide })), kind);
   }
   const plain = (color, o = {}) => formed(new THREE.MeshStandardMaterial({ color, roughness: o.rough != null ? o.rough : .9, metalness: o.metal || 0, side: o.side || THREE.FrontSide, transparent: true, opacity: o.opacity != null ? o.opacity : 1 }));
   const add = (o) => { group.add(o); return o; };
