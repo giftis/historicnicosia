@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251607';
-import { buildGlyph } from './before-glyphs.js?v=2612251607'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612251607';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612251607';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612251607'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612251607'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612251607';
-import { FILM_SOURCES } from './before-sources.js?v=2612251607';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612252355';
+import { buildGlyph } from './before-glyphs.js?v=2612252355'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612252355';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612252355';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612252355'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612252355'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612252355';
+import { FILM_SOURCES } from './before-sources.js?v=2612252355';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -49,7 +49,7 @@ const FILM_SCENES = {
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, 3.6, 0, [0]], 1: [0, -4, 125, 42, 10, 3.5, 1, [1, 2, 3]] } },
   enkomi: { scene: 'enkomi2', near: { 1: [60, 320, 1050, 33, 0, 0, 0, [7, 22, 23]], 2: [49, 226.5, 36, 14, -4, 2.4, 0, [0, 1]], 3: [-9, -178.9, 1.5, 34, -22, .5, 0, [12, 13]], 4: [-215, 20, 1.5, 40, 0, .04, 0, [30]], 5: [-22.5, -177, 36, 50, 4, .5, 0, [4, 5, 24, 25]] } },
-  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-59, 47.5, 8, 40, 0, -1.2, 1, [26, 27]], 1: [-36.75, 50.05, 1.4, 44, -7, .06, 0, [16, 17]], 2: [-36.32, 50.5, .75, 34, -7, .06, 0, [19]], 3: [-42, 46, 24, 46, 18, .2, 0, [28, 29]], 4: [-46, 48, 100, 55, 12, 0, 0, [28]] } },
+  'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-59, 47.25, 7.6, 43, 0, -1.2, 1, [26, 27]], 1: [-58.09, 45.98, 2.75, 40, 0, -2.3, 1, [16, 17]], 2: [-57.83, 46.21, .62, 36, 0, -2.36, 1, [19]], 3: [-42, 46, 24, 46, 18, .2, 1, [28, 29]], 4: [-46, 48, 100, 55, 12, 0, 0, [28]] } },
   'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3]], 1: [-12.75, -50.3, 1.9, 20, -7, .74, 0, [9, 10]], 2: [-198, 95, 7, 28, -50, .6, 0, [31]] } },
   wells: { scene: 'well', near: { 2: [0, .3, 9, 14, 0, -2.2, 1, [1]], 3: [1, -9.5, 26, 40, -8, .5, -1, [4, 5]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [4, 0, 34, 32, 125, .7, 0, [0, 1, 2, 3]] } },
@@ -960,7 +960,7 @@ function go(i, s, opt) {
   // first sentence is told from close opens on the map over its place: the title, then the drawing in clear view for three seconds, and only then down to the place
   const p9 = newMem && !s && cine && cine.on && st.cam.near && m.places && m.places[m.scenePlace || 0]; if (p9) open9 = v9 || 1; /* 1: worked out when the scene is there */
   const w9 = p9 ? { x: toX(p9.lon), z: toZ(p9.lat), dist: 150, pitch: 52, head: 0, look: 0 } : v9;
-  waitCam = same9 ? 0 : flyTo(w9, opt && opt.fast ? 1.2 : null); lastView = w9; stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (late9 || (closeup && closeup.form < 1) ? 4 : 1) + (st.cut ? 2 : 0) : 0); // a scene needs time to form, and the ground to open
+  waitCam = same9 ? 0 : flyTo(w9, opt && opt.fast ? 1.2 : null); lastView = w9; stepT = 0; stepDur = Math.max(4.5, clamp(2.2 + st.text.split(/\s+/).length * .31, 5.5, 13.5) + (newMem && m.places ? 1.5 : 0) - Math.min(3, waitCam * .5)) + (st.rise ? st.rise.secs : 0) + (st.cam.near ? (late9 || (closeup && closeup.form < 1) ? 4 : 1) + (st.cut && !(closeup && closeup.cut > .9) ? 2 : 0) : 0); // a scene needs time to form, and the ground to open (not when it is open already)
   if (cine && cine.on) { // film edition: a new memory is announced by its title while the camera flies; its first sentence comes once the title has left, and is read in full from then
     if (newMem) { stepDur += Math.min(3, waitCam * .5); cine.pass(m); cineArr = true; cineWait = Math.max(waitCam, 3.4); subAt = 0; }
     else if (waitCam > 3.5) { cine.close(); subAt = 2.2; stepDur += Math.min(3, waitCam * .5) - 1.1; } // a long flight inside a memory (down to the place, or up and away): the next sentence waits until the camera is nearly there. Before, it stood for ten seconds over a picture of something else
@@ -1086,7 +1086,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612251607')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612252355')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
