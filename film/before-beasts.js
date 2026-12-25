@@ -4,6 +4,7 @@
 // "around 130 kilograms", "the muzzle region of the skull is much shorter", "the eye sockets are relatively large", "more terrestrial than its living relatives"; the elephant "around 1 metre tall when
 // fully grown", "only 200 kilograms", its tusks "proportionally more curved"; the mainland elephant "a shoulder height of 4 metres", "very wide and tall" skull with a crest, tusks "very long".
 import * as T from 'three';
+import { STOPS9, add9 } from './before-steps.js?v=2612251328';
 
 // a mass: ['e', bone, blend, x, y, z, rx, ry, rz] (a stretched ball) or ['c', bone, blend, ax, ay, az, ra, bx, by, bz, rb] (a limb from a to b); z = 'both' sides when mirrored
 const both = (l) => l.flatMap((m) => (m[0] === 'e' ? [m, ['e', m[1].replace('L', 'R'), m[2], m[3], m[4], -m[5], ...m.slice(6)]] : [m, ['c', m[1].replace('L', 'R'), m[2], m[3], m[4], -m[5], m[6], m[7], m[8], -m[9], m[10]]]));
@@ -67,3 +68,7 @@ export function beast(K, kind, o) {
     if (B.t1) { const re = o.act === 'reach' ? 1 : 0, c = Math.sin(t * .55); B.t1.rotation.z = re * (1.05 + c * .1) + (1 - re) * (gr * -.1 + c * .08); B.t2.rotation.z = re * .5 + (1 - re) * (gr * .16 + Math.sin(t * .55 + .7) * .1); B.t3.rotation.z = re * (.45 + c * .25) + (1 - re) * Math.sin(t * .55 + 1.4) * .13; B.t4.rotation.z = re * .5 + (1 - re) * (gr * .5 + Math.sin(t * .55 + 2.1) * .16); B.t5.rotation.z = re * .7 + (1 - re) * (gr * .8 + Math.sin(t * .55 + 2.8) * .25); B.t1.rotation.x = Math.sin(t * .41) * .12; const fl = Math.pow(Math.max(0, Math.sin(t * .9)), 2) * .5 + Math.sin(t * 2.2) * .06; B.EL.rotation.y = .35 + fl; B.ER.rotation.y = -.35 - fl; } });
   return S;
 }
+// the skin of an animal takes some tenths of a second to work out: before a scene is made, the skins of the animals its text names are worked out in small pieces (before-steps.js)
+const form9 = (kind) => (kind === 'hippo' ? HIPPO : kind === 'ox' ? OX : EL);
+function skins(text) { for (const m of text.matchAll(/\bbeast\(K, '(\w+)'/g)) if (!SKINS[m[1]]) SKINS[m[1]] = skin(form9(m[1])); }
+add9({ skin, skins }, (text) => eval(text));
