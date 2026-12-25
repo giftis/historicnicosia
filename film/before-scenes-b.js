@@ -1,6 +1,6 @@
 // ISLAND FILM, second file of scenes (24.12.2026): the four kingdoms that were only a light on the map: Lapethos, Marion, Soloi, Chytroi.
 // Written by the session that made the old island page; the scenes use the helpers of before-scenes.js and are added to its list. x east, z south, metres.
-import { SCENES, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9 } from './before-scenes.js?v=2612251051';
+import { SCENES, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9 } from './before-scenes.js?v=2612251119';
 
 const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const finer = (ax, a, b, s) => { const o = ax.slice(); for (let v = a; v <= b; v += s) o.push(v); o.sort((p, q) => p - q); return o.filter((v, i) => !i || v - o[i - 1] > .04); }; // a stretch of an axis with points close together

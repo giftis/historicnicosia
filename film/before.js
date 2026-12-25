@@ -6,13 +6,13 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251051';
-import { buildGlyph } from './before-glyphs.js?v=2612251051'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit } from './before-kit.js?v=2612251051';
-import { SCENES } from './before-scenes.js?v=2612251051';
-import './before-scenes-b.js?v=2612251051'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612251051';
-import { FILM_SOURCES } from './before-sources.js?v=2612251051';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251119';
+import { buildGlyph } from './before-glyphs.js?v=2612251119'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit } from './before-kit.js?v=2612251119';
+import { SCENES } from './before-scenes.js?v=2612251119';
+import './before-scenes-b.js?v=2612251119'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612251119';
+import { FILM_SOURCES } from './before-sources.js?v=2612251119';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -28,6 +28,7 @@ const FILM_LABELS = { klimonas: { 1: [0, 1, 2], 2: [3, 4, 5] }, wells: { 0: [], 
 const PLACEFIX9 = { 'Enkomi': [33.87028, 35.16583], 'Tamassos': [33.24389, 35.02917], 'Asprokremnos': [33.33944, 34.99611], 'Maroni': [33.38139, 34.74611], 'Maa Palaeokastro': [32.3628, 34.8538], 'Vounous': [33.37389, 35.315] };
 for (const m of MEMORIES) for (const p of m.places || []) { const f = PLACEFIX9[p.name] || PLACEFIX9[String(p.name).split(':')[0]]; if (f) { p.lon = f[0]; p.lat = f[1]; } } /* also 'Tamassos: king Admetos' */
 const PLACE9 = { hittiteships: { lon: 33.3, lat: 35.95 }, medinet: { lon: 32.6, lat: 25.72 } }; /* by scene name: for a scene that must stand somewhere else than its memory's place */
+Object.assign(PLACE9, { idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
 const FILM_SCENES = {
   walls: { scene: 'citywall', place: 1, near: {} }, /* (the picture of the burnt wall is taken out, 24.12.2026 23:25: black blocks on a dark plate before box houses; the sentence plays over the map until the wall is built properly) */
   klimonas: { scene: 'klimonas', near: { 1: [0, 6, 58, 44, 18, 0, 1, [0, 1, 2]], 2: [11, -4, 22, 36, 24, .4, 1, [3, 4, 5]] } },
@@ -39,15 +40,15 @@ const FILM_SCENES = {
   roudias: { scene: 'roudias', near: { 1: [-.3, 1.2, 12, 27, -12, [.3], 0, [0, 1, 2]] } },
   akanthou: { scene: 'akanthou', near: { 0: [2.1, 20.0, .85, 50, -5, [.16], 0, [4, 5, 6, 7, 8, 9]] } },
   vrysi: { scene: 'vrysi', near: { 0: [30, 40, 300, 40, 58, 8, 0, [0, 1, 2, 4]], 1: [-.4, -.5, 26, 15, -5, 6.4, 0, [0, 1, 2, 4]] }, by: { 1: ['vrysihouse', 0] } },
-  'two-towns': { scene: 'idalion', near: { 1: [0, 0, 118, 34, 24, 24, 0, [0, 1, 2]], 2: [-10, 46, 400, 25, 152, 4, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['tamassos', 1] } },
+  'two-towns': { scene: 'idalion', near: { 1: [-12, 8, 75, 38, -135, 24, 0, [0, 1, 2, 4]], 2: [-10, 46, 400, 25, 152, 4, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['tamassos', 1] } },
   philia: { scene: 'marki', near: { 1: [-1.4, 5.4, 17, 25, 8, 1, 0, [1, 2, 3, 4]], 3: [40, 4, 250, 41, -18, 0, 0, [6, 7]] } },
   kition: { scene: 'kition', near: { 1: [-3.6, 14, 19, 12, 0, 8.2, 0, [1]] } },
   kingdoms: { scene: 'paphos', near: { 1: [1, -9, 60, 41, -36, 3, 0, [0, 1, 2]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, .6, 0, [0]], 1: [1.5, 1, 88, 37, 12, .5, 1, [1, 2]] } },
-  enkomi: { scene: 'enkomi2', near: { 1: [170, -40, 800, 25, -56, 0, 0, [7, 22, 23, 21, 14]], 2: [93, 172.5, 36, 14, -4, 2.4, 0, [0, 1]], 3: [-9, -192.9, 1.5, 34, -22, .5, 0, [12, 13]], 4: [-215, 20, 1.5, 40, 0, .04, 0, [30]], 5: [-22.5, -191, 36, 50, 4, .5, 0, [4, 5, 24, 25]] } },
+  enkomi: { scene: 'enkomi2', near: { 1: [60, 320, 1050, 33, 0, 0, 0, [7, 22, 23]], 2: [49, 226.5, 36, 14, -4, 2.4, 0, [0, 1]], 3: [-9, -178.9, 1.5, 34, -22, .5, 0, [12, 13]], 4: [-215, 20, 1.5, 40, 0, .04, 0, [30]], 5: [-22.5, -177, 36, 50, 4, .5, 0, [4, 5, 24, 25]] } },
   'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-59, 47.5, 8, 40, 0, -1.2, 1, [26, 27]], 1: [-36.75, 50.05, 1.4, 44, -7, .06, 0, [16, 17]], 2: [-36.32, 50.5, .75, 34, -7, .06, 0, [19]], 3: [-42, 46, 24, 46, 18, .2, 0, [28, 29]], 4: [-46, 48, 100, 55, 12, 0, 0, [28]] } },
-  'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3]], 1: [-15.25, -52.3, 1.9, 20, -7, .74, 0, [9, 10]], 2: [-198, 95, 7, 28, -50, .6, 0, [31]] } },
+  'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3]], 1: [-12.75, -50.3, 1.9, 20, -7, .74, 0, [9, 10]], 2: [-198, 95, 7, 28, -50, .6, 0, [31]] } },
   wells: { scene: 'well', near: { 2: [0, .3, 9, 14, 0, -2.2, 1, [1]], 3: [1, -9.5, 26, 40, -8, .5, -1, [4, 5]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [0, -.5, 30, 27, 0, .7, 0, [1]] } },
   forts: { scene: 'nitovikla', near: { 1: [10, 0, 130, 28, 205, [8], 0, [0, 1, 3]], 2: [84, 92, 760, 31, 18, 14, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['nikolidhes', 1] } },
@@ -149,13 +150,13 @@ const FILM_STEPS = {
   alashiya: [[4, 'Kalavasos is a planned town of about 11 hectares, for perhaps a thousand people. Its main street leads up to the great building of cut stone.', [0, 88, 125, 20, -25, 3.5, 0, [0, 1, 2, 5]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC'],
     [4, 'The jars in its hall stand as tall as a man. Together they held about 33,500 litres of olive oil.', [-9, .4, 25, 33, 40, 7, 0, [3, 4]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC']],
   'two-towns': [2, 'Beside the sanctuary of the goddess Aphrodite smiths melt the copper in small furnaces and pour it into moulds.', [-35, 41.2, 9, 24, 75, [.5], 0, [11, 9, 10]], ['tamassos', 1], 'Tamassos'],
-  'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill, houses down to the sea, and a wall round them all.', [84, 214, 700, 15, 24, 34, 0, [0, 1, 3, 4]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'A gate in the west and one in the east lead into the town. The road climbs from the houses past the palace to the goddess on the top.', [-108, 331, 62, 14, 82, [5], 0, [12, 13]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings. It was begun about 800 BC, the oldest palace known from the kingdoms of the island.', [6, 208, 150, 27, 24, 55.5, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [14, 47, 13.5, 12, 166, 84.2, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'Kourion lies on a bluff of 1,200 by 500 m that rises nearly 100 m above the sea.', [250, 150, 1040, 21, -30, 30, 0, [0, 2, 3]], ['kourion', 4], 'Kourion'],
-    [0, 'Its first tombs, of the 1000s BC, are cut on the plain below the bluff.', [744, 150, 56, 15, -62, [4], 0, [1]], ['kourion', 4], 'Kourion'],
-    [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [741.78, 150.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
+  'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill, houses down to the sea, and a wall round them all.', [120, 150, 1000, 17, 18, 40, 0, [0, 1, 3, 4]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'Three gates lead into the town: one by the sea in the south-west, one in the north and one in the east. The road climbs from the houses past the palace to the goddess on the top.', [100, 320, 1700, 48, 6, 40, 0, [12, 13, 14, 15]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings. It was begun about 800 BC, the oldest palace known from the kingdoms of the island.', [4, 222, 150, 27, 24, 55.5, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [0, 1, 14, 12, 166, 88.0, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'Kourion lies on a bluff shaped like a triangle, about 900 m long and 500 m across, that rises nearly 100 m above the sea.', [0, 0, 1150, 19, -42, 40, 0, [0, 3]], ['kourion', 4], 'Kourion'],
+    [0, 'Its first tombs, of the 1000s BC, are cut on the plain below the bluff.', [500, 330, 150, 13, -50, [6], 0, [1]], ['kourion', 4], 'Kourion'],
+    [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [519.78, 330.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
     [1, 'Salamis begins as a small town round its harbour, at the mouth of the river Pedieos.', [60, 40, 720, 27, -52, 0, 0, [0, 1, 2, 3, 4, 5]], ['salamistown', 5], 'Salamis'],
     [1, 'Lapethos lies on the north coast, on a narrow plain under the mountains, where a great spring rises. Its town has never been found.', [40, -330, 1080, 15, 172, 70, 0, [0, 1, 2, 3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
     [1, 'What is known are its tombs: some thirty of them, cut into the rock of a small plateau from about 1050 BC on.', [0, -6, 210, 38, -24, 62, 0, [0]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
@@ -932,7 +933,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612251051')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612251119')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
