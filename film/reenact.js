@@ -1,7 +1,7 @@
 // reenact.js (round 37): every event that used to share a general scene (arrivals at a gate, a crowd at a door) gets one of its own,
 // made from what its text and its source say. Travellers: after their own words in Excerpta Cypria (ed. C. D. Cobham, 1908).
 // Rules as in acts.js: no killing, no dead, no flags; where a place or a detail is not recorded the label says so.
-import { addIndoor } from './rooms.js?v=2612251328';
+import { addIndoor } from './rooms.js?v=2612251411';
 export function addReenactments(ACT, H) {
   const { THREE, R, prop, propG, withProps, spot, crowd, route, cut, len, pointAt, way, door, toDoor, lm, free, wet, puffs, groundAt, now, palace, square, centre, ledraHill, treeNear } = H;
   const ILL = 'the people are an illustration', WOOD = '#7b5a3a', DARKW = '#5f4630', STONE = '#d9c9a4', CLAY = '#b0643f', CREAM = '#e8dfc7';
