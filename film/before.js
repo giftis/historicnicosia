@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251536';
-import { buildGlyph } from './before-glyphs.js?v=2612251536'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612251536';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612251536';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612251536'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612251536'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612251536';
-import { FILM_SOURCES } from './before-sources.js?v=2612251536';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251544';
+import { buildGlyph } from './before-glyphs.js?v=2612251544'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612251544';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612251544';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612251544'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612251544'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612251544';
+import { FILM_SOURCES } from './before-sources.js?v=2612251544';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -60,7 +60,7 @@ const FILM_SCENES = {
   cat: { scene: 'shillourokambos', near: { 1: [2.784, 4.094, 4.2, 54, -35, .1, 0, [0, 1]], 2: [34, 20, 230, 38, 14, 0, 0, [2, 3, 5, 6, 7]], 3: [31, 13, 36, 30, 40, .5, 0, [3]] } },
   alashiya: { scene: 'alassa', place: 1, by: { 0: ['letter', 1] }, near: { 0: [-.02, .08, .46, 50, 8, .78, 0, [0, 1]], 4: [16, 0, 150, 40, 270, 2, 1, [3, 1]] } },
   'hala-sultan': { scene: 'halasultan', near: { 1: [-29, -60, 1250, 35, 45, 3, 0, [0, 5, 6, 13]], 2: [-49.5, -129, 3.2, 40, 7, 3.1, 0, [7, 8, 9, 10, 11]], 3: [330, 170, 1950, 38, 30, 3, 0, [6, 12]] } },
-  'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 3.0, 0, [0]] } },
+  'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 3.0, 0, [0]], 4: [-6, 0, 90, 16, -100, 7, 0, [0, 2]] }, by: { 4: ['hillhouse', 8] } }, /* (25.12.2026) the film ends on the hill by the river, where the story of the town begins */
   'nicosia-hill': { scene: 'hillhouse', near: { 0: [-14, 0, 135, 33, -80, 7, 0, [2]], 1: [-2, 1.5, 30, 20, -80, 7.2, 0, [0, 1, 2]], 2: [.2, -.3, 5.4, 27, 4, 2.5, 0, [0, 1, 2]], 3: [0, 0, 44, 23, 40, 7, 0, []] }, by: { 2: ['paraskevi', 1] } },
   crosses: { scene: 'westcoast', near: { 0: [-25, -25, 400, 32, -82, 0, 0, [2, 3, 4, 5, 0]], 1: [1.98, 13.78, .65, 22, -90, 9.15, 0, [1]], 2: [-.01, .02, .4, 52, -5, .08, 0, [0]] }, by: { 2: ['erimichisel', 1] } },
   'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 25, -62, 56, 0, [0, 1, 2, 3, 4, 8]], 1: [284.37, 1.51, 4.5, 50, 96, 100.15, 0, [5, 6]], 2: [-1.45, -1.8, 1.15, 52, -14, .08, 0, [0, 1, 2]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['lembalady', 1], 3: ['hoard', 1] } },
@@ -88,7 +88,8 @@ for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in 
 // film edition (24.12.2026, owner: "people know what u are doing are fillers, the idea is to understand history ... i hope the film doesnt broadcast that these are fillers please
 // remove it"): the film no longer says in the picture, in the labels or in the lower bar what is assumed, drawn or placed by us. All of it stays in the Sources panel of each
 // memory (fillCard), which opens on a click.
-const FILM_WHERE = { 'island-rises': ['The sea round Troodos', 'Troodos rises first, the northern mountains later.'] }; for (const id in FILM_WHERE) { const m = MEMORIES.find((q) => q.id === id); if (m) { m.whereAll9 = m.where && m.where.join('. '); m.where = FILM_WHERE[id]; } }
+const FILM_WHERE = { 'island-rises': ['The sea round Troodos', 'Troodos rises first, the northern mountains later.'], 'ten-kings': ['The kingdoms of the island', 'Nine of the ten towns can be placed. The tenth, "Nuria", is read differently by different scholars.'] }; /* (25.12.2026) ten-kings: without the words "is not drawn" */
+{ const m = MEMORIES.find((q) => q.id === 'ten-kings'); if (m && m.places[0] && /New Town/.test(m.places[0].name)) m.places[0].name = m.places[0].name.replace('New Town', 'New City'); } /* (25.12.2026) one name for one place: the sentences here and in the memory before say "New City" */ for (const id in FILM_WHERE) { const m = MEMORIES.find((q) => q.id === id); if (m) { m.whereAll9 = m.where && m.where.join('. '); m.where = FILM_WHERE[id]; } }
 for (const m of MEMORIES) if (m.where && m.where[1]) { m.whereAll = m.where[1]; const own = /\b(placed|drawn|ours|are lit|excavation report|not known|not recorded|does not name|no place|not a survey|sketch|beyond the|no road of|different scholars|to within)\b/i; m.where = [m.where[0], m.where[1].replace(/ and is not drawn/, '').split(/(?<=\.)\s+/).map((x) => { const q = x.split(/;\s+/); return own.test(q[0]) ? '' : q.filter((y) => !own.test(y)).join('; ').replace(/[^.]$/, '$&.'); }).filter(Boolean).join(' ')]; }
   // the same fault in three more sentences (all quotations of the film were read through, 24.12.2026): whose "arms" (Wikipedia "Sea Peoples": the inscription "narrates a
   // contemporary great movement of peoples in the eastern Mediterranean"; "a group of tribes who raided Egypt and other Eastern Mediterranean regions around 1200 BC");
@@ -1085,7 +1086,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612251536')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612251544')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
