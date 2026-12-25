@@ -2,7 +2,7 @@
 // things, and weather. Scenes are added with add(eventId, scene):
 //   { dur, storm: 0..1, steps: [{ at, text, cam: { x, n, dist, height, heading }, labels: [{ x, n, h, title, sub }] }], play(p, t, dt), stop() }
 //   p = progress 0..1 (from `keys`: [[seconds, p], ...]); x east, n north, in metres. Texts must follow from the event's sources.
-import { wordSteps } from './words.js?v=2612260127'; // film edition: labels, lines and lower bar without our own remarks, and the film's own words
+import { wordSteps } from './words.js?v=2612260142'; // film edition: labels, lines and lower bar without our own remarks, and the film's own words
 const CSS = `body.dir-active #lm-labels,body.dir-active .ev-label{display:none!important}
 #dir-labels{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .dl{position:absolute;left:0;top:0;opacity:0;transition:opacity .45s}.dl.on{opacity:1}

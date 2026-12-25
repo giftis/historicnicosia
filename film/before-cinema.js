@@ -103,7 +103,7 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
   function evidence() { // one of: what is recorded, what the picture shows, where the place lies. The next one with every sentence
     ev.textContent = ''; if (!pages.length) { set('ev-on', false); return; } let [l, t] = pages[page % pages.length]; page++;
     if (l === 'In this picture') t = cur && cur.sceneRec ? cur.sceneRec.replace(/[.;]\s*$/, '') : ''; if (!t) { [l, t] = pages[page % pages.length]; page++; } // a memory may have two scenes: the note is that of the scene now shown
-    const s = el('span'); s.appendChild(el('b', '', l)); s.append(t); ev.appendChild(s); set('ev-on', true);
+    const s = el('span'); s.appendChild(el('b', '', l === 'In this picture' && cur && !cur.sceneRecOwn ? 'Recorded here' : l)); s.append(t); ev.appendChild(s); set('ev-on', true);
   }
   function show(q) { // q = { text, kick, long }
     if (root.classList.contains('head-on')) { pending = q; return; }
