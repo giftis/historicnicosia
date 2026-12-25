@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251411';
-import { buildGlyph } from './before-glyphs.js?v=2612251411'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612251411';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612251411';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612251411'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612251411'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612251411';
-import { FILM_SOURCES } from './before-sources.js?v=2612251411';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251506';
+import { buildGlyph } from './before-glyphs.js?v=2612251506'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612251506';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612251506';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612251506'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612251506'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612251506';
+import { FILM_SOURCES } from './before-sources.js?v=2612251506';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -32,6 +32,7 @@ const PLACE9 = { hittiteships: { lon: 33.3, lat: 35.95 }, medinet: { lon: 32.6, 
 Object.assign(PLACE9, { maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.8905, lat: 35.176 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
 const FILM_SCENES = {
   walls: { scene: 'citywall', place: 1, near: { 1: [86, -4, 56, 17, 172, [3], 0, [8, 9, 10]] } },
+  'copper-roads': { scene: 'coppermine', near: {} },
   klimonas: { scene: 'klimonas', near: { 1: [0, 2, 56, 42, 215, 0, 1, [0, 1, 2, 6]], 2: [11, -4, 22, 36, 24, .4, 1, [3, 4, 5]] } },
   khirokitia: { scene: 'khirokitia', near: { 1: [52, 36, 300, 39, -25, 16, 0, [4, 5]], 2: [1.05, 3.45, 3.4, 62, -20, 32, 1, [2, 10, 1, 0]], 3: [30, 20, 310, 43, -100, 14, 0, [7, 6]] } },
   'copper-mine': { scene: 'ambelikou', near: { 0: [-7.4, -10, 10.5, 10, -8, 2.8, 0, [0, 1, 2]], 1: [44.4, 23.4, 14.5, 36, -12, 3, 0, [4, 5]] } },
@@ -140,6 +141,10 @@ const FILM_STEPS = {
   crosses: [2, 'Copper will make the island rich.', [-.01, .02, 1.1, 38, -25, .07, 0, [0]], ['erimichisel', 1], 'Erimi'],
   walls: [[0, 'A town wall is as high as a house of two floors and as thick as a small room is wide. At Idalion the wall of the lower town is 4.25 m thick, with a bastion 8.25 m across, and on the west terrace it still stands 7.8 m high.', [-38, -4, 48, 11, 180, [4], 0, [0, 1, 2, 3]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms'],
     [0, 'The builders first lay a foot of two faces of big stones with rubble between. On it they build with bricks of mud and straw, dried in the sun, course on course. At Kition such a wall, 2.4 m thick, carried three courses of brick that are still there.', [16, -6, 40, 21, 160, 3, 0, [4, 5, 6, 7]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms']],
+  'copper-roads': [[0, 'In the hills the miners follow the ore through narrow galleries, held up with wooden props. Beside one mine, Kokkinoyia, the waste of the furnaces has piled into a heap 27 m long and 10 m high, with pottery of the 700s to 400s BC in its layers.', [-48, -24, 58, 10, 90, 12.5, 0, [0, 1, 8]], ['coppermine', 0], 'Tamassos', 'The 700s BC and later'],
+    [0, 'The ore is melted in small furnaces of clay, fed with pine charcoal and blown with bellows. The oldest workshop dug on the island, of about 1500 BC, had furnaces 43 cm across. Its whole life gave only 300 to 350 kg of copper.', [15, -6.3, 9.6, 22, 0, 5.8, 0, [2, 3, 4]], ['coppermine', 0], 'Tamassos', 'Furnaces of about 1500 BC'],
+    [1, 'From the mines the copper goes down to the coast by road, 10 to 15 km to Idalion, where the metal is worked again. Donkeys, which have lived on the island since the Early Bronze Age, can carry the loads.', [-28, -3.9, 24.5, 9, 97, [7.2], 0, [0, 1]], ['copperroad', 1], 'Idalion', 'The 700s BC and later'],
+    [1, 'From Idalion the road runs on to the port of Kition, a harbour town since the 1200s BC. There the copper is put on ships.', [213.4, 241.3, 38, 17, 42, 1.5, 0, [7, 8, 9]], ['kition', 4], 'Kition', 'The 700s BC and later']],
   vounous: [[0, 'Between 1931 and 1938 archaeologists open 164 tombs on the north slope of the hill. A second group lies about 460 m to the east.', [158, -100, 850, 26, 172, [8], 0, [0, 1, 2]], ['vounouscem', 0], 'Vounous', 'About 2000 BC'],
     [0, 'Each tomb is a room cut into the soft rock. A passage leads down to a low door, shut with a slab, and behind it lies a round chamber. Pots, daggers and pins were set beside the dead, and the passage was filled with earth again after each burial.', [0, 2.7, 6.4, 21, -90, 2.35, 0, [0, 1, 2, 3, 4]], ['vounoustomb', 0], 'Vounous', 'About 2000 BC'],
     [2, 'Robbers left one more clay scene in another tomb: two pairs of oxen, yoked and pulling ploughs, each pair followed by a person, and two more people swinging a trough. The table under them is 41 cm long.', [0, 0, .62, 40, 0, .17, 0, [0, 1, 2]], ['vounousplough', 0], 'Vounous', 'About 2000 BC']],
@@ -915,7 +920,7 @@ function fillCard(m) {
 // film edition: what a sentence sets in the open scene; on its own, because a scene may be ready only after its title has come (lateOpen9)
 function paint9() { const m = MEMORIES[mi], st = m.steps[si];
   if (closeup) { closeup.cutOn = !!st.cut; closeup.lab9 = st.lab9 || null; }
-  m.sceneRec = st.cam.near && closeup && closeup.id === m.id && closeup.S.note ? short9(closeup.S.note.recorded) : ''; /* 'In this picture' stood over the map too, and ran to three lines */
+  { const nt9 = closeup && closeup.id === m.id && closeup.S.note; m.sceneRec = st.cam.near && nt9 ? short9((nt9.say && (nt9.say[m.id + ' ' + si] || nt9.say[m.id])) || nt9.recorded) : ''; } /* a scene may say what is recorded of one memory, or of one sentence of it (note.say) */ /* 'In this picture' stood over the map too, and ran to three lines */
   const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
 }
 function sun9(st, v9) {
@@ -1078,7 +1083,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612251411')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612251506')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
