@@ -2,7 +2,7 @@
 // the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded. What is assumed stands in the Sources box, not in the picture.
 // The words come from the memory itself (the card of events.js, the sentences and notes of director.js), in the film's own wording where film/words.js gives one.
 // Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612252355';
+import { KIND } from './events.js?v=2612260047';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
