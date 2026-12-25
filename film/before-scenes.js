@@ -4,9 +4,9 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612251506';
+import { beast } from './before-beasts.js?v=2612251536';
 
-import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612251506'; // a scene can be made in small pieces (see the end of this file)
+import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612251536'; // a scene can be made in small pieces (see the end of this file)
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)

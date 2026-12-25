@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251506';
-import { buildGlyph } from './before-glyphs.js?v=2612251506'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612251506';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612251506';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612251506'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612251506'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612251506';
-import { FILM_SOURCES } from './before-sources.js?v=2612251506';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612251536';
+import { buildGlyph } from './before-glyphs.js?v=2612251536'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612251536';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612251536';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612251536'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612251536'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612251536';
+import { FILM_SOURCES } from './before-sources.js?v=2612251536';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -29,7 +29,7 @@ const FILM_LABELS = { klimonas: { 1: [0, 1, 2, 6], 2: [3, 4, 5] }, wells: { 0: [
 const PLACEFIX9 = { 'Enkomi': [33.87028, 35.16583], 'Tamassos': [33.24389, 35.02917], 'Asprokremnos': [33.33944, 34.99611], 'Maroni': [33.38139, 34.74611], 'Maa Palaeokastro': [32.3628, 34.8538], 'Vounous': [33.37389, 35.315] };
 for (const m of MEMORIES) for (const p of m.places || []) { const f = PLACEFIX9[p.name] || PLACEFIX9[String(p.name).split(':')[0]]; if (f) { p.lon = f[0]; p.lat = f[1]; } } /* also 'Tamassos: king Admetos' */
 const PLACE9 = { hittiteships: { lon: 33.3, lat: 35.95 }, medinet: { lon: 32.6, lat: 25.72 } }; /* by scene name: for a scene that must stand somewhere else than its memory's place */
-Object.assign(PLACE9, { maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.8905, lat: 35.176 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
+Object.assign(PLACE9, { maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.8905, lat: 35.176 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 }, lapethos: { lon: 33.172, lat: 35.339 }, marion: { lon: 32.4331, lat: 35.0416 }, soloi: { lon: 32.8105, lat: 35.1391 }, chytroi: { lon: 33.4942, lat: 35.2518 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
 const FILM_SCENES = {
   walls: { scene: 'citywall', place: 1, near: { 1: [86, -4, 56, 17, 172, [3], 0, [8, 9, 10]] } },
   'copper-roads': { scene: 'coppermine', near: {} },
@@ -168,17 +168,19 @@ const FILM_STEPS = {
     [0, 'Its first tombs, of the 1000s BC, are cut on the plain below the bluff.', [500, 330, 150, 13, -50, [6], 0, [1]], ['kourion', 4], 'Kourion'],
     [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [519.78, 330.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
     [1, 'Salamis begins as a small town by the sea, inside a wall of mud brick, just north of the mouth of the river Pedieos.', [0, -30, 520, 21, 200, 0, 0, [0, 1, 2, 3, 4, 8]], ['salamistown', 5], 'Salamis'],
-    [1, 'Lapethos lies on the north coast, on a narrow plain under the mountains, where a great spring rises. Its town has never been found.', [40, -330, 1080, 15, 172, 70, 0, [0, 1, 2, 3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
-    [1, 'What is known are its tombs: some thirty of them, cut into the rock of a small plateau from about 1050 BC on.', [0, -6, 210, 38, -24, 62, 0, [0]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
-    [1, 'They are family tombs, opened again for each burial. In two of them women lay with gold. In four, one to three people lay in the passage, outside the sealed chamber and without gifts; some scholars think they had to follow the dead.', [.1, -23.3, 6.2, 57, 0, 60.1, 0, [4, 5, 6, 7]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
-    [1, 'Later Greeks said that Praxandros, a man of Laconia, founded Lapethos after the war of Troy. The Assyrian list of ten kings, of 673 BC, does not name it.', [0, -420, 900, 24, -8, 20, 0, [3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
-    [1, 'Marion, in the west, is the first lasting town of its region, from about 1000 BC: houses on a low plateau above a river valley, some five kilometres from the sea.', [60, -10, 780, 28, -30, 12, 0, [0, 1, 3, 5]], ['marion', 8], 'Marion', 'About 1000 BC'],
-    [1, 'Its tombs lie south of the houses, six of them in two rows; in one, the dead were laid inside large jars. The copper comes from mines five kilometres to the east.', [350, 110, 470, 33, -12, 8, 0, [2, 4, 6]], ['marion', 8], 'Marion', 'About 1000 BC'],
-    [1, 'Soloi stands on a hill a little back from the coast, beside a river and a natural harbour, with the richest copper of the island in the hills inland.', [20, 0, 760, 27, -40, 44, 0, [0, 2, 3, 4, 5]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
-    [1, 'Its story begins about 1100 BC, and so far only its tombs tell it: round chambers cut into the rock, each reached by a passage. Later Greeks said that Akamas of Athens, a son of Theseus, founded the town.', [330, 80, 190, 34, -36, 8, 0, [1, 6]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
-    [2, 'Why a town stood at Chytroi, the ground itself tells: here the largest spring of the island comes out of the rock and waters the plain. No wall has been found round the town.', [40, 110, 760, 27, -20, 12, 0, [0, 1, 2, 4, 6]], ['chytroi', 11], 'Chytroi', 'After 1000 BC'],
-    [2, 'At its south-western edge lie tombs of the 800s BC. In one of them stood nearly 125 vases.', [-287, 219.4, 7.5, 40, -20, [.4], 0, [3, 7]], ['chytroi', 11], 'Chytroi', 'The 800s BC'],
-    [2, 'The dead of that tomb wore two brooches of bronze, one at each shoulder, to pin the dress.', [-283.6, 218.52, .78, 54, 0, [.07], 0, [8]], ['chytroi', 11], 'Chytroi', 'The 800s BC']],
+    [1, 'Lapethos lies on the north coast, on a narrow plain under the mountains, where a great spring rises. Its town has never been found.', [40, 150, 720, 13, 0, [20], 0, [1, 2, 3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'What is known are its tombs: some thirty of them, cut into the rock of a small plateau from about 1050 BC on.', [0, -10, 260, 32, 172, 75, 0, [0, 4]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'They are family tombs, opened again for each burial. In two of them women lay with gold. In four, one to three people lay in the passage, outside the sealed chamber and without gifts; some scholars think they had to follow the dead.', [-.9, -24.4, 21, 78, 0, 71.8, 0, [5, 6, 7, 8]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'Later Greeks said that Praxandros, a man of Laconia, founded Lapethos after the war of Troy. The Assyrian list of ten kings, of 673 BC, does not name it.', [0, -1000, 1300, 22, -8, 10, 0, [3]], ['lapethos', 6], 'Lapethos', 'From about 1050 BC'],
+    [1, 'Marion, in the west, is the first lasting town of its region, from about 1000 BC: houses on a low plateau above a river valley, less than a kilometre from the sea. Its copper comes from mines five kilometres to the east.', [-250, 60, 1000, 22, -20, 15, 0, [0, 3, 4, 5]], ['marion', 8], 'Marion', 'About 1000 BC'],
+    [1, 'Its first tombs lie apart from the houses, to the east: six chamber tombs in two rows, close together on a low hill of their own. Other early tombs lie scattered south of the town.', [650, -44, 62, 27, 250, [1], 0, [2]], ['marion', 8], 'Marion', 'About 1000 BC'],
+    [1, 'In one of the six, tomb 69, the dead were laid inside large jars, not beside them.', [643.2, -61.15, 7.4, 86, 0, [.3], 0, [8]], ['marion', 8], 'Marion', 'About 1000 BC'],
+    [1, 'Soloi stands on a hill a little back from the coast, beside a river and a natural harbour, with the richest copper of the island in the hills inland.', [0, -20, 520, 19, 355, [15], 0, [0, 2, 4, 5]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
+    [1, 'Its story begins about 1100 BC, and so far only its tombs tell it: round chambers cut into the rock, each reached by a passage. Later Greeks said that Akamas of Athens, a son of Theseus, founded the town.', [323, 170.5, 22, 22, 109, [1.5], 0, [1, 6]], ['soloi', 7], 'Soloi', 'From about 1100 BC'],
+    [2, 'Why a town stood at Chytroi, the ground itself tells: the largest spring of the island comes out of the rock about 1.6 km to the north-west and waters the plain. No wall has been found round the town.', [-860, -1300, 150, 12, 147, [-92.7], 0, [0, 2, 3]], ['chytroi', 11], 'Chytroi', 'After 1000 BC'],
+    [2, 'South-west of today\'s Kythrea, about 2 km from the old town, lie tombs of the 800s BC. They may also belong to early Chytroi.', [-1597, 998, 34, 12, 58, [-36.9], 0, [3, 7]], ['chytroi', 11], 'Chytroi', 'The 800s BC'],
+    [2, 'In one of them stood nearly 125 vases, and a dead person lay among them.', [-1600, 1000.7, 10, 78, 0, [-37.24], 0, [9, 11]], ['chytroi', 11], 'Chytroi', 'The 800s BC'],
+    [2, 'The dead person of that tomb wore two brooches of bronze, one at each shoulder, to pin the dress.', [-1600.63, 1000.0, 1.9, 76, 0, [-37.28], 0, [10]], ['chytroi', 11], 'Chytroi', 'The 800s BC']],
   /*maroni*/maroni: [[1, 'In its east wing olive oil is pressed and stored in great jars. Four jars found here carry signs of a writing that nobody can read today. Across the street stands a storehouse of the same size.', [5.2, 6, 22, 40, -62, [1], 0, [1, 2, 10]], null, 'Vournes'],
     [2, 'The ships are held by anchors of stone: slabs with a hole for the rope. Divers have counted 41 of them on the sea floor here, and some were left half made.', [428.9, 294.9, 5.6, 30, 24, [.3], 0, [11, 12]], null, 'Tsaroukkas'],
     [2, 'In the low bank beside the harbour lie the tombs of the town, cut into the rock. At least 26 of them were opened in 1897.', [358, 346, 54, 17, -41, [2], 0, [6]], null, 'Tsaroukkas'],
@@ -1083,7 +1085,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612251506')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612251536')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
