@@ -3,7 +3,7 @@
 // positions ['world', x, height above ground, z] (z = minus north). Captions are never written here: they come word for word from the events, eras or voices by id.
 // year: [[seconds, year], ...]; without it the year of the event. The city follows the year as a short time-lapse (moveYear in city.js).
 const Wd = (x, h, z) => ['world', x, h, z];
-import { blendPose, glide, tripTime } from './flight.js?v=2612251544';
+import { blendPose, glide, tripTime } from './flight.js?v=2612251607';
 export const SHOTS = [
   { id: 'ledra', title: 'Before Nicosia: the hill of Ledra', ev: 'ev-ledra-prism', dur: 15, year: [[0, -2500], [5, -2500], [10, -672]], captions: [{ at: 0, dur: 6.8, ev3: 'ev-before-ledra', sent: [0] }, { at: 7, dur: 7.8, ev3: 'ev-ledra-prism', sent: [0] }] },
   { id: 'capital', title: 'A town by the river becomes the capital', dur: 12, year: [[0, 330], [10, 1050]],
@@ -33,7 +33,7 @@ export const SHOTS = [
   { id: 'crossing2008', title: '2008: Ledra Street', ev: 'ev-2008', dur: 10 },
   { id: 'eleftheria', title: '2021: Eleftheria Square', ev: 'ev2021', dur: 11 },
   { id: 'today', title: 'Today', dur: 11, year: [[0, 2026]],
-    path: [{ p: Wd(-560, 150, 760), t: Wd(-380, 0, 250) }, { p: Wd(-330, 360, 1010), t: Wd(-130, 0, 40) }, { p: Wd(-80, 440, 1040), t: Wd(-110, 0, -30) }], captions: [{ at: 0.6, dur: 10, note: 'Click any landmark to see its sources. Dates of ordinary houses are estimates.' }] },
+    path: [{ p: Wd(-560, 150, 760), t: Wd(-380, 0, 250) }, { p: Wd(-330, 360, 1010), t: Wd(-130, 0, 40) }, { p: Wd(-80, 440, 1040), t: Wd(-110, 0, -30) }], captions: [{ at: 0.6, dur: 10, note: 'Click any landmark to see its sources.' }] },
 ];
 export const LEAVE_NOTE = 'Story ended';
 

@@ -1,8 +1,8 @@
 // Film edition (22.12.2026): Play as a film. While Play runs the interface steps back and the page's own words stand inside the picture:
-// the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded and what is assumed.
-// Nothing is added to the texts: every word comes from the memory itself (the card of events.js, the sentences and notes of director.js).
+// the year that runs during the flight, the title of the memory that comes, then one sentence at a time with what is recorded. What is assumed stands in the Sources box, not in the picture.
+// The words come from the memory itself (the card of events.js, the sentences and notes of director.js), in the film's own wording where film/words.js gives one.
 // Pause, the mouse or Esc bring the interface back.
-import { KIND } from './events.js?v=2612251544';
+import { KIND } from './events.js?v=2612251607';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const yearParts = (y) => { y = Math.floor(y + 1e-9); return y <= 0 ? [String(-y || 1), 'BC'] : [String(y), 'AD']; };
 const RECORD = { verified: 'confirmed by independent sources', 'single-source': 'rests on one source', disputed: 'the sources disagree', conjectural: 'a reconstruction', unverified: 'not yet verified' };
@@ -90,7 +90,7 @@ export function createCinema({ eras, getYear, getPos, records, where, total, ind
   const pic = el('figure', 'cn-pic'), picBox = el('div'), picImg = el('img'), picCap = el('figcaption'); picImg.alt = ''; picBox.append(picImg); pic.append(picBox, picCap); let picFor = null, picT = 0;
   const KINDS = { photo: 'Photograph', engraving: 'Engraving', map: 'Plan', drawing: 'Drawing', painting: 'Painting' };
   // a picture of the place made near that time (the same choice as beside the card): the source stands next to the reconstruction, with its date, author and licence
-  function picture(e) { clearTimeout(picT); set('pic-on', false); picFor = null; const L = pics ? pics(e) : []; if (!L.length) return; const p = L[0]; picFor = p; picImg.onload = () => { p.ok = true; }; picImg.src = p.file; picImg.alt = p.title; picCap.textContent = ''; picCap.append(el('b', '', (KINDS[p.kind] || 'Picture') + ', ' + p.when), el('span', '', p.title), el('small', '', [p.author, p.licence].filter(Boolean).join(' \u00b7 ')), el('small', '', p.d > 1e8 ? 'The town in those years, not this very place' : p.d > 30 ? 'About ' + Math.round(p.d / 10) * 10 + ' m from this place' : 'This place')); }
+  function picture(e) { clearTimeout(picT); set('pic-on', false); picFor = null; const L = pics ? pics(e) : []; if (!L.length) return; const p = L[0]; picFor = p; picImg.onload = () => { p.ok = true; }; picImg.src = p.file; picImg.alt = p.title; picCap.textContent = ''; picCap.append(el('b', '', (KINDS[p.kind] || 'Picture') + ', ' + p.when), el('span', '', p.title), el('small', '', [p.author, p.licence].filter(Boolean).join(' \u00b7 ')), el('small', '', p.d > 1e8 ? 'Nicosia in those years' : p.d > 30 ? 'About ' + Math.round(p.d / 10) * 10 + ' m from this place' : 'This place')); }
   function showPic(delay) { if (!picFor || root.classList.contains('pic-on')) return; clearTimeout(picT); picT = setTimeout(() => { if (picFor && picFor.ok) set('pic-on', true); }, delay); }
   const prog = el('div', 'cn-prog'), bar = el('i'); prog.append(bar);
   const ctl = el('div', 'cn-ctl');

@@ -7,7 +7,7 @@
 // Budget: 7 draw calls (4 instanced tent meshes, 1 merged props mesh, 1 merged earthworks mesh, 1 particle quad mesh).
 // Nothing is drawn and nothing but two comparisons runs while the year is outside the window.
 // Never drawn: bodies, fighting figures, ladders, flags, standards, banners, blood. Positions marked unknown in the data are not drawn.
-import { GeoBuilder, makeEventMaterial, createParticleSystem, mulberry, smooth, win, extrude, stations, vnoise, cartTemplate } from './effects.js?v=2612251544';
+import { GeoBuilder, makeEventMaterial, createParticleSystem, mulberry, smooth, win, extrude, stations, vnoise, cartTemplate } from './effects.js?v=2612251607';
 
 export const SIEGE_START = 1570 + 206 / 365; // 26 July (Julian year of 365 days, as the data uses)
 export const SIEGE_END = 1570.71;            // the camp breaks up (data: camps year_to)
@@ -248,7 +248,7 @@ export function createSiege({ THREE: T, scene, data, groundHeight, uYear, patchM
   labelStyle(); const labels = [], parent = labelParent || (typeof document !== 'undefined' ? document.body : null), V = new T.Vector3();
   const addLabel = (title, sub, x, y, z, maxD, pin) => { if (!parent) return; const el = document.createElement('div'); el.className = 'ev-label'; el.innerHTML = '<b></b><small></small>'; el.firstChild.textContent = title; el.lastChild.textContent = sub; if (!sub) el.lastChild.style.display = 'none'; parent.appendChild(el); labels.push({ el, x, y, z, maxD, pin, title }); };
   // round 15: three overview labels that stay on screen (pinned to the edge with an arrow when the place is out of view), so the siege is seen from any camera
-  addLabel('Ottoman camp (position not known)', '', camp.x, g(camp.x, -camp.y) + 14, -camp.y, 9000, true);
+  addLabel('Ottoman camp', '', camp.x, g(camp.x, -camp.y) + 14, -camp.y, 9000, true);
   if (fortList.length) { const cx = fortList.reduce((a, f) => a + f.x, 0) / fortList.length, cy = fortList.reduce((a, f) => a + f.y, 0) / fortList.length; addLabel('Ottoman forts', '', cx, g(cx, -cy) + 12, -cy, 9000, true); }
   { const tr = S.trenches.find((q) => q.id.startsWith('trench-approach-')); if (tr) { const a = W(tr.polyline[0]), z = W(tr.polyline[1]), mx = (a[0] + z[0]) / 2, mz = (a[1] + z[1]) / 2; addLabel('Siege trenches', '', mx, g(mx, mz) + 8, mz, 9000, true); } }
   for (const f of fortList) addLabel(f.name, 'Position from eyewitness accounts', f.x, g(f.x, -f.y) + 9, -f.y, f.id.startsWith('fort-adv') ? 450 : 900);

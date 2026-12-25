@@ -9,4 +9,4 @@ const NAMES = {
   'presidential-palace': [[1937, 'Government House'], [1960.6, 'Presidential Palace']],
   'pancyprian-gymnasium': [[1812, 'Hellenic School'], [1898.5, 'Pancyprian Gymnasium']],
 };
-export function nameAt(id, year, full) { const N = NAMES[id]; if (!N) return String(full || '').split(/ \/ | \(/)[0]; let n = N[0][1]; for (const q of N) if (year >= q[0]) n = q[1]; return n; }
+export function nameAt(id, year, full) { const N = NAMES[id]; if (!N) return String(full || '').split(/ \/ | \(/)[0].replace('reconstructed house', 'house'); /* film edition */ let n = N[0][1]; for (const q of N) if (year >= q[0]) n = q[1]; return n; }

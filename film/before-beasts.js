@@ -4,7 +4,7 @@
 // "around 130 kilograms", "the muzzle region of the skull is much shorter", "the eye sockets are relatively large", "more terrestrial than its living relatives"; the elephant "around 1 metre tall when
 // fully grown", "only 200 kilograms", its tusks "proportionally more curved"; the mainland elephant "a shoulder height of 4 metres", "very wide and tall" skull with a crest, tusks "very long".
 import * as T from 'three';
-import { STOPS9, add9 } from './before-steps.js?v=2612251544';
+import { STOPS9, add9 } from './before-steps.js?v=2612251607';
 
 // a mass: ['e', bone, blend, x, y, z, rx, ry, rz] (a stretched ball) or ['c', bone, blend, ax, ay, az, ra, bx, by, bz, rb] (a limb from a to b); z = 'both' sides when mirrored
 const both = (l) => l.flatMap((m) => (m[0] === 'e' ? [m, ['e', m[1].replace('L', 'R'), m[2], m[3], m[4], -m[5], ...m.slice(6)]] : [m, ['c', m[1].replace('L', 'R'), m[2], m[3], m[4], -m[5], m[6], m[7], m[8], -m[9], m[10]]]));

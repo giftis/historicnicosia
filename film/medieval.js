@@ -3,12 +3,12 @@
 // (stone, pale and slightly desaturated, drawn with the "recon" material) plus one list of water quads for the wet stretches of the ditch.
 // Coordinates: x east, n north; 3D z = -n. Cheap by design: no per-tower meshes, merlons are 5-face boxes, about 60k triangles in all.
 
-import { buildRoyal } from './royal.js?v=2612251544';
+import { buildRoyal } from './royal.js?v=2612251607';
 
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1e-9))); return t * t * (3 - 2 * t); };
 const P3 = (x, y, n) => [x, y, -n];
 
-export const MED_LABELS = { wall: 'Medieval walls (reconstruction)', citadel: 'Citadel (reconstruction)' };
+export const MED_LABELS = { wall: 'Medieval walls', citadel: 'Citadel' };
 
 export function buildMedieval({ med, world, bd, bdWood, C, hash2, tint }) {
   const F = med.from || 1375, T = med.to || 1567;
