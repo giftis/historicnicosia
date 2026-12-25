@@ -6,14 +6,14 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612260047';
-import { buildGlyph } from './before-glyphs.js?v=2612260047'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612260047';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612260047';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612260047'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612260047'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612260047';
-import { FILM_SOURCES } from './before-sources.js?v=2612260047';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612260127';
+import { buildGlyph } from './before-glyphs.js?v=2612260127'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612260127';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612260127';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612260127'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612260127'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import { createCinema } from './before-cinema.js?v=2612260127';
+import { FILM_SOURCES } from './before-sources.js?v=2612260127';
 
 const Q0 = new URLSearchParams(location.search);
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
@@ -927,7 +927,7 @@ function fillCard(m) {
 // film edition: what a sentence sets in the open scene; on its own, because a scene may be ready only after its title has come (lateOpen9)
 function paint9() { const m = MEMORIES[mi], st = m.steps[si];
   if (closeup) { closeup.cutOn = !!st.cut; closeup.lab9 = st.lab9 || null; }
-  { const nt9 = closeup && closeup.id === m.id && closeup.S.note; m.sceneRec = st.cam.near && nt9 ? short9((nt9.say && (nt9.say[m.id + ' ' + si] || nt9.say[m.id])) || nt9.recorded) : ''; } /* a scene may say what is recorded of one memory, or of one sentence of it (note.say) */ /* 'In this picture' stood over the map too, and ran to three lines */
+  { const nt9 = closeup && closeup.id === m.id && closeup.S.note; m.sceneRec = st.cam.near && nt9 ? short9((nt9.say && (nt9.say[m.id + ' ' + si] || nt9.say[m.id])) || nt9.bar || nt9.recorded) : ''; } /* a scene may say what is recorded of one memory, or of one sentence of it (note.say) */ /* 'In this picture' stood over the map too, and ran to three lines */
   const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
 }
 function sun9(st, v9) {
@@ -1090,7 +1090,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612260047')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612260127')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
