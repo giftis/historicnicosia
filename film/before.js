@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612261445';
-import { buildGlyph } from './before-glyphs.js?v=2612261445'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612261445';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612261445';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612261445'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612261445'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612261445'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612261445'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612261445';
-import { FILM_SOURCES } from './before-sources.js?v=2612261445';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612261500';
+import { buildGlyph } from './before-glyphs.js?v=2612261500'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612261500';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612261500';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612261500'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612261500'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612261500'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612261500'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612261500';
+import { FILM_SOURCES } from './before-sources.js?v=2612261500';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -168,10 +168,10 @@ const FILM_STEPS = {
   alashiya: [[4, 'Kalavasos is a planned town of about 11 hectares, for perhaps a thousand people. Its main street leads up to the great building of cut stone.', [0, 88, 125, 20, -25, 3.5, 0, [0, 1, 2, 5]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC'],
     [4, 'The jars in its hall stand as tall as a man. Together they held about 33,500 litres of olive oil.', [-9, .4, 25, 33, 40, 7, 0, [3, 4]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC']],
   'two-towns': [2, 'Beside the sanctuary of the goddess Aphrodite smiths melt the copper in small furnaces and pour it into moulds.', [-35, 41.2, 9, 24, 75, [.5], 0, [11, 9, 10]], ['tamassos', 1], 'Tamassos'],
-  'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill, houses down to the sea, and a wall round them all.', [120, 150, 1000, 17, 18, 40, 0, [0, 1, 3, 4]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'Three gates lead into the town: one by the sea in the south-west, one in the north and one in the east. The road climbs from the houses past the palace to the goddess on the top.', [100, 320, 1700, 48, 6, 40, 0, [12, 13, 14, 15]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings. It was begun about 800 BC, the oldest palace known from the kingdoms of the island.', [4, 222, 150, 27, 24, 55.5, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
-    [0, 'On the top stands the sanctuary of Aphrodite, with two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs about 13 tonnes.', [0, 1, 14, 12, 166, 88.0, 0, [6, 7]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+  'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill and houses down to the sea. A wall goes up round hill and town: between 750 and 600 BC by one reading of the remains, after 550 BC by another.', [120, 150, 1000, 17, 18, 40, 0, [0, 1, 3, 4, 2]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'The coast road comes in by a gate beside the sea, in the south-west, and climbs past the palace to the goddess on the top.', [-20, 300, 1100, 32, 345, 40, 0, [5, 12, 1, 13]], ['amathus', 3], 'Amathus', 'About 700 BC'],
+    [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings, begun about 800 BC: the oldest palace known from the kingdoms of the island. The diggers found its last form, of after 500 BC: storerooms with 34 great jars.', [6, 233, 40, 58, 2, 56.5, 0, [6, 7, 8]], ['amathus', 3], 'Amathus', 'After 500 BC'],
+    [0, 'On the top lies the sanctuary of Aphrodite, under the open sky: a cave, places of offering and two great stone vases. One of them is now in Paris: cut from a single block, 3.2 m across, it weighs 13 tonnes.', [31, 7, 34, 34, 280, 86, 0, [9, 10, 11]], ['amathus', 3], 'Amathus', 'About 700 BC'],
     [0, 'Kourion lies on a bluff shaped like a triangle, about 900 m long and 500 m across, that rises nearly 100 m above the sea.', [0, 0, 1150, 19, -42, 40, 0, [0, 3]], ['kourion', 4], 'Kourion'],
     [0, 'Its first tombs, of the 1000s BC, are cut on the plain below the bluff.', [500, 330, 150, 13, -50, [6], 0, [1]], ['kourion', 4], 'Kourion'],
     [0, 'In one of them lay a sceptre of gold and enamel: a globe with two birds of prey, on a tube of gold.', [519.78, 330.2, .74, 40, 16, [.5], 0, [4]], ['kourion', 4], 'Kourion'],
@@ -1097,7 +1097,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612261445')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612261500')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

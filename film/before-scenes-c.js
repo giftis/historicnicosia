@@ -4,8 +4,8 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker } from './before-scenes.js?v=2612261445';
-import { STOPS9, add9 } from './before-steps.js?v=2612261445';
+import { SCENES, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker } from './before-scenes.js?v=2612261500';
+import { STOPS9, add9 } from './before-steps.js?v=2612261500';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
