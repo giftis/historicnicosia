@@ -52,6 +52,7 @@ export const LATER = [
     steps: [
       { text: 'About AD 200 Kourion is a town of the Roman empire on the south coast of Cyprus. It stands on top of a flat hill nearly 100 m high, with cliffs down to the sea.', cam: c(32.9, 34.5, 110, 50), sea: 0, upto: 1 },
       { text: 'On the edge of the hill, above the sea, stands the theatre: seats in a half circle 62 m across, for about 3,500 people. The wall behind the stage rises as high as the seats.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'The way up to the town from the south-east is a broad ramp that climbs from the fields. Half way up the cliff beside it, the doors of tombs cut into the rock look down on the road.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
       { text: 'In the middle of the town is the agora, which has just been built: a court of stone slabs with columns of marble on three sides, and shops behind the long east walk.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
       { text: 'Almost a kilometre west of the town, beside the road to the sanctuary of Apollo, lies the stadium: a track 217 m long, with seven rows of stone seats on a thick wall, for about 6,000 people.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
       { text: 'Today the seats of the theatre have been rebuilt and only the foundations of its stage are left, so visitors look out over the sea. About AD 200 the stage wall closed that view.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
