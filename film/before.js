@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612262240';
-import { buildGlyph } from './before-glyphs.js?v=2612262240'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612262240';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612262240';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612262240'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612262240'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612262240'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612262240'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612262240';
-import { FILM_SOURCES } from './before-sources.js?v=2612262240';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612262253';
+import { buildGlyph } from './before-glyphs.js?v=2612262253'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612262253';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612262253';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612262253'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612262253'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612262253'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612262253'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612262253';
+import { FILM_SOURCES } from './before-sources.js?v=2612262253';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -45,7 +45,7 @@ const FILM_SCENES = {
   roudias: { scene: 'roudias', near: { 1: [-.3, 1.2, 12, 27, -12, [.3], 0, [0, 1, 2]] } },
   akanthou: { scene: 'akanthou', near: { 0: [2.1, 20.0, .85, 50, -5, [.16], 0, [4, 5, 6, 7, 8, 9]] } },
   vrysi: { scene: 'vrysi', near: { 0: [95, 64, 300, 38, 35, 8, 0, [0, 1, 2, 4]], 1: [-.4, -.5, 27, 12, -5, 5.4, 0, [0, 1, 2, 3, 4]] }, by: { 1: ['vrysihouse', 0] } },
-  'two-towns': { scene: 'idalion', near: { 1: [-12, 8, 75, 38, -135, 24, 0, [0, 1, 2, 4]], 2: [-10, 46, 400, 25, 152, 4, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['tamassos', 1] } },
+  'two-towns': { scene: 'idalion', near: { 1: [-12, 8, 75, 38, -135, 24, 0, [0, 1, 2, 4]] } }, /* (26.12.2026) Tamassos is told from the map here: the sanctuary of Aphrodite-Astarte, the workshops beside it, the town wall and the royal tombs are all of the 600s BC and later (Buchholz's reports), and no plan of them could be read; the scene 'tamassos' is no longer used */
   philia: { scene: 'marki', near: { 1: [-1.5, 4.5, 20, 24, 8, 3.5, 0, [1, 2, 3, 4]], 3: [4, 0, 215, 40, -18, 2.5, 0, [6, 7, 8]] } },
   kition: { scene: 'kition', near: { 1: [-5.1, 9.9, 8.5, 5, 7, 7.15, 0, [1]] } },
   kingdoms: { scene: 'paphos', near: { 1: [1, -9, 60, 41, -36, 3, 0, [0, 1, 2]] } },
@@ -150,10 +150,10 @@ const FILM_STEPS = {
   crosses: [2, 'Copper will make the island rich.', [-.01, .02, 1.1, 38, -25, .07, 0, [0]], ['erimichisel', 1], 'Erimi'],
   walls: [[0, 'A town wall is as high as a house of two floors and as thick as a small room is wide. At Idalion the wall of the lower town is 4.25 m thick, with a bastion 8.25 m across, and on the west terrace it still stands 7.8 m high.', [-38, -4, 48, 11, 180, [4], 0, [0, 1, 2, 3]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms'],
     [0, 'The builders first lay a foot of two faces of big stones with rubble between. On it they build with bricks of mud and straw, dried in the sun, course on course. At Kition such a wall, 2.4 m thick, carried three courses of brick that are still there.', [16, -6, 40, 21, 160, 3, 0, [4, 5, 6, 7]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms']],
-  'copper-roads': [[0, 'In the hills the miners follow the ore through narrow galleries, held up with wooden props. Beside one mine, Kokkinoyia, the waste of the furnaces has piled into a heap 27 m long and 10 m high, with pottery of the 700s to 400s BC in its layers.', [-48, -24, 58, 10, 90, 12.5, 0, [0, 1, 8]], ['coppermine', 0], 'Tamassos', 'The 700s BC and later'],
-    [0, 'The ore is melted in small furnaces of clay, fed with pine charcoal and blown with bellows. The oldest workshop dug on the island, of about 1500 BC, had furnaces 43 cm across. Its whole life gave only 300 to 350 kg of copper.', [15, -6.3, 9.6, 22, 0, 5.8, 0, [2, 3, 4]], ['coppermine', 0], 'Tamassos', 'Furnaces of about 1500 BC'],
-    [1, 'From the mines the copper goes down to the coast by road, 10 to 15 km to Idalion, where the metal is worked again. Donkeys, which have lived on the island since the Early Bronze Age, can carry the loads.', [-28, -3.9, 24.5, 9, 97, [7.2], 0, [0, 1]], ['copperroad', 1], 'Idalion', 'The 700s BC and later'],
-    [1, 'From Idalion the road runs on to the port of Kition, a harbour town since the 1200s BC. There the copper is put on ships.', [213.4, 241.3, 38, 17, 42, 1.5, 0, [7, 8, 9]], ['kition', 4], 'Kition', 'The 700s BC and later']],
+  'copper-roads': [[0, 'In the hills the miners follow the ore through narrow galleries, held up with wooden props. Beside one mine, Kokkinoyia, the waste of the furnaces has piled into a heap 27 m long and 10 m high, with pottery of the 700s to 300s BC in its layers.', [-48, -24, 58, 10, 90, 12.5, 0, [0, 1, 8]], ['coppermine', 0], 'Kokkinoyia, near Mitsero', 'The 700s BC and later'],
+    [0, 'The ore is melted in small furnaces of clay, fed with pine charcoal and blown with bellows. The oldest workshop dug on the island, of about 1500 BC, had furnaces 43 cm across. Its whole life gave only 300 to 350 kg of copper.', [15, -6.3, 9.6, 22, 0, 5.8, 0, [2, 3, 4]], ['coppermine', 0], 'The copper hills', 'Furnaces of about 1500 BC'],
+    [1, 'From the mines the copper goes down to the coast by road, 10 to 15 km to Idalion, where the metal is worked again. Donkeys, which have lived on the island since the Early Bronze Age, can carry the loads.', [-28, -3.9, 24.5, 9, 97, [7.2], 0, [0, 1]], ['copperroad', 2], 'Idalion', 'The 700s BC and later'],
+    [1, 'From Idalion the road runs on to the port of Kition, a harbour town since the 1200s BC. There the copper is put on ships.', [213.4, 241.3, 38, 17, 42, 1.5, 0, [7, 8, 9]], ['kition', 5], 'Kition', 'The 700s BC and later']],
   vounous: [[0, 'Between 1931 and 1938 archaeologists open 164 tombs on the north slope of the hill. A second group lies about 460 m to the east.', [158, -100, 850, 26, 172, [8], 0, [0, 1, 2]], ['vounouscem', 0], 'Vounous', 'About 2000 BC'],
     [0, 'Each tomb is a room cut into the soft rock. A passage leads down to a low door, shut with a slab, and behind it lies a round chamber. Pots, daggers and pins were set beside the dead, and the passage was filled with earth again after each burial.', [0, 2.7, 6.4, 21, -90, 2.35, 0, [0, 1, 2, 3, 4]], ['vounoustomb', 0], 'Vounous', 'About 2000 BC'],
     [2, 'Robbers left one more clay scene in another tomb: two pairs of oxen, yoked and pulling ploughs, each pair followed by a person, and two more people swinging a trough. The table under them is 41 cm long.', [0, 0, .62, 40, 0, .17, 0, [0, 1, 2]], ['vounousplough', 0], 'Vounous', 'About 2000 BC']],
@@ -172,7 +172,6 @@ const FILM_STEPS = {
   'copper-mine': [1, 'Copper is melted here in a small cup of clay and poured into a mould in the shape of an axe. Almost no finished metal was found in the village: it was made to be sent away.', [46.3, 28.6, 2.5, 42, 8, 2.45, 0, [6, 7, 8]], null, 'Ambelikou'],
   alashiya: [[4, 'Kalavasos is a planned town of about 11 hectares, for perhaps a thousand people. Its main street leads up to the great building of cut stone.', [0, 88, 125, 20, -25, 3.5, 0, [0, 1, 2, 5]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC'],
     [4, 'The jars in its hall stand as tall as a man. Together they held about 33,500 litres of olive oil.', [-9, .4, 25, 33, 40, 7, 0, [3, 4]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC']],
-  'two-towns': [2, 'Beside the sanctuary of the goddess Aphrodite smiths melt the copper in small furnaces and pour it into moulds.', [-35, 41.2, 9, 24, 75, [.5], 0, [11, 9, 10]], ['tamassos', 1], 'Tamassos'],
   'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill and houses down to the sea. A wall goes up round hill and town: between 750 and 600 BC by one reading of the remains, after 550 BC by another.', [120, 150, 1000, 17, 18, 40, 0, [0, 1, 3, 4, 2]], ['amathus', 3], 'Amathus', 'About 700 BC'],
     [0, 'The coast road comes in by a gate beside the sea, in the south-west, and climbs past the palace to the goddess on the top.', [-20, 300, 1100, 32, 345, 40, 0, [5, 12, 1, 13]], ['amathus', 3], 'Amathus', 'About 700 BC'],
     [0, 'On a terrace below the top, 57 m above the sea, stands the palace of its kings, begun about 800 BC: the oldest palace known from the kingdoms of the island. The diggers found its last form, of after 500 BC: storerooms with 34 great jars.', [6, 233, 40, 58, 2, 56.5, 0, [6, 7, 8]], ['amathus', 3], 'Amathus', 'After 500 BC'],
@@ -203,6 +202,8 @@ const FILM_STEPS = {
     [1, 'The diggers found the horses where they fell. In the passage of the next tomb lay the skeletons of two horses, still side by side under their yoke. Half a metre higher lay six more, from a second funeral.', [-22.7, -74.7, 30, 48, -108, -1.4, 0, [9, 10]], null, 'Salamis', 'As the diggers found it'],
     [2, 'A hundred years later one king is buried under a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [-110, -176, 115, 14, -137, 3, 0, [11, 12]], null, 'Salamis', 'About 600 BC'],
     [2, 'Inside the mound, above the porch of the tomb, the builders raised a dome of sun-dried brick shaped like a beehive, 9.4 m across.', [-128, -198, 36, 24, 8, 2.5, 0, [13, 14]], null, 'Salamis', 'About 600 BC']] };
+{ const m = MEMORIES.find((q) => q.id === 'copper-roads'); /* (26.12.2026) the mine of the film's first two sentences is Kokkinoyia near Mitsero, 12.5 km west-north-west of Tamassos (Kassianidou 2004: 'located 12 km north-west of Tamassos'; a mapped adit of the Mitsero mines). It becomes the first place of the memory in the film, so that the scene stands there on opened ground; the sign of the memory stays over Tamassos */
+  if (m && m.places[0].name !== 'Kokkinoyia mine') { m.places.unshift({ name: 'Kokkinoyia mine', lon: 33.10796, lat: 35.04299, r: 5 }); for (const st of m.steps) if (st.upto != null) st.upto++; m.glyphAt = m.glyphAt || { lon: 33.25, lat: 35.035 }; m.tie9 = m.places[1]; } }
 for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
   for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 }; if (v[6] > 0) st.cut = 1; /* (26.12.2026) a sentence of the film's own may open the ground too */
     const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); } }
@@ -212,6 +213,8 @@ for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const 
   put('hala-sultan', 0, { labels: [[33.655, 34.86, 'The salt lake of Larnaca', 'pin']] });
   put('two-towns', 0, { labels: [[33.364, 35.31, 'Ledra', 'pin'], [32.5742, 34.7075, 'Paphos', 'ghost'], [33.72, 34.985, 'Pyla', 'ghost'], [33.9, 35.185, 'Salamis', 'ghost']] });
   put('enkomi-end', 3, { cam: { lon: 33.894, lat: 35.176, dist: 14, pitch: 50, head: -72 }, noGlyph: 1 }); /* the arrow from Enkomi to Salamis, 3.5 km, seen from 14 km: Enkomi on the left, Salamis on the right, no sign over them */
+  put('two-towns', 2, { labels: [[33.20846, 35.01111, 'Kokkinorotsos: ore and furnace waste, from about 830 BC', 'pin'], [33.1456, 35.04437, 'Agrokipia: mining waste of 1010 to 780 BC', 'pin'], [33.364, 35.175, 'Ledra', 'ghost']] }); /* (26.12.2026) Tamassos 'lives from its mines': two dated workings near it (Kassianidou 2004) stand on the map; places good to about 500 m */
+  { const m = get('copper-roads'), st = m && m.steps.find((q) => /port of Kition/.test(q.text)); if (st) st.upto = 6; } /* (26.12.2026) the sentence at the harbour of Kition opens Kition's own patch (the sixth place of the memory in the film) */
   put('kition', 6, { labels: [[33.6306, 34.86, 'Astarte: the great goddess of the Phoenicians', 'pin']] }); /* (26.12.2026) the sentence on the Phoenicians is the seventh since the film's own four stand before it */
   put('ten-kings', 2, { cam: { lon: 33.35, lat: 34.84, dist: 205, pitch: 56, head: 0 }, arrows: [] }); put('ten-kings', 3, { labels: [] }); /* (26.12.2026) the list of the ten kings: the island fills the picture, so that all nine names stand at their towns (from 470 km only six fitted); in the next sentence the name of Ledra carries its king (a second label 'Ledra' hid it) */
 }
@@ -1102,7 +1105,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612262240')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612262253')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

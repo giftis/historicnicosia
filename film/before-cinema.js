@@ -80,7 +80,7 @@ export function createCinema({ KINDS, STATUS, ERAS, list, act, getPos, rate }) {
   const kindOf = (m) => KINDS[m.kind] || KINDS.life;
   // the memory before this one at the same place (the same patch of the map): only its date and its title
   function tie(m) {
-    link.textContent = ''; const p = m.places && m.places[0]; if (!p) return; const i = list.indexOf(m); let q = null;
+    link.textContent = ''; const p = m.tie9 || (m.places && m.places[0]); if (!p) return; /* (26.12.2026) m.tie9: the place that ties a memory to the one before it, where that is not its first place */ const i = list.indexOf(m); let q = null;
     for (let k = i - 1; k >= 0; k--) if ((list[k].places || []).some((r) => Math.abs(r.lon - p.lon) < .02 && Math.abs(r.lat - p.lat) < .02)) { q = list[k]; break; }
     if (!q) return; link.append('\u2190'); link.appendChild(el('b', '', q.when)); link.append(q.title); link.appendChild(el('small', '', 'the same place'));
   }
