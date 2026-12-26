@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612261623';
-import { buildGlyph } from './before-glyphs.js?v=2612261623'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612261623';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612261623';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612261623'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612261623'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612261623'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612261623'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612261623';
-import { FILM_SOURCES } from './before-sources.js?v=2612261623';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612261714';
+import { buildGlyph } from './before-glyphs.js?v=2612261714'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612261714';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612261714';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612261714'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612261714'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612261714'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612261714'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612261714';
+import { FILM_SOURCES } from './before-sources.js?v=2612261714';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -64,8 +64,9 @@ const FILM_SCENES = {
   alashiya: { scene: 'alassa', place: 1, by: { 0: ['letter', 1] }, near: { 0: [-.02, .08, .46, 50, 8, .78, 0, [0, 1]], 4: [16, 0, 150, 40, 270, 2, 1, [3, 1]] } },
   'hala-sultan': { scene: 'halasultan', near: { 1: [-29, -60, 1250, 35, 45, 3, 0, [0, 5, 6, 13]], 2: [-49.5, -129, 3.2, 40, 7, 3.1, 0, [7, 8, 9, 10, 11]], 3: [330, 170, 1950, 38, 30, 3, 0, [6, 12]] } },
   'later-kourion': { scene: 'kourionrome', near: { 1: [171.5, 126.5, 118, 19, 216, [9], 0, [0]], 2: [-137, -186, 105, 30, -16, [3], 0, [1]], 3: [-150, -231, 70, 40, 250, [4], 0, [2]], 4: [-930, -612, 130, 28, 15, [3], 0, [3]], 5: [171, 127, 44, 17, 216, [4], 0, [7]] } },
-  'later-constantia': { scene: 'salamislate', near: { 1: [-362, -904, 125, 30, 78, 3, 0, []], 2: [-273.6, -935.6, 46, 13, 250, 3.5, 0, [0]], 3: [-368, -838, 120, 28, 190, 3, 0, [1]], 4: [-433.6, -449.6, 24, 70, 180, .3, 0, [2]], 5: [-548, -203, 150, 27, 52, 6, 0, [3]], 6: [14, -74, 185, 25, 62, 5, 0, [4]], 7: [-224, -224, 98, 35, 20, 4, 0, [5]], 8: [-207.4, -241.4, 33, 66, 100, .5, 0, [6]] } },
-  'later-salamis': { scene: 'salamisrome', near: { 1: [-385, -838, 360, 27, 262, 6, 0, [0, 1, 2]], 2: [-392.4, -747.4, 104, 25, 315, 9, 0, [3]], 3: [-366, -902, 135, 32, 78, 3, 0, [4, 5]], 4: [-352, -903, 62, 12, 96, 4, 0, []], 5: [-292, -925, 118, 20, 286, 6, 0, [6]], 6: [-669, 85, 96, 3, 167, 5.5, 0, [8]], 7: [-722, -92, 185, 21, 258, 5, 0, [9, 10]], 8: [-337.6, -919, 36, 7, 78, 4.5, 0, []] } },
+  'later-constantia': { scene: 'salamislate', near: { 1: [-362, -904, 125, 30, 78, 3, 0, []], 2: [-286.2, -925.7, 46, 13, 250, 3.5, 0, [0]], 3: [-368, -838, 120, 28, 190, 3, 0, [1]], 4: [-433.6, -449.6, 24, 70, 180, .3, 0, [2]], 5: [-548, -203, 150, 27, 52, 6, 0, [3]], 6: [14, -74, 185, 25, 62, 5, 0, [4]], 7: [-224, -224, 98, 35, 20, 4, 0, [5]], 8: [-207.4, -241.4, 33, 66, 100, .5, 0, [6]] } },
+  'later-paphos': { scene: 'paphosrome', by: { 5: ['paphostombs', 1] }, near: { 1: [250, 480, 1000, 30, 0, 6, 0, [6, 7]], 2: [40, 10, 160, 32, 120, 6, 0, [0, 1]], 3: [623, -108, 210, 50, 180, 6, 0, [2]], 4: [-99, 228, 48, 48, 70, 3, 0, [3]], 5: [-15, -3, 46, 50, 20, 2.5, 0, [0, 1]], 6: [6, 0, 46, 26, 255, 3, 0, []] } },
+  'later-salamis': { scene: 'salamisrome', near: { 1: [-385, -838, 360, 27, 262, 6, 0, [0, 1, 2]], 2: [-392.4, -747.4, 104, 25, 315, 9, 0, [3]], 3: [-366, -902, 135, 32, 78, 3, 0, [4, 5]], 4: [-346.1, -922, 42, 12, 85, 3, 0, []], 5: [-293.6, -902.4, 118, 20, 286, 6, 0, [6]], 6: [-669, 85, 96, 3, 167, 5.5, 0, [8]], 7: [-722, -92, 185, 21, 258, 5, 0, [9, 10]], 8: [-337.6, -919, 36, 7, 78, 4.5, 0, []] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 3.0, 0, [0]], 4: [-6, 0, 90, 16, -100, 7, 0, [0, 2]] }, by: { 4: ['hillhouse', 8] } }, /* (25.12.2026) the film ends on the hill by the river, where the story of the town begins */
   'nicosia-hill': { scene: 'hillhouse', near: { 0: [-14, 0, 135, 33, -80, 7, 0, [2]], 1: [-2, 1.5, 30, 20, -80, 7.2, 0, [0, 1, 2]], 2: [.2, -.3, 5.4, 27, 4, 2.5, 0, [0, 1, 2]], 3: [0, 0, 44, 23, 40, 7, 0, []] }, by: { 2: ['paraskevi', 1] } },
   crosses: { scene: 'westcoast', near: { 0: [-25, -25, 400, 32, -82, 0, 0, [2, 3, 4, 5, 0]], 1: [1.98, 13.78, .65, 22, -90, 9.15, 0, [1]], 2: [-.01, .02, .4, 52, -5, .08, 0, [0]] }, by: { 2: ['erimichisel', 1] } },
@@ -1099,7 +1100,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612261623')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612261714')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
