@@ -6,16 +6,19 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612260149';
-import { buildGlyph } from './before-glyphs.js?v=2612260149'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612260149';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612260149';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612260149'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612260149'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import { createCinema } from './before-cinema.js?v=2612260149';
-import { FILM_SOURCES } from './before-sources.js?v=2612260149';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612261445';
+import { buildGlyph } from './before-glyphs.js?v=2612261445'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612261445';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612261445';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612261445'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612261445'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612261445'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612261445'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612261445';
+import { FILM_SOURCES } from './before-sources.js?v=2612261445';
 
 const Q0 = new URLSearchParams(location.search);
+ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
 // film edition: true-size scenes that the film adds to memories of the shared data (city/before-data.js is not changed: the memory is given its scene and the
 // close views of single sentences here, in this page only). step: [metres east, metres south, distance m, pitch, heading, height looked at, opened]
 // which of a scene's labels stand in the picture of which sentence (by their place in the scene's list); a sentence not named here shows them all
@@ -29,7 +32,7 @@ const FILM_LABELS = { klimonas: { 1: [0, 1, 2, 6], 2: [3, 4, 5] }, wells: { 0: [
 const PLACEFIX9 = { 'Enkomi': [33.87028, 35.16583], 'Tamassos': [33.24389, 35.02917], 'Asprokremnos': [33.33944, 34.99611], 'Maroni': [33.38139, 34.74611], 'Maa Palaeokastro': [32.3628, 34.8538], 'Vounous': [33.37389, 35.315] };
 for (const m of MEMORIES) for (const p of m.places || []) { const f = PLACEFIX9[p.name] || PLACEFIX9[String(p.name).split(':')[0]]; if (f) { p.lon = f[0]; p.lat = f[1]; } } /* also 'Tamassos: king Admetos' */
 const PLACE9 = { hittiteships: { lon: 33.3, lat: 35.95 }, medinet: { lon: 32.6, lat: 25.72 } }; /* by scene name: for a scene that must stand somewhere else than its memory's place */
-Object.assign(PLACE9, { maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, souskioutomb: { lon: 32.58988, lat: 34.72855 } /* the cemetery of Laona, 285 m along the ridge from the village */, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.8905, lat: 35.176 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 }, lapethos: { lon: 33.172, lat: 35.339 }, marion: { lon: 32.4331, lat: 35.0416 }, soloi: { lon: 32.8105, lat: 35.1391 }, chytroi: { lon: 33.4942, lat: 35.2518 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
+Object.assign(PLACE9, { maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, souskioutomb: { lon: 32.58988, lat: 34.72855 } /* the cemetery of Laona, 285 m along the ridge from the village */, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.892193, lat: 35.176297 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 }, lapethos: { lon: 33.172, lat: 35.339 }, marion: { lon: 32.4331, lat: 35.0416 }, soloi: { lon: 32.8105, lat: 35.1391 }, chytroi: { lon: 33.4942, lat: 35.2518 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
 const FILM_SCENES = {
   walls: { scene: 'citywall', place: 1, near: { 1: [86, -4, 56, 17, 172, [3], 0, [8, 9, 10]] } },
   'copper-roads': { scene: 'coppermine', near: {} },
@@ -60,6 +63,7 @@ const FILM_SCENES = {
   cat: { scene: 'shillourokambos', near: { 1: [2.784, 4.094, 4.2, 54, -35, .1, 0, [0, 1]], 2: [34, 20, 230, 38, 14, 0, 0, [2, 3, 5, 6, 7]], 3: [31, 13, 36, 30, 40, .5, 0, [3]] } },
   alashiya: { scene: 'alassa', place: 1, by: { 0: ['letter', 1] }, near: { 0: [-.02, .08, .46, 50, 8, .78, 0, [0, 1]], 4: [16, 0, 150, 40, 270, 2, 1, [3, 1]] } },
   'hala-sultan': { scene: 'halasultan', near: { 1: [-29, -60, 1250, 35, 45, 3, 0, [0, 5, 6, 13]], 2: [-49.5, -129, 3.2, 40, 7, 3.1, 0, [7, 8, 9, 10, 11]], 3: [330, 170, 1950, 38, 30, 3, 0, [6, 12]] } },
+  'later-salamis': { scene: 'salamisrome', near: { 1: [-385, -838, 360, 27, 262, 6, 0, [0, 1, 2]], 2: [-392.4, -747.4, 104, 25, 315, 9, 0, [3]], 3: [-366, -902, 135, 32, 78, 3, 0, [4, 5]], 4: [-352, -903, 62, 12, 96, 4, 0, []], 5: [-292, -925, 118, 20, 286, 6, 0, [6]], 6: [-669, 85, 96, 3, 167, 5.5, 0, [8]], 7: [-722, -92, 185, 21, 258, 5, 0, [9, 10]], 8: [-337.6, -919, 36, 7, 78, 4.5, 0, []] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 3.0, 0, [0]], 4: [-6, 0, 90, 16, -100, 7, 0, [0, 2]] }, by: { 4: ['hillhouse', 8] } }, /* (25.12.2026) the film ends on the hill by the river, where the story of the town begins */
   'nicosia-hill': { scene: 'hillhouse', near: { 0: [-14, 0, 135, 33, -80, 7, 0, [2]], 1: [-2, 1.5, 30, 20, -80, 7.2, 0, [0, 1, 2]], 2: [.2, -.3, 5.4, 27, 4, 2.5, 0, [0, 1, 2]], 3: [0, 0, 44, 23, 40, 7, 0, []] }, by: { 2: ['paraskevi', 1] } },
   crosses: { scene: 'westcoast', near: { 0: [-25, -25, 400, 32, -82, 0, 0, [2, 3, 4, 5, 0]], 1: [1.98, 13.78, .65, 22, -90, 9.15, 0, [1]], 2: [-.01, .02, .4, 52, -5, .08, 0, [0]] }, by: { 2: ['erimichisel', 1] } },
@@ -131,7 +135,7 @@ const FILM_TEXT = { // the film's own wording, by memory and shared sentence (24
   "kingdom-ties": { 2: "In the copper hills, near Vavla, stands another one, perhaps where the lands of Amathus, Idalion, Kition and Tamassos met." },
   "walls": { 0: "Then walls go up again. Before 750 BC Salamis, Idalion and Kition are walled. About 750 BC almost every capital is; Paphos follows before 700 BC. Chytroi and Lapethos seem to have none.", 1: "About 700 BC Salamis and Idalion, and perhaps Kition, are violently destroyed. No text says by whom. It may have been the kingdoms themselves, attacking each other." },
   "tyre": { 1: "Pieces of bronze found at Limassol in the 1870s carry a dedication of the 700s BC to the god Baal of Lebanon. The giver calls himself \"Governor of the New City, servant of Hiram, the King of the Sidonians\". Hiram is a name of the kings of Tyre. The pieces are in Paris now.", 2: "The \"New City\" has long been taken for Kition. Other scholars find no sign that Tyre ever ruled Kition: it had its own king, and Tyre kept on good terms with it to reach the copper of Tamassos." },
-  "ten-kings": { 4: "Ledra stands where Nicosia is now. Its own story starts earlier, on the hill by the river where the round house stood. The archive returns there." } };
+  "ten-kings": { 4: "Ledra stands where Nicosia is now. Its own story starts earlier, on the hill by the river where the round house stood. Before the archive returns there, a look ahead to the great days of the kings' towns." } }; /* (26.12.2026) the towns in their great days follow (before-later.js) */
 const FILM_FIND = [['two-towns', 'The stone of Sargon', "Each of the two has a king of its own. In 673 BC both stand on a list made for the king of Assyria, the great empire in the east: the list with which this story will end."]]; for (const [id, w, t] of FILM_FIND) for (const st of (MEMORIES.find((m) => m.id === id) || { steps: [] }).steps) if (st.text.startsWith(w)) st.text = t;
 for (const m of MEMORIES) for (const st of m.steps) { st.text = st.text.replace('the "New Town"', 'the "New City"'); for (const l of st.labels || []) l[2] = l[2].replace(/^Which town of Alashiya is not recorded$/, '').replace('A battle at sea. Where is not recorded', 'A battle at sea').replace(/New Town, probably Kition/, 'New City, probably Kition'); if (st.labels) st.labels = st.labels.filter((l) => l[2]); for (const r of st.arrows || []) if (r.label) r.label = r.label.replace('Elephants, probably swimming: 60 km or more', 'Elephants swim over: 60 km or more'); }
 for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].text = f[k]; }
@@ -190,7 +194,10 @@ const FILM_STEPS = {
     [2, 'In the low bank beside the harbour lie the tombs of the town, cut into the rock. At least 26 of them were opened in 1897.', [358, 346, 54, 17, -41, [2], 0, [6]], null, 'Tsaroukkas'],
     [2, 'Their gifts came from far away: more than 90 painted vases from Greece, one of them with fish, a flask from Crete, glass and gold, and two small boats of clay.', [352.1, 369.4, 2.5, 40, 4, [.2], 0, [13, 14, 15, 16, 17]], null, 'Tsaroukkas']],
   /*/maroni*//*forts*/forts: [1, 'The fort is a square of 40 by 36 m round a court. Its gate lies between two towers, and whoever comes in must turn to the left. One tower holds a cistern more than 7 m deep; inside are a kitchen with its hearth and rooms along the walls.', [2, -4, 64, 44, 150, [3], 0, [1, 2, 3, 4]], null, 'Nitovikla'],
-  /*/forts*/salamis: [2, 'Over one of these royal tombs lies a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [44, -50, 118, 17, -120, 7, 0, [5, 6]], null, 'Salamis'] };
+  /*/forts*/salamis: [[0, 'Their burial ground lies on the flat plain west of the town. When a funeral is over, the passage to the tomb is filled in and a mound of earth is raised over it.', [-8, -14, 125, 26, -105, 0, 0, [5, 6, 7, 8]], null, 'Salamis', 'About 700 BC'],
+    [1, 'The diggers found the horses where they fell. In the passage of the next tomb lay the skeletons of two horses, still side by side under their yoke. Half a metre higher lay six more, from a second funeral.', [-22.7, -74.7, 30, 48, -108, -1.4, 0, [9, 10]], null, 'Salamis', 'As the diggers found it'],
+    [2, 'A hundred years later one king is buried under a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [-110, -176, 115, 14, -137, 3, 0, [11, 12]], null, 'Salamis', 'About 600 BC'],
+    [2, 'Inside the mound, above the porch of the tomb, the builders raised a dome of sun-dried brick shaped like a beehive, 9.4 m across.', [-128, -198, 36, 24, 8, 2.5, 0, [13, 14]], null, 'Salamis', 'About 600 BC']] };
 for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const list = Array.isArray(F[0]) ? F : [F]; // one or several; the last first, so that every number still means the shared story
   for (const f of list.slice().reverse()) { const [k, text, v, sc] = f, st = { text, cam: { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }, sea: m.steps[k].sea, upto: m.steps[k].upto, lab9: v[7], kick: f[4], when: f[5] || m.steps[k].when, own: 1 }; if (v[6] > 0) st.cut = 1; /* (26.12.2026) a sentence of the film's own may open the ground too */
     const by = {}; for (const j in m.sceneBy || {}) by[+j > k ? +j + 1 : +j] = m.sceneBy[j]; if (sc) by[k + 1] = sc; m.scene0 = m.scene0 || [m.scene, m.scenePlace || 0]; m.sceneBy = by; m.steps.splice(k + 1, 0, st); } }
@@ -1090,7 +1097,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612260149')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612261445')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

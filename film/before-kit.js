@@ -111,7 +111,7 @@ export function createKit() {
   // o: at [x, z], y, face (deg, 0 = looking south), woman, clip ('Idle' | 'Walk' | 'Sitting' | 'Standing' | 'Clapping'), walk [[x, z], ...], speed, h (height in m), cloth, wait
   function person(o) {
     const g = new THREE.Group(); g.position.set(o.at[0], o.y || 0, o.at[1]); g.rotation.y = (o.face || 0) * Math.PI / 180; g.visible = false; add(g);
-    const P = { g, o, mixer: null, s: (o.wait || 0) * -1, len: 0, segs: null }, skin = SKIN[Math.floor(rnd() * SKIN.length)], hair = HAIR[Math.floor(rnd() * HAIR.length)], cloth = o.cloth != null ? o.cloth : CLOTH[Math.floor(rnd() * CLOTH.length)];
+    const P = { g, o, mixer: null, s: (o.wait || 0) * -1, len: 0, segs: null }, st9 = (v) => (o.stone != null ? o.stone : v) /* film edition (26.12.2026): a statue is a figure all of one stone colour that stands still (o.stone) */, skin = st9(SKIN[Math.floor(rnd() * SKIN.length)]), hair = st9(HAIR[Math.floor(rnd() * HAIR.length)]), cloth = st9(o.cloth != null ? o.cloth : CLOTH[Math.floor(rnd() * CLOTH.length)]);
     if (o.walk) { P.segs = []; for (let i = 0; i < o.walk.length - 1; i++) { const a = o.walk[i], b = o.walk[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); P.segs.push([a, b, l]); P.len += l; } }
     then9(model('assets/life/' + (o.model || (o.woman ? 'woman' : 'man')) + '.glb'), (gltf) => {
       const m = SkeletonUtils.clone(gltf.scene), bones9 = new Map(); m.traverse((c) => { if (c.isSkinnedMesh) { const b = bones9.get(c.skeleton.boneInverses); if (b) c.skeleton = b; else bones9.set(c.skeleton.boneInverses, c.skeleton); } }); /* film edition: a figure is made of 6 to 10 parts on the same bones; a copy of it had the bones worked out and handed to the graphics card once for every part, in every picture */ const col = (n) => (/skin|socks|shoes|pants/i.test(n) ? (/pants/i.test(n) && o.legs != null ? o.legs : skin) : /hair|brow/i.test(n) ? hair : /eye/i.test(n) ? 0x1a1410 : cloth);
@@ -139,7 +139,7 @@ export function createKit() {
   function update(dt, formK) {
     form.uForm.value = formK; fadeT = formK >= .8 && !quiet9 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / (quiet9 ? 2.4 : .5)); // people and plants come once the place has formed, and fade first when it is left
     for (const P of people) {
-      P.g.visible = fadeT > 0; if (!P.mixer) continue; P.mixer.update(dt);
+      P.g.visible = fadeT > 0; if (!P.mixer) continue; if (P.o.stone == null) P.mixer.update(dt);
       if ((P.n9 = (P.n9 || 0) - 1) < 0) { P.n9 = 11; P.mats = []; P.model.traverse((c) => { if (c.isMesh) P.mats.push(...[].concat(c.material)); }); } for (const mm of P.mats) mm.opacity = fadeT; /* film edition: looked up every twelfth picture (a scene may give a figure a tool) */
       if (P.segs && P.len > 0) { // walks its way there and back
         P.s += dt * (P.o.speed || 1.05); if (P.s < 0) continue; let d = P.s % (2 * P.len); const back = d > P.len; if (back) d = 2 * P.len - d;
