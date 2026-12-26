@@ -4,9 +4,9 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker } from './before-scenes.js?v=2612262253';
-import { KITION_WALLS } from './before-plans.js?v=2612262253';
-import { STOPS9, add9 } from './before-steps.js?v=2612262253';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker } from './before-scenes.js?v=2612262328';
+import { KITION_WALLS } from './before-plans.js?v=2612262328';
+import { STOPS9, add9 } from './before-steps.js?v=2612262328';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1116,7 +1116,7 @@ MORE9.kition = function (K) {
   const slab = (pts, y0, y1, m) => planWalls9(K, [{ o: pts, h: [] }], P, y0, y1, m), box = (u, v, lu, lv, y, h, m) => { const q = P(u, v), b = K.mesh(new T.BoxGeometry(lu, h, lv), m, q[0], y + h / 2, q[1]); b.rotation.y = ry; return b; };
   /* made in three goes, so that the film does not stand still while the quarter is set up: the walls now, the rest when the maker calls more[0] and more[1] */
   /* the walls of the plan */
-  planWalls9(K, Z('W', 'WZ'), P, 0, 1.25, rub); planWalls9(K, Z('W', 'WZ'), P, 1.25, 5.2, brick);
+  planWalls9(K, Z('W', 'WZ'), P, 0, 1.25, rub); planWalls9(K, Z('W', 'WZ'), P, 1.25, 5.2, brick); const a1 = K.group.children.length, propsA = []; let aEnd = 0, onlyA = null, onlyB = [], state = 0, roofB = null, openB = false;
   planWalls9(K, Z('T1'), P, 0, 5.2, ashK, .42);
   planWalls9(K, Z('T2', 'T4', 'T5'), P, 0, 1.2, rub); planWalls9(K, Z('T2', 'T4', 'T5'), P, 1.2, 4.2, brick);
   planWalls9(K, Z('P2'), P, 0, 1.2, rub); planWalls9(K, Z('LO'), P, 0, .9, rub);
@@ -1176,11 +1176,40 @@ MORE9.kition = function (K) {
   who(11.3, -21.5, 173, {}); who(16.4, -22.6, 160, { woman: true }); who(19.5, -9.2, 250, {}); who(21, -8.2, 110, { woman: true }); who(12, -4.2, 160, {});
   who(29.6, 6.6, 300, {}); who(30.4, 4.2, 280, { woman: true }); who(37.9, -19.6, 265, {}); who(4.4, 3.2, 110, {}); who(6.9, 5.6, 200, { woman: true }); who(64.5, -20.5, 100, { woman: true });
   K.person({ at: P(40, -29.5), walk: [P(52, -30.5), P(20, -27), P(-4, -24.5)], speed: .9 }); K.person({ at: P(56, -9), walk: [P(70, -16), P(84, -22.5), P(92, -24)], speed: .85, woman: true });
-  K.prop('planter_pot_clay', ...P(3.2, 2.2), 1.5, 1); K.prop('planter_pot_clay', ...P(3.4, 3.6), 1.3, 2); K.prop('jug_01', ...P(36.4, -21.2), 1.4, .4); K.prop('wicker_basket_01', ...P(11.2, 1.4), 1, .6);
+  propsA.push(K.prop('planter_pot_clay', ...P(3.2, 2.2), 1.5, 1), K.prop('planter_pot_clay', ...P(3.4, 3.6), 1.3, 2), K.prop('jug_01', ...P(36.4, -21.2), 1.4, .4), K.prop('wicker_basket_01', ...P(11.2, 1.4), 1, .6));
   };
+  /* ===== THE SAME GROUND AFTER ABOUT 850 BC: THE PHOENICIAN TEMPLE OF ASTARTE (its first state, Floor 3), on the excavator's measured plans (Karageorghis, CRAI 1969, fig. 2, and BCH 94, 1970, fig. 101) =====
+     "un grand edifice rectangulaire, mesurant 35 metres d'Est en Ouest sur 22 du Nord au Sud"; the Phoenicians kept the north and east walls of the old court, took out its inner south wall and made the old
+     south front the south wall of one hall; "quatre rangees de colonnes de sept colonnes chacune", their stone bases of 90 by 75 cm with a socket for a wooden column (all 28 places measured); the holy room
+     "18 m. 60 de longueur et 2 m. 50 de largeur" behind a wall with three openings reached "par trois montees d'escaliers", its floor about 1 m higher; two piers of 2.20 by 1.80 m beside the middle opening,
+     about 1 m high as found; a slab with three holes (a table of offerings); "deux entrees": one on the east "comportant une sorte de propylee", one on the south with a ramp.
+     Ours: the height of the walls and columns, the flat roof and its beams, the height of the piers above what was found. Temples 4 and 5 were rebuilt smaller at that time; no plan of that was read: not drawn. */
+  const partB = () => { aEnd = K.group.children.length; const HB = 6.5, HP = 4.6, wall = (pts, h) => { const m = planWalls9(K, [{ o: pts, h: [] }], P, 0, h, ashK, .42); return m; };
+    wall([[0, 0], [31.16, 0], [31.16, -1.79], [0, -1.79]], HB); wall([[0, -1.79], [1.95, -1.79], [1.95, -20.3], [0, -20.3]], HB); wall([[0, -20.3], [25.56, -20.3], [25.56, -21.99], [0, -21.99]], HB); wall([[29.05, -20.3], [31.16, -20.3], [31.16, -21.99], [29.05, -21.99]], HB);
+    wall([[29.5, -5.73], [31.16, -5.73], [31.16, -20.3], [29.5, -20.3]], HB); wall([[31.16, 0], [34.16, 0], [34.16, -1.79], [31.16, -1.79]], HP); wall([[31.16, -5.73], [34.11, -5.73], [34.11, -7.13], [31.16, -7.13]], HP);
+    for (const [v0, v1] of [[-1.79, -5.09], [-6.51, -10.49], [-11.8, -15.48], [-16.84, -20.3]]) wall([[4.47, v0], [5.9, v0], [5.9, v1], [4.47, v1]], HB);
+    /* over each opening the wall goes on: the three doors of the holy room, the east door, the south door */
+    for (const [v0, v1] of [[-5.09, -6.51], [-10.49, -11.8], [-15.48, -16.84]]) box(5.185, (v0 + v1) / 2, 1.43, v0 - v1, 3.5, HB - 3.5, ashK);
+    box(30.33, -3.76, 1.66, 3.94, 4, HB - 4, ashK); box(27.305, -21.145, 3.49, 1.69, 4, HB - 4, ashK);
+    /* floors: the hall, the holy room 1 m higher, three flights of four steps, the ramp before the south door */
+    slab([[1.95, -1.79], [29.5, -1.79], [29.5, -20.3], [1.95, -20.3]], 0, .05, rock); slab([[1.95, -1.79], [4.47, -1.79], [4.47, -20.3], [1.95, -20.3]], 0, 1, blockM); slab([[25.56, -21.99], [29.05, -21.99], [29.73, -24.57], [24.94, -24.57]], 0, .08, rub);
+    for (const [v0, v1] of [[-5.09, -6.51], [-10.49, -11.8], [-15.48, -16.84]]) { box(5.185, (v0 + v1) / 2, 1.43, v0 - v1, 0, 1, blockM); for (let k = 0; k < 3; k++) box(6.05 + k * .3, (v0 + v1) / 2, .3, v0 - v1, 0, .75 - k * .25, blockM); }
+    /* the 28 wooden columns on their stone bases, four beams along the rows, the roof; the porch at the east door */
+    const BASES = [8.55, 11.77, 15.01, 17.96, 20.96, 24.01, 27.03], ROWS = [-4.82, -8.28, -13.45, -17.03], cols = [], bases = [];
+    for (const v of ROWS) for (const u of BASES) { const q = P(u, v); bases.push([q[0], .1, q[1], ry, .9, .2, .75]); cols.push([q[0], .2 + (HB - .55) / 2, q[1], 0, 1, HB - .55, 1]); }
+    many9(K, new T.BoxGeometry(1, 1, 1), blockM, bases); many9(K, new T.CylinderGeometry(.19, .23, 1, 12), st.wood, cols);
+    for (const v of ROWS) box(17.7, v, 23.6, .34, HB - .35, .35, st.wood);
+    roofB = slab([[-.3, .3], [31.46, .3], [31.46, -22.29], [-.3, -22.29]], HB, HB + .4, roofM); slab([[31.3, .25], [34.45, .25], [34.4, -7.4], [31.3, -7.4]], HP, HP + .3, roofM);
+    /* the two piers beside the middle opening (as high as they were found) and the slab with three holes */
+    box(8.04, -9.36, 2.2, 1.8, 0, 1, ashK); box(8.02, -12.35, 2.2, 1.8, 0, 1, ashK); box(12.63, -12.02, 2.26, .78, 0, .3, blockM);
+    for (const u of [11.95, 12.63, 13.31]) { const q = P(u, -12.02), d = new T.CircleGeometry(.13, 12); d.rotateX(-PI / 2); K.mesh(d, st.dark, q[0], .305, q[1]).userData.noShadow = 1; }
+    onlyB = K.group.children.slice(aEnd); for (const o of onlyB) o.visible = false;
+  };
+  /* which state stands: 0 = about 1200 BC, 1 = the Phoenician temple (the town wall stays) */
+  const show = (b, open) => { b = b ? 1 : 0; open = !!open; if (b === state && open === openB) return; if (b !== state) { state = b; if (!onlyA) onlyA = K.group.children.slice(a1, aEnd).filter((o) => o.isMesh).concat(propsA); for (const o of onlyA) o.visible = !b; for (const o of onlyB) o.visible = !!b; } openB = open; if (roofB) roofB.visible = !!state && !open; }; /* open: the roof of the hall is taken off, so that the columns can be seen from above (the beams stay) */
   const L = (u, v, y, text, far) => { const q = P(u, v); return [q[0], y, q[1], text, 'note', far]; };
-  return { P, more: [part2, part3], labels: [L(17, -8, 7.2, 'The largest temple: a walled court, 34 by 22 m', 3000), L(13, -20.9, 3.2, 'Ships scratched into the great blocks', 90), L(40, 6, 14, 'The temples, against the northern wall', 3000),
-    L(16.3, -6.1, 2.2, 'A basin cut into the rock', 300), L(2.6, -10.5, 7.4, 'Three rooms for the god, under the only roof', 300), L(13, 6, 5.4, 'Workshops for copper', 300), L(86, -23, 8, 'The East Gate', 3000)] };
+  return { P, show, more: [part2, part3, partB], labels: [L(17, -8, 7.2, 'The largest temple: a walled court, 34 by 22 m', 3000), L(13, -20.9, 3.2, 'Ships scratched into the great blocks', 90), L(40, 6, 14, 'The temples, against the northern wall', 3000),
+    L(16.3, -6.1, 2.2, 'A basin cut into the rock', 300), L(2.6, -10.5, 7.4, 'Three rooms for the god, under the only roof', 300), L(13, 6, 5.4, 'Workshops for copper', 300), L(86, -23, 8, 'The East Gate', 3000), L(32.6, -3.76, 6.4, 'The temple of Astarte: one hall of 35 by 22 m', 300), L(17, -6.5, 8.4, 'Four rows of seven wooden columns', 300), L(3.2, -11.1, 8.2, 'Three doorways lead up to the holy room', 300)] };
 };
 const read9 = (text) => eval(text); for (const k in SCENES) if (!had9.has(k)) SCENES[k].read9 = read9;
 add9({ stone9, many9, colonnade9, cavea9, scaena9, stoa9, temple9, vault9, dome9, tileTown9, blocks9, ring9, aqueduct9, apse9, domeRoom9, arcade9, basilica9, salamisGym9 }, read9);

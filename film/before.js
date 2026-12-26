@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612262253';
-import { buildGlyph } from './before-glyphs.js?v=2612262253'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612262253';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612262253';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612262253'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612262253'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612262253'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612262253'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612262253';
-import { FILM_SOURCES } from './before-sources.js?v=2612262253';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612262328';
+import { buildGlyph } from './before-glyphs.js?v=2612262328'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612262328';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612262328';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612262328'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612262328'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612262328'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612262328'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612262328';
+import { FILM_SOURCES } from './before-sources.js?v=2612262328';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -163,7 +163,9 @@ const FILM_STEPS = {
   kition: [[0, 'The temples stand against the northern town wall. North of the wall, at that time, lay a bay of the sea.', [23, 2, 165, 33, 0, 6, 0, [2, 13]], null, 'Kition'],
     [0, 'Behind them lies the town on its low plateau: its wall runs about 1,900 m from end to end and the town is up to 900 m wide.', [-150, 850, 2300, 62, 90, 0, 0, [3, 4, 5, 6]], null, 'Kition'],
     [0, 'The largest temple is a walled court, open to the sky, with a basin cut into the rock. Only the three small rooms at its west end, the place of the god, have a roof.', [-1.7, -1.5, 50, 32, 285, 6, 0, [0, 10, 11]], null, 'Kition', 'About 1200 BC'],
-    [0, 'Between this temple and the town wall stand three workshops. Hearths, bellows, clay crucibles and copper slag were found in them, and a wide door leads from the temple court straight into the largest.', [-8, -15.9, 50, 52, 187, 6, 0, [12]], null, 'Kition', 'About 1200 BC']],
+    [0, 'Between this temple and the town wall stand three workshops. Hearths, bellows, clay crucibles and copper slag were found in them, and a wide door leads from the temple court straight into the largest.', [-8, -15.9, 50, 52, 187, 6, 0, [12]], null, 'Kition', 'About 1200 BC'],
+    [2, 'On the walls of the largest temple they build a new one for Astarte: one hall of 35 by 22 m under one roof, entered through a kind of porch at its north-east corner.', [14.8, -4.8, 34, 10, 277, 8.2, 0, [14]], null, 'Kition', 'The 800s to 700s BC'],
+    [2, 'Inside, four rows of seven wooden columns carry the roof, taken off here to show them. At the far end three doorways with steps lead up to the holy room.', [-4.4, 0.1, 50, 36, 285, 6, 0, [15, 16]], null, 'Kition', 'The 800s to 700s BC']],
   wenamun: [2, 'He asks: "Is there no one among you who understands Egyptian?" One man does. Through him Wenamun puts himself under her protection, and she tells him: "Be at rest."', [.6, .4, 12.5, 19, -24, [1.15], 0, [0, 1, 2]], null, 'A town of Alashiya'],
   wells: [3, 'In another, found close by in 2009, the skeleton of a young woman lay at the bottom, among flints, beads and bones thrown in when the well had dried up.', [5.2, .15, 2.6, 26, 0, -4.85, 1, [6, 7, 8]], null, 'Mylouthkia'],
   'figure-makers': [1, 'In one tomb a person lay whole at one end, with arms and legs drawn up. On the other side lay the bones of five who had been buried earlier, four grown and one young, in two stacks.', [0, -.45, 2.9, 44, 0, -1.4, 1, [5, 6, 7, 8, 9, 10, 11]], ['souskioutomb', 0], 'Souskiou'],
@@ -1105,7 +1107,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612262253')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612262328')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
