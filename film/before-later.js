@@ -80,6 +80,21 @@ export const LATER = [
     sources: [],
   },
   {
+    id: 'later-kourion-church', year: 450, when: 'About AD 450', era: 'later', kind: 'settle', status: 'verified',
+    title: 'Kourion: the bishop builds a church', short: 'Kourion, the great church',
+    places: [{ name: 'Kourion', lon: 32.884177, lat: 34.666129, r: 6 }],
+    where: ['Kourion', 'On the south coast, near today\'s Episkopi: the church stands at the edge of the cliff.'],
+    steps: [
+      { text: 'In the late 300s earthquakes throw Kourion down. The town is built again, and now it is a Christian town. At the beginning of the 400s its bishop builds a great church at the edge of the cliff, beside the old market place.', cam: c(32.9, 34.5, 110, 50), sea: 0, upto: 1 },
+      { text: 'The church and all that belongs to it fill a whole quarter: the church itself, the baptistery with its court, a hall for the deacons, courts with fountains and many rooms round them.', cam: c(32.884177, 34.666129, 60, 46), sea: 0, upto: 1 },
+      { text: 'The church is 36 m long. The roof of its middle hall is taken off here to show the inside: two rows of twelve columns part the middle hall from an aisle on each side, and at the east end the wall swings round in a half circle.', cam: c(32.884177, 34.666129, 60, 46), sea: 0, upto: 1 },
+      { text: 'North-west of the church lies the baptistery, beside a court with a six-sided fountain. Those who become Christians undress in one room, are baptised in the hall, and are anointed with oil in the next room: the excavator named the rooms after these steps.', cam: c(32.884177, 34.666129, 60, 46), sea: 0, upto: 1 },
+    ],
+    recorded: 'the bishop\'s church of Kourion and its precinct as the excavator restored them on plan; built at the beginning of the 5th century AD.',
+    assumed: 'in the close views: see the notes of the scene (heights, roofs, arches, the fountain).',
+    sources: [],
+  },
+  {
     id: 'later-paphos', year: 200, when: 'About AD 200', era: 'later', kind: 'settle', status: 'verified',
     title: 'Paphos in its great days', short: 'New Paphos under Rome',
     places: [{ name: 'New Paphos', lon: 32.4071415, lat: 34.7602502, r: 6 }, { name: 'Tombs of the Kings', lon: 32.4049437, lat: 34.7759447, r: 5 }],

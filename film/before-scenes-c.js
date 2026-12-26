@@ -4,10 +4,11 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612270119';
-import { KITION_WALLS } from './before-plans.js?v=2612270119';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612270119';
-import { STOPS9, add9 } from './before-steps.js?v=2612270119';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612270148';
+import { KITION_WALLS } from './before-plans.js?v=2612270148';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612270148';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612270148';
+import { STOPS9, add9 } from './before-steps.js?v=2612270148';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1375,6 +1376,65 @@ SCENES.kourionapollo = function (K) {
       film: 'the tone of the plaster, the light and the shadows.', bar: 'the sanctuary of Apollo Hylates at Kourion about AD 200, wall by wall on the excavators\' plan of 1950',
       recorded: 'the walls of the sanctuary, traced from the measured plan of the excavators (McFadden 1950, Plan I) and set on the ground to about 0.3 m: the temple of 13.50 by 8.35 m with four columns in front and a stair of eleven steps; the street of about 74 m from the paved square; the South Building of 60 by 18 m with its five halls (completed AD 102) and the Doric colonnade before it; the north-west building of 35 by 15 m with two naves and a stair of fifteen steps; the gate on the Paphos road with the West Building; the priest\'s house round a court; the baths outside the wall; the precinct wall; the round monument of 18 m for the sacred trees (place after the site\'s own plan and OpenStreetMap); the old altar east of the street; the palaestra, a court of 17.6 by 12.1 m with walks round it (outline of OpenStreetMap); all walls were coated with lime plaster and the South and West Buildings had tiled roofs.',
       assumed: 'every height (no source gives one); how much the ground rises to the north (the sources say only that it does); the roofs of tiles with four slopes over each room (tiles are recorded for the South and West Buildings only); the number of columns of the colonnade and of the palaestra and their plain capitals; the trees of the wood and of the round monument; the people. Left out: the two columns of the gate\'s porch and the Kourion Gate (no measured place read), the rooms inside the palaestra, the fittings inside the halls (a raised floor on three sides and twelve columns in each), and the building with the marble floor west of the street, which the plan of 1950 does not name.' } };
+};
+/* ===== (27.12.2026) KOURION ABOUT AD 450: THE BISHOP'S CHURCH AND ITS PRECINCT, wall by wall on the excavator's restored plan =====
+   A. H. S. Megaw, "Curium Basilica, Fig. Z, Restored Plan of Entire Complex" (Dumbarton Oaks; scale bar and 5 m grid): every wall and column traced by program (before-plan-kchurch.js). The plan names the parts:
+   East Street, N.-E. Portico, chapel, outer and inner vestibule, forecourt, Treasury, East Court, south court, Baptistery, Chrismarion, Apodyterion, north alley, Atrium, Diakonikon, South-West Court and S-W Fountain.
+   Read (kres/kourion_roman/findings.md): "Originally built in the beginning of the 5th century A.D." (Department of Antiquities); "a monoapsidal, three-aisled basilica"; twelve columns each side (the plan has them: 24 traced).
+   Measured on the plan: the church 36 m long inside from the west wall to the chord of the round end, the nave 10.5 m between the two rows of columns, each aisle about 6.4 m, a corridor of 5 to 6 m outside each aisle.
+   Ours (said in the Sources panel): every height, all roofs (the nave on two walls above the arcades, with the aisle and corridor roofs leaning against it; a half dome over the round end; tiled roofs over the rooms),
+   arches over the columns, the form of the fountain's basin, the people. Not drawn: the town round the precinct and the cliff south-west of it (this scene shows the precinct alone). */
+SCENES.kourionchurch = function (K) {
+  const T = K.THREE, PI = Math.PI, st = stone9(K), cl = (v) => Math.max(0, Math.min(1, v)), L = 2.2, SC = 5 / 107, F = frame9(0, 0, -64.6 * PI / 180), P = (xd, yd) => F.p((xd - 1175) * SC, (yd - 960) * SC), M = (px) => px * SC;
+  const y9 = (x, z) => { const e = 190 - Math.hypot(x, z), q = cl(e / 90), n = Math.sin(x / 15) * Math.cos(z / 17) * .15 * cl((Math.hypot(x, z) - 70) / 30); return (L + n) * q * q * (3 - 2 * q) - L - .8 * (1 - cl(e / 26)); };
+  const ax = (a, b, c, d) => { const o = []; for (let v = a; v < c; v += 12) o.push(v); for (let v = c; v < d; v += 4) o.push(v); for (let v = d; v < b; v += 12) o.push(v); o.push(b); return o; }, near = (x, z) => Math.hypot(x, z) < 62;
+  hill9(K, ax(-200, 200, -64, 64), ax(-200, 200, -64, 64), y9, 5, (x, z) => (near(x, z) ? 0 : .6 * cl((Math.hypot(x, z) - 62) / 30)));
+  const plaster = K.mat('mud', 1, 1, { tile: 5, color: 0xf3ecdc }), tileM = K.plain(0xb3623e, { rough: .9, side: T.DoubleSide }), Pid = (u, v) => [u, v], Z = (...z) => KCHURCH.walls.filter((q) => z.includes(q.z));
+  const HA = 7, HW = 4.6;
+  planWalls9(K, Z('A'), Pid, -.5, HA, plaster); planWalls9(K, Z('LA'), Pid, 3, HA, plaster); planWalls9(K, Z('W'), Pid, -.5, HW, plaster); planWalls9(K, Z('L'), Pid, 2.5, HW, plaster); planWalls9(K, Z('F'), Pid, 0, .8, st.lime);
+  const paved = (pts, m, y = .04) => { const sh = new T.Shape(pts.map((q) => new T.Vector2(q[0], -q[1]))), g = new T.ShapeGeometry(sh); g.rotateX(-PI / 2); return K.mesh(g, m, 0, y, 0); }, rect = (x0, y0, x1, y1) => [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)];
+  paved([[690, 258], [1558, 258], [1558, 1790], [990, 1790], [990, 1798], [657, 1798], [657, 1650], [134, 1650], [134, 1108], [402, 1108], [402, 592], [690, 592]].map((q) => P(q[0], q[1])), st.slab(66, 72)); /* one floor of slabs inside the outline of the precinct */
+  /* ---- the church: two rows of twelve columns under arches, a wall above each row, the roof of the nave on those walls ---- */
+  const top = [], TH = Math.atan2(.9033, .4289), roofs = [], roofOf = (pts, y, o) => roofs.push(...roofOver9(T, pts, y, { th: TH, over: .3, ...(o || {}) }));
+  let arcTop = 0; for (const x of [1060, 1284]) arcTop = arcade9(K, st, P(x, 588), P(x, 1336), 12, 4.6, .56, .05, { wall: plaster, over: 1 });
+  const box = (xd, yd, lu, lw, y, h, m) => { const q = P(xd, yd), b = K.mesh(new T.BoxGeometry(lu, h, lw), m, q[0], y + h / 2, q[1]); b.rotation.y = F.ry; return b; }, HN = 11.4;
+  for (const x of [1060, 1284]) top.push(box(x, 962, .7, M(1352 - 572) + .7, arcTop - .05, HN - arcTop + .05, plaster));
+  for (const y of [572, 1352]) top.push(box(1172, y, M(224), .7, HA - .05, HN - HA + .05, plaster));
+  { const n0 = roofs.length; const c = P(1172, 962), l = M(1352 - 572) + 1.2, w = M(224) + 1.5; const k = K.group.children.length; gable9(K, st, c, l, w, HN, HN + 2.1, 25.4 * PI / 180, st.lime2); top.push(...K.group.children.slice(k)); }
+  /* the aisles lean on the nave, the outer corridors and the narthex lean on the aisles */
+  slope9(K, st.tile(36, 7), P(925, 1352), P(925, 572), M(1060 - 925) + .2, HA, 8.7); slope9(K, st.tile(36, 7), P(1425, 572), P(1425, 1352), M(1425 - 1284) + .2, HA, 8.7);
+  slope9(K, st.tile(36, 6), P(812, 1352), P(812, 572), M(925 - 812), HW, 5.9); slope9(K, st.tile(36, 6), P(1548, 572), P(1548, 1352), M(1548 - 1425), HW, 5.9); slope9(K, st.tile(34, 5), P(1548, 1446), P(812, 1446), M(1446 - 1356), HW, 5.9);
+  /* the round end: the traced wall carries a half dome */
+  { const G = new T.Group(), q = P(1175, 572), r = M(118); G.position.set(q[0], HA, q[1]); G.rotation.y = 25.4 * PI / 180; K.add(G); const dg = new T.SphereGeometry(r, 28, 10, 0, PI, 0, PI / 2); dg.rotateY(PI / 2); dg.scale(1, .82, 1); G.add(new T.Mesh(dg, st.mortar)); }
+  /* ---- the court before the baptistery (atrium): its columns as traced, a beam on them, roofs leaning from the walls round it, the six-sided fountain ---- */
+  { const list = []; for (const c of KCHURCH.cols) if (c[2] > 392 && c[2] < 692 && c[3] > 1182 && c[3] < 1490) list.push([c[0], .05, c[1], 0]); many9(K, col9(T, 3.4, .46, 'doric'), st.marble, list);
+    const A = [P(403, 1196), P(678, 1196), P(678, 1476), P(403, 1476)]; for (let i = 0; i < 4; i++) beam9(K, st.lime, A[i], A[(i + 1) % 4], 3.45, .5, .3, .5);
+    slope9(K, st.tile(13, 4), P(678, 1196), P(403, 1196), M(1196 - 1114), 3.75, HW - .1); slope9(K, st.tile(13, 4), P(403, 1196), P(403, 1476), M(403 - 327), 3.75, HW - .1); slope9(K, st.tile(13, 3), P(403, 1476), P(678, 1476), M(1518 - 1476), 3.75, HW - .1); slope9(K, st.tile(13, 4), P(678, 1476), P(678, 1196), M(750 - 678), 3.75, HW - .1);
+    const q = P(560, 1340), hex = new T.CylinderGeometry(2.55, 2.55, .75, 6, 1, true), hm = K.plain(0xe9e1d0, { rough: .8, side: T.DoubleSide }); K.mesh(hex, hm, q[0], .375, q[1]); const hi = new T.CylinderGeometry(2.15, 2.15, .75, 6, 1, true); K.mesh(hi, hm, q[0], .375, q[1]); const rim = new T.RingGeometry(2.15, 2.55, 6); rim.rotateX(-PI / 2); K.mesh(rim, st.lime, q[0], .75, q[1]); const wat = new T.CircleGeometry(2.15, 6); wat.rotateX(-PI / 2); K.mesh(wat, st.water(), q[0], .6, q[1]).userData.noShadow = 1; K.mesh(new T.CylinderGeometry(.3, .36, 1.5, 12), st.marble, q[0], .75, q[1]); }
+  /* the baptistery's own columns and those of the porch at the north-east corner */
+  { const list = []; for (const c of KCHURCH.cols) if ((c[2] > 478 && c[2] < 620 && c[3] > 720 && c[3] < 990) || (c[3] < 275 && c[2] > 700 && c[2] < 900)) list.push([c[0], .05, c[1], 0]); many9(K, col9(T, 3.6, .46, 'doric'), st.marble, list); }
+  /* ---- roofs over the rooms: every closed room of the trace (not the east court, not the north corridor), and the rooms whose walls the plan leaves open at a door wider than the trace closes ---- */
+  for (const r of KCHURCH.rooms) { if (r.n === 7 || r.n === 9) continue; roofOf(r.o, HW); }
+  for (const [x0, y0, x1, y1] of [[752, 1118, 806, 1522], [692, 352, 772, 452], [778, 352, 912, 472], [778, 480, 912, 576], [692, 262, 912, 346], [800, 1528, 986, 1602], [890, 1602, 986, 1760], [655, 1655, 800, 1790], [1300, 345, 1560, 432]]) roofOf(rect(x0, y0, x1, y1), HW);
+  { const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(roofs, 3)); rg.computeVertexNormals(); const rm = K.mesh(rg, tileM, 0, 0, 0); if (typeof window !== 'undefined' && window.SLNOROOF) { rm.visible = false; for (const o of top) o.visible = false; } }
+  /* trees round the precinct, people in the court and before the church */
+  grove9(K, wood9(K, 150, -185, 185, -185, 185, y9, (x, z) => Math.hypot(x, z) > 66 && Math.hypot(x, z) < 180, ['olive', 'olive', 'pine', 'bush']));
+  const who = (xd, yd, face, o = {}) => K.person({ at: P(xd, yd), face, ...o });
+  who(540, 1300, 120, {}); who(600, 1392, 300, { woman: true }); who(470, 1250, 60, {}); who(1170, 1400, 64, {}); who(1230, 1408, 80, { woman: true }); who(1290, 1560, 200, {}); who(860, 300, 150, {});
+  K.person({ at: P(1100, 300), walk: [P(950, 300), P(1380, 300), P(1100, 300)], speed: .8 });
+  let open = -1; const show = (b) => { b = b ? 1 : 0; if (b === open) return; open = b; for (const o of top) o.visible = !b; }; show(0);
+  const Lb = (xd, yd, y, text, far) => { const q = P(xd, yd); return [q[0], y, q[1], text, 'note', far]; };
+  return { top: 16, lift: L, yAt: y9, cut: null, shadowR: 90,
+    labels: [Lb(1172, 900, 15.5, 'The church: 36 m long, three halls side by side', 900), Lb(1175, 520, 11, 'The round end, under a half dome', 900), Lb(545, 860, 8.5, 'The baptistery', 900), Lb(560, 1340, 4.5, 'A court with a six-sided fountain', 900),
+      Lb(1064, 1668, 8, 'The room of the deacons', 900), Lb(1300, 1640, 3.5, 'A second fountain', 900), Lb(1060, 960, 8, 'Twelve columns on each side', 300), Lb(1172, 1100, 3, 'The middle hall, 10.5 m wide', 300),
+      Lb(716, 990, 7.5, 'Here they undress', 300), Lb(716, 700, 7.5, 'Here they are anointed', 300)],
+    note: { say: { 'later-kourion-church 1': 'the bishop\'s church of Kourion and its precinct as the excavator restored them on plan: the church, the baptistery with its court, the room of the deacons, courts with two fountains and the rooms round them',
+        'later-kourion-church 2': 'the church with the roof of its middle hall taken off: two rows of twelve columns, measured on the plan 3.2 m apart, a middle hall of 10.5 m, an aisle of about 6.4 m on each side, a round end; 36 m long inside',
+        'later-kourion-church 3': 'the baptistery beside the court with the six-sided fountain; the plan names the rooms beside it Apodyterion (for undressing) and Chrismarion (for anointing)' },
+      film: 'the tone of the plaster, the light and the shadows.', bar: 'the bishop\'s church of Kourion with its precinct, built at the beginning of the 400s AD, wall by wall on the excavator\'s restored plan',
+      recorded: 'every wall and column of the bishop\'s precinct as A. H. S. Megaw restored it on plan (Curium Basilica, Fig. Z; traced by program, set on the ground to about 2 m): a church of three halls with one round end, twelve columns on each side, 36 m long inside, the middle hall 10.5 m wide; a corridor outside each aisle; on the plan are named the East Street, the N.-E. Portico, a chapel, outer and inner vestibule, Treasury, East Court, Baptistery with Chrismarion and Apodyterion, the Atrium, the Diakonikon and the South-West Court with its fountain; built at the beginning of the 5th century AD, altered in the 6th, destroyed in the 7th.',
+      assumed: 'every height; all roofs (the middle hall on two walls above the columns with the aisles, corridors and narthex leaning against it, a half dome over the round end, tiled roofs with four slopes over the rooms); round arches over the columns; the basin of the six-sided fountain; the trees and the people. The town round the precinct and the cliff south-west of it are not drawn. In the third picture the roof of the middle hall and the walls that carry it are taken away, so that the columns can be seen.' },
+    update(dt, form, step) { show(step === 2); } };
 };
 const read9 = (text) => eval(text); for (const k in SCENES) if (!had9.has(k)) SCENES[k].read9 = read9;
 add9({ stone9, many9, colonnade9, cavea9, scaena9, stoa9, temple9, vault9, dome9, tileTown9, blocks9, ring9, aqueduct9, apse9, domeRoom9, arcade9, basilica9, salamisGym9 }, read9);
