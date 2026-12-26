@@ -4,8 +4,9 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker } from './before-scenes.js?v=2612262029';
-import { STOPS9, add9 } from './before-steps.js?v=2612262029';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker } from './before-scenes.js?v=2612262240';
+import { KITION_WALLS } from './before-plans.js?v=2612262240';
+import { STOPS9, add9 } from './before-steps.js?v=2612262240';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1088,6 +1089,98 @@ SCENES.paphostombs = function (K) {
     note: { film: 'the light and the shadows.', bar: 'The Tombs of the Kings at Paphos, on the points of OpenStreetMap', say: { 'later-paphos 5': 'the Tombs of the Kings: courts sunk in the rock, each with porticoes of Doric columns round it; Tombs 3 and 4 are seen here, with the stairs that lead down to them' },
       recorded: 'the positions of Tombs 3, 4, 5, 7 and 8 (OpenStreetMap); each court sunk in the living rock with covered porticoes round it, columns or pillars of the Doric order, a frieze of triglyphs and metopes; Tomb 3 with columns without bases and a covered stair in the north-west corner with a well; Tomb 4 with columns 0.35 m across at about 1.60 m centres on three sides and pillars on the entrance side, a court about 3 m deep; Tomb 5 with twelve large pillars, each side with the porticoes nearly 15 m, a court 5.0 to 5.5 m deep, a stair 2.8 m wide and a well in the middle; Tomb 7 with four Doric columns on each side; Tomb 8 without a court: a block of rock with four wings round it, the court 16 by 12 m, the west wing 3.25 m wide, a built front like a temple and two stone falcons; the rock plastered and painted',
       assumed: 'the size of the courts of Tombs 3, 4 and 7 (not published: about 14 m a side with the porticoes, like Tomb 5), the depth of Tombs 3, 7 and 8, the width of the porticoes, the number of columns of Tomb 3 and the size of the pillars; where the stairs lie and how long they are (only that of Tomb 5 is measured); the colour of the plaster; the line of the shore (taken from the boundary of the site; good to about 60 m) and the height of the rock terrace; the form of the temple front and the falcons of Tomb 8; Tombs 1, 2, 6 and 9, the great mound and the quarries are not built' } };
+};
+/* ===== (26.12.2026, night) WALLS FROM A PUBLISHED PLAN ===== A plan traced by program (before-plans.js) is set up as it is drawn: every outline is pushed up from y0 to y1.
+   polys: [{ o: outline, h: [holes] }] in the plan's own metres; P(u, v) gives the place in the scene. The picture on the walls is laid in metres (uvk makes its stones larger or smaller). */
+function planWalls9(K, polys, P, y0, y1, mat, uvk = 1) {
+  const T = K.THREE, gs = [], V2 = (q) => { const p = P(q[0], q[1]); return new T.Vector2(p[0], -p[1]); };
+  for (const q of polys) { const sh = new T.Shape(q.o.map(V2)); for (const h of q.h || []) sh.holes.push(new T.Path(h.map(V2))); const g = new T.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false, curveSegments: 1 }); g.rotateX(-Math.PI / 2); gs.push(g); }
+  if (!gs.length) return null; const g = gs.length > 1 ? mergeGeometries(gs) : gs[0]; if (uvk !== 1) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * uvk, uv.getY(i) * uvk); }
+  return K.mesh(g, mat, 0, y0, 0);
+}
+/* ===== KITION, THE TEMPLE QUARTER AT KATHARI ABOUT 1200 BC, ON ITS MEASURED PLAN (26.12.2026; owner: "placement and design of all the findings has to be true to location") =====
+   Walls: traced by program from the plan of Floor III (Braun, Barnes and Manolova 2026, fig. 3, after Karageorghis and Demas 1985, plans V and VII), set to the scale of the excavator's own plan
+   (Karageorghis, CRAI 1973, fig. 1), because the printed scale bar of the plan of 2026 makes everything 16 per cent too large (scratchpad kres/kition/findings.md, section 6).
+   Frame: u = metres along the long axis of Temple 1 from its west face (bearing 97 degrees), v = metres towards the town wall; the middle of Temple 1 is the middle of the scene.
+   From the excavator's reports (read word for word in findings.md): Temple 1 is "une grande cour rectangulaire" with three entrances, its holy-of-holies a corridor in three compartments across the west end,
+   "la seule piece couverte de l'edifice"; a basin of 4.60 by 1.80 m and 90 cm deep cut in the rock, a well before the holy-of-holies; the south front of great smooth blocks on a podium, with the ship pictures on
+   its OUTER face (seven upright blocks, 1.4 to 1.5 m high and 2.4 to 3.1 m long; 19 pictures published in 1985, by block 1, 3, 5, 1, 4, 2, 3; most 18 to 40 cm long); Temple 2 with a hearth-altar and a table of offerings
+   behind a low screen; Temples 4 and 5; Temenos A with its two altars; the workshops between Temple 1 and the town wall (Room 16 with three pillar bases and two doors into Temenos A: plan of 1973);
+   the town wall, 2.40 m thick, rough stone to 1.25 m and sun-dried brick above; the wall turns south at the East Gate, Tower B on the south side of the gate.
+   Ours (said in the Sources panel): every height; the flat roofs; the doors of the three rooms of the holy-of-holies (one in the middle of each); the form of the ships; the people. Left out, because no plan
+   read gives their places: the pillars of the porticoes in Temples 2, 4 and 5, the benches, the pits in the court of Temple 1 (read as a garden by the excavator, doubted in the final report), the furnaces. */
+MORE9.kition = function (K) {
+  const T = K.THREE, PI = Math.PI, st = stone9(K), F = frame9(-15.5, -12.3, -7 * PI / 180), P = (u, v) => F.p(u, -v), ry = F.ry, Z = (...z) => KITION_WALLS.filter((q) => z.includes(q.z));
+  const rub = K.mat('rubble', 1, 1, { tile: 3.2, color: 0xf0e8d8 }), brick = K.mat('mud', 1, 1, { tile: 4, color: 0xe9dcc0 }), ashK = ashlarMaker(K)(1, 1), roofM = K.mat('mud', 1, 1, { tile: 5, color: 0xdccaa4 }), rock = K.mat('earth', 1, 1, { tile: 6, color: 0xf4efe4, normal: false }), blockM = K.plain(0xece3cf, { rough: .85 });
+  ashK.color.setHex(0xf6efe0);
+  const slab = (pts, y0, y1, m) => planWalls9(K, [{ o: pts, h: [] }], P, y0, y1, m), box = (u, v, lu, lv, y, h, m) => { const q = P(u, v), b = K.mesh(new T.BoxGeometry(lu, h, lv), m, q[0], y + h / 2, q[1]); b.rotation.y = ry; return b; };
+  /* made in three goes, so that the film does not stand still while the quarter is set up: the walls now, the rest when the maker calls more[0] and more[1] */
+  /* the walls of the plan */
+  planWalls9(K, Z('W', 'WZ'), P, 0, 1.25, rub); planWalls9(K, Z('W', 'WZ'), P, 1.25, 5.2, brick);
+  planWalls9(K, Z('T1'), P, 0, 5.2, ashK, .42);
+  planWalls9(K, Z('T2', 'T4', 'T5'), P, 0, 1.2, rub); planWalls9(K, Z('T2', 'T4', 'T5'), P, 1.2, 4.2, brick);
+  planWalls9(K, Z('P2'), P, 0, 1.2, rub); planWalls9(K, Z('LO'), P, 0, .9, rub);
+  planWalls9(K, Z('O'), P, 0, .8, rub); planWalls9(K, Z('O'), P, .8, 3.2, brick);
+  /* Room 16 of the workshops after the plan of 1973: its east wall in three pieces with two doorways, its north wall, three pillar bases in a row */
+  slab([[22.17, 10.88], [23.27, 10.88], [23.27, 9.13], [22.17, 9.13]], 0, 3.2, brick); slab([[22.46, 7.51], [23.32, 7.51], [23.32, 3.65], [22.46, 3.65]], 0, 3.2, brick); slab([[22.36, 1.86], [23.83, 1.86], [23.83, -.06], [22.36, -.06]], 0, 3.2, brick);
+  slab([[23.34, 10.82], [23.48, 9.61], [16.11, 8.78], [15.97, 9.99]], 0, 3.2, brick);
+  for (const [u, v] of [[19.65, 9.01], [19.87, 5.89], [19.77, 2.73]]) { box(u, v, .7, .7, 0, .3, blockM); const q = P(u, v); K.mesh(new T.CylinderGeometry(.17, .2, 2.9, 10), st.wood, q[0], 1.75, q[1]); }
+  const part2 = () => {
+  /* Temple 1: the floor of rock, the roof over the three rooms of the holy-of-holies with a lintel over each door, the basin, the well */
+  slab([[-.1, 0], [30.8, .2], [30.7, -21.4], [-.2, -21.1]], 0, .05, rock);
+  slab([[-.45, .3], [5.8, .25], [5.65, -20.5], [-.5, -21.5]], 5.2, 5.5, roofM);
+  for (const v of [-4.35, -9.7, -14.9]) box(4.95, v, 1.9, 1.24, 2.3, 2.9, ashK);
+  pool9(K, st, P(16.28, -6.1), 4.6, 1.8, ry, 0, { rim: .28 });
+  const well = (u, v, r) => { const q = P(u, v), g = new T.CylinderGeometry(r + .22, r + .26, .5, 18, 1, true); K.mesh(g, st.lime2, q[0], .25, q[1]); const top = new T.RingGeometry(r, r + .22, 18); top.rotateX(-PI / 2); K.mesh(top, st.lime, q[0], .5, q[1]); const d = new T.CircleGeometry(r, 18); d.rotateX(-PI / 2); K.mesh(d, st.dark, q[0], .2, q[1]).userData.noShadow = 1; };
+  well(9.22, -8.8, .45); well(7.24, 8.26, .4); well(7.86, 3.63, .4);
+  box(4.66, 6.87, 1.4, 2.8, 0, .55, rub); /* the bench or pier in workshop 12 */
+  /* workshop 12, not roofed, with benches along its east and west walls; remains of hearths, bellows, clay crucibles and copper slag mixed with ash lay on its floors (Karageorghis 1973, p. 527): one hearth, two crucibles and a heap of slag stand for them; where in the room they lay is not recorded */
+  box(2.2, 5.2, .5, 7.6, 0, .45, rub); box(8.45, 7.2, .5, 4.6, 0, .45, rub);
+  { const q = P(5.3, 2.9), fire = K.plain(0xff8a3a, { rough: 1 }); const ring = K.mesh(new T.CylinderGeometry(.55, .6, .28, 14, 1, true), st.lime2, q[0], .14, q[1]); const top = new T.RingGeometry(.4, .55, 14); top.rotateX(-PI / 2); K.mesh(top, st.lime, q[0], .28, q[1]); const coal = new T.CircleGeometry(.4, 14); coal.rotateX(-PI / 2); K.mesh(coal, fire, q[0], .2, q[1]).userData.noShadow = 1;
+    for (const [u, v] of [[6.15, 3.3], [6.3, 2.6]]) { const b = P(u, v); K.mesh(new T.CylinderGeometry(.14, .09, .16, 10), K.plain(0xb9835c, { rough: 1 }), b[0], .08, b[1]); }
+    let sd = 5; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, slag = K.plain(0x4a433e, { rough: 1 }), list = []; for (let i = 0; i < 26; i++) { const a = rn() * TAU, r = Math.sqrt(rn()) * .7, b = P(6.3 + Math.cos(a) * r, .95 + Math.sin(a) * r * .7), s = .1 + rn() * .14; list.push([b[0], s * .45 + (.7 - r) * .22, b[1], rn() * 3, s, s * .8, s]); } many9(K, new T.DodecahedronGeometry(1, 0), slag, list); }
+  /* the south front: a podium, on it the seven upright blocks, and on their outer faces the ships, scratched small (most 18 to 40 cm long) */
+  box(13, -20.86, 20.9, .7, 0, .3, blockM);
+  { const ends = [2.94, 6.05, 9.08, 12.12, 15.09, 17.85, 20.27, 23.1], count = [1, 3, 5, 1, 4, 2, 3], PX = 200; let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < 7; i++) { const u0 = ends[i] + .012, u1 = ends[i + 1] - .012, len = u1 - u0, um = (u0 + u1) / 2; box(um, -20.56, len, .5, .3, 1.45, blockM);
+      const cv = document.createElement('canvas'); cv.width = Math.round(len * PX); cv.height = Math.round(1.45 * PX); const c = cv.getContext('2d'); c.fillStyle = '#ece3cf'; c.fillRect(0, 0, cv.width, cv.height);
+      for (let k = 0; k < 260; k++) { c.fillStyle = 'rgba(' + (rnd() < .5 ? '120,100,70' : '255,250,235') + ',' + (.008 + rnd() * .02).toFixed(3) + ')'; c.beginPath(); c.arc(rnd() * cv.width, rnd() * cv.height, 3 + rnd() * 16, 0, TAU); c.fill(); }
+      c.strokeStyle = 'rgba(96,76,52,.9)'; c.lineWidth = 2.2; c.lineCap = 'round'; c.lineJoin = 'round';
+      for (let n = 0; n < count[i]; n++) { const L = (.2 + rnd() * .22) * PX, H = L * (.42 + rnd() * .2), x = cv.width * (n + .5) / count[i] + (rnd() - .5) * 20, y = cv.height * (.38 + rnd() * .36);
+        c.beginPath(); c.moveTo(x - L / 2, y - H * .5); c.quadraticCurveTo(x - L * .45, y, x - L * .22, y); c.lineTo(x + L * .24, y); c.quadraticCurveTo(x + L * .46, y - H * .04, x + L / 2, y - H * .62); c.stroke();
+        c.beginPath(); c.moveTo(x - L * .3, y + H * .07); c.lineTo(x + L * .3, y + H * .07); c.stroke();
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - H); c.moveTo(x - L * .27, y - H * .9); c.lineTo(x + L * .27, y - H * .9); c.moveTo(x, y - H); c.lineTo(x - L * .44, y - H * .3); c.moveTo(x, y - H); c.lineTo(x + L * .44, y - H * .38); c.stroke();
+        if (n < count[i] - 1) { c.fillStyle = 'rgba(96,76,52,.85)'; for (let d = 0; d < 5; d++) { c.beginPath(); c.arc(x + L * .62 + d * 9, y + H * .12, 1.7, 0, TAU); c.fill(); } } }
+      const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; const q = P(um, -20.815), m = K.mesh(new T.PlaneGeometry(len, 1.45), K.formed(new T.MeshStandardMaterial({ map: tx, roughness: .85, metalness: 0 })), q[0], .3 + .725, q[1]); m.rotation.y = ry; m.userData.noShadow = 1; } }
+  /* the south-east entrance: two low steps up from the street and a sill; the threshold of the north-east entrance */
+  box(27.05, -22.55, 4.2, .5, 0, .12, blockM); box(27.05, -22.05, 4.2, .5, 0, .24, blockM); box(27.15, -20.4, 4, 1.6, 0, .3, blockM); box(33.85, -3.4, .5, 3.7, 0, .07, rub);
+  };
+  const part3 = () => {
+  /* Temple 2: the hearth-altar with its ashes and the table of offerings; Temple 5: the hearth-altar "in the central part" */
+  box(36.07, -18.94, 1.3, 1.3, 0, .32, rub); box(36.07, -18.94, .9, .9, .32, .03, st.dark); box(37.36, -21.97, 1.1, .9, 0, .35, blockM);
+  { const q = P(66.6, -22.4); K.mesh(new T.CylinderGeometry(.75, .8, .3, 20), rub, q[0], .15, q[1]); K.mesh(new T.CylinderGeometry(.55, .55, .03, 20), st.dark, q[0], .315, q[1]); }
+  /* Temenos A: the oval altar for burnt offerings and the built altar of cut stone with the horns of consecration (plan of 1973) */
+  { const q = P(28.19, 7.54), a = K.mesh(new T.CylinderGeometry(.75, .8, .3, 20), rub, q[0], .15, q[1]); a.scale.set(1.3, 1, .85); a.rotation.y = ry; const b = K.mesh(new T.CylinderGeometry(.5, .5, .03, 20), st.dark, q[0], .315, q[1]); b.scale.set(1.3, 1, .85); b.rotation.y = ry; }
+  box(27.08, 4.17, 1.4, 1.1, 0, 1, blockM); box(27.08, 4.17, 1.6, 1.3, 1, .12, blockM); box(26.55, 4.17, .22, .9, 1.12, .5, blockM); box(27.61, 4.17, .22, .9, 1.12, .5, blockM); box(27.08, 4.17, .84, .9, 1.12, .16, blockM);
+  /* flat roofs of earth where the plan has closed rooms: the workshops beside Temple 1, Room 35, the two buildings west of the temple, the holy-of-holies of Temples 4 and 5 */
+  slab([[9.3, 10.75], [16.1, 11.2], [17.75, .15], [9.3, .15]], 3.2, 3.45, roofM); slab([[16.2, 10.1], [23.45, 10.95], [23.95, .1], [17.6, .1]], 3.2, 3.45, roofM);
+  slab([[36.4, 10.3], [43.55, 8.0], [43.5, 3.9], [36.7, 4.8]], 3.2, 3.45, roofM);
+  slab([[-8.4, 7.4], [-.3, 7.2], [-.2, .9], [-8.1, .9]], 3.2, 3.45, roofM); /* the small stores north-west of the temple */
+  /* the court west of the temple (plan of 1973): a round kiln of sun-dried brick for bone ash, 3.6 m across, and a round pit of 2.2 m */
+  { const q = P(-8.7, -.09), g = new T.CylinderGeometry(1.8, 1.8, 1.1, 28, 1, true), kb = K.mat('mud', 11, 1.1, { tile: 4, color: 0xe2d2b4, side: T.DoubleSide }); K.mesh(g, kb, q[0], .55, q[1]); const g2 = new T.CylinderGeometry(1.25, 1.25, 1.1, 28, 1, true); K.mesh(g2, kb, q[0], .55, q[1]); const top = new T.RingGeometry(1.25, 1.8, 28); top.rotateX(-PI / 2); K.mesh(top, K.mat('mud', 3.6, 3.6, { tile: 4, color: 0xe2d2b4 }), q[0], 1.1, q[1]); const ash = new T.CircleGeometry(1.25, 28); ash.rotateX(-PI / 2); K.mesh(ash, K.plain(0x8f887c, { rough: 1 }), q[0], .12, q[1]).userData.noShadow = 1;
+    const r = P(-1.86, -1.17), rim = new T.RingGeometry(1.1, 1.3, 24); rim.rotateX(-PI / 2); K.mesh(rim, st.lime, r[0], .07, r[1]).userData.noShadow = 1; const pit = new T.CircleGeometry(1.1, 24); pit.rotateX(-PI / 2); K.mesh(pit, K.plain(0x6f685e, { rough: 1 }), r[0], .06, r[1]).userData.noShadow = 1; }
+  slab([[-8.6, -4.8], [-.6, -4.5], [-.5, -9.15], [-8.7, -9.45]], 3.2, 3.45, roofM); slab([[-8.2, -13.1], [-1.4, -12.9], [-.9, -21.6], [-7.9, -21.95]], 3.2, 3.45, roofM);
+  slab([[58.9, -15.0], [61.5, -15.8], [60.75, -24.3], [57.3, -25.1]], 4.2, 4.45, roofM);
+  /* people: in the court by the basin, at the altars, in the street, and one who scratches a ship into the south front */
+  const who = (u, v, face, o = {}) => K.person({ at: P(u, v), face, ...o });
+  who(11.3, -21.5, 173, {}); who(16.4, -22.6, 160, { woman: true }); who(19.5, -9.2, 250, {}); who(21, -8.2, 110, { woman: true }); who(12, -4.2, 160, {});
+  who(29.6, 6.6, 300, {}); who(30.4, 4.2, 280, { woman: true }); who(37.9, -19.6, 265, {}); who(4.4, 3.2, 110, {}); who(6.9, 5.6, 200, { woman: true }); who(64.5, -20.5, 100, { woman: true });
+  K.person({ at: P(40, -29.5), walk: [P(52, -30.5), P(20, -27), P(-4, -24.5)], speed: .9 }); K.person({ at: P(56, -9), walk: [P(70, -16), P(84, -22.5), P(92, -24)], speed: .85, woman: true });
+  K.prop('planter_pot_clay', ...P(3.2, 2.2), 1.5, 1); K.prop('planter_pot_clay', ...P(3.4, 3.6), 1.3, 2); K.prop('jug_01', ...P(36.4, -21.2), 1.4, .4); K.prop('wicker_basket_01', ...P(11.2, 1.4), 1, .6);
+  };
+  const L = (u, v, y, text, far) => { const q = P(u, v); return [q[0], y, q[1], text, 'note', far]; };
+  return { P, more: [part2, part3], labels: [L(17, -8, 7.2, 'The largest temple: a walled court, 34 by 22 m', 3000), L(13, -20.9, 3.2, 'Ships scratched into the great blocks', 90), L(40, 6, 14, 'The temples, against the northern wall', 3000),
+    L(16.3, -6.1, 2.2, 'A basin cut into the rock', 300), L(2.6, -10.5, 7.4, 'Three rooms for the god, under the only roof', 300), L(13, 6, 5.4, 'Workshops for copper', 300), L(86, -23, 8, 'The East Gate', 3000)] };
 };
 const read9 = (text) => eval(text); for (const k in SCENES) if (!had9.has(k)) SCENES[k].read9 = read9;
 add9({ stone9, many9, colonnade9, cavea9, scaena9, stoa9, temple9, vault9, dome9, tileTown9, blocks9, ring9, aqueduct9, apse9, domeRoom9, arcade9, basilica9, salamisGym9 }, read9);

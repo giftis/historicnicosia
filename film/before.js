@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612262029';
-import { buildGlyph } from './before-glyphs.js?v=2612262029'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612262029';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612262029';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612262029'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612262029'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612262029'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612262029'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612262029';
-import { FILM_SOURCES } from './before-sources.js?v=2612262029';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612262240';
+import { buildGlyph } from './before-glyphs.js?v=2612262240'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612262240';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612262240';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612262240'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612262240'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612262240'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612262240'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612262240';
+import { FILM_SOURCES } from './before-sources.js?v=2612262240';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -32,7 +32,7 @@ const FILM_LABELS = { klimonas: { 1: [0, 1, 2, 6], 2: [3, 4, 5] }, wells: { 0: [
 const PLACEFIX9 = { 'Enkomi': [33.87028, 35.16583], 'Tamassos': [33.24389, 35.02917], 'Asprokremnos': [33.33944, 34.99611], 'Maroni': [33.38139, 34.74611], 'Maa Palaeokastro': [32.3628, 34.8538], 'Vounous': [33.37389, 35.315] };
 for (const m of MEMORIES) for (const p of m.places || []) { const f = PLACEFIX9[p.name] || PLACEFIX9[String(p.name).split(':')[0]]; if (f) { p.lon = f[0]; p.lat = f[1]; } } /* also 'Tamassos: king Admetos' */
 const PLACE9 = { hittiteships: { lon: 33.3, lat: 35.95 }, medinet: { lon: 32.6, lat: 25.72 } }; /* by scene name: for a scene that must stand somewhere else than its memory's place */
-Object.assign(PLACE9, { maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, souskioutomb: { lon: 32.58988, lat: 34.72855 } /* the cemetery of Laona, 285 m along the ridge from the village */, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.892193, lat: 35.176297 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 }, lapethos: { lon: 33.172, lat: 35.339 }, marion: { lon: 32.4331, lat: 35.0416 }, soloi: { lon: 32.8105, lat: 35.1391 }, chytroi: { lon: 33.4942, lat: 35.2518 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
+Object.assign(PLACE9, { kition: { lon: 33.63032, lat: 34.9232 } /* (26.12.2026) the middle of Temple 1: the outline of the excavation pit laid on the footpath round it in OpenStreetMap, good to about 4 m */, maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, souskioutomb: { lon: 32.58988, lat: 34.72855 } /* the cemetery of Laona, 285 m along the ridge from the village */, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.892193, lat: 35.176297 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 }, lapethos: { lon: 33.172, lat: 35.339 }, marion: { lon: 32.4331, lat: 35.0416 }, soloi: { lon: 32.8105, lat: 35.1391 }, chytroi: { lon: 33.4942, lat: 35.2518 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
 const FILM_SCENES = {
   walls: { scene: 'citywall', place: 1, near: { 1: [86, -4, 56, 17, 172, [3], 0, [8, 9, 10]] } },
   'copper-roads': { scene: 'coppermine', near: {} },
@@ -47,7 +47,7 @@ const FILM_SCENES = {
   vrysi: { scene: 'vrysi', near: { 0: [95, 64, 300, 38, 35, 8, 0, [0, 1, 2, 4]], 1: [-.4, -.5, 27, 12, -5, 5.4, 0, [0, 1, 2, 3, 4]] }, by: { 1: ['vrysihouse', 0] } },
   'two-towns': { scene: 'idalion', near: { 1: [-12, 8, 75, 38, -135, 24, 0, [0, 1, 2, 4]], 2: [-10, 46, 400, 25, 152, 4, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['tamassos', 1] } },
   philia: { scene: 'marki', near: { 1: [-1.5, 4.5, 20, 24, 8, 3.5, 0, [1, 2, 3, 4]], 3: [4, 0, 215, 40, -18, 2.5, 0, [6, 7, 8]] } },
-  kition: { scene: 'kition', near: { 1: [-5, 13, 30, 14, 7, 8.5, 0, [1]] } },
+  kition: { scene: 'kition', near: { 1: [-5.1, 9.9, 8.5, 5, 7, 7.15, 0, [1]] } },
   kingdoms: { scene: 'paphos', near: { 1: [1, -9, 60, 41, -36, 3, 0, [0, 1, 2]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
   sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, 3.6, 0, [0]], 1: [0, -4, 125, 42, 10, 3.5, 1, [1, 2, 3]] } },
@@ -132,7 +132,7 @@ const FILM_TEXT = { // the film's own wording, by memory and shared sentence (24
   "opheltas": { 2: "Later legend gives the new towns Greek founders. Salamis, it says, was founded by Teucer, a Greek hero who could not go home after the war at Troy." },
   "kingdoms": { 0: "After the old trading towns fall, new towns rise, most of them in the 1000s BC. Later each will have a king of its own. Here they are, the oldest first." },
   "kingdoms-1000s": { 0: "In the 1000s BC people of the island itself, from the valleys of Kalavasos and Maroni, found Amathus on a hill where nobody lived before. People of the Kouris valley make Kourion their harbour town.", 2: "Two inland towns appear last. Tamassos has tombs and copper works from the Bronze Age. Of Chytroi almost nothing has been found: only its name on a later list of kings, and a legend of a founder called Chytros." },
-  "kition": { 2: "After about 850 BC settlers from Phoenicia, on the coast opposite, rebuild the temples for their own gods. One becomes a sanctuary of Astarte, the great goddess of the Phoenicians." },
+  "kition": { 0: "At Kition, where Larnaca is today, a town wall goes up in the 1200s BC, and temples of large cut blocks. Five have been found. Four of them stand together about 1200 BC; the largest measures 34 by 22 m.", 1: "On the outer face of its south wall people scratch small pictures of ships into the great blocks, most of them 20 to 40 cm long. Nineteen were published in 1985; a study of 2026 counts more.", 2: "After about 850 BC settlers from Phoenicia, on the coast opposite, rebuild the temples for their own gods. One becomes a sanctuary of Astarte, the great goddess of the Phoenicians." },
   "copper-roads": { 0: "The copper lies inland, in the foothills of Troodos, and two kingdoms sit on it: Tamassos and Idalion. The Greek poet Homer names a market for copper called Temese; that is probably Tamassos.", 2: "As Enkomi fades, its wide lands in the east lie open. The inland towns Ledra and Tamassos seem to reach for them, and Idalion, rising beside the ore, takes from Kition the richest copper ground it had." },
   "salamis": { 0: "Salamis, which took the place of Enkomi, has grown rich. In the 700s and 600s BC its rulers are buried in great tombs with rich gifts, some brought from Egypt and Syria.", 1: "The dead come to the grave on a hearse. A war chariot goes with them, and the horses are killed there in their honour.", 2: "In one tomb stand thrones decorated with ivory and a bronze cauldron ringed with the heads of griffins. These are the funerals that Homer, the poet of the war at Troy, describes." },
   "kingdom-ties": { 2: "In the copper hills, near Vavla, stands another one, perhaps where the lands of Amathus, Idalion, Kition and Tamassos met." },
@@ -160,8 +160,10 @@ const FILM_STEPS = {
   khirokitia: [[2, 'Tenta, 6 km away, is far smaller: some forty buildings on a low hill, for 150 people at most.', [-55, 8, 230, 24, -22, 16, 0, [0, 1, 2, 3]], ['tenta', 1], 'Tenta'],
     [2, 'Inside one of its houses, a pillar carries the only wall painting of its time known in Cyprus: two people in red paint on cream plaster, their arms raised. The better kept of the two is about 40 cm tall.', [-2.2, 14.4, 2.9, 17, -90, 20.3, 0, [5]], ['tenta', 1], 'Tenta']],
   'erimi-workshop': [1, 'In the open court of the workshops basins are cut into the rock. The largest together held about 8,000 litres, as much as fifty bathtubs. Cloth was dyed here.', [5, -11, 52, 47, -20, 26, 0, [0, 1, 9]], null, 'Erimi'],
-  kition: [[0, 'The temples stand against the northern town wall. North of the wall, at that time, lay a bay of the sea.', [25, -5, 190, 30, 0, 0, 0, [0, 2]], null, 'Kition'],
-    [0, 'Behind them lies the town on its low plateau: its wall runs about 1,900 m from end to end and the town is up to 900 m wide.', [-150, 850, 2300, 62, 90, 0, 0, [3, 4, 5, 6]], null, 'Kition']],
+  kition: [[0, 'The temples stand against the northern town wall. North of the wall, at that time, lay a bay of the sea.', [23, 2, 165, 33, 0, 6, 0, [2, 13]], null, 'Kition'],
+    [0, 'Behind them lies the town on its low plateau: its wall runs about 1,900 m from end to end and the town is up to 900 m wide.', [-150, 850, 2300, 62, 90, 0, 0, [3, 4, 5, 6]], null, 'Kition'],
+    [0, 'The largest temple is a walled court, open to the sky, with a basin cut into the rock. Only the three small rooms at its west end, the place of the god, have a roof.', [-1.7, -1.5, 50, 32, 285, 6, 0, [0, 10, 11]], null, 'Kition', 'About 1200 BC'],
+    [0, 'Between this temple and the town wall stand three workshops. Hearths, bellows, clay crucibles and copper slag were found in them, and a wide door leads from the temple court straight into the largest.', [-8, -15.9, 50, 52, 187, 6, 0, [12]], null, 'Kition', 'About 1200 BC']],
   wenamun: [2, 'He asks: "Is there no one among you who understands Egyptian?" One man does. Through him Wenamun puts himself under her protection, and she tells him: "Be at rest."', [.6, .4, 12.5, 19, -24, [1.15], 0, [0, 1, 2]], null, 'A town of Alashiya'],
   wells: [3, 'In another, found close by in 2009, the skeleton of a young woman lay at the bottom, among flints, beads and bones thrown in when the well had dried up.', [5.2, .15, 2.6, 26, 0, -4.85, 1, [6, 7, 8]], null, 'Mylouthkia'],
   'figure-makers': [1, 'In one tomb a person lay whole at one end, with arms and legs drawn up. On the other side lay the bones of five who had been buried earlier, four grown and one young, in two stacks.', [0, -.45, 2.9, 44, 0, -1.4, 1, [5, 6, 7, 8, 9, 10, 11]], ['souskioutomb', 0], 'Souskiou'],
@@ -210,7 +212,7 @@ for (const m of MEMORIES) { const F = FILM_STEPS[m.id]; if (!F) continue; const 
   put('hala-sultan', 0, { labels: [[33.655, 34.86, 'The salt lake of Larnaca', 'pin']] });
   put('two-towns', 0, { labels: [[33.364, 35.31, 'Ledra', 'pin'], [32.5742, 34.7075, 'Paphos', 'ghost'], [33.72, 34.985, 'Pyla', 'ghost'], [33.9, 35.185, 'Salamis', 'ghost']] });
   put('enkomi-end', 3, { cam: { lon: 33.894, lat: 35.176, dist: 14, pitch: 50, head: -72 }, noGlyph: 1 }); /* the arrow from Enkomi to Salamis, 3.5 km, seen from 14 km: Enkomi on the left, Salamis on the right, no sign over them */
-  put('kition', 3, { labels: [[33.6306, 34.86, 'Astarte: the great goddess of the Phoenicians', 'pin']] });
+  put('kition', 6, { labels: [[33.6306, 34.86, 'Astarte: the great goddess of the Phoenicians', 'pin']] }); /* (26.12.2026) the sentence on the Phoenicians is the seventh since the film's own four stand before it */
   put('ten-kings', 2, { cam: { lon: 33.35, lat: 34.84, dist: 205, pitch: 56, head: 0 }, arrows: [] }); put('ten-kings', 3, { labels: [] }); /* (26.12.2026) the list of the ten kings: the island fills the picture, so that all nine names stand at their towns (from 470 km only six fitted); in the next sentence the name of Ledra carries its king (a second label 'Ledra' hid it) */
 }
 { const g9 = (id) => MEMORIES.find((m) => m.id === id); /* 24.12.2026: the notes follow the excavation records now followed by the scenes */
@@ -1100,7 +1102,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612262029')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612262240')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
