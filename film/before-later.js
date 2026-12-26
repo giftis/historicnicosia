@@ -57,7 +57,7 @@ export const LATER = [
       { text: 'Almost a kilometre west of the town, beside the road to the sanctuary of Apollo, lies the stadium: a track 217 m long, with seven rows of stone seats on a thick wall, for about 6,000 people.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
       { text: 'Today the seats of the theatre have been rebuilt and only the foundations of its stage are left, so visitors look out over the sea. About AD 200 the stage wall closed that view.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
     ],
-    recorded: 'the theatre, the agora with its porticoes, the earthquake house and the stadium of Roman Kourion, as excavated.',
+    recorded: 'the theatre, the road up from the fields with the rock-cut tombs beside it, the agora with its porticoes and the stadium of Roman Kourion, as excavated.',
     assumed: 'in the close views: see the notes of the scene (heights, roofs, the line of the town wall, houses and streets).',
     sources: [],
   },
