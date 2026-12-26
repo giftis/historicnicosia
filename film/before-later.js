@@ -6,6 +6,21 @@ const c = (lon, lat, dist, pitch = 52, head = 0) => ({ lon, lat, dist, pitch, he
 export const LATER_ERA = { id: 'later', name: 'The towns of the kings in their great days' };
 export const LATER = [
   {
+    id: 'later-tamassos', year: -550, when: 'The 500s BC', era: 'later', kind: 'settle', status: 'verified',
+    title: 'Tamassos: the royal tombs', short: 'Tamassos, royal tombs',
+    places: [{ name: 'Tamassos', lon: 33.24486, lat: 35.02985, r: 6 }],
+    where: ['Tamassos', 'At Politiko, 21 km south-west of Nicosia, in the copper hills.'],
+    steps: [
+      { text: 'Tamassos, the copper town in the hills south-west of Nicosia, has had kings since the 600s BC at the latest. In the 500s BC two great tombs are built just north of the town. They are called the royal tombs.', cam: c(33.25, 35.06, 70, 50), sea: 0, upto: 1 },
+      { text: 'Both are built of large cut stones and sunk into the ground, 23 m apart. A stair leads down to each between walls of stone, and earth covers the chambers.', cam: c(33.24486, 35.02985, 60, 46), sea: 0, upto: 1 },
+      { text: 'The stair of the larger tomb has eleven steps and goes 2.14 m down. At its foot is a porch under one great slab. On each side of it stands a pilaster with a curled capital: the stone is carved as if this were a house of wood.', cam: c(33.24486, 35.02985, 60, 46), sea: 0, upto: 1 },
+      { text: 'Inside, shown here with one side opened, the roof is stone carved like round logs laid side by side, and each side wall of the first room has a false window. In the second room stands a stone coffin 2.42 m long.', cam: c(33.24486, 35.02985, 60, 46), sea: 0, upto: 1 },
+    ],
+    recorded: 'the two royal tombs of Tamassos with their stairs, porches, chambers and stone coffins, as surveyed; their finds date them to about 625 to 480 BC.',
+    assumed: 'in the close views: see the notes of the scene (which end the stair is at, the mounds of earth, the form of the carving, the people).',
+    sources: [],
+  },
+  {
     id: 'later-salamis', year: 200, when: 'About AD 200', era: 'later', kind: 'settle', status: 'verified',
     title: 'Salamis in its great days', short: 'Salamis under Rome',
     places: [{ name: 'Salamis', lon: 33.9068, lat: 35.1781, r: 6 }],

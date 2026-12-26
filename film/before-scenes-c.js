@@ -4,9 +4,9 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker } from './before-scenes.js?v=2612262328';
-import { KITION_WALLS } from './before-plans.js?v=2612262328';
-import { STOPS9, add9 } from './before-steps.js?v=2612262328';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612270027';
+import { KITION_WALLS } from './before-plans.js?v=2612270027';
+import { STOPS9, add9 } from './before-steps.js?v=2612270027';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1210,6 +1210,91 @@ MORE9.kition = function (K) {
   const L = (u, v, y, text, far) => { const q = P(u, v); return [q[0], y, q[1], text, 'note', far]; };
   return { P, show, more: [part2, part3, partB], labels: [L(17, -8, 7.2, 'The largest temple: a walled court, 34 by 22 m', 3000), L(13, -20.9, 3.2, 'Ships scratched into the great blocks', 90), L(40, 6, 14, 'The temples, against the northern wall', 3000),
     L(16.3, -6.1, 2.2, 'A basin cut into the rock', 300), L(2.6, -10.5, 7.4, 'Three rooms for the god, under the only roof', 300), L(13, 6, 5.4, 'Workshops for copper', 300), L(86, -23, 8, 'The East Gate', 3000), L(32.6, -3.76, 6.4, 'The temple of Astarte: one hall of 35 by 22 m', 300), L(17, -6.5, 8.4, 'Four rows of seven wooden columns', 300), L(3.2, -11.1, 8.2, 'Three doorways lead up to the holy room', 300)] };
+};
+/* ===== (27.12.2026) TAMASSOS ABOUT 550 BC: THE TWO ROYAL TOMBS, FROM THEIR PUBLISHED SURVEYS =====
+   H.-G. Buchholz, H. Matthaeus, K. Walcher, "The royal tombs of Tamassos. State of research and perspectives", Cahiers du Centre d'Etudes Chypriotes 32, 2002, figs 1 and 2 (plan and sections of Royal Tomb 12 and
+   Royal Tomb 5 with every measure written in). "They are characterised by a stepped dromos and a rectangular chamber with a gabled roof."
+   Tomb 5: a stair of 11 risers of 19.4 cm (3.78 m long, top at +2.14 m), a landing of 1.17 m, a porch of 0.78 m under a covering slab, a doorway 0.67 m deep and 1.38 m high, an antechamber of 3.19 by 2.80 m
+   with a niche on each side, an inner doorway 0.70 m deep, a burial chamber of 3.17 by 2.80 m with a stone coffin of 2.42 by 1.26 m across the back; side walls 1.66 m, ridge 2.56 m; the ceiling carved as round logs.
+   Tomb 12: 12 risers of 18.2 cm (3.95 m, top at +2.19 m), a landing of 1.00 m, a porch of 1.06 m and 1.88 m wide, a doorway 0.51 m deep and 0.86 m wide, one chamber of 3.54 by 2.64 m, side walls 1.21 m,
+   ridge 2.33 m, a stone coffin of 2.22 by 1.14 by 0.83 m across the back. In both the stair widens downward (about 1.56 m at the top, 2.4 m at the foot) and a pilaster with a curled capital stands on each side of the porch.
+   Places (scratchpad kres/tamassos/findings.md): Tomb 5 at 35.02985 N, 33.24486 E (about 4 m), Tomb 12 23.5 m east and 8.2 m north of it; the long axis of Tomb 12 runs 153 to 333 degrees.
+   Ours (said in the Sources panel): the stair at the south-south-east end (probable, not settled by the survey), Tomb 5 parallel to Tomb 12, the low mounds of earth over the chambers, the width and height of the
+   door of Tomb 12 above what is written, the form of the carving on pilasters and false windows (after the survey drawings, simplified), the people.
+   Scene: x across (to the west-south-west), z along the tombs from the stair to the chamber (bearing 333); the middle of Tomb 5 is the middle of the scene. Lifted by 2.6 m: floors lie below the ground of the place. */
+SCENES.tamassostombs = function (K) {
+  const T = K.THREE, PI = Math.PI, st = stone9(K), cl = (v) => Math.max(0, Math.min(1, v)), L = 2.6;
+  K.group.rotation.y = 207 * PI / 180;
+  const ashT = ashlarMaker(K)(1, 1), slabM = K.plain(0xe9e0cc, { rough: .9 }), stoneM = K.plain(0xefe7d5, { rough: .85 }), stoneD = K.plain(0xefe7d5, { rough: .85, side: T.DoubleSide });
+  ashT.color.setHex(0xf4ecdc);
+  const Pid = (u, v) => [u, v], prism = (pts, y0, y1, m = ashT, k = .8) => planWalls9(K, [{ o: pts, h: [] }], Pid, y0, y1, m, k), bx = (x, y0, z, lx, h, lz, m) => K.mesh(new T.BoxGeometry(lx, h, lz), m, x, y0 + h / 2, z);
+  const TOMBS = [{ x: 0, z0: -6.88, D: 2.14, n: 11, tread: .378, land: 1.17, porch: .78, pw: .94, ph: 1.75, door: [.67, .9, 1.38], rooms: [[3.19, 2.8, 1], [3.17, 2.8, 0]], inner: [.7, .9, 1.4], wallH: 1.66, ridge: 2.56, sarc: [2.42, 1.26, .89], mound: [10.6, 5.5, 4.3, 2] },
+    { x: -24.66, z0: -8.54, D: 2.19, n: 12, tread: .359, land: 1, porch: 1.06, pw: .94, ph: 1.6, door: [.51, .86, 1.15], rooms: [[3.54, 2.64, 0]], inner: null, wallH: 1.21, ridge: 2.33, sarc: [2.22, 1.14, .83], mound: [8.7, 3.6, 4, 1.3] }];
+  const HO = 1.75, y9 = (x, z) => { const e = 96 - Math.hypot(x + 12, z), q = cl(e / 62), n = Math.sin(x / 9) * Math.cos(z / 8) * .12 * cl((Math.min(Math.hypot(x, z), Math.hypot(x + 24.66, z + 3.36)) - 15) / 10); return (L + n) * q * q * (3 - 2 * q) - L - .8 * (1 - cl(e / 14)); };
+  for (const o of TOMBS) { const Ls = (o.n - 1) * o.tread; o.s2 = Ls + o.land; o.s3 = o.s2 + o.porch; o.s4 = o.s3 + o.door[0]; let s = o.s4; o.rs = []; o.rooms.forEach((r, i) => { o.rs.push([s, s + r[0]]); s += r[0]; if (i < o.rooms.length - 1) s += o.inner[0]; }); o.sEnd = s + .3; o.HW = o.rooms[0][1] / 2 + .3; o.S = (v) => o.z0 + v; }
+  /* the ground: a flat place with a little rise and fall; under each tomb, and beside Tomb 5 where the ground is opened for the last sentence, it is let down to the level of the floors; a sheet with the exact openings lies over that */
+  const pitOf = (x, z) => { for (const o of TOMBS) if (Math.abs(x - o.x) < 2.7 && z > o.S(-1.2) && z < o.S(o.sEnd + 1.2)) return o.D + .16; const o = TOMBS[0]; return x >= 2.7 && x < 9.3 && z > o.S(o.s3 - 1.2) && z < o.S(o.sEnd + 2.2) ? o.D + .16 : 0; };
+  const fine = (a, b, c, d) => { const q = []; for (let v = a; v < c; v += 6) q.push(v); for (let v = c; v < d; v += .6) q.push(v); for (let v = d; v < b; v += 6) q.push(v); q.push(b); return q; };
+  const gr = (x, z) => .5 * cl((Math.min(Math.hypot(x, z), Math.hypot(x + 24.66, z + 3.36)) - 9) / 14);
+  hill9(K, fine(-110, 86, -30, 11), fine(-98, 98, -12, 11), y9, 5, gr, pitOf);
+  const o5 = TOMBS[0], flapZ = [o5.S(o5.s3 - .6), o5.S(o5.sEnd + 1.6)], gm = ground9(K, 1, 1, 5);
+  const outline = (o) => [[-HO, o.S(-.35)], [HO, o.S(-.35)], [HO, o.S(o.s3)], [o.HW, o.S(o.s3)], [o.HW, o.S(o.sEnd)], [-o.HW, o.S(o.sEnd)], [-o.HW, o.S(o.s3)], [-HO, o.S(o.s3)]].map((q) => [q[0] + o.x, q[1]]);
+  const sheet = (pts, holes) => { const sh = new T.Shape(pts.map((q) => new T.Vector2(q[0], -q[1]))); for (const h of holes) sh.holes.push(new T.Path(h.map((q) => new T.Vector2(q[0], -q[1])))); const g = new T.ShapeGeometry(sh); g.rotateX(-PI / 2); return K.mesh(tint9(g, gr), gm, 0, -.02, 0); };
+  /* the sheet: one piece with the two openings; the opening of Tomb 5 takes in a strip beside it, which a second piece (flap) closes until the tomb is shown from the side */
+  const FX = 9.9, hole5 = [[-HO, o5.S(-.35)], [HO, o5.S(-.35)], [HO, flapZ[0]], [FX, flapZ[0]], [FX, flapZ[1]], [o5.HW, flapZ[1]], [o5.HW, o5.S(o5.sEnd)], [-o5.HW, o5.S(o5.sEnd)], [-o5.HW, o5.S(o5.s3)], [-HO, o5.S(o5.s3)]];
+  sheet([[-31, -12.5], [10.6, -12.5], [10.6, 11.5], [-31, 11.5]], [hole5, outline(TOMBS[1])]);
+  const flap = sheet([[HO, flapZ[0]], [FX, flapZ[0]], [FX, flapZ[1]], [o5.HW, flapZ[1]], [o5.HW, o5.S(o5.s3)], [HO, o5.S(o5.s3)]], []);
+  /* a pilaster with a curled capital, drawn as carved relief (after the survey drawings) */
+  const reliefT = (w, h, f) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = '#efe7d5'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(96,82,60,.9)'; c.lineWidth = 3; c.lineCap = 'round'; f(c); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return K.formed(new T.MeshStandardMaterial({ map: t, roughness: .85, metalness: 0 })); };
+  const pilM = reliefT(192, 512, (c) => { c.fillStyle = 'rgba(255,252,240,.55)'; c.fillRect(66, 150, 60, 362); c.beginPath(); c.moveTo(66, 512); c.lineTo(66, 150); c.moveTo(126, 512); c.lineTo(126, 150); c.stroke();
+    for (const d of [-1, 1]) { c.beginPath(); for (let a = 0; a <= 3.4 * PI; a += .12) { const r = 5 + a * 3.9, x = 96 + d * (44 - Math.cos(a) * r), y = 104 - Math.sin(a) * r; if (a === 0) c.moveTo(x, y); else c.lineTo(x, y); } c.stroke(); c.beginPath(); c.moveTo(96 + d * 30, 150); c.quadraticCurveTo(96 + d * 34, 128, 96 + d * 62, 132); c.stroke(); }
+    c.beginPath(); c.moveTo(74, 150); c.lineTo(96, 96); c.lineTo(118, 150); c.stroke(); c.beginPath(); c.moveTo(20, 40); c.lineTo(172, 40); c.moveTo(20, 28); c.lineTo(172, 28); c.stroke(); });
+  /* a false window: a frame, a sill and a low screen of crossed bars */
+  const winM = reliefT(256, 256, (c) => { c.strokeRect(22, 22, 212, 212); c.strokeRect(40, 40, 176, 176); c.fillStyle = 'rgba(70,58,42,.5)'; c.fillRect(42, 42, 172, 98); c.beginPath(); c.moveTo(40, 140); c.lineTo(216, 140); c.stroke(); for (let i = 0; i < 4; i++) { const x = 40 + i * 44; c.beginPath(); c.moveTo(x, 140); c.lineTo(x + 44, 216); c.moveTo(x + 44, 140); c.lineTo(x, 216); c.stroke(); } });
+  const once = { roofs: [], walls: [], mounds: [], all: [] };
+  for (const o of TOMBS) { const D = o.D, r = D / o.n, X = o.x, S = o.S, hw = (s) => .78 + .42 * cl(s / o.s2);
+    /* the stair, the landing, the porch, the doorway */
+    bx(X, -D - .06, S(-.175), 2.5, D + .06, .35, slabM);
+    for (let k = 0; k < o.n - 1; k++) { const top = -(k + 1) * r; bx(X, -D - .06, S((k + .5) * o.tread), 2.5, top + D + .06, o.tread + .004, slabM); }
+    bx(X, -D - .2, S((o.s2 - o.land + o.s4) / 2), 2.5, .2, o.s4 - o.s2 + o.land, slabM);
+    for (const d of [-1, 1]) { prism([[d * .78, S(-.35)], [d * HO, S(-.35)], [d * HO, S(o.s2)], [d * hw(o.s2), S(o.s2)]].map((q) => [q[0] + X, q[1]]), -D - .1, .04); prism([[d * o.pw, S(o.s2)], [d * HO, S(o.s2)], [d * HO, S(o.s3)], [d * o.pw, S(o.s3)]].map((q) => [q[0] + X, q[1]]), -D - .1, .04);
+      const p = K.mesh(new T.PlaneGeometry(Math.min(.62, o.porch - .08), o.ph - .06), pilM, X + d * (o.pw - .012), -D + (o.ph - .06) / 2, S(o.s2 + o.porch / 2)); p.rotation.y = -d * PI / 2; p.userData.noShadow = 1; }
+    bx(X, -D + o.ph, S(o.s2 + o.porch / 2), 2 * o.pw + .02, D - o.ph + .04, o.porch, stoneM);
+    /* walls across the tomb, each with its gable: the front with the door, the wall between the rooms, the back */
+    const gable = (z, depth, door) => { const HW = o.HW, sh = new T.Shape(); sh.moveTo(-HW, 0); if (door) { sh.lineTo(-door[1] / 2, 0); sh.lineTo(-door[1] / 2, door[2]); sh.lineTo(door[1] / 2, door[2]); sh.lineTo(door[1] / 2, 0); } sh.lineTo(HW, 0); sh.lineTo(HW, o.wallH); sh.lineTo(0, o.ridge + .26); sh.lineTo(-HW, o.wallH); sh.closePath(); const g = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 1 }); return K.mesh(g, ashT, X, -D, z); };
+    gable(S(o.s3), o.door[0], o.door); o.rs.forEach((q, i) => { if (i) gable(S(q[0] - o.inner[0]), o.inner[0], o.inner); }); gable(S(o.sEnd - .3), .3, null);
+    bx(X, -D - .2, S((o.s4 + o.sEnd) / 2), 2 * o.HW, .2, o.sEnd - o.s4, slabM);
+    /* the long walls; in the antechamber of Tomb 5 a niche with a false window on each side */
+    o.rs.forEach((q, i) => { const W = o.rooms[i][1], len = q[1] - q[0], zm = S((q[0] + q[1]) / 2); for (const d of [-1, 1]) { const xw = X + d * (W / 2 + .15), parts = [];
+        if (!o.rooms[i][2]) parts.push(bx(xw, -D, zm, .3, o.wallH, len, ashT));
+        else { const nw = 1.1, n0 = .42, nh = .92, e = (len - nw) / 2; parts.push(bx(xw, -D, S(q[0] + e / 2), .3, o.wallH, e, ashT), bx(xw, -D, S(q[1] - e / 2), .3, o.wallH, e, ashT), bx(xw, -D, zm, .3, n0, nw, stoneM), bx(xw, -D + n0 + nh, zm, .3, o.wallH - n0 - nh, nw, stoneM));
+          parts.push(bx(X + d * (W / 2 + .46 + .08), -D + n0 - .1, zm, .16, nh + .2, nw + .3, stoneM), bx(X + d * (W / 2 + .3), -D + n0 - .1, zm, .34, .1, nw + .3, stoneM), bx(X + d * (W / 2 + .3), -D + n0 + nh, zm, .34, .1, nw + .3, stoneM), bx(X + d * (W / 2 + .3), -D + n0, zm - nw / 2 - .08, .34, nh, .16, stoneM), bx(X + d * (W / 2 + .3), -D + n0, zm + nw / 2 + .08, .34, nh, .16, stoneM));
+          const w = K.mesh(new T.PlaneGeometry(nw, nh), winM, X + d * (W / 2 + .455), -D + n0 + nh / 2, zm); w.rotation.y = -d * PI / 2; w.userData.noShadow = 1; parts.push(w); }
+        if (o === o5 && d > 0) once.walls.push(...parts); } });
+    /* the roof: two slopes of stone slabs, their underside carved as round logs lying side by side */
+    const z0 = S(o.s3), z1 = S(o.sEnd), y0 = -D + o.wallH, y1 = -D + o.ridge + .05, ang = Math.atan2(y1 - y0, o.HW), sl = Math.hypot(o.HW, y1 - y0);
+    for (const d of [-1, 1]) { const m = d > 0 ? slope9(K, stoneM, [X + o.HW, z0], [X + o.HW, z1], o.HW, y0, y1, .26, .06) : slope9(K, stoneM, [X - o.HW, z1], [X - o.HW, z0], o.HW, y0, y1, .26, .06), gs = [];
+      for (const q of o.rs) for (let z = S(q[0]) + .16; z < S(q[1]); z += .29) { const g = new T.CylinderGeometry(.13, .13, sl - .5, 10); g.rotateZ(d < 0 ? ang - PI / 2 : PI / 2 - ang); g.translate(X + d * o.HW / 2, (y0 + y1) / 2 - .02, z); gs.push(g); }
+      const logs = K.mesh(mergeGeometries(gs), stoneM, 0, 0, 0); once.all.push(m, logs); if (o === o5 && d > 0) once.roofs.push(m, logs); }
+    /* the stone coffin across the back */
+    { const zc = S(o.sEnd - .3 - .14 - o.sarc[1] / 2), hb = o.sarc[2] - .13; bx(X, -D, zc, o.sarc[0], hb, o.sarc[1], stoneM); bx(X, -D + hb, zc, o.sarc[0] + .06, .13, o.sarc[1] + .06, slabM); }
+    /* the low mound of earth over the chambers */
+    { const [c, rz, rx, h] = o.mound, g = new T.SphereGeometry(1, 30, 10, 0, 2 * PI, 0, PI / 2); g.scale(rx, h, rz); const cc = new Float32Array(g.attributes.position.count * 3).fill(1); g.setAttribute('color', new T.BufferAttribute(cc, 3)); const m = K.mesh(g, ground9(K, 2 * rx, 2 * rz, 5), X, -.03, S(c)); once.all.push(m); if (o === o5) once.mounds.push(m); }
+  }
+  /* people: two at the head of the stair of Tomb 5, one on its landing, two by Tomb 12 */
+  K.person({ at: [-2.2, o5.S(-1.2)], face: 60 }); K.person({ at: [-3, o5.S(-2)], face: 40, woman: true }); K.person({ at: [.2, o5.S(o5.s2 - .5)], y: -o5.D, face: 0 }); K.person({ at: [-23.6, TOMBS[1].S(-1.8)], face: 10 }); K.person({ at: [-26.4, TOMBS[1].S(-3)], face: 300, woman: true });
+  grove9(K, [[7, y9(7, -16), -16, 5.2, 'olive'], [-9, y9(-9, 14), 14, 4.6, 'olive'], [-33, y9(-33, 9), 9, 5, 'olive'], [-38, y9(-38, -15), -15, 4.4, 'oak'], [14, y9(14, 6), 6, 4.2, 'olive'], [-14, y9(-14, -19), -19, 1.6, 'bush'], [5, y9(5, 17), 17, 1.5, 'bush']]);
+  let open = -1; const show = (b) => { b = b ? 1 : 0; if (b === open) return; open = b; flap.visible = !b; for (const m of [...once.roofs, ...once.walls, ...once.mounds]) m.visible = !b; if (typeof window !== 'undefined' && window.SLNOROOF) for (const m of once.all) m.visible = false; }; show(0);
+  return { top: 3, lift: L, yAt: y9, cut: null, shadowR: 60,
+    labels: [[0, .9, o5.S(1.6), 'A stair of eleven steps, 2.14 m down', 'note', 300], [0, 2.4, o5.S(10), 'A low mound over the chambers', 'note', 300], [-24.66, 2, TOMBS[1].S(8), 'The second tomb: one chamber', 'note', 300],
+      [-.94, -.25, o5.S(o5.s2 + .4), 'A pilaster with a curled capital, on each side', 'note', 40], [0, 1.2, o5.S(o5.s2 + .4), 'The porch, under one great slab', 'note', 40],
+      [-1.5, .9, o5.S(8), 'A false window in each side wall', 'note', 60], [-1, 1.1, o5.S(11.6), 'The roof: stone carved like round logs', 'note', 60], [0, -.6, o5.S(12.6), 'The stone coffin', 'note', 60]],
+    note: { say: { 'later-tamassos 1': 'the two royal tombs of Tamassos as surveyed: a stair between walls of cut stone leads down to each, and the chambers lie under the ground', 'later-tamassos 2': 'Royal Tomb 5: a stair of 11 steps, 3.78 m long and 2.14 m deep, widening downward, a landing, and a porch of 0.78 m under a covering slab with a carved pilaster on each side',
+        'later-tamassos 3': 'Royal Tomb 5 opened along its side: an antechamber of 3.19 by 2.80 m with a false window in each side wall, a burial chamber of 3.17 by 2.80 m with a stone coffin of 2.42 by 1.26 m, side walls 1.66 m and ridge 2.56 m high, the ceiling carved as round logs' },
+      film: 'the tone of the stone, the light and the shadows.', bar: 'the two royal tombs of Tamassos, built of cut stone and sunk into the ground, as surveyed (Buchholz, Matthaeus and Walcher 2002)',
+      recorded: 'Royal Tomb 5 and Royal Tomb 12 of Tamassos after their published surveys (Buchholz, Matthaeus and Walcher 2002, figs 1 and 2): Tomb 5 with a stair of 11 risers of 19.4 cm (3.78 m long, 2.14 m deep), a landing of 1.17 m, a porch of 0.78 m under a covering slab, a doorway 0.67 m deep and 1.38 m high, an antechamber of 3.19 by 2.80 m with a niche on each side, an inner doorway 0.70 m deep, a burial chamber of 3.17 by 2.80 m and a stone coffin of 2.42 by 1.26 m across its back, side walls 1.66 m and ridge 2.56 m high, the ceiling carved as round logs; Tomb 12 with 12 risers of 18.2 cm (3.95 m, 2.19 m deep), a porch 1.88 m wide, a doorway 0.86 m wide, one chamber of 3.54 by 2.64 m, side walls 1.21 m and ridge 2.33 m, a stone coffin of 2.22 by 1.14 by 0.83 m; in both the stair widens downward and a pilaster with a curled capital stands on each side of the porch; the tombs lie 23.5 m apart, north of the town, beside a main road; their finds date them to about 625 to 480 BC.',
+      assumed: 'which end the stair is at (the survey of Tomb 12 gives the long axis as 153 to 333 degrees; the stair is drawn at the south-south-east end, which is probable but not settled), that Tomb 5 lies parallel to Tomb 12, the low mounds of earth over the chambers, the height of the door of Tomb 12, the form of the carving on the pilasters and the false windows (after the survey drawings, simplified), the trees and the people. For the last picture the ground beside Tomb 5, its mound, one side wall and one slope of its roof are taken away, so that the inside can be seen. Tomb 4 and the destroyed Tomb 11 of the same burial ground, and the six stone lions and sphinxes found between the tombs in 1997, have no measured place and are not drawn.' },
+    update(dt, form, step) { show(step >= 3); } };
 };
 const read9 = (text) => eval(text); for (const k in SCENES) if (!had9.has(k)) SCENES[k].read9 = read9;
 add9({ stone9, many9, colonnade9, cavea9, scaena9, stoa9, temple9, vault9, dome9, tileTown9, blocks9, ring9, aqueduct9, apse9, domeRoom9, arcade9, basilica9, salamisGym9 }, read9);

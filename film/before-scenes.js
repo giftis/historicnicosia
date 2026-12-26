@@ -4,9 +4,9 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612262328';
+import { beast } from './before-beasts.js?v=2612270027';
 
-import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612262328'; // a scene can be made in small pieces (see the end of this file)
+import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612270027'; // a scene can be made in small pieces (see the end of this file)
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
@@ -3839,4 +3839,4 @@ export function samples9(K, photos) { // photos: those that need a photograph
   else { K.mesh(g, K.mat('rubble')); K.mesh(tinted(4), ground9(K, 1, 1)); many(K.mat('rubble')); many(K.mat('mud'), 1); K.mesh(g, K.mat('earth', 1, 1, { normal: false })); K.mesh(tinted(3), ground9(K, 1, 1)); }
   const out = []; K.group.traverse((o) => { if (o.material) out.push(o); }); return out;
 }
-export { hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, pitch9, lathe9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 }; // for before-scenes-b.js (the second file of scenes)
+export { hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, pitch9, lathe9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9, tint9 }; // for before-scenes-b.js (the second file of scenes)
