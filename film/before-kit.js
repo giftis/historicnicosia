@@ -58,7 +58,7 @@ function gltfName(gltf, c) { if (!gltf.userData.names9) { const n = gltf.userDat
 export const early9 = () => { for (const n of ['man', 'woman']) model('assets/life/' + n + '.glb').catch(() => {}); };
 
 export function createKit() {
-  const group = new THREE.Group(), people = [], movers = [], form = { uForm: { value: 0 }, uBase: { value: 0 }, uTop: { value: 6 }, uFade: { value: 1 } };
+  const group = new THREE.Group(), people = [], movers = [], form = { uForm: { value: 0 }, uBase: { value: 0 }, uTop: { value: 6 }, uHigh: { value: 6 }, uFade: { value: 1 } }; /* uHigh (27.12.2026): the highest point of the scene; what lies above uTop forms in the last part of the same time and is no longer cut away */
   // film edition: in a scene made in small pieces (slow9) people and plants wait until everything else stands, and then come one at a time; their chance numbers are drawn in the same order as before
   const wait9 = [], fresh9 = []; let slow9 = false; const then9 = (p, f) => p.then((g) => (slow9 ? void wait9.push(() => f(g)) : f(g)));
   const work9 = () => { const f = wait9.shift(); if (f) try { f(); } catch (e) { console.error('person or plant', e); } return wait9.length; };
@@ -69,12 +69,12 @@ export function createKit() {
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, form);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFy;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFy = (modelMatrix * vec4(transformed, 1.0)).y;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFy; uniform float uForm, uBase, uTop, uFade;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFy; uniform float uForm, uBase, uTop, uHigh, uFade;')
         .replace('#include <dithering_fragment>', `#include <dithering_fragment>
-        { float hm = (vFy - uBase) * 1000., sweep = uForm * (uTop + 3.) - 1.5;
+        { float h0 = (vFy - uBase) * 1000., k6 = uTop * .6, hm = uHigh > uTop && h0 > k6 ? k6 + uTop * .4 * (h0 - k6) / (uHigh - k6) : h0, sweep = uForm * (uTop + 3.) - 1.5;
           if (hm > sweep + .5) discard;
           float edge = smoothstep(sweep - 1.3, sweep + .5, hm) * (1. - step(.999, uForm));
-          vec3 ghost = vec3(.96, .985, 1.) - .32 * step(.86, fract(hm * 5.)) * vec3(.55, .32, .18);
+          vec3 ghost = vec3(.96, .985, 1.) - .32 * step(.86, fract(h0 * 5.)) * vec3(.55, .32, .18);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, ghost, edge); gl_FragColor.a *= uFade; }`);
     };
     mat.customProgramCacheKey = () => 'formed'; mat.transparent = true; mat.polygonOffset = true; mat.polygonOffsetFactor = -1; mat.polygonOffsetUnits = -24; return mat; /* (film edition: floors and streets a few centimetres above the land win against it for certain) */
