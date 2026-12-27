@@ -129,6 +129,23 @@ export const LATER = [
     sources: [],
   },
   {
+    id: 'later-kourion-quake', year: 365, when: 'About AD 365', era: 'later', kind: 'settle', status: 'verified',
+    title: 'Kourion: the house of the earthquake', short: 'The Earthquake House',
+    places: [{ name: 'Kourion', lon: 32.88598, lat: 34.66526, r: 6 }],
+    where: ['Kourion', 'On the south coast, near today\'s Episkopi, on a hill above the sea.'],
+    steps: [
+      { text: 'In the later 4th century, perhaps on 21 July 365, a strong earthquake strikes the south coast of Cyprus. At Kourion it buries a house with all that is in it. Nobody digs there again for more than 1,500 years.', cam: c(32.9, 34.6, 110, 50), sea: 0, upto: 1 },
+      { text: 'It is an old house of mud brick on a foot of stone, plain and often changed. The columns of its court are down and lie stacked in a corner. The alley before its door has been walled off to win two more rooms.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'One room has become a stable. A mule stands at a trough of stone, tied with an iron chain. The excavators found it there, and with it a girl of about thirteen.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'The hall is the only room with a roof of tiles. A post of old column pieces holds it up. Beside the post stands a table of stone, and in the corner a hand mill with a low seat.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'Then the ground shakes. The walls fall, most of them to the north-east, and the tiles of the hall come down in one layer. Seven people die in this house.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'Three of them lie close together: a young woman with a small child in her arms, and a man with his hand on the back of the child. Beside his hand lies this ring. It bears the sign of Christ.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+    ],
+    recorded: 'the Earthquake House at Kourion as excavated from 1934 on and from 1984 to 1987: its plan, its roofs, what stood in its rooms, how it fell, the seven people who died in it, and the ring.',
+    assumed: 'the exact year (365 to about 380); in the close views: see the notes of the scene (heights, the upper floor, the places of things within their rooms).',
+    sources: [],
+  },
+  {
     id: 'later-kourion-eustolios', year: 400, when: 'About AD 400', era: 'later', kind: 'settle', status: 'verified',
     title: 'Kourion: the House of Eustolios', short: 'Kourion, House of Eustolios',
     places: [{ name: 'Kourion', lon: 32.888725, lat: 34.66421, r: 6 }],
