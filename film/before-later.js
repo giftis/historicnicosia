@@ -38,6 +38,21 @@ export const LATER = [
     sources: [],
   },
   {
+    id: 'later-soloi', year: 199, when: 'About AD 200', era: 'later', kind: 'settle', status: 'verified',
+    title: 'Soloi: the theatre', short: 'Soloi, the theatre',
+    places: [{ name: 'Soloi', lon: 32.8105, lat: 35.1391, r: 6 }],
+    where: ['Soloi', 'On the north-west coast, by the bay of Morphou: a hill a kilometre from the sea.'],
+    steps: [
+      { text: 'Soloi, 4 km south-east of Vouni, has no king any more: like all Cyprus it belongs to Rome. About AD 200 it has a new theatre, built into the hill of the old town.', cam: c(32.8105, 35.1, 70, 50), sea: 0, upto: 1 },
+      { text: 'The town has grown from the hill down to the shore. Two moles shelter its harbour: the diggers call it the only good winter harbour of the whole north coast.', cam: c(32.8105, 35.1391, 60, 46), sea: 0, upto: 1 },
+      { text: 'The theatre is cut into the north slope of the hill and looks out to the sea. Its half circle of seats is about 60 m across, and the diggers reckon that about 3,500 people found room in it.', cam: c(32.8105, 35.1391, 60, 46), sea: 0, upto: 1 },
+      { text: 'The seats rise in two rings, 17 rows below and 13 above. The stage building is 36 m long. Its front stands in two storeys of columns of coloured marble: greenish, blue, dark violet, and light with red veins.', cam: c(32.8105, 35.1391, 60, 46), sea: 0, upto: 1 },
+    ],
+    recorded: 'the theatre of Soloi as the Swedish Cyprus Expedition dug and published it: built about AD 200, its sizes, its rows of seats and the marbles of its stage front; the harbour with two moles on the plan of the site.',
+    assumed: 'in the close views: see the notes of the scene (heights, the houses of the town, the place of the moles).',
+    sources: [],
+  },
+  {
     id: 'later-salamis', year: 200, when: 'About AD 200', era: 'later', kind: 'settle', status: 'verified',
     title: 'Salamis in its great days', short: 'Salamis under Rome',
     places: [{ name: 'Salamis', lon: 33.9068, lat: 35.1781, r: 6 }],

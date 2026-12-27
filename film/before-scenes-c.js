@@ -4,12 +4,12 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612270931';
-import { KITION_WALLS } from './before-plans.js?v=2612270931';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612270931';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612270931';
-import { VOUNI } from './before-plan-vouni.js?v=2612270931';
-import { STOPS9, add9 } from './before-steps.js?v=2612270931';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612271031';
+import { KITION_WALLS } from './before-plans.js?v=2612271031';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612271031';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612271031';
+import { VOUNI } from './before-plan-vouni.js?v=2612271031';
+import { STOPS9, add9 } from './before-steps.js?v=2612271031';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -59,7 +59,8 @@ function col9(T, h, d, order = 'corinth', seg = 16) {
 function colonnade9(K, st, a, b, n, h, d, y, o = {}) {
   const T = K.THREE, dx = b[0] - a[0], dz = b[1] - a[1], ry = Math.atan2(-dz, dx), list = [];
   for (let i = 0; i < n; i++) { if (o.ends === false && (i === 0 || i === n - 1)) continue; const t = n > 1 ? i / (n - 1) : .5; list.push([a[0] + dx * t, y, a[1] + dz * t, ry]); }
-  many9(K, o.geo || col9(T, h, d, o.order || 'corinth'), o.mat || st.marble, list);
+  if (o.mats && o.mats.length) { const g9 = o.geo || col9(T, h, d, o.order || 'corinth'), parts9 = o.mats.map(() => []); list.forEach((q, i) => parts9[i % o.mats.length].push(q)); o.mats.forEach((m, i) => { if (parts9[i].length) many9(K, g9, m, parts9[i]); }); } /* (27.12.2026) o.mats: shafts of several marbles in turn */
+  else many9(K, o.geo || col9(T, h, d, o.order || 'corinth'), o.mat || st.marble, list);
   const hb = o.beam != null ? o.beam : h * .16; if (hb > 0) { beam9(K, o.beamMat || st.lime, a, b, y + h, d * 1.2, hb, d * 1.5); beam9(K, o.beamMat || st.lime, a, b, y + h + hb, d * 1.7, hb * .24, d * 2.1); }
   return y + h + hb * 1.24;
 }
@@ -140,6 +141,7 @@ function cavea9(K, st, o) {
   if (!full) { const sh = new T.Shape(); P.forEach((q, i) => (i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1]))); sh.lineTo(r0, -.5); sh.closePath(); const cg = new T.ShapeGeometry(sh); for (const a of [a0, a0 + span]) { const m = new T.Mesh(cg, st.lime2); m.rotation.y = a - Math.PI / 2; G.add(m); } }
   const n = o.stairs || 0, L = Math.hypot(r1 - r0, rise), sg = new T.BoxGeometry(.95, .06, L), sm9 = n ? st.steps(L) : null;
   for (let k = 0; k < n; k++) { const a = full ? k / n * TAU : a0 + span * (n > 1 ? k / (n - 1) : .5) * .985 + span * .0075, piv = new T.Group(), m = new T.Mesh(sg, sm9); piv.rotation.y = a; m.position.set(0, rise / 2 + .09, (r0 + r1) / 2); m.rotation.x = -Math.atan2(rise, r1 - r0); piv.add(m); G.add(piv); }
+  if (o.stairAt) for (const [deg, ra, rb] of o.stairAt) { const hy = (r) => (r - r0) / (r1 - r0) * rise, Ls = Math.hypot(rb - ra, hy(rb) - hy(ra)), piv = new T.Group(), m = new T.Mesh(new T.BoxGeometry(.7, .06, Ls), st.steps(Ls)); piv.rotation.y = a0 + span / 2 + deg * Math.PI / 180; m.position.set(0, (hy(ra) + hy(rb)) / 2 + .09, (ra + rb) / 2); m.rotation.x = -Math.atan2(hy(rb) - hy(ra), rb - ra); piv.add(m); G.add(piv); } /* (27.12.2026) o.stairAt: [[degrees from the middle line, from radius, to radius]]: stairways where a measured plan has them */
   const fl = new T.CircleGeometry(r0, 48); fl.rotateX(-Math.PI / 2); const fm = new T.Mesh(fl, o.floor || st.slab(r0 * 2, r0 * 2)); fm.position.y = .04; G.add(fm);
   if (o.dark) { const dg = new T.CylinderGeometry(o.dark, o.dark, rise + rail, 48, 1, true, a0, span), dm = new T.Mesh(dg, st.dark2); dm.position.y = (rise + rail) / 2; dm.userData.noShadow = 1; G.add(dm); } /* the dark of the passages behind the arches of an outer wall */
   return G;
@@ -151,8 +153,9 @@ function scaena9(K, st, o) {
   const box = (u, wz, lx, h, lz, yy, m) => { const q = F.p(u, wz), e = K.mesh(new T.BoxGeometry(lx, h, lz), m, q[0], y + yy + h / 2, q[1]); e.rotation.y = F.ry; return e; };
   const sw = o.stage || w - 9; box(0, off + deep / 2, sw, sh, deep, 0, st.ash(sw, sh)); box(0, off + deep / 2, sw - .4, .08, deep - .4, sh, st.wood); /* the stage: a front of stone, boards on top */
   const doors = [[0, 3.2, 5.2, 1], [-w * .27, 2.2, 4, 1], [w * .27, 2.2, 4, 1]]; wallAB9(K, st.wall, F.p(-w / 2, zb + tw / 2), F.p(w / 2, zb + tw / 2), y, wh, tw, doors.map((d) => [d[0], d[1], d[3] ? d[2] + sh : d[2], d[3]]));
-  for (const q of [-1, 1]) box(q * (w / 2 - 2.2), off + deep / 2 + .3, 4.4, wh * .82, deep + .6, 0, st.ash(deep, wh)); /* the two wings that close the stage at its ends */
-  let yy = sh; for (const [h, d] of o.tiers || [[5.2, .62], [4.4, .52]]) { const pod = .5, a = F.p(-w / 2 + 5.4, zb - .9), b = F.p(w / 2 - 5.4, zb - .9); beam9(K, st.lime, a, b, y + yy, 1.5, pod, 1.2); const topY = colonnade9(K, st, a, b, o.n || 14, h, d, y + yy + pod, { order: 'corinth' }); yy = topY - y; beam9(K, st.lime, F.p(-w / 2 + 4.6, zb - .55), F.p(w / 2 - 4.6, zb - .55), y + yy - .05, 1.1, .12); }
+  const ww = o.wing || 4.4; /* (27.12.2026) o.wing: the width of the two side buildings; o.shafts: marbles for the column shafts, in turn */
+  for (const q of [-1, 1]) box(q * (w / 2 - ww / 2), off + deep / 2 + .3, ww, wh * .82, deep + .6, 0, st.ash(deep, wh)); /* the two wings that close the stage at its ends */
+  let yy = sh; for (const [h, d] of o.tiers || [[5.2, .62], [4.4, .52]]) { const pod = .5, a = F.p(-w / 2 + ww + 1, zb - .9), b = F.p(w / 2 - ww - 1, zb - .9); beam9(K, st.lime, a, b, y + yy, 1.5, pod, 1.2); const topY = colonnade9(K, st, a, b, o.n || 14, h, d, y + yy + pod, { order: 'corinth', mats: o.shafts }); yy = topY - y; beam9(K, st.lime, F.p(-w / 2 + ww + .2, zb - .55), F.p(w / 2 - ww - .2, zb - .55), y + yy - .05, 1.1, .12); }
   { const ns = new T.Shape(), nw = 1.9, nh = 3.6; ns.moveTo(-nw / 2, 0); ns.lineTo(nw / 2, 0); ns.lineTo(nw / 2, nh - nw / 2); ns.absarc(0, nh - nw / 2, nw / 2, 0, Math.PI, false); ns.lineTo(-nw / 2, 0); const ng = new T.ShapeGeometry(ns); /* niches for statues between the doors, in both storeys */
     for (const u of o.niches || []) for (const hh of [sh + 1.1, sh + 8.2]) { const q = F.p(u, zb - .03), m = K.mesh(ng, st.dark, q[0], y + hh, q[1]); m.rotation.y = F.ry + Math.PI; m.userData.noShadow = 1; } }
   const bd = o.back || 8; wallAB9(K, st.wall, F.p(w / 2, zb + tw + bd), F.p(-w / 2, zb + tw + bd), y, wh * .62, .9, [[0, 2.6, 4.6, 1], [-w * .3, 2.2, 4, 1], [w * .3, 2.2, 4, 1]], [[-w * .15, 1.3, 2, 1, 6.4], [w * .15, 1.3, 2, 1, 6.4], [-w * .43, 1.3, 2, 1, 6.4], [w * .43, 1.3, 2, 1, 6.4]]);
@@ -1458,6 +1461,49 @@ SCENES.kourionchurch = function (K) {
    only), the two columns of the east temple's porch, what the square monument carried, the dome of the round bath, the roofs, how much of the moles showed above the water, the people.
    Left out: the baths north-east of the square (called late Roman), the court west of the west stoa (only pieces dug), the aqueduct from the north (its course is drawn as supposed, no height is published and the
    ground there is not surveyed in the scene), the Roman building against the north wall (no plan). */
+/* ===== SOLOI ABOUT AD 200 (27.12.2026): the theatre on its measured plan, the town down to the shore, the two moles of the harbour =====
+   Called by the maker of Soloi in before-scenes-b.js when it is asked for the scene "soloirome" (the same hill as in the kings' time). x east, z south of the point of that scene.
+   THE THEATRE (The Swedish Cyprus Expedition III, 1937, pp. 548-582 and Plan XL; set on the ground through the outline of the rebuilt theatre in OpenStreetMap, good to about 1 m and 1.5 degrees):
+   middle of the round floor 131.0 m east, 68.8 m north; it opens 15.5 degrees east of north. "The semicircle has a diameter of 17.0 m." (p. 563), lengthened towards the stage by a strip of 21.50 by 2.90 m;
+   "The auditorium is semicircular with a diam. of 52.0 m." (p. 565, so printed), yet the same pages count "the lower circle contained 17 rows and the upper circle 13 rows" with seats "0.40 m. high and 0.40 m. wide" and 0.35 m more
+   for the feet of the row above (p. 566): 30 rows of 0.75 m reach the outer wall, which Plan XL draws 29.9 to 31.3 m from the middle, as does the theatre rebuilt today; the seats are therefore set out to that wall (about 62 m across).
+   "The diazoma is 0.55 m. wide" (p. 565); five stairs "dividing the auditorium in six" (p. 566), on the plan at 0, 35 and 70.5 degrees to each side; "there was room for about 3500 persons"; "The stage-building is a rectangular building, 36.15 m. long and 13.20 m. wide." (p. 567):
+   stage 23.95 by 5.50 m on a rock platform about 2 m above the round floor, side buildings 3.55 m wide, a back building 6.00 m deep, ramps at the two ends; the front of the stage wall in two storeys of columns
+   (lower shafts 2.96 m, upper about 2.68 m) of coloured marbles: greenish, light blue, light with red veins, dark blue, dark violet with white dots (p. 561); a roof of tiles (p. 562).
+   THE HARBOUR (Plan XXXIII, good to about 50 m): two moles, the western 46 m and the eastern 82 m long, about 200 m apart; set at the shore of this scene. THE TOWN: no plan of its streets was found: houses in blocks along the main road. */
+MORE9.soloiRome = function (K, E) {
+  const T = K.THREE, st = stone9(K), { y9, alt0, shore, TH, GT, tx, tz } = E, thR = Math.atan2(tx, tz), F = frame9(TH[0], TH[1], thR), near = (x, z) => Math.hypot(x - TH[0], z - TH[1]);
+  /* the edge of the town is not a straight line: it thins out towards the river in the west, the harbour in the east and the foot of the hill */
+  const town = (x, z) => 1 - Math.pow((x - 115) / 290, 2) - Math.pow((z + 530) / 395, 2) + .2 * Math.sin(x / 41 + 1) * Math.cos(z / 33);
+  const TL = blocks9(K, { c: [110, -530], ry: -.1745, x0: -290, x1: 290, z0: -400, z1: 400, cell: [44, 34], street: 6, ok: (x, z, m) => alt0(x, z) < 46 && z - shore(x) > 30 + m && x > -175 && z < -60 && near(x, z) > 74 && town(x, z) > K.rnd() * .34 });
+  const occ = new Set(); for (const q of TL) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) occ.add((Math.round(q[0] / 12) + i) + ',' + (Math.round(q[1] / 12) + j));
+  const built = (x, z) => occ.has(Math.round(x / 12) + ',' + Math.round(z / 12)) || near(x, z) < 47;
+  const R1 = 30.6, t9 = (R1 - 8.5 - .55) / 30, rr = (i) => 8.5 + i * t9 + (i > 17 ? .55 : 0), seat = (i, deg) => { const r = rr(i) - t9 / 2, a = deg * Math.PI / 180, q = F.p(r * Math.sin(a), -r * Math.cos(a)); return [q, GT + i * .4]; };
+  const part0 = () => {
+    /* the seats as Plan XL draws them and as the report counts them: 30 rows, each about 0.72 m deep (the report: seat 0.40 m and 0.35 m for the feet of the row above), out to the outer wall 31.3 m from the middle;
+       the walk between the two rings 0.55 m wide after the 17th row; five stairways in the lower ring at 0, 35 and 70.5 degrees to each side (measured on the plan), four more in the upper ring between them (the report: probable) */
+    const rd = rr(17), ru = rd + .55; cavea9(K, st, { at: TH, y: GT, ry: thR, r0: 8.5, r1: R1, rows: 30, rise: 12, walk: [17, .55], top: 0, rail: 1, floor: st.slab(17, 17), stairAt: [[0, 8.5, rd], [35, 8.5, rd], [-35, 8.5, rd], [70.5, 8.5, rd], [-70.5, 8.5, rd], [17.5, ru, R1], [-17.5, ru, R1], [52.75, ru, R1], [-52.75, ru, R1]] });
+    floor9(K, st.slab(21.5, 2.9), F.p(0, 1.45), 21.5, 2.9, GT + .045, F.ry); /* the strip that lengthens the round floor towards the stage */
+    const mk = (hex) => K.plain(hex, { rough: .45 });
+    scaena9(K, st, { at: TH, y: GT, ry: thR, w: 31.05, wing: 3.55, stage: 23.95, off: 2.9, deep: 5.5, sh: 2, wh: 12, n: 12, tiers: [[2.96, .53], [2.68, .48]], back: 6, shafts: [mk(0xb4c6ad), mk(0x414e6c), mk(0xe7d5cf), mk(0x5a4663), mk(0xa9b9c7)] });
+    for (const s of [-1, 1]) { const q = F.p(s * (31.05 / 2 + 1.275), 2.9 + 2.75), e = K.mesh(new T.BoxGeometry(2.55, 2, 5.5), st.ash(5.5, 2), q[0], GT + 1, q[1]); e.rotation.y = F.ry; } /* the ramps at the two ends: with them the building is 36.15 m long */
+    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const hh = 2 - .4 * (i + 1), q = F.p(s * 7.2, 2.9 - .3 * (i + .5)), e = K.mesh(new T.BoxGeometry(1.3, hh, .3), st.lime, q[0], GT + hh / 2, q[1]); e.rotation.y = F.ry; } /* two small stairs from the stage down to the round floor */
+  };
+  const part1 = () => {
+    for (const [i, deg] of [[3, -52], [3, -47], [5, 18], [5, 23], [8, -8], [8, -3], [11, 44], [14, -30], [14, -25], [20, 10], [24, -55], [24, 36]]) { const [q, y] = seat(i, deg); K.person({ at: q, y, face: 15, woman: (i + deg) % 3 === 0 }); }
+    K.person({ at: F.p(-3, 5), y: GT + 2.08, face: 195 }); K.person({ at: F.p(1.5, 4.6), y: GT + 2.08, face: 200, woman: true }); K.person({ at: F.p(5.5, 5.4), y: GT + 2.08, face: 190 }); K.person({ at: F.p(-2, -3), y: GT + .05, face: 20 });
+    tileTown9(K, st, TL, y9);
+  };
+  const part2 = () => { const mole = (x, d, len) => { const z0 = shore(x) + 8; beam9(K, st.ash(len, 4), [x, z0], [x + d[0] * (len + 8), z0 + d[1] * (len + 8)], -3.2, 6, 4.6); }; mole(341, [.423, -.906], 46); mole(545, [-.203, -.979], 82); };
+  const sb = F.p(0, 13), se = F.p(-15, -15), co = F.p(0, 8.6);
+  return { built, more: [part0, part1, part2],
+    labels: [[TH[0], GT + 21, TH[1], 'The theatre: room for about 3,500', 'note', 2400], [sb[0], GT + 15.5, sb[1], 'The stage building, 36 m long', 'note', 500], [se[0], GT + 12, se[1], 'Seats in two rings: 17 rows and 13', 'note', 500], [445, 14, shore(445) - 40, 'The harbour between its two moles', 'note', 2400],
+      [40, 34, -520, 'The town, down to the shore', 'note', 2400], [0, 82, 10, 'The hill where the town began', 'note', 2400], [co[0], GT + 10.5, co[1], 'Columns of coloured marble', 'note', 300]],
+    note: { say: { 'later-soloi 1': 'Soloi about AD 200: the hill of the old town, the town down to the shore, the harbour with its two moles and the theatre in the north slope of the hill', 'later-soloi 2': 'the theatre of Soloi on its measured plan: a half circle of seats about 62 m across with its outer wall, cut into the slope, and the stage building before it', 'later-soloi 3': 'the seats in two rings (17 and 13 rows) and the front of the stage building with its two storeys of marble columns' },
+      film: 'the light and the shadows.', bar: 'the theatre of Soloi about AD 200, on the plan of the Swedish Cyprus Expedition',
+      recorded: 'the theatre as the Swedish Cyprus Expedition dug it in 1930 and drew it (Plan XL), built at the end of the 2nd or the beginning of the 3rd century AD: its middle 131.0 m east and 68.8 m north of the point of this scene (good to about 1 m), opening 15.5 degrees east of north; the round floor 17.0 m across with a strip of 21.50 by 2.90 m before the stage; the seats in a half circle cut in the rock and built up at the rim between two ring walls, the outer one 31.3 m from the middle on the plan (about 62 m across; the text of the report prints 52.0 m for the auditorium, but its 30 rows of 0.75 m reach the outer wall); 17 rows in the lower ring and 13 in the upper, seats 0.40 m high, a walk of 0.55 m between the rings, five stairs in the lower ring at the places the plan gives; room for about 3,500 people; the stage building 36.15 by 13.20 m with its ramps: stage 23.95 by 5.50 m about 2 m above the round floor, side buildings, a back building 6.00 m deep, three doors, two stairs to the round floor; the front of the stage wall in two storeys of columns, the lower shafts 2.96 m and the upper about 2.68 m long, of greenish, light blue, red-veined, dark blue and dark violet marble; a roof of tiles on the stage building; the harbour with two moles on the plan of the site (46 m and 82 m long), still working about AD 200; the hill, the shore and the river as in the scene of the kings (the same ground).',
+      assumed: 'the height of the stage wall (12 m: the report prints this figure beside the stage without saying what it measures); the number of columns in each storey and their places; the four stairs of the upper ring (the report calls them probable); the top of the outer wall; the level of the round floor above the sea (37.5 m here; about 30 m by the contour lines of the site plan, which are good to 5 m) and the form of the cut in the slope; the vaults over the side entrances, the seats carried on over them and the boxes above them are not shown (the report: most probably); the two passages that entered at the level of the walk are not shown; the harbour moles are set at the shore of this scene, which lies up to 80 m north of the shore drawn in 1930 (their places are good to about 50 m); the houses of the town and their streets: no plan of them was found, they stand in blocks along the line of the main road, from the slope to the shore; the people and the trees. Left out because no measured plan or place was found: the market place, the street of columns, the fountain house; the temples at Cholades west of the town (their place is known to about 50 m only); the temple on the hill (whether it still stood is not recorded); the town wall (whether it was kept up is not recorded).' } };
+};
 MORE9.amathusRome = function (K, E) {
   const T = K.THREE, PI = Math.PI, st = stone9(K), y9 = E.y9, A = (e, n) => [e, -n], G = y9(299.9, 188.9), S = y9(0, 0);
   const plaster = K.mat('mud', 1, 1, { tile: 5, color: 0xf3ecdc }), sto = { order: 'doric', mat: st.stucco, wallMat: plaster }, over = (m, k) => { m.polygonOffset = true; m.polygonOffsetFactor = -2 * k; m.polygonOffsetUnits = -40 * k; return m; };

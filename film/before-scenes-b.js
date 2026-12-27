@@ -1,7 +1,7 @@
 // ISLAND FILM, second file of scenes (24.12.2026): the four kingdoms that were only a light on the map: Lapethos, Marion, Soloi, Chytroi.
 // Written by the session that made the old island page; the scenes use the helpers of before-scenes.js and are added to its list. x east, z south, metres.
-import { SCENES, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612270931';
-import { STOPS9, add9 } from './before-steps.js?v=2612270931';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612271031';
+import { STOPS9, add9 } from './before-steps.js?v=2612271031';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 
 const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -193,37 +193,49 @@ SCENES.marion = function (K) {
 // Metres from the summit of the acropolis hill [0, 0] (70 m): the shore at 988 m north (x = 0), 879 m (x = 371), then south-east to [657, -565]; the river from [-550, -170] to its mouth near [-262, -1000]; the bay of the later harbour at [486, -785].
 SCENES.soloi = function (K) {
   const T = K.THREE;
+  /* (27.12.2026) this maker makes the hill a second time, as it stood about AD 200 (scene "soloirome"): the theatre of the Swedish Cyprus Expedition's Plan XL cut into the north slope (its middle 131.0 m east and 68.8 m north of the point
+     of this scene, good to about 1 m; it opens 15.5 degrees east of north), the town down to the shore, the two moles of the harbour. The tombs, boats and people of the kings' time are left out; the theatre and the town are made in before-scenes-c.js (MORE9.soloiRome). */
+  const rome = K.key9 === 'soloirome', TH = [131, -68.8], GT = 37.5, tb9 = 15.5 * Math.PI / 180, tx = Math.sin(tb9), tz = -Math.cos(tb9);
   const SH = [[-900, -1190], [-600, -1090], [-262, -1000], [-2, -988], [131, -958], [192, -908], [287, -882], [371, -879], [417, -824], [483, -776], [572, -760], [636, -656], [657, -565], [900, -440]], shore = (x) => line9(SH, x);
   const RV = [[-1100, -250], [-1000, -262], [-600, -420], [-170, -550], [300, -575], [900, -600]], riv = (z) => line9(RV, z) + Math.sin(z / 95) * 12;
   const PR = [[0, 70], [60, 61], [110, 50], [190, 40], [260, 33], [390, 21], [650, 12], [1000, 8]], CR = [380, 190];
-  const alt = (x, z) => {
+  const alt0 = (x, z) => {
     const d = z - shore(x), r = Math.hypot(x, z), n = Math.sin(x / 48) * Math.cos(z / 41) * .7 + Math.sin(x / 150 + z / 110) * 1.6;
     if (d < 0) return -13 * sm(0, -46, d) - .4 + (x < -560 ? 30 * sm(-560, -800, x) * sm(0, -30, d) : 0);
-    const rn = r * (1 + .3 * Math.max(0, -z / Math.max(r, 1))), knoll = line9(PR, rn);
+    const rn = r * (1 + .3 * Math.max(0, -z / Math.max(r, 1))), knoll = rome ? (line9(PR, Math.max(0, rn - 16)) + 2 * line9(PR, rn) + line9(PR, rn + 16)) / 4 : line9(PR, rn); /* (about AD 200 the camera stands close above the hill: the bends of its outline are rounded) */
     const south = (42 + 38 * sm(200, 850, z)) * sm(70, 230, z) * sm(1050, 380, Math.abs(x)), west = 42 * sm(-560, -800, x), rise = 11 * Math.exp(-Math.pow(Math.hypot(x - CR[0], z - CR[1]) / 120, 2));
     let h = Math.max(knoll, 1.2 + 2.2 * sm(0, 34, d) + .019 * Math.min(d, 520) + west * sm(0, 60, d) + rise, south) + n * sm(10, 80, d) * .6;
     const dr = z - shore(riv(z)), bed = .7 + .02 * Math.min(Math.max(dr, 0), 600) + .02 * Math.max(z, 0), dx = Math.abs(x - riv(z));
     return Math.min(h, bed + 4 * sm(3, 22, dx) + Math.max(0, dx - 22) * .5);
   };
+  /* about AD 200: the ground of the theatre. Under the seats and under the stage building it lies at the level of the round floor (37.5 m); the level place before the stage is cut into the slope and its sides rise back to the slope within 14 m,
+     so that the ends of the half circle stand free and its back leans against the hill */
+  const alt = (x, z) => { const h = alt0(x, z); if (!rome) return h; const dx = x - TH[0], dz = z - TH[1], u = dx * tx + dz * tz, v = -dx * tz + dz * tx, r = Math.hypot(dx, dz), g0 = GT - .35; if (r > 80) return h;
+    const d = Math.hypot(Math.max(0, Math.abs(v) - 31.6), Math.max(0, u - 22), Math.max(0, -u)), out = g0 + (Math.max(h, g0) - g0) * sm(0, 14, d); return u <= 0 && r < 31.2 ? g0 + (Math.min(out, GT + 12 * Math.min(1, Math.max(0, (r - 8.5) / 17.5)) - 1) - g0) * sm(21.5, 27.2, r) : out; }; /* (under the seats the ground stays a metre below them; behind the outer wall the slope is the hill's own) */ /* (the rise from the floor level to the slope lies under the built-up rim of the seats, so the ground meets the outer wall at its own height) */
   const X0 = -820, X1 = 820, Z0 = -1260, Z1 = 800, y9 = (x, z) => rim(alt(x, z), Math.min(x - X0, X1 - x, Z1 - z, z - Z0));
   const ax = (segs) => { const o = []; for (const [a, b, s] of segs) for (let v = a; v < b - .01; v += s) o.push(v); o.push(segs[segs.length - 1][1]); return o; };
-  const xs = ax([[X0, -470, 26], [-470, 470, 8], [470, X1, 26]]), zs = ax([[Z0, -1060, 26], [-1060, -740, 6], [-740, 380, 10], [380, Z1, 26]]);
-  const hs = houses(K, 130, () => [(K.rnd() - .5) * 230, (K.rnd() - .5) * 230], (x, z) => Math.hypot(x, z) < 100);
-  const land9 = hill9(K, xs, zs, y9, 5, (x, z) => (hs.some((q) => Math.hypot(q[0] - x, q[1] - z) < 15) ? .12 : sm(0, 40, z - shore(x)) * .7)); boxField9(K, hs, y9);
+  let xs = ax([[X0, -470, 26], [-470, 470, 8], [470, X1, 26]]), zs = ax([[Z0, -1060, 26], [-1060, -740, 6], [-740, 380, 10], [380, Z1, 26]]);
+  if (rome) { xs = finer(finer(finer(xs, -130, 230, 4), TH[0] - 54, TH[0] + 54, 2.6), 470, 700, 8); zs = finer(finer(zs, -150, 120, 4), TH[1] - 54, TH[1] + 54, 2.6); } /* finer ground over the hill (the camera stands close above it), round the theatre and along the harbour */
+  const RQ = rome ? MORE9.soloiRome(K, { y9, alt0, shore, TH, GT, tx, tz }) : null;
+  const hs = rome ? [] : houses(K, 130, () => [(K.rnd() - .5) * 230, (K.rnd() - .5) * 230], (x, z) => Math.hypot(x, z) < 100);
+  const land9 = hill9(K, xs, zs, y9, 5, (x, z) => ((RQ ? RQ.built(x, z) : hs.some((q) => Math.hypot(q[0] - x, q[1] - z) < 15)) ? .12 : sm(0, 40, z - shore(x)) * .7)); if (!rome) boxField9(K, hs, y9);
   { const w = []; for (let z = 780; z >= shore(riv(-1000)) - 8; z -= 16) w.push([riv(z), y9(riv(z), z), z]); water9(K, w, 3.4, .5); }
   /* the tombs: on the low rise south-east of the hill, each passage ending at its door towards the crest of the rise */
-  const OFF = [[-52, -18], [-30, -50], [8, -58], [46, -40], [60, 6], [40, 46], [-6, 56], [-46, 34], [-14, 4]];
+  const OFF = rome ? [] : [[-52, -18], [-30, -50], [8, -58], [46, -40], [60, 6], [40, 46], [-6, 56], [-46, 34], [-14, 4]];
   const tb = OFF.map(([a, b], i) => { const x = CR[0] + a, z = CR[1] + b, dx = CR[0] - x, dz = CR[1] - z; return [x, z, Math.hypot(dx, dz) < 5 ? 1.57 : Math.atan2(-dx, -dz), 6 + (i % 3)]; });
-  const c0 = K.group.children.length; tombs9(K, tb, y9);
+  const c0 = K.group.children.length; if (!rome) tombs9(K, tb, y9);
   for (let i = c0; i < K.group.children.length; i++) { const o = K.group.children[i], p = o.geometry && o.geometry.parameters; if (p && p.width === .95 && p.height === .2 && p.depth === 1.3) o.visible = false; } /* no slab laid aside: these doors are shut */
-  { /* the shut door: rough stones laid across the end of each passage, in front of the doorway */
+  if (!rome) { /* the shut door: rough stones laid across the end of each passage, in front of the doorway */
     const st = tb.length * 12, im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), K.mat('rubble', 1, 1, { tile: 1.5, color: 0xcfc4ad }), st), M = new T.Matrix4(), Q = new T.Quaternion(), S = new T.Vector3(), V = new T.Vector3(), Y = new T.Vector3(0, 1, 0); let k = 0;
     for (const [x, z, a, l] of tb) { const cs = Math.cos(a), sn = Math.sin(a), we = -l / 2, wc = we + .24, X = (u, w) => x + cs * u + sn * w, Z = (u, w) => z - sn * u + cs * w, D = Math.min(2.7, .9 + l * .26, y9(x, z) - .5), yb = y9(X(0, we), Z(0, we)) - .02 - D;
       for (let row = 0; row < 4; row++) for (let c = 0; c < 3; c++) { const u = (c - 1) * .33 + (row % 2 ? .08 : -.05) + (K.rnd() - .5) * .04, w = wc + (K.rnd() - .5) * .08; Q.setFromAxisAngle(Y, a + (K.rnd() - .5) * .3); S.set(.36 + K.rnd() * .06, .34, .3 + K.rnd() * .06); V.set(X(u, w), yb + .17 + row * .33, Z(u, w)); M.compose(V, Q, S); im.setMatrixAt(k++, M); } }
     im.frustumCulled = false; K.add(im); }
   /* the bay north-east of the hill, where the later harbour basin lay: ships in the water, two boats drawn up on the beach */
   boat9(K, 462, .05, shore(462) - 30, 1.2, 13, { load: true }); boat9(K, 522, .05, shore(522) - 48, .6, 12, { sail: true });
-  boat9(K, 470, y9(470, shore(470) + 9) + .3, shore(470) + 9, .15, 9, { mast: false }); boat9(K, 497, y9(497, shore(497) + 9) + .3, shore(497) + 9, -.2, 8, { mast: false });
+  if (!rome) { boat9(K, 470, y9(470, shore(470) + 9) + .3, shore(470) + 9, .15, 9, { mast: false }); boat9(K, 497, y9(497, shore(497) + 9) + .3, shore(497) + 9, -.2, 8, { mast: false }); }
+  if (RQ) RQ.more[0](); if (RQ) RQ.more[1](); if (RQ) RQ.more[2]();
+  if (RQ) grove9(K, wood9(K, 1500, -760, 760, -900, 760, y9, (x, z) => z - shore(x) > 22 && Math.abs(x - riv(z)) > 9 && !RQ.built(x, z) && Math.hypot(x - TH[0], z - TH[1]) > 62, ['olive', 'bush', 'oak', 'pine', 'pine', 'bush']));
+  if (RQ) return { top: 72, yAt: y9, cut: null, shadowR: 420, shore: 4, landR: 2400, land: (x, z) => alt(x, z) > -2.4, labels: RQ.labels, note: RQ.note, update: ownShadow(K, land9) };
   const pp = (u, w) => { const [x, z, a, l] = tb[0]; return [x + Math.cos(a) * u + Math.sin(a) * (l / 2 + w), z - Math.sin(a) * u + Math.cos(a) * (l / 2 + w)]; }, p1 = pp(3.2, 1.5), p2 = pp(-3.6, 3);
   people(K, y9, [[p1[0], p1[1], 200, 0], [p2[0], p2[1], 140, 1], [CR[0] + 30, CR[1] + 20, 150, 0], [478, shore(478) + 17, 0, 0], [490, shore(490) + 18, 20, 1], [-20, -60, 0, 1]]);
   grove9(K, wood9(K, 1700, -760, 760, -900, 760, y9, (x, z) => z - shore(x) > 22 && Math.abs(x - riv(z)) > 9 && Math.hypot(x, z) > 125 && !hs.some((q) => Math.hypot(q[0] - x, q[1] - z) < 13) && !tb.some((q) => Math.hypot(q[0] - x, q[1] - z) < 16), ['olive', 'bush', 'oak', 'pine', 'pine', 'bush']));
@@ -235,6 +247,7 @@ SCENES.soloi = function (K) {
     note: { say: { 'kingdoms-1000s': 'the hill of Soloi, 70 m high, a little back from the shore, with the river to its west and the bay to its north-east; tombs from about 1100 BC east and south-east of the hill' }, film: 'the light and the shadows.', recorded: 'measured on the plan of the Swedish Cyprus Expedition (SCE III, Plan XXXIII) and the measured ground: the acropolis hill, 70 m high, a knoll about 220 by 220 m at the 50 m line and 380 m wide at the 40 m line, steep to the north, with a saddle (42 m) 200 m to the south and higher hills behind; the shore 988 m north of the summit at x = 0, 879 m at x = 371, then south-east to [657, -565]; the river from about [-550, -170] to its mouth near [-262, -1000]; a rocky ridge a few hundred metres west reaching the sea; people first lived on the acropolis hill itself, the ground between hill and sea was built on later; the oldest tombs examined lie on a low hill south-east of the acropolis, the necropolis extends east and south (Westholm, Nicolaou); beginnings about 1100 BC, known from tombs alone; the richest copper of the island to the south.', assumed: 'the houses on the hill (no house of these centuries has been found, only tombs), their number and the outline of the hill beyond the measured heights; the exact place and shape of the low rise and of each tomb; the tombs are shown closed (a passage and a door shut with stones) because no description of the inside of any tomb of these centuries has been found: the chamber behind is not drawn; the harbour: no harbour works are known for the 1000s BC (the basin and breakwaters seen by the expedition are later), so the boats lie on the shore of the bay where the later basin was; the boats, people, trees and the strip of the plain being empty of houses in these centuries (it was built on later).' },
     update: ownShadow(K, land9) };
 };
+SCENES.soloirome = SCENES.soloi; /* (27.12.2026) the same hill about AD 200: the maker reads the name of the scene it is asked for (K.key9) */
 
 // CHYTROI, corrected to its record (25.12.2026). One wide picture of about 3 km, [0, 0] = the ruined church of Ayios Dimitrianos in the lower town, x east, z south, y 0 = the ground of the town (174 m above the sea).
 // Read: "The ruins of a small inland town, due E of the village of Kythrea, have been identified with those of Chytroi. The town consisted of two parts, the acropolis and the lower town. The acropolis situated
