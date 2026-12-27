@@ -6,17 +6,17 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612272241';
-import { buildGlyph } from './before-glyphs.js?v=2612272241'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612272241';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612272241';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612272241'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612272241'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612272241'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612272241'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612272241'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612272241';
-import { FILM_SOURCES } from './before-sources.js?v=2612272241';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612272312';
+import { buildGlyph } from './before-glyphs.js?v=2612272312'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612272312';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612272312';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612272312'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612272312'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612272312'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612272312'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612272312'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612272312';
+import { FILM_SOURCES } from './before-sources.js?v=2612272312';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -66,7 +66,7 @@ const FILM_SCENES = {
   'hala-sultan': { scene: 'halasultan', near: { 1: [-29, -60, 1250, 35, 45, 3, 0, [0, 5, 6, 13]], 2: [-49.47, -128.92, 1.68, 27, 13, 3.155, 0, [7, 8, 9, 10, 11]], 3: [330, 170, 1950, 38, 30, 3, 0, [6, 12]] } },
   'later-tamassos': { scene: 'tamassostombs', near: { 1: [-13.5, -2, 66, 30, 320, 2.6, 0, [0, 1, 2]], 2: [-.7, -2.6, 9.5, 27, 15, 1.46, 0, [0, 3, 4]], 3: [0, 3.32, 12, 15, 63, 1.61, 0, [5, 6, 7]] } }, /* the scene is turned (its z runs along the tombs): the places of the views are given in the scene's own x and z, the headings stay compass headings */
   'later-kourion-fountain': { scene: 'kourionfountain', near: { 1: [2, -7, 106, 38, -80, -5, 1, [0, 1, 2, 3, 9]], 2: [-9.9, -34.2, 16.5, 15, -17, 2.5, 0, [4]], 3: [.2, .9, 15.5, 27, 163, 1.8, 0, [5, 6]], 4: [16.6, 25.6, 21, 46, 58, -1.7, 1, [7, 8]] } },
-  'later-kourion': { scene: 'kourionrome', near: { 1: [171.5, 126.5, 118, 19, 216, [9], 0, [0]], 2: [268, 176, 195, 10, -30, 44, 0, [4, 8]], 3: [-131.4, -143.65, 105, 30, -25.4, [3], 0, [1]], 4: [-930, -612, 130, 28, 15, [3], 0, [3]], 5: [-6, 8, 250, 36, 320, 4, 0, [0, 2, 4, 5]], 6: [-22, 26, 95, 24, 175, 5, 0, [3, 4, 5]], 7: [13, -50, 62, 14, 14, 8, 0, [0, 1, 2]], 8: [171, 127, 44, 17, 216, [4], 0, [7]] }, by: { 5: ['kourionapollo', 0], 6: ['kourionapollo', 0], 7: ['kourionapollo', 0] } },
+  'later-kourion': { scene: 'kourionrome', near: { 1: [171.5, 126.5, 118, 19, 216, [9], 0, [0]], 2: [268, 176, 195, 10, -30, 44, 0, [4, 8]], 3: [-131.4, -143.65, 105, 30, -25.4, [3], 0, [1]], 4: [-930, -612, 130, 28, 15, [3], 0, [3]], 5: [-6, 8, 250, 36, 320, 4, 0, [0, 2, 4, 5]], 6: [-22, 26, 95, 24, 175, 5, 0, [3, 4, 5]], 7: [17.5, 20.2, 33, 33, -66, 3.6, 0, [9]], 8: [13, -50, 62, 14, 14, 8, 0, [0, 1, 2]], 9: [171, 127, 44, 17, 216, [4], 0, [7]] }, by: { 5: ['kourionapollo', 0], 6: ['kourionapollo', 0], 7: ['kourionapollo', 0], 8: ['kourionapollo', 0] } },
   'later-constantia': { scene: 'salamislate', near: { 1: [-362, -904, 125, 30, 78, 3, 0, []], 2: [-286.2, -925.7, 46, 13, 250, 3.5, 0, [0]], 3: [-368, -838, 120, 28, 190, 3, 0, [1]], 4: [-548, -203, 150, 27, 52, 6, 0, [3]], 5: [0, -52, 200, 52, 0, 0, 0, [4]], 6: [-217, -226, 95, 58, 10, 3, 0, [5]], 7: [-203.4, -235.4, 22, 62, 100, .5, 0, [6]] } },
   'later-kourion-gladiators': { scene: 'kourionglad', near: { 1: [-264.6, -308.2, 66, 42, 36, [3], 0, [0, 1, 2]], 2: [-263.92, -302.81, 8.6, 78, 140, [.1], 0, [3, 4]], 3: [-268.26, -299.5, 9, 78, 140, [.1], 0, [5, 6]] } },
   'later-kourion-quake': { scene: 'kourionquake', near: { 1: [-71.7, 59.2, 38, 40, 285, [1.5], 0, [0, 1, 2, 3]], 2: [-74.9, 56.5, 7.2, 42, 285, [.6], 0, [4]], 3: [-76.9, 61.2, 13, 46, 350, [1.3], 0, [6, 7, 8]], 4: [-72.5, 60.4, 36, 36, 285, [.8], 0, [9]], 5: [-65.757, 50.905, .17, 50, 232, [.67], 0, []] } },
@@ -1135,7 +1135,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612272241')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612272312')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
