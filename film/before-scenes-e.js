@@ -1,11 +1,11 @@
 // film edition (27.12.2026): fifth file of scenes. THE EARTHQUAKE HOUSE AT KOURION, on its measured plan, before, during and after the earthquake of the later 4th century, used by the maker of Kourion in before-scenes-c.js;
 // and THE NORTH-EAST GATE OF OLD PAPHOS with the siege of 498 BC, a scene of its own (paphosgate). This file and before-scenes-c.js import each other, so nothing of before-scenes-c.js may be used at the top level here (only inside the builders).
-import { SCENES, MORE9, hill9, axis9, grove9, wood9, boxField9 } from './before-scenes.js?v=2612272330';
-import { many9, beam9, col9, floor9, frame9, planWalls9, tiled9, tile9, veil9, doorLeaves9, gabled9 } from './before-scenes-c.js?v=2612272330';
-import { cast9 } from './before-scenes-d.js?v=2612272330';
-import { QUAKE } from './before-plan-quake.js?v=2612272330';
-import { GATE9 } from './before-plan-gate.js?v=2612272330';
-import { STOPS9, add9 } from './before-steps.js?v=2612272330'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
+import { SCENES, MORE9, hill9, axis9, grove9, wood9, boxField9 } from './before-scenes.js?v=2612272346';
+import { many9, beam9, col9, floor9, frame9, planWalls9, tiled9, tile9, veil9, doorLeaves9, gabled9 } from './before-scenes-c.js?v=2612272346';
+import { cast9 } from './before-scenes-d.js?v=2612272346';
+import { QUAKE } from './before-plan-quake.js?v=2612272346';
+import { GATE9 } from './before-plan-gate.js?v=2612272346';
+import { STOPS9, add9 } from './before-steps.js?v=2612272346'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
 
 /* ===== THE EARTHQUAKE HOUSE. Walls, doors and building stages: B. Costello's block plan of 2011 (Department of Antiquities, Digital Guide QR 10), set on the ground by the contour plan of the Kourion Urban Space Project (before-plan-quake.js).
    u to the south-east (bearing 142), w to the south-west (232). Three states: 'first', the house as it was built (a court with six Doric columns, one long room beside it, the hall, kitchen, cistern, stair); 'last', the house on the day of the

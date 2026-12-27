@@ -6,17 +6,17 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612272330';
-import { buildGlyph } from './before-glyphs.js?v=2612272330'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612272330';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612272330';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612272330'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612272330'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612272330'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612272330'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612272330'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612272330';
-import { FILM_SOURCES } from './before-sources.js?v=2612272330';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612272346';
+import { buildGlyph } from './before-glyphs.js?v=2612272346'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612272346';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612272346';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612272346'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612272346'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612272346'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612272346'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612272346'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612272346';
+import { FILM_SOURCES } from './before-sources.js?v=2612272346';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -169,7 +169,7 @@ const FILM_STEPS = {
     [1, 'From the mines the copper goes down to the coast by road, 10 to 15 km to Idalion, where the metal is worked again. Donkeys, which have lived on the island since the Early Bronze Age, can carry the loads.', [-28, -3.9, 24.5, 9, 97, [7.2], 0, [0, 1]], ['copperroad', 2], 'Idalion', 'The 700s BC and later'],
     [1, 'From Idalion the road runs on to the port of Kition, a harbour town since the 1200s BC. There the copper is put on ships.', [213.4, 241.3, 38, 17, 42, 1.5, 0, [7, 8, 9]], ['kition', 5], 'Kition', 'The 700s BC and later']],
   vounous: [[0, 'Between 1931 and 1938 archaeologists open 164 tombs on the north slope of the hill. A second group lies about 460 m to the east.', [158, -100, 850, 26, 172, [8], 0, [0, 1, 2]], ['vounouscem', 0], 'Vounous', 'About 2000 BC'],
-    [0, 'Each tomb is a room cut into the soft rock. A passage leads down to a low door, shut with a slab, and behind it lies a round chamber. Pots, daggers and pins were set beside the dead, and the passage was filled with earth again after each burial.', [0, 2.7, 6.4, 21, -90, 2.35, 0, [0, 1, 2, 3, 4]], ['vounoustomb', 0], 'Vounous', 'About 2000 BC'],
+    [0, 'Each tomb is a room cut into the soft rock. A passage leads down to a low door, shut with a slab, and behind it lies a round chamber. Pots, daggers and pins were set beside the dead, and the passage was filled with earth again after each burial.', [0, 2.5, 5.7, 20, -90, 2.45, 0, [0, 1, 2, 3, 4]], ['vounoustomb', 0], 'Vounous', 'About 2000 BC'],
     [2, 'Robbers left one more clay scene in another tomb: two pairs of oxen, yoked and pulling ploughs, each pair followed by a person, and two more people swinging a trough. The table under them is 41 cm long.', [.0, .02, .6, 36, 340, .17, 0, [1, 2]], ['vounousplough', 0], 'Vounous', 'About 2000 BC']],
   khirokitia: [[2, 'Tenta, 6 km away, is far smaller: some forty buildings on a low hill, for 150 people at most.', [-55, 8, 230, 24, -22, 16, 0, [0, 1, 2, 3]], ['tenta', 1], 'Tenta'],
     [2, 'Inside one of its houses, a pillar carries the only wall painting of its time known in Cyprus: two people in red paint on cream plaster, their arms raised. The better kept of the two is about 40 cm tall.', [-2.2, 14.4, 2.9, 17, -90, 20.3, 0, [5]], ['tenta', 1], 'Tenta']],
@@ -1135,7 +1135,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612272330')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612272346')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
