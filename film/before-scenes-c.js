@@ -4,12 +4,13 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612271031';
-import { KITION_WALLS } from './before-plans.js?v=2612271031';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612271031';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612271031';
-import { VOUNI } from './before-plan-vouni.js?v=2612271031';
-import { STOPS9, add9 } from './before-steps.js?v=2612271031';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612271105';
+import { KITION_WALLS } from './before-plans.js?v=2612271105';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612271105';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612271105';
+import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612271105';
+import { VOUNI } from './before-plan-vouni.js?v=2612271105';
+import { STOPS9, add9 } from './before-steps.js?v=2612271105';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1380,6 +1381,73 @@ SCENES.kourionapollo = function (K) {
       film: 'the tone of the plaster, the light and the shadows.', bar: 'the sanctuary of Apollo Hylates at Kourion about AD 200, wall by wall on the excavators\' plan of 1950',
       recorded: 'the walls of the sanctuary, traced from the measured plan of the excavators (McFadden 1950, Plan I) and set on the ground to about 0.3 m: the temple of 13.50 by 8.35 m with four columns in front and a stair of eleven steps; the street of about 74 m from the paved square; the South Building of 60 by 18 m with its five halls (completed AD 102) and the Doric colonnade before it; the north-west building of 35 by 15 m with two naves and a stair of fifteen steps; the gate on the Paphos road with the West Building; the priest\'s house round a court; the baths outside the wall; the precinct wall; the round monument of 18 m for the sacred trees (place after the site\'s own plan and OpenStreetMap); the old altar east of the street; the palaestra, a court of 17.6 by 12.1 m with walks round it (outline of OpenStreetMap); all walls were coated with lime plaster and the South and West Buildings had tiled roofs.',
       assumed: 'every height (no source gives one); how much the ground rises to the north (the sources say only that it does); the roofs of tiles with four slopes over each room (tiles are recorded for the South and West Buildings only); the number of columns of the colonnade and of the palaestra and their plain capitals; the trees of the wood and of the round monument; the people. Left out: the two columns of the gate\'s porch and the Kourion Gate (no measured place read), the rooms inside the palaestra, the fittings inside the halls (a raised floor on three sides and twelve columns in each), and the building with the marble floor west of the street, which the plan of 1950 does not name.' } };
+};
+/* ===== (27.12.2026) KOURION ABOUT AD 400: THE HOUSE OF EUSTOLIOS, wall by wall on the plan =====
+   Walls: traced by program (before-plan-eustolios.js) from the plan of D. Christou's Kourion guide, set on the ground through the measured Plan IV of the excavators (Fales 1950): good to about 2 m.
+   Read (kres/kourion_houses/findings.md): built at the end of the 4th century on the ruin of an older house ("in 364 A.D., the building was not yet built or else only in process of construction", Fales 1950);
+   "It consists of more than 35 rooms, which are concentrated around two interior courtyards, and a bathing establishment of small dimensions." (official audio guide); "The outer entrance (8A) opened into a fore-court (9A)";
+   "This vestibule opened onto the end of one side of a rectangular court in the middle of which was a garden (14A) and pond (15A)"; "The sound of running water was created by letting the water flow into the pond
+   through three separate inlets." (Fales); three halls with mosaic floors round the court; a square room with a square mosaic on the east (the guide: dining hall); "The stairs from that side of the court without a mosaic
+   led up to a long room (19A)" of the baths on the north; a great hall with a round end at the south-east (on the guide's plan); rooms on the cliff side whose south ends are lost.
+   Measured on the plans: about 58 m from the outer entrance to the east wall; garden 10.3 by 11.0 m; pond about 4.2 by 2.1 m; the great hall about 10 m wide.
+   Ours (said in the Sources panel): every height and every roof (tiles with four slopes over each wing; the report names none), the columns round the garden (none are drawn or counted), how much higher the baths stand
+   (1.6 m here), the south wall of the cliff-side rooms, the height of the round structure by the entrance, the plants and the people. Not drawn: the cliff south of the house and the ruined theatre west of it. */
+SCENES.eustolios = function (K) {
+  const T = K.THREE, PI = Math.PI, st = stone9(K), cl = (v) => Math.max(0, Math.min(1, v)), L = 2.2, FT = EUSTOLIOS.fit, PX = (x, y) => [FT[0] + FT[1] * x + FT[2] * y - FT[4], -(FT[3] + FT[2] * x - FT[1] * y - FT[5])], Q = (a) => a.map((q) => PX(q[0], q[1]));
+  const y9 = (x, z) => { const e = 170 - Math.hypot(x, z), q = cl(e / 80), n = Math.sin(x / 15) * Math.cos(z / 17) * .15 * cl((Math.hypot(x, z) - 62) / 30); return (L + n) * q * q * (3 - 2 * q) - L - .8 * (1 - cl(e / 26)); };
+  const ax = (a, b, c, d) => { const o = []; for (let v = a; v < c; v += 12) o.push(v); for (let v = c; v < d; v += 4) o.push(v); for (let v = d; v < b; v += 12) o.push(v); o.push(b); return o; };
+  hill9(K, ax(-180, 180, -60, 60), ax(-180, 180, -60, 60), y9, 5, (x, z) => (Math.hypot(x, z) < 56 ? 0 : .6 * cl((Math.hypot(x, z) - 56) / 30)));
+  const plaster = K.mat('mud', 1, 1, { tile: 5, color: 0xf3ecdc }), tileM = K.plain(0xb3623e, { rough: .9, side: T.DoubleSide }), floorM = K.plain(0xe4dccb, { rough: .95 }), Pid = (u, v) => [u, v], Z = (...z) => EUSTOLIOS.walls.filter((q) => z.includes(q.z));
+  plaster.polygonOffsetFactor = 0; /* (lesson of Vouni: the pull towards the eye lets a wall seen from above come through what lies on it) */
+  const HW = 4.4, BL = 1.6, HB = BL + 4.4, HH = 7.4;
+  planWalls9(K, Z('W'), Pid, -.5, HW, plaster); planWalls9(K, Z('L'), Pid, 2.4, HW, plaster); planWalls9(K, Z('B'), Pid, -.5, HB, plaster); planWalls9(K, Z('LB'), Pid, BL + 2.4, HB, plaster); planWalls9(K, Z('H'), Pid, -.5, HH, plaster); planWalls9(K, Z('LH'), Pid, 3.2, HH, plaster);
+  const paved = (pts, m, y = .04) => { const sh = new T.Shape(pts.map((q) => new T.Vector2(q[0], -q[1]))), g = new T.ShapeGeometry(sh); g.rotateX(-PI / 2); return K.mesh(g, m, 0, y, 0); };
+  /* ---- the baths stand on higher ground: their floor is the top of this block; a flight of eight steps leads up to the long room */
+  const BATH = Q([[470, 160], [542, 105], [595, 125], [715, 82], [792, 105], [880, 132], [914, 202], [916, 300], [912, 345], [842, 437], [745, 427], [680, 338], [600, 250]]);
+  planWalls9(K, [{ o: BATH, h: [] }], Pid, -.4, BL, st.lime);
+  { const a = PX(757, 414), b = PX(747, 462), dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz), ry = Math.atan2(-dz, dx); for (let i = 0; i < 8; i++) { const t = (i + .5) / 8, m = K.mesh(new T.BoxGeometry(len / 8, BL * (1 - i / 8), 2.6), st.lime, a[0] + dx * t, BL * (1 - i / 8) / 2, a[1] + dz * t); m.rotation.y = ry; } }
+  /* ---- floors and roofs, wing by wing (the corners read on the traced plan): tiles with four slopes over each wing ---- */
+  const WINGS = [[[185, 90], [458, 213], [393, 348], [120, 225]], [[507, 250], [692, 343], [640, 466], [452, 386]], [[95, 370], [400, 495], [318, 686], [60, 572], [50, 477]], [[420, 438], [570, 500], [497, 670], [330, 600]],
+    [[397, 374], [642, 468], [628, 521], [374, 422]], [[322, 603], [712, 775], [683, 848], [291, 675]], [[880, 522], [1022, 590], [927, 838], [762, 806]], [[762, 806], [927, 838], [905, 905], [745, 862]], [[62, 578], [540, 792], [512, 852], [34, 650]]];
+  const WALKS = [[[570, 500], [628, 521], [546, 699], [497, 670]], [[790, 594], [852, 592], [762, 805], [709, 773]], [[642, 468], [830, 540], [790, 594], [628, 521]]];
+  const roofs = [], roofOf = (pts, y, o) => roofs.push(...roofOver9(T, pts, y, { over: .3, ...(o || {}) }));
+  for (const w of WINGS) { paved(Q(w), floorM); roofOf(Q(w), HW); }
+  for (const w of WALKS) { paved(Q(w), floorM); roofOf(Q(w), 3.62, { rise: .75, over: .2 }); }
+  for (const r of EUSTOLIOS.rooms) if (r.z === 'B') roofOf(r.o, HB, { over: .55 });
+  paved(BATH, floorM, BL + .04);
+  /* the cliff-side rooms: their lost south wall, 4.6 m south of the long south wall */
+  wallAB9(K, plaster, PX(52, 657), PX(514, 850), -.5, HW + .5, .5); wallAB9(K, plaster, PX(514, 850), PX(540, 800), -.5, HW + .5, .5);
+  /* ---- the great hall with the round end: a roof of two slopes and a half dome ---- */
+  const top = [];
+  { const c = PX(772, 985), k = K.group.children.length; paved(Q([[745, 862], [912, 905], [805, 1135], [630, 1095]]), floorM); gable9(K, st, c, 14.8, 10.9, HH, HH + 2.3, -1.903, st.lime2); top.push(...K.group.children.slice(k));
+    const G = new T.Group(), q = PX(718, 1112); G.position.set(q[0], HH, q[1]); G.rotation.y = -1.903; K.add(G); const dg = new T.SphereGeometry(4.9, 28, 10, 0, PI, 0, PI / 2); dg.rotateY(PI / 2); dg.scale(1, .8, 1); const dm = new T.Mesh(dg, st.mortar); G.add(dm); top.push(G);
+    const fl = new T.CircleGeometry(4.5, 24); fl.rotateX(-PI / 2); K.mesh(fl, floorM, q[0], .04, q[1]); }
+  /* the round end of the cold bath: a small half dome */
+  { const G = new T.Group(), q = PX(825, 205); G.position.set(q[0], HB, q[1]); G.rotation.y = .79; K.add(G); const dg = new T.SphereGeometry(2.3, 20, 8, 0, PI, 0, PI / 2); dg.rotateY(PI / 2); dg.scale(1, .8, 1); G.add(new T.Mesh(dg, st.mortar)); top.push(G); }
+  { const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.Float32BufferAttribute(roofs, 3)); rg.computeVertexNormals(); const rm = K.mesh(rg, tileM, 0, 0, 0); top.push(rm); }
+  if (typeof window !== 'undefined' && window.SLNOROOF) for (const o of top) o.visible = false;
+  /* ---- the garden court: its kerb, columns round it, the garden, the pond with its three inlets ---- */
+  { const A = Q([[628, 521], [790, 594], [709, 773], [546, 699]]), list = [];
+    for (let i = 0; i < 4; i++) { const a = A[i], b = A[(i + 1) % 4]; beam9(K, st.lime, a, b, 0, .55, .28, .55); for (let k = 0; k < 4; k++) { const t = k / 4; list.push([a[0] + (b[0] - a[0]) * t, .28, a[1] + (b[1] - a[1]) * t, 0]); } beam9(K, st.lime, a, b, 3.3, .5, .3, .5); }
+    many9(K, col9(T, 3.02, .42, 'doric'), st.marble, list);
+    const c = [0, 0], in9 = (k) => A.map((q) => [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k]); paved(in9(.9), K.plain(0x9aa66e, { rough: 1 }), .07);
+    const pq = PX(640, 708), ry = Math.atan2(-(A[2][1] - A[3][1]), A[2][0] - A[3][0]), rim = K.mesh(new T.BoxGeometry(4.7, .45, 2.6), st.lime, pq[0], .225, pq[1]); rim.rotation.y = ry; const wt = K.mesh(new T.BoxGeometry(4.2, .05, 2.1), st.water(), pq[0], .46, pq[1]); wt.rotation.y = ry; wt.userData.noShadow = 1;
+    grove9(K, wood9(K, 9, -6, 6, -6, 6, () => .07, (x, z) => { const u = x * Math.cos(ry) - z * Math.sin(ry), v = x * Math.sin(ry) + z * Math.cos(ry); return Math.abs(u) < 3.9 && v > -4.2 && v < 1.6; }, ['bush', 'bush', 'olive'])); }
+  /* ---- the forecourt: its west wall with the outer entrance; the round structure beside it (a drain and a fountain were found there) ---- */
+  wallAB9(K, plaster, PX(130, 232), PX(100, 368), -.5, 3.4, .5, [[-1.5, 2.2, 2.6, 1]]);
+  { const q = PX(72, 418), cg = new T.CylinderGeometry(3.3, 3.3, 1.5, 28, 1, true, 0, PI), cm = K.mesh(cg, K.mat('mud', 10, 1.5, { tile: 5, color: 0xf3ecdc, side: T.DoubleSide }), q[0], .75, q[1]); cm.rotation.y = 2.75; }
+  /* ---- people and trees ---- */
+  const who = (x, y, face, o = {}) => K.person({ at: PX(x, y), face, ...o });
+  who(600, 640, 120); who(690, 600, 300, { woman: true }); who(250, 300, 200); who(180, 300, 90, { woman: true }); who(590, 470, 110); K.person({ at: PX(760, 330), y: BL + .05, face: 200 }); K.person({ at: PX(300, 310), walk: [PX(150, 290), PX(380, 345), PX(300, 310)], speed: .8 });
+  grove9(K, wood9(K, 130, -165, 165, -165, 165, y9, (x, z) => Math.hypot(x, z) > 58 && Math.hypot(x, z) < 160, ['olive', 'olive', 'pine', 'bush']));
+  const Lb = (x, y, h, text, far) => { const q = PX(x, y); return [q[0], h, q[1], text, 'note', far]; };
+  return { top: 13, lift: L, yAt: y9, cut: null, shadowR: 80,
+    labels: [Lb(668, 648, 6.5, 'The garden with its pond', 900), Lb(260, 300, 6, 'The forecourt', 900), Lb(114, 273, 5, 'The outer entrance', 900), Lb(720, 250, 9.5, 'The baths', 900), Lb(900, 700, 8, 'A square hall with a mosaic floor', 900), Lb(740, 1000, 12, 'A great hall with a round end', 900),
+      Lb(280, 170, 7.5, 'Rooms of the servants', 900), Lb(300, 760, 7, 'Rooms on the side of the cliff', 900), Lb(640, 708, 2, 'The pond: water ran in through three inlets', 300), Lb(590, 600, 5.2, 'Halls on three sides', 300)],
+    note: { say: { 'later-kourion-eustolios 1': 'the House of Eustolios about AD 400, every wall at its place on the plan: more than 35 rooms round a forecourt and a garden court, the baths on the north, a great hall with a round end on the south-east', 'later-kourion-eustolios 2': 'the garden court of 10.3 by 11.0 m with its pond, its columns and the roofed halls on three sides of it' },
+      film: 'the light and the shadows.', bar: 'the House of Eustolios at Kourion about AD 400, every wall at its place on the plan',
+      recorded: 'the House of Eustolios as the University of Pennsylvania dug it (1934 to 1950) and as the plan of the Kourion guide draws it, set on the ground through the measured plan of 1950 (good to about 2 m): built at the end of the 4th century on the ruin of an older house, the baths on its north side in the first years of the 5th; more than 35 rooms round two courts; about 58 m from the outer entrance to the east wall; the outer entrance and the forecourt, the rooms of the servants north of it; a vestibule with a greeting in mosaic; the garden of 10.3 by 11.0 m with a pond of about 4.2 by 2.1 m fed through three inlets; halls with mosaic floors on three sides of the colonnaded court; the mosaic inscription that names Eustolios the Kourian as the builder and says that he gave the baths to the town; a square room with a square mosaic on the east; stairs up to the baths (a long room with four mosaic panels, cold baths, a warm room and a hot room over heated floors); a great hall with a round end about 10 m wide at the south-east; rooms on the cliff side whose south ends have fallen; a round structure of about 6.3 m with a drain and a fountain by the entrance.',
+      assumed: 'every height and every roof (the reports name none): tiles with four slopes over each wing, a roof of two slopes and a half dome over the great hall, a half dome over the round end of the cold bath; the number and the places of the columns round the garden (the guide calls the court colonnaded; none are drawn on the plans and no report counts them); how much higher the baths stand (1.6 m here; the reports say only that stairs lead up to them) and the place of those stairs; the south wall of the rooms on the cliff side, set where the dotted wall ends of the plan stop; the wall of the forecourt and the height of the round structure; which doorways had a wall above the door (only gaps of up to 1.5 m are closed above); the plants and the people. The two plans differ by up to a tenth in their proportions: the arrangement follows the guide plan, the place on the ground the measured plan. Not drawn: the cliff south of the house, the ruined theatre west of it, the cistern north of the baths, and the mosaics themselves (they are told in the next memory of this house when it is built).' }, update() {} };
 };
 /* ===== (27.12.2026) KOURION ABOUT AD 450: THE BISHOP'S CHURCH AND ITS PRECINCT, wall by wall on the excavator's restored plan =====
    A. H. S. Megaw, "Curium Basilica, Fig. Z, Restored Plan of Entire Complex" (Dumbarton Oaks; scale bar and 5 m grid): every wall and column traced by program (before-plan-kchurch.js). The plan names the parts:

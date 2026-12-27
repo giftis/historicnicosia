@@ -112,6 +112,20 @@ export const LATER = [
     sources: [],
   },
   {
+    id: 'later-kourion-eustolios', year: 400, when: 'About AD 400', era: 'later', kind: 'settle', status: 'verified',
+    title: 'Kourion: the House of Eustolios', short: 'Kourion, House of Eustolios',
+    places: [{ name: 'Kourion', lon: 32.888725, lat: 34.66421, r: 6 }],
+    where: ['Kourion', 'On the south coast, west of today\'s Limassol: a town on a cliff above the sea.'],
+    steps: [
+      { text: 'In the late 300s earthquakes ruin Kourion and its theatre. At the end of that century a great house goes up beside the ruined theatre. A mosaic in its floor tells who built it: "Eustolios the Kourian, having seen that his fellow citizens were in abject misery, he did not forget the city of his ancestors".', cam: c(32.9, 34.6, 110, 50), sea: 0, upto: 1 },
+      { text: 'The house has more than 35 rooms round two courts and measures about 58 m from its outer entrance to its east wall. On the north Eustolios adds baths a few years later, and gives them to the town.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
+      { text: 'In the middle lies a garden, 10 m by 11 m, with columns round it and a pond: water ran into the pond through three inlets, and the house was full of its sound. Roofed halls lie on three sides of the court.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
+    ],
+    recorded: 'the House of Eustolios at Kourion as excavated and planned: built at the end of the 4th century AD, its baths a few years later; its rooms, courts, garden and pond.',
+    assumed: 'in the close views: see the notes of the scene (heights, roofs, the columns round the garden, the level of the baths).',
+    sources: [],
+  },
+  {
     id: 'later-kourion-church', year: 450, when: 'About AD 450', era: 'later', kind: 'settle', status: 'verified',
     title: 'Kourion: the bishop builds a church', short: 'Kourion, the great church',
     places: [{ name: 'Kourion', lon: 32.884177, lat: 34.666129, r: 6 }],
