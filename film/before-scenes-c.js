@@ -4,13 +4,13 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612271407';
-import { KITION_WALLS } from './before-plans.js?v=2612271407';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612271407';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612271407';
-import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612271407';
-import { VOUNI } from './before-plan-vouni.js?v=2612271407';
-import { STOPS9, add9 } from './before-steps.js?v=2612271407';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612271452';
+import { KITION_WALLS } from './before-plans.js?v=2612271452';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612271452';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612271452';
+import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612271452';
+import { VOUNI } from './before-plan-vouni.js?v=2612271452';
+import { STOPS9, add9 } from './before-steps.js?v=2612271452';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -2002,3 +2002,5 @@ SCENES.vouni = function (K) {
 };
 const read9 = (text) => eval(text); for (const k in SCENES) if (!had9.has(k)) SCENES[k].read9 = read9;
 add9({ stone9, many9, colonnade9, cavea9, scaena9, stoa9, temple9, vault9, dome9, tileTown9, blocks9, ring9, aqueduct9, apse9, domeRoom9, arcade9, basilica9, salamisGym9 }, read9);
+/* (27.12.2026) the helpers of this file, for a further file of scenes (before-scenes-d.js) */
+export { stone9, many9, beam9, col9, colonnade9, slope9, gable9, face9, wallAB9, floor9, end9, vault9, dome9, apse9, domeRoom9, cavea9, scaena9, stoa9, temple9, pool9, ring9, aqueduct9, statue9, arcade9, prop9, basilica9, tileTown9, blocks9, salamisGym9, kourionromeBank, kourionromeTomb, kourionRuin9, salamislateChurch9, salamislateHouse9, paphosrome_mosaic9, paphosrome_cols9, paphosrome_stoa9, paphosrome_block9, paphosrome_peristyle9, planWalls9, roofOver9, mosaic9, moWeave9, moBraid9, moBird9, moKtisis9, moPanel9, eustolios9, MO9, moLine9, moFill9, moOval9, moFrame9, moRing9, moSide9, moLongRoom9, moEast9, moWest9, moSouth9 };

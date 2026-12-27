@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271407';
-import { buildGlyph } from './before-glyphs.js?v=2612271407'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271407';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271407';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271407'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612271407'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612271407'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612271407'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612271407';
-import { FILM_SOURCES } from './before-sources.js?v=2612271407';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271452';
+import { buildGlyph } from './before-glyphs.js?v=2612271452'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271452';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271452';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271452'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612271452'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612271452'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612271452'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612271452';
+import { FILM_SOURCES } from './before-sources.js?v=2612271452';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -77,7 +77,7 @@ const FILM_SCENES = {
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 3.0, 0, [0]], 4: [-6, 0, 90, 16, -100, 7, 0, [0, 2]] }, by: { 4: ['hillhouse', 8] } }, /* (25.12.2026) the film ends on the hill by the river, where the story of the town begins */
   'nicosia-hill': { scene: 'hillhouse', near: { 0: [-14, 0, 135, 33, -80, 7, 0, [2]], 1: [-2, 1.5, 30, 20, -80, 7.2, 0, [0, 1, 2]], 2: [.2, -.3, 5.4, 27, 4, 2.5, 0, [0, 1, 2]], 3: [0, 0, 44, 23, 40, 7, 0, []] }, by: { 2: ['paraskevi', 1] } },
   crosses: { scene: 'westcoast', near: { 0: [-25, -25, 400, 32, -82, 0, 0, [2, 3, 4, 5, 0]], 1: [1.98, 13.78, .65, 22, -90, 9.15, 0, [1]], 2: [-.01, .02, .4, 52, -5, .08, 0, [0]] }, by: { 2: ['erimichisel', 1] } },
-  'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 25, -62, 56, 0, [0, 1, 2, 3, 4, 8]], 1: [0, -.2, 5.2, 28, 0, -1.03, 1, [0, 1, 2, 3]], 2: [-1.45, -1.8, 1.15, 52, -14, .08, 0, [0, 1, 2]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3, 4, 5]] }, by: { 1: ['souskioutomb', 0], 2: ['lembalady', 1], 3: ['hoard', 1] } },
+  'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 43, -62, 56, 0, [0, 1, 2, 3, 4, 8]], /* (27.12.2026) steep enough to look down into the valley: with the far plateau at its true height the stream lay hidden behind its edge */ 1: [0, -.2, 5.2, 28, 0, -1.03, 1, [0, 1, 2, 3]], 2: [-1.45, -1.8, 1.15, 52, -14, .08, 0, [0, 1, 2]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3, 4, 5]] }, by: { 1: ['souskioutomb', 0], 2: ['lembalady', 1], 3: ['hoard', 1] } },
   aetokremnos: { scene: 'aetokremnos', near: { 1: [0, -1.5, 19, 32, 45, 43.3, 0, [0, 1, 3]], 2: [2, -1.5, 34, 20, 95, 43.6, 0, [1, 2]] } },
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 4, 24, 40, -16, .2, 1, [2, 0, 3]], 2: [.85, 1.7, 1.15, 45, 10, -.05, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [80, -80, 460, 30, 326, 6, 0, [0, 1, 2, 6]], 1: [20, -40, 170, 30, 236, 6, 0, []], 2: [20, 0, 720, 32, 18, 0, 0, [4, 1, 2, 3]] }, by: { 2: ['pyla', 1] } },
@@ -791,7 +791,6 @@ function sides9(o, pairs) {
 // everything a scene needs before it can be shown, in this order. "yield" = a good place to stop, "yield 1" = the rest has to wait for the next picture
 /* (27.12.2026) A scene forms from the ground up to a given height (S.top), and what lies above that height is not drawn at all. Where the number was too low the tops of the hills were cut away, and the houses on them, which are drawn as copies and
    not cut, stood in the air (Idalion on the copper road). The highest point of everything that can be cut is therefore measured once, when the scene is made; the part above S.top forms in the last part of the same time (before-kit.js, uHigh). */
-const HIGH9 = { has: (k) => ['copperroad'].includes(k) || Q0.get('high') === '1' }; /* the scenes whose pictures have been looked at with their hills whole; &high=1 in the address shows every scene so (for tests) */
 function high9(K) {
   const T = THREE, inv = new T.Matrix4(), M = new T.Matrix4(), b = new T.Box3(); let hi = 0; K.group.updateMatrixWorld(true); inv.copy(K.group.matrixWorld).invert();
   K.group.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.geometry || !o.geometry.attributes.position || o.geometry.attributes.position.count < 3) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); b.copy(o.geometry.boundingBox).applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld)); if (b.max.y > hi && b.max.y < 400) hi = b.max.y; });
@@ -800,7 +799,7 @@ function high9(K) {
 function* steps9(r) {
   const K = r.K, S = r.S || (yield* make9(K, r.key)); r.S = S; if (STOPS9.now()) yield;
   if (S.land) { r.shore = yield* shore9.it({ S, K }); renderer.initTexture(r.shore.landTex); }
-  r.sheet = sheet9(K, S); K.group.traverse((o) => { if (o.isMesh && !o.userData.noShadow) o.castShadow = o.receiveShadow = true; }); K.high9 = HIGH9.has(r.key) ? high9(K) : 0; r.made = true; yield 1;
+  r.sheet = sheet9(K, S); K.group.traverse((o) => { if (o.isMesh && !o.userData.noShadow) o.castShadow = o.receiveShadow = true; }); K.high9 = Q0.get('high') === '0' ? 0 : high9(K); r.made = true; yield 1;
   const done = new Set(), pairs = new Map();
   for (;;) {
     while (K.waiting) { K.work(); yield; } // its people and plants, one at a time
@@ -1123,7 +1122,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612271407')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612271452')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
