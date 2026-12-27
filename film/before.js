@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271635';
-import { buildGlyph } from './before-glyphs.js?v=2612271635'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271635';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271635';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271635'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612271635'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612271635'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612271635'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612271635';
-import { FILM_SOURCES } from './before-sources.js?v=2612271635';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271657';
+import { buildGlyph } from './before-glyphs.js?v=2612271657'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271657';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271657';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271657'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612271657'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612271657'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612271657'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612271657';
+import { FILM_SOURCES } from './before-sources.js?v=2612271657';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -72,8 +72,8 @@ const FILM_SCENES = {
   'later-vouni': { scene: 'vouni', near: { 1: [.5, 11.3, 250, 36, 215, 39, 0, [0, 1, 2, 4]], 2: [-9.8, 8.7, 58, 26, 236, 40, 0, [0, 6]], 3: [-.07, -1.55, 16, 28, 42.6, 36.5, 0, [1, 7]], 4: [20.1, 36, 64, 52, 312.6, 38, 0, [2]], 5: [-9.2, -16.6, 50, 56, 96, 36, 0, [12, 11, 8]] } }, // (27.12.2026, draft) the palace of Vouni about 400 BC
   'later-oldpaphos': { scene: 'oldpaphos', near: { 1: [45, -32, 250, 38, 335, 6, 0, [0, 3, 5]], 2: [5, 11, 74, 24, 322, 4.6, 0, [5, 6, 7]], 3: [43, -14, 150, 28, 345, 6, 0, [0]], 4: [44.9, -19.1, 135, 55, 300, 4, 0, [8, 9, 10]], 5: [84, -31, 105, 22, 298, 6, 0, [2, 1, 4, 3]] } }, // (27.12.2026, draft) Old Paphos about AD 150
   'later-amathus': { scene: 'amathusrome', near: { 1: [120, 150, 1000, 17, 18, 40, 0, [11, 12, 13, 14]], 2: [300, 400, 520, 28, 350, 5, 0, [15, 16, 12, 17]], 3: [303, 203, 125, 40, 320, 9.8, 0, [0, 1, 2, 3]], 4: [305.5, 186, 78, 33, 322, 9.8, 0, [4, 5]], 5: [306.5, 236, 62, 30, 310, 9.8, 0, [6, 2]], 6: [22, 4, 84, 21, 262, 88.5, 0, [8, 9, 10]] } }, // (27.12.2026) on the hill of the kings' Amathus, made a second time for about AD 150: 1 the whole hill as in the kings' time, 2 the shore, 3 to 5 the market place, 6 the temple on the top
-  'later-paphos-villa': { scene: 'paphoslate', near: { 1: [-222.8, 392, 168, 36, 232, 4, 0, [0, 1, 2, 3]], 2: [-180.4, 398.5, 47, 54, 101, [1], 0, [0, 4, 5, 6]], 3: [-232.6, 422.2, 27, 50, 194, [2], 0, [7]], 4: [-199.97, 419.08, 8.3, 78, 104, [.1], 0, [8, 9, 10, 11, 12]], 5: [-199.4, 419.25, 13, 80, 104, [.1], 0, []], 6: [-199.6, 433.5, 36, 62, 12, [1], 0, [13, 14, 15]] } },
-  'later-paphos': { scene: 'paphosrome', by: { 7: ['paphostombs', 1] }, near: { 1: [250, 480, 1000, 30, 0, 6, 0, [6, 7]], 2: [40, 10, 160, 32, 120, 6, 0, [0, 1]], 3: [623, -108, 210, 50, 180, 6, 0, [2]], 4: [-89.6, 233.5, 82, 45, 330, 3, 0, [3]], 5: [-99.93, 229.25, 8.4, 77, 285, [.1], 0, [8, 9, 10]], 6: [-87.57, 231.34, 9.8, 76, 105, [.1], 0, [11, 12]], 7: [-15, -3, 46, 50, 20, 2.5, 0, [0, 1]], 8: [6, 0, 46, 26, 255, 3, 0, []] } },
+  'later-paphos-villa': { scene: 'paphoslate', near: { 1: [-222.8, 392, 168, 36, 232, 4, 0, [0, 1, 2, 3]], 2: [-180.4, 398.5, 47, 54, 101, [1], 0, [0, 4, 5, 6]], 3: [-232.6, 422.2, 27, 50, 194, [2], 0, [7]], 4: [-199.97, 419.08, 8.3, 78, 104, [.1], 0, [8, 9, 10, 11, 12]], 5: [-199.4, 419.25, 13, 80, 104, [.1], 0, []], 6: [-199.6, 433.5, 36, 62, 12, [1], 0, [13, 14, 15]], 7: [-147, 401, 46, 40, 330, 3, 0, [16]], 8: [-157.98, 397.31, 11.6, 80, 285, [.1], 0, [17, 18, 19, 20, 21]] } },
+  'later-paphos': { scene: 'paphosrome', by: { 9: ['paphostombs', 1] }, near: { 1: [250, 480, 1000, 30, 0, 6, 0, [6, 7]], 2: [40, 10, 160, 32, 120, 6, 0, [0, 1]], 3: [623, -108, 210, 50, 180, 6, 0, [2]], 4: [-89.6, 233.5, 82, 45, 330, 3, 0, [3]], 5: [-99.93, 229.25, 8.4, 77, 285, [.1], 0, [8, 9, 10]], 6: [-87.57, 231.34, 9.8, 76, 105, [.1], 0, [11, 12]], 7: [-315.5, 386, 80, 47, 222, 3, 0, [5, 16, 17]], 8: [-320.93, 369.4, 12.4, 80, 285, [.1], 0, [15]], 9: [-15, -3, 46, 50, 20, 2.5, 0, [0, 1]], 10: [6, 0, 46, 26, 255, 3, 0, []] } },
   'later-salamis': { scene: 'salamisrome', near: { 1: [-385, -838, 360, 27, 262, 6, 0, [0, 1, 2]], 2: [-392.4, -747.4, 104, 25, 315, 9, 0, [3]], 3: [-366, -902, 135, 32, 78, 3, 0, [4, 5]], 4: [-346.1, -922, 42, 12, 85, 3, 0, []], 5: [-293.6, -902.4, 118, 20, 286, 6, 0, [6]], 6: [-669, 85, 96, 3, 167, 5.5, 0, [8]], 7: [-722, -92, 185, 21, 258, 5, 0, [9, 10]], 8: [-337.6, -919, 36, 7, 78, 4.5, 0, []] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 3.0, 0, [0]], 4: [-6, 0, 90, 16, -100, 7, 0, [0, 2]] }, by: { 4: ['hillhouse', 8] } }, /* (25.12.2026) the film ends on the hill by the river, where the story of the town begins */
   'nicosia-hill': { scene: 'hillhouse', near: { 0: [-14, 0, 135, 33, -80, 7, 0, [2]], 1: [-2, 1.5, 30, 20, -80, 7.2, 0, [0, 1, 2]], 2: [.2, -.3, 5.4, 27, 4, 2.5, 0, [0, 1, 2]], 3: [0, 0, 44, 23, 40, 7, 0, []] }, by: { 2: ['paraskevi', 1] } },
@@ -1123,7 +1123,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612271635')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612271657')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
