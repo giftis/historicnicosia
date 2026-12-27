@@ -4,9 +4,9 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612271730';
+import { beast } from './before-beasts.js?v=2612271751';
 
-import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612271730'; // a scene can be made in small pieces (see the end of this file)
+import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612271751'; // a scene can be made in small pieces (see the end of this file)
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
@@ -328,7 +328,7 @@ function ingotGeo9(T, kind) {
   const s = new T.Shape(); P.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]))); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: .045, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g;
 }
 // the sky or the water round a scene as a great ball seen from inside, in colours from the top down: stops = [[height as a share of the radius from -1 (bottom) to 1 (top), 0xrrggbb], ...]; the scene sets mat.opacity from its form
-function dome9(K, cy, R, stops) {
+function domeSea9(K, cy, R, stops) {
   const T = K.THREE, g = new T.SphereGeometry(R, 40, 26), p = g.attributes.position, c = new Float32Array(p.count * 3), col = new T.Color(), A = new T.Color(), B = new T.Color();
   for (let i = 0; i < p.count; i++) { const v = p.getY(i) / R; let k = 0; while (k + 2 < stops.length && v > stops[k + 1][0]) k++; const a = stops[k], b = stops[k + 1], u = Math.max(0, Math.min(1, (v - a[0]) / (b[0] - a[0]))); A.setHex(a[1]); B.setHex(b[1]); col.copy(A).lerp(B, u * u * (3 - 2 * u)); c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; }
   g.setAttribute('color', new T.BufferAttribute(c, 3)); const mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, transparent: true, opacity: 0, depthWrite: false, depthTest: false, fog: false, toneMapped: false }), m = new T.Mesh(g, mat); m.position.y = cy; m.renderOrder = -30; m.frustumCulled = false; m.userData.noShadow = 1; K.add(m); return mat;
@@ -3676,7 +3676,7 @@ export const SCENES = {
   uluburunfloor(K) {
     const T = K.THREE, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, FOG = new T.Color(0x2f7f95), D0 = -48;
     const nz = (x, z) => Math.sin(x * .31 + 1.3) * Math.cos(z * .27) * .5 + Math.sin(x * .83 - z * .61) * .22 + Math.sin(z * 1.7 + x * .4) * .09, fl = (x, z) => D0 - z * .42 + nz(x, z) * (1 - .8 * sm(9, 5, Math.hypot(x * .6, z)));
-    const mat = dome9(K, -45, 80, [[-1, 0x082433], [-.3, 0x1a5a70], [.4, 0x3d93a8], [1, 0x9fd8e2]]);
+    const mat = domeSea9(K, -45, 80, [[-1, 0x082433], [-.3, 0x1a5a70], [.4, 0x3d93a8], [1, 0x9fd8e2]]);
     { const n = 110, sz = 160, g = new T.PlaneGeometry(sz, sz, n, n); g.rotateX(-Math.PI / 2); const p = g.attributes.position, c = new Float32Array(p.count * 3), a = new T.Color(0x6a93a2), b = new T.Color(0x2f4a58), q = new T.Color();
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, fl(x, z) + Math.sin(x * 2.1) * Math.cos(z * 1.9) * .08); const pocket = sm(.0, .5, Math.sin(x * .42 + 2) * Math.cos(z * .5 - 1) + Math.sin(x * .13 - z * .21) * .6 + .1); q.copy(b).lerp(a, pocket); q.multiplyScalar(.82 + .18 * Math.sin(x * 3.1 + z * 2.3)); q.lerp(FOG, sm(26, 72, Math.hypot(x, z))); c[i * 3] = q.r; c[i * 3 + 1] = q.g; c[i * 3 + 2] = q.b; }
       g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeVertexNormals(); K.mesh(g, K.formed(new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: false })), 0, 0, 0); }
@@ -3704,7 +3704,7 @@ export const SCENES = {
   gelidonya(K) {
     const T = K.THREE, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), sm = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, FOG = new T.Color(0x3a8aa0), D0 = -27;
     const fl = (x, z) => D0 + Math.sin(x * .37 + 1) * Math.cos(z * .33) * .45 + Math.sin(x * .9 - z * .7) * .14 + z * .06 * (1 - sm(0, 20, Math.abs(z)) * 0);
-    const mat = dome9(K, -25, 70, [[-1, 0x0a2c3c], [-.3, 0x1f6a82], [.4, 0x4aa3b8], [1, 0xa8e0e8]]);
+    const mat = domeSea9(K, -25, 70, [[-1, 0x0a2c3c], [-.3, 0x1f6a82], [.4, 0x4aa3b8], [1, 0xa8e0e8]]);
     { const n = 90, sz = 140, g = new T.PlaneGeometry(sz, sz, n, n); g.rotateX(-Math.PI / 2); const p = g.attributes.position, c = new Float32Array(p.count * 3), a = new T.Color(0x6f9aa5), b = new T.Color(0x34505c), q = new T.Color();
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, fl(x, z)); const pocket = sm(-.1, .5, Math.sin(x * .5 + 2) * Math.cos(z * .45 - 1) + Math.sin(x * .17 - z * .23) * .5 + .15 - .5 * sm(2, 7, Math.hypot(x, z)) * 0); q.copy(b).lerp(a, pocket); q.multiplyScalar(.85 + .15 * Math.sin(x * 2.7 + z * 2.1)); q.lerp(FOG, sm(22, 62, Math.hypot(x, z))); c[i * 3] = q.r; c[i * 3 + 1] = q.g; c[i * 3 + 2] = q.b; }
       g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeVertexNormals(); K.mesh(g, K.formed(new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 })), 0, 0, 0); }
@@ -3806,7 +3806,7 @@ export const SCENES = {
   // FILM EDITION (24.12.2026): Wenamun's ship in the wind that drove it to Alashiya, about 1075 BC. Read (the Report of Wenamon, translated by E. F. Wente, The Literature of Ancient Egypt): "The wind wafted me to the land of Alasiya" (the shared sentence: "On his way home a wind
   // blows the ship off course, to Alashiya."). The papyrus says nothing of the height of the waves or of a torn sail: that is assumed, from the word "wind" and the long drift. The ship is after the sea-going ships of the time (Uluburun: one mast, a square sail, steering oars).
   wenamunstorm(K) {
-    const T = K.THREE, S = bronzeShip9(K, { ry: .35, hold: 'closed', sail: 'torn', len: 15, wind: 1.25 }), mat = dome9(K, 0, 230, [[-1, 0x1a2228], [-.12, 0x2f3b42], [0, 0x57656b], [.08, 0x3b4850], [.5, 0x232d33], [1, 0x12181c]]);
+    const T = K.THREE, S = bronzeShip9(K, { ry: .35, hold: 'closed', sail: 'torn', len: 15, wind: 1.25 }), mat = domeSea9(K, 0, 230, [[-1, 0x1a2228], [-.12, 0x2f3b42], [0, 0x57656b], [.08, 0x3b4850], [.5, 0x232d33], [1, 0x12181c]]);
     const WS = [[.034, .018, 1.25, .8], [.055, -.04, .75, 1.1], [.09, .07, .38, 1.5]]; /* [wave number in x, in z, height, speed] */
     const hgt = (x, z, t) => { let h = 0; for (const [a, b, A, w] of WS) h += A * (2 * Math.pow((Math.sin(a * x * 6.28 + b * .35 * z * 6.28 - w * t) + 1) / 2, 2.2) - 1); return h; };
     const N = 110, R = 105, g = new T.PlaneGeometry(2 * R, 2 * R, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position, col = new Float32Array(p.count * 3), BASE = new T.Color(0x213c46), FOAM = new T.Color(0xdde6e4), FOG = new T.Color(0x2f3d44), q = new T.Color();

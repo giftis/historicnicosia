@@ -112,6 +112,21 @@ export const LATER = [
     sources: [],
   },
   {
+    id: 'later-kourion-gladiators', year: 280, when: 'About AD 280', era: 'later', kind: 'settle', status: 'verified',
+    title: 'Kourion: the House of the Gladiators', short: 'The House of the Gladiators',
+    places: [{ name: 'Kourion', lon: 32.88598, lat: 34.66526, r: 6 }],
+    where: ['Kourion', 'On the south coast, near today\'s Episkopi, on a hill above the sea.'],
+    steps: [
+      { text: 'In the 3rd century gladiators fight on Cyprus too. For some decades the theatre of Kourion is changed for their games. And about AD 280 a house on the hill has them on its floors.', cam: c(32.9, 34.6, 110, 50), sea: 0, upto: 1 },
+      { text: 'It stands in the north-west of the town. Covered walks run round a court, and the rooms open onto them. A bath belongs to the house, and cisterns under the ground keep the rain water.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'In the floor of one walk two men train. Margareites raises his short sword, Hellenikos waits behind his shield. Their names stand above their heads.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'In the next picture they fight in earnest. Lytras comes on behind his big shield. The man in the fine tunic, without a weapon, is Dareios, the referee.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+    ],
+    recorded: 'the House of the Gladiators at Kourion, of the second half of the 3rd century AD: its court, walks, rooms, bath and cisterns, and the two floors with gladiators and their names, as excavated; the theatre of Kourion changed for gladiators in the first half of that century.',
+    assumed: 'in the close views: see the notes of the scene (heights, roofs, lost ends of the plan, in which walk the pictures lay).',
+    sources: [],
+  },
+  {
     id: 'later-kourion-eustolios', year: 400, when: 'About AD 400', era: 'later', kind: 'settle', status: 'verified',
     title: 'Kourion: the House of Eustolios', short: 'Kourion, House of Eustolios',
     places: [{ name: 'Kourion', lon: 32.888725, lat: 34.66421, r: 6 }],
