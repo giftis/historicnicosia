@@ -1,10 +1,10 @@
 // film edition (27.12.2026): sixth file of scenes (second chat). THE HILL OF ATHENA AT IDALION about 500 to 470 BC: the sanctuary and fortress on the western acropolis (Ambelleri), Period 6 of the Swedish excavation, a scene of its own (idalionlate).
 // This file and before-scenes-c.js import each other, so nothing of before-scenes-c.js may be used at the top level here (only inside the builders).
-import { SCENES, hill9, axis9, grove9, wood9, lathe9 } from './before-scenes.js?v=2612272130';
-import { many9, beam9, floor9, frame9, planWalls9, tiled9, tile9, doorLeaves9, stone9 } from './before-scenes-c.js?v=2612272130';
-import { IDALION } from './before-plan-idalion.js?v=2612272130';
-import { TABLET9 } from './before-idalion-tablet.js?v=2612272130';
-import { STOPS9, add9 } from './before-steps.js?v=2612272130'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
+import { SCENES, hill9, axis9, grove9, wood9, lathe9 } from './before-scenes.js?v=2612272201';
+import { many9, beam9, floor9, frame9, planWalls9, tiled9, tile9, doorLeaves9, stone9, col9, pool9, gabled9, statue9 } from './before-scenes-c.js?v=2612272201';
+import { IDALION } from './before-plan-idalion.js?v=2612272201';
+import { TABLET9 } from './before-idalion-tablet.js?v=2612272201';
+import { STOPS9, add9 } from './before-steps.js?v=2612272201'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
 
 /* ===== Read (E. Gjerstad and others, The Swedish Cyprus Expedition II, 1935, pp. 460-628, word for word):
    "The entrance gate ... is 1.90 m. long and 1.35 m. wide. It leads into a newly built gate-chamber XLIX, 3.50 m. x 3.20 m. In the middle of the room was the polygonal column 18 C supporting its roof" (sixteen sides, .35 m thick);
@@ -119,6 +119,80 @@ SCENES.idalionlate = function (K) {
     note: IDANOTE9 };
 };
 SCENES.idalionlate.read9 = (t) => eval(t);
+
+/* ===== KOURION, THE FOUNTAIN HOUSE (NYMPHAEUM) AND THE RESERVOIR ABOUT AD 150 (27.12.2026) =====
+   Plan: "Plan of the excavated monuments", guide to Kourion by D. Christou (BYZART record 28127), 9.30 px a metre; picture-up = bearing 321, fitted on the aerial view (round basin, south apse, court, stepped reservoir: within about 1 m).
+   Frame NF9: v along the building (0 near the south room, north end positive, bearing 343), u across it to the east; metres read off the plan in this frame.
+   Read: "After an earthquake in 77 CE, the nymphaeum was rebuilt between 98 and 117"; "internally dived by a courtyard with a room to the south containing an apsidal fountain and rectangular basins"; 45 by 15 m; "a tri-apsidal fountain set in its northern wall flowing into a rectangular basin";
+   the guide: "constructed with big hewn limestone blocks", "apsed fountains and cisterns adorned with scallop-shells and marble statues"; the reservoir: 9.60 by 8.30 m, 3.50 m deep, "a flight of ten steps from its north corner", pinkish plaster, a settling tank 1.50 by .85 m, 2 m west of the west corner, in use "until the end of the 2nd century A.D." */
+const NYNOTE9 = { film: 'the light, the shadows, the running water.', bar: 'the fountain house of Kourion about AD 150, on the measured plan of the excavations',
+  say: { 'later-kourion-fountain 1': 'the fountain house of Kourion about AD 150: the south room, the long open court and the great basin at the north end; in front the reservoir in the rock', 'later-kourion-fountain 2': 'the north end of the court: three niches under shells of stone and the great square basin', 'later-kourion-fountain 3': 'the south room behind its two columns: the fountain in the round end and the round basin beside it, shown without the roof', 'later-kourion-fountain 4': 'the reservoir cut into the rock, 9.6 by 8.3 m, with its ten steps and the small tank where the dirt settles' },
+  recorded: 'the fountain house at the north-west end of the market place of Kourion: its walls, the two columns of the south room (on the plan they part its front into three equal openings of 4.37 m), the round end, the round basin, the long court, the great basin and the three niches stand on the plan of the excavations (guide to Kourion by D. Christou), laid on the ruins as they are seen from the air (good to about 1 m). Rebuilt between AD 98 and 117 after an earthquake; 45 by 15 m; big blocks of limestone; niches with scallop shells; statues of marble. The reservoir: 9.60 by 8.30 m, 3.50 m deep, ten steps, pink plaster, a small tank before it to clean the water; in use until the end of the 2nd century AD.',
+  assumed: 'every height of walls, columns and roofs; the tiles over the south room; the doors of the court; where the statues stood; how the water ran from the niches into the basin; the height of the water; that the reservoir lay open. Which walls of the plan belong to AD 150: the plan shows all dates together, and the two long walls inside the court are left out, because they carry the aisles of the church into which the building was changed after the earthquakes of the 360s. Left out because their dates are disputed or no plan could be used: the baths on both sides, the six tanks further west. The market place got its columns about AD 200.' };
+SCENES.kourionfountain = function (K) {
+  const T = K.THREE, PI = Math.PI, st = stone9(K), NF = frame9(0, 0, 107 * PI / 180), P = NF.p, RF = frame9(17.4, 25.5, -67.5 * PI / 180), R = RF.p, rnd = K.rnd;
+  const up = (list, y0, y1, m, fr = P) => planWalls9(K, (Array.isArray(list[0][0]) ? list : [list]).map((q) => (q.o ? q : { o: q, h: [] })), fr, y0, y1, m), rc = (v0, v1, u0, u1) => [[v0, u0], [v1, u0], [v1, u1], [v0, u1]];
+  const pink = K.plain(0xd9ab95, { rough: .95, side: T.DoubleSide }), rock = K.plain(0xd8c8a4, { rough: 1 }), coping = st.lime, wall = st.wall, slab = st.slab(1, 1), wat = st.water();
+  /* the ground, level round the building; a sheet with openings lies over the place of the tanks */
+  const RH = rc(-4.8, 4.8, -4.15, 4.15), SH = rc(-5.65, -4.8, 6.15, 7.65);
+  const gm = hill9(K, axis9(-190, 190, -30, 34, 1.6, 9), axis9(-190, 190, -52, 40, 1.6, 9), () => 0, 5, (x, z) => (Math.hypot(x, z + 12) < 34 ? .06 : .06 + .6 * Math.min(1, (Math.hypot(x, z + 12) - 34) / 30)));
+  { const x0 = 2, z0 = 10, size = 32, N = 1024, k = N / size, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.fillStyle = '#fff'; for (const q of [rc(-5, 5, -4.35, 4.35), rc(-5.8, -4.65, 6, 7.8)]) { g.beginPath(); q.forEach(([a, b], i) => { const p = R(a, b); g[i ? 'lineTo' : 'moveTo']((p[0] - x0) * k, (p[1] - z0) * k); }); g.fill(); }
+    const tx = new T.CanvasTexture(cv); tx.flipY = false; tx.generateMipmaps = false; tx.minFilter = tx.magFilter = T.LinearFilter; const ho = gm.material.userData.hole9; ho.t.value = tx; ho.b.value.set(x0, z0, 1 / size, 1 / size); }
+  /* ---- the walls: big blocks of limestone; w = the west side, e = the east side */
+  const H = 5.6, HS = 6.6, HN = 7.4, DR = 3.1;
+  const ws = rc(-6.5, 4.35, -7, -6), es = rc(-4.95, 4.25, 6.9, 7.95), wn = [[6.7, -6.85], [29.7, -6.25], [29.7, -5.35], [6.7, -5.95]], en = [[7, 7.1], [38.9, 8.25], [38.9, 9.2], [7, 8.25]];
+  up([ws, es], -.3, HS, wall); up([wn, en], -.3, H, wall); up([[[4.35, -6.95], [6.7, -6.85], [6.7, -5.95], [4.35, -6]], [[4.25, 6.95], [7, 7.1], [7, 8.2], [4.25, 7.95]]], DR, H, wall); /* over the two doors of the court */
+  up([wn, en].map((q) => { const s = q === wn ? 1 : -1; return [[q[0][0], q[0][1] - (s > 0 ? .1 : -.02) * 1], [q[1][0], q[1][1] - (s > 0 ? .1 : -.02)], [q[2][0], q[2][1] + .1], [q[3][0], q[3][1] + .1]]; }), H, H + .24, coping);
+  /* the south room: its round end inside a block of masonry, the front with two columns between two walls */
+  const AC = [-2.75, .25], AR = 2.35, arc = []; for (let i = 0; i <= 20; i++) { const a = PI / 2 + PI * i / 20; arc.push([AC[0] + Math.cos(a) * AR, AC[1] + Math.sin(a) * AR]); }
+  const back = [[-6.5, -7], [-6.5, 7.95], [-4.95, 7.95], [-4.95, 2.95], [-2.75, 2.95], ...arc, [-2.75, -2.45], [-4.95, -2.45], [-4.95, -7]]; up(back, -.3, HS, wall);
+  /* a round niche with a half dome like a scallop shell: middle (v, u), radius, from y0, the shell begins at ys, the wall in front goes up to yt; way = 1: open to the north, -1: open to the south */
+  const niche = (v, u, r, y0, ys, yt, way, side, ribs) => { const G = new T.Group(), p = P(v, u); G.position.set(p[0], 0, p[1]); G.rotation.y = Math.atan2(P(1, 0)[0], P(1, 0)[1]) + (way > 0 ? 0 : PI); const inM = st.round(r * PI, ys - y0), shM = K.plain(0xf0e4c9, { rough: .8, side: T.DoubleSide });
+    const cy = new T.CylinderGeometry(r, r, ys - y0, 28, 1, true, PI / 2, PI); cy.translate(0, (y0 + ys) / 2, 0); G.add(new T.Mesh(cy, inM));
+    const pos = [], ix = [], nu = ribs * 6, nv = 12; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const a = PI * i / nu, b = PI / 2 * j / nv, w = 1 - .075 * Math.abs(Math.sin(a * ribs)) * Math.sin(b), x = Math.cos(a) * Math.sin(b), y = Math.sin(a) * Math.sin(b), z = -Math.cos(b); pos.push(x * r * w, ys + y * r * w, z * r * w); if (i && j) { const q = i * (nv + 1) + j; ix.push(q, q - 1, q - nv - 2, q, q - nv - 2, q - nv - 1); } } /* ribs run out from the middle of the back */
+    const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); sg.setIndex(ix); sg.computeVertexNormals(); G.add(new T.Mesh(sg, shM));
+    const s = new T.Shape(), W = r + side; s.moveTo(-W, ys); s.lineTo(-r, ys); s.absarc(0, ys, r, PI, 0, true); s.lineTo(W, ys); s.lineTo(W, yt); s.lineTo(-W, yt); s.closePath(); const fg = new T.ExtrudeGeometry(s, { depth: .16, bevelEnabled: false, curveSegments: 24 }); G.add(new T.Mesh(fg, wall));
+    const bg = new T.TorusGeometry(r + .07, .07, 8, 30, PI); bg.translate(0, ys, .17); G.add(new T.Mesh(bg, st.lime)); G.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); K.add(G); return G; };
+  niche(AC[0], AC[1], AR, 0, 3.4, HS, 1, .1, 9);
+  { const fr = [[2.65, -6], [3.6, -6], [3.6, -5.45], [2.65, -5.45]], f2 = [[2.65, 6.4], [3.6, 6.4], [3.6, 6.9], [2.65, 6.9]]; up([fr, f2], 0, 5, wall); up(rc(2.55, 3.7, -6, 6.9), -.2, .14, coping); const ch = 4.86; many9(K, col9(T, ch, .62, 'corinth', 24), st.marble, [-1.7, 2.67].map((u) => { const p = P(3.12, u); return [p[0], .14, p[1], NF.ry]; })); up(rc(2.75, 3.5, -6, 6.9), 5, 5.55, coping); up(rc(2.68, 3.57, -6, 6.9), 5.55, 5.72, coping); up(rc(2.75, 3.5, -6, 6.9), 5.72, HS, wall); }
+  const roofs = []; { const [A, E] = gabled9(P, -6.5, 3.6, -7, 7.95, HS, HS + 2.2, 'w', .45), tl = tile9(st); roofs.push(K.mesh(tiled9(T, A), tl, 0, 0, 0)); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(E, 3)); g.computeVertexNormals(); const m = K.plain(0xe9d8b2, { rough: .95, side: T.DoubleSide }); roofs.push(K.mesh(g, m, 0, 0, 0)); }
+  up(rc(-5, 2.6, -6, 6.9), -.1, .05, slab); /* its floor */
+  /* the fountain in the round end: a low wall across it, water behind; a round basin 3 m wide and a square one beside it */
+  const disc = (v, u, r, y, half) => { const g = half ? new T.CircleGeometry(r, 30, PI / 2, PI) : new T.CircleGeometry(r, 36); g.rotateX(-PI / 2); const p = P(v, u), m = K.mesh(g, wat, p[0], y, p[1]); m.rotation.y = NF.ry; m.userData.noShadow = 1; return m; };
+  disc(AC[0], AC[1], AR - .02, .62, true); up(rc(-2.85, -2.5, -2.1, 2.6), 0, .8, coping); pool9(K, st, P(1.0, -4.0), 0, 0, NF.ry, .05, { r: 1.4, rim: .75 }); pool9(K, st, P(-3.75, -3.95), 1.3, 1.5, NF.ry, .05, { rim: .8 });
+  /* ---- the court: slabs of stone, open to the sky */
+  up([[[3.7, -6], [29.4, -5.36], [29.4, 7.9], [3.7, 7]]], -.1, .05, slab);
+  /* ---- the north end: the great basin (5.3 m wide inside), two thick walls beside it, three niches in the back wall over a ledge */
+  up([rc(28.5, 38.9, -3.65, -1.75), rc(31.5, 38.9, 4.65, 6.05)], -.3, HN, wall); up([rc(28.5, 29.4, -5.4, -3.6)], -.3, H, wall); up([rc(38, 38.9, 6, 8.4)], -.3, H, wall);
+  up(rc(29.4, 31.8, -1.75, 8.3), -.1, .05, slab); up(rc(31.8, 38, 6.05, 8.3), -.1, .05, slab); up(rc(31.7, 37.4, -1.75, 4.65), -.3, .1, pink);
+  up([rc(31.7, 32.7, -1.75, 4.65), rc(32.7, 37.3, -1.75, -1.2), rc(32.7, 37.3, 4.1, 4.65)], .05, 1, coping); up(rc(32.7, 37.3, -1.2, 4.1), .7, .82, wat).userData.noShadow = 1;
+  up(rc(37.3, 37.9, -1.75, 4.65), -.3, 1.35, coping); up(rc(37.9, 38.3, -1.75, 4.65), -.3, 1.9, coping); const NU = [-.5, 1.45, 3.4], NV = 38.3, NR = .72, b9 = [[40, -3.65], [40, 6.05], [NV, 6.05]]; for (const u of NU.slice().reverse()) for (let i = 0; i <= 12; i++) { const a = PI / 2 - PI * i / 12; b9.push([NV + Math.cos(a) * NR, u + Math.sin(a) * NR]); } b9.push([NV, -3.65]);
+  up([b9], 1.9, 5.6, wall); up([rc(NV, 40, -3.65, 6.05)], -.3, 1.9, wall); up([rc(NV, 40, -3.65, 6.05)], 5.6, HN, wall); for (const u of NU) niche(NV, u, NR, 1.9, 4, 5.6, -1, .255, 7); up([rc(28.4, 40.1, -3.75, -1.65), rc(31.4, 40.1, 4.55, 6.15), rc(NV - .25, 40.1, -1.75, 4.65)], HN, HN + .28, coping);
+  many9(K, col9(T, 3.6, .3, 'corinth', 16), st.marble, [-1.48, .475, 2.425, 4.38].map((u) => { const p = P(38.1, u); return [p[0], 1.9, p[1], NF.ry]; })); up(rc(37.92, 38.3, -1.75, 4.65), 5.5, 5.85, st.marble); up(rc(37.8, 38.3, -1.75, 4.65), 5.85, 5.97, st.marble);
+  /* the water: it wells over the lip of every niche, falls to the ledge and from the ledge into the basin */
+  const falls = [], fall = (v0, y0, v1, y1, u, w) => { const n = 8, pos = [], ix = []; for (let i = 0; i <= n; i++) { const t = i / n, v = v0 + (v1 - v0) * Math.sqrt(t), y = y0 + (y1 - y0) * t; for (const s of [-1, 1]) { const p = P(v, u + s * w / 2); pos.push(p[0], y, p[1]); } if (i) { const a = i * 2; ix.push(a - 2, a, a - 1, a - 1, a, a + 1); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = K.plain(0xc4dfe4, { rough: .15, side: T.DoubleSide }); m.transparent = true; m.opacity = .5; m.depthWrite = false; const o = K.mesh(g, m, 0, 0, 0); o.userData.noShadow = 1; falls.push(m); return o; };
+  for (const u of NU) { for (const s of [-.13, 0, .13]) { fall(37.92, 1.93, 37.78, 1.36, u + s, .075); fall(37.32, 1.38, 36.95, .82, u + s * 1.4, .09); } up(rc(37.3, 37.86, u - .3, u + .3), 1.35, 1.37, wat); up(rc(37.9, 38.6, u - .28, u + .28), 1.9, 1.93, wat); }
+  for (const s of [-.09, 0, .09]) fall(-4.98, 2.2, -4.5, .63, AC[1] + s, .07); { const p = P(-5.02, AC[1]), m = K.mesh(new T.BoxGeometry(.34, .22, .5), st.marble, p[0], 2.24, p[1]); m.rotation.y = NF.ry; }
+  /* statues of marble on the two sides of the basin */
+  statue9(K, st, P(27.8, -2.7), .05, 163, 1.75, true); statue9(K, st, P(30.8, 5.35), .05, 163, 1.75, true);
+  /* the closed tank behind the building, its flat top on the ground */
+  up(rc(40.9, 44.5, -2.2, 6.6), -.3, .55, coping);
+  /* ---- the reservoir: rock, pink plaster, ten steps down along the north-east side from the north corner; the small tank before it and the channel between them */
+  const ring = (q, d) => { const a = Math.min(...q.map((p) => p[0])), b = Math.max(...q.map((p) => p[0])), c = Math.min(...q.map((p) => p[1])), e = Math.max(...q.map((p) => p[1])); return { o: rc(a - d, b + d, c - d, e + d), h: [q] }; };
+  planWalls9(K, [ring(RH, .5)], R, -3.6, -.01, pink); planWalls9(K, [ring(SH, .3)], R, -2.1, -.01, pink); planWalls9(K, [ring(SH, .32)], R, -.02, .08, rock); up(rc(-5.2, 5.2, -4.6, 4.6), -3.8, -3.5, pink, R); up(rc(-5.8, -4.6, 6, 7.8), -2.2, -2, pink, R); planWalls9(K, [ring(RH, .55)], R, -.02, .1, rock);
+  { const s = []; for (let i = 0; i < 10; i++) { const v0 = -4.8 + i * .5, q = rc(v0, i === 9 ? v0 + .5 : v0 + .5, -4.15, -3.05); s.push(up(q, -3.5, -.35 * (i + 1) + .001 * i, i % 2 ? pink : K.plain(0xe0b7a2, { rough: .95 }), R)); } }
+  const rw = up(rc(-4.8, 4.8, -4.15, 4.15), -1.98, -1.9, wat, R); rw.userData.noShadow = 1; const sw = up(rc(-5.65, -4.8, 6.15, 7.65), -.42, -.36, wat, R); sw.userData.noShadow = 1; up(rc(-4.85, -4.45, 4.7, 6.15), -.05, .02, rock, R); up(rc(-4.77, -4.53, 4.15, 6.15), .02, .035, wat, R).userData.noShadow = 1;
+  /* ---- people with jars, trees and bushes round the open place */
+  const jar = lathe9(T, [[0, 0], [.07, 0], [.14, .12], [.15, .24], [.09, .36], [.045, .41], [.07, .47], [.05, .47], [.03, .42], [0, .4]], 24, 30), J = [], per = (q, f, o = {}, y = .05) => K.person({ at: q, y, face: f, ...o });
+  per(P(30.9, .4), 343, { woman: true }); per(P(30.7, 2.6), 343); per(P(27.4, 3.4), 200, { woman: true }); per(P(16, 1), 163); per(P(13.5, -2.6), 343, { woman: true }); per(P(-.4, 2), 163); per(P(.6, -1.2), 200, { woman: true }); per(P(9.5, 11.5), 250, {}, .02); per(R(-6, -5.2), 150, {}, .1); per(R(-3.6, -3.6), 158, { woman: true }, -.98); per(R(6.4, 1.5), 300, { woman: true }, .02); per([-14, 14], 60, {}, .02); per([-12.6, 15], 40, { woman: true }, .02);
+  for (const [q, y] of [[P(31.2, .9), .05], [P(31.15, 2.1), .05], [P(31.2, 3.5), .05], [P(27.2, 4), .05], [P(-1.9, 1.6), .05], [P(.9, -2.2), .05], [P(13.4, -3.2), .05], [R(-6.2, -4.3), .02], [R(-5.8, -5.9), .02], [R(6.1, 2.1), .02]]) J.push([q[0], y, q[1], J.length * 1.9, 1, 1, 1]); many9(K, jar, K.plain(0xc58e63, { rough: .85 }), J);
+  grove9(K, wood9(K, 170, -150, 150, -150, 150, () => 0, (x, z) => Math.hypot(x, z + 8) > 40, ['olive', 'olive', 'bush', 'bush', 'oak']));
+  const Lb = (q, h, t, far) => [q[0], h, q[1], t, 'note', far]; let t9 = 0; void rnd;
+  return { top: 9, yAt: () => 0, cut: [4, 13, 28, 37], shadowR: 44, sun: null, update(dt, form, step) { t9 += dt || 0; roofs.forEach((o) => { o.visible = !(window.SLNOROOF || step === 3); }); falls.forEach((m, i) => { m.opacity = .5 + .1 * Math.sin(t9 * 5 + i * 1.7); }); },
+    labels: [Lb(P(35, 1.4), 9, 'The great basin', 260), Lb(P(16, 1), 1.6, 'Court', 260), Lb(P(-1.5, .4), 9.6, 'South room', 260), Lb(R(0, 0), 1.4, 'Reservoir in the rock', 260), Lb(P(37.6, 1.45), 6.4, 'Three niches', 60), Lb(P(-2.6, .25), 1.5, 'Fountain', 60), Lb(P(1, -4), 1.5, 'Round basin', 60), Lb(R(-2.2, -3.7), .6, 'Ten steps', 60), Lb(R(-5.2, 6.9), .8, 'Here the dirt settles', 60), Lb([4, 33], 1, 'Market place', 260)],
+    note: NYNOTE9 };
+};
+SCENES.kourionfountain.read9 = (t) => eval(t);
 
 /* the text of a builder with places to stop is read again here, where it sees what it sees now */
 add9({ hillWall9, tablet9 }, (t) => eval(t));

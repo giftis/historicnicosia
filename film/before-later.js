@@ -132,6 +132,22 @@ export const LATER = [
     sources: [],
   },
   {
+    id: 'later-kourion-fountain', year: 150, when: 'About AD 150', era: 'later', kind: 'settle', status: 'verified',
+    title: 'Kourion: the house of the fountains', short: 'The fountain house of Kourion',
+    places: [{ name: 'Kourion', lon: 32.88598, lat: 34.66526, r: 6 }],
+    where: ['Kourion', 'On the south coast, near today\'s Episkopi, on a hill above the sea.'],
+    steps: [
+      { text: 'Now Rome rules the island. In AD 77 an earthquake strikes Kourion, on the south coast. The town builds its fountain house again, larger than before, between AD 98 and 117.', cam: c(32.9, 34.6, 110, 50), sea: 0, upto: 1 },
+      { text: 'It stands beside the market place, 45 m long and 15 m wide, with an open court between its two fountains. It is one of the largest fountain houses in the Roman lands round the Mediterranean.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'At the north end stand three round niches, each under a shell of stone. Their water runs down into a great square basin. People come here with their jars.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'At the south end a room opens behind two columns. It has a fountain in its round back wall and a round basin at its side. This was probably the holy place of the Nymphs, who guard the water.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+      { text: 'About 25 m away the town keeps water in a tank cut into the rock: 9.6 m long, 8.3 m wide and 3.5 m deep, with ten steps. A small tank before it holds back the dirt.', cam: c(32.88598, 34.66526, 60, 46), sea: 0, upto: 1 },
+    ],
+    recorded: 'the fountain house of Kourion and the reservoir cut into the rock, as excavated; the earthquake of AD 77 and the rebuilding.',
+    assumed: 'in the close views: see the notes of the scene (heights, roofs, statues, how the water ran).',
+    sources: [],
+  },
+  {
     id: 'later-kourion', year: 200, when: 'About AD 200', era: 'later', kind: 'settle', status: 'verified',
     title: 'Kourion in its great days', short: 'Kourion under Rome',
     places: [{ name: 'Kourion', lon: 32.88598, lat: 34.66526, r: 6 }],
