@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612270731';
-import { buildGlyph } from './before-glyphs.js?v=2612270731'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612270731';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612270731';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612270731'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612270731'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612270731'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612270731'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612270731';
-import { FILM_SOURCES } from './before-sources.js?v=2612270731';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612270931';
+import { buildGlyph } from './before-glyphs.js?v=2612270931'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612270931';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612270931';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612270931'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612270931'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612270931'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612270931'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612270931';
+import { FILM_SOURCES } from './before-sources.js?v=2612270931';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -67,7 +67,7 @@ const FILM_SCENES = {
   'later-kourion': { scene: 'kourionrome', near: { 1: [171.5, 126.5, 118, 19, 216, [9], 0, [0]], 2: [268, 176, 195, 10, -30, 44, 0, [4, 8]], 3: [-131.4, -143.65, 105, 30, -25.4, [3], 0, [1]], 4: [-930, -612, 130, 28, 15, [3], 0, [3]], 5: [-6, 8, 250, 36, 320, 4, 0, [0, 2, 4, 5]], 6: [-22, 26, 95, 24, 175, 5, 0, [3, 4, 5]], 7: [13, -50, 62, 14, 14, 8, 0, [0, 1, 2]], 8: [171, 127, 44, 17, 216, [4], 0, [7]] }, by: { 5: ['kourionapollo', 0], 6: ['kourionapollo', 0], 7: ['kourionapollo', 0] } },
   'later-constantia': { scene: 'salamislate', near: { 1: [-362, -904, 125, 30, 78, 3, 0, []], 2: [-286.2, -925.7, 46, 13, 250, 3.5, 0, [0]], 3: [-368, -838, 120, 28, 190, 3, 0, [1]], 4: [-548, -203, 150, 27, 52, 6, 0, [3]], 5: [0, -52, 200, 52, 0, 0, 0, [4]], 6: [-217, -226, 95, 58, 10, 3, 0, [5]], 7: [-203.4, -235.4, 22, 62, 100, .5, 0, [6]] } },
   'later-kourion-church': { scene: 'kourionchurch', near: { 1: [-7.3, -5.6, 135, 38, 30, 4.2, 0, [0, 2, 3, 4]], 2: [5.4, -2.7, 74, 42, 50, 4.2, 0, [6, 7, 1]], 3: [-23.1, -19.3, 72, 50, 40, 4.2, 0, [2, 3, 8, 9]] } },
-  'later-vouni': { scene: 'vouni', near: { 1: [.5, 11.3, 250, 36, 215, 39, 0, [0, 1, 2, 4]], 2: [-5.6, 4.3, 60, 30, 222.6, 38, 0, [6, 7, 1]], 3: [-15.9, 15.3, 72, 42, 222.6, 40, 0, [0]], 4: [19.9, 36, 90, 48, 312.6, 38, 0, [2, 9]], 5: [-6.8, -17.8, 66, 30, 95, 36, 0, [3, 8]] } }, // (27.12.2026, draft) the palace of Vouni about 400 BC
+  'later-vouni': { scene: 'vouni', near: { 1: [.5, 11.3, 250, 36, 215, 39, 0, [0, 1, 2, 4]], 2: [-9.8, 8.7, 58, 26, 236, 40, 0, [0, 6]], 3: [-.07, -1.55, 16, 28, 42.6, 36.5, 0, [1, 7]], 4: [20.1, 36, 64, 52, 312.6, 38, 0, [2]], 5: [-9.2, -16.6, 50, 56, 96, 36, 0, [12, 11, 8]] } }, // (27.12.2026, draft) the palace of Vouni about 400 BC
   'later-oldpaphos': { scene: 'oldpaphos', near: { 1: [45, -32, 250, 38, 335, 6, 0, [0, 3, 5]], 2: [5, 11, 74, 24, 322, 4.6, 0, [5, 6, 7]], 3: [43, -14, 150, 28, 345, 6, 0, [0]], 4: [44.9, -19.1, 135, 55, 300, 4, 0, [8, 9, 10]], 5: [84, -31, 105, 22, 298, 6, 0, [2, 1, 4, 3]] } }, // (27.12.2026, draft) Old Paphos about AD 150
   'later-amathus': { scene: 'amathusrome', near: { 1: [120, 150, 1000, 17, 18, 40, 0, [11, 12, 13, 14]], 2: [300, 400, 520, 28, 350, 5, 0, [15, 16, 12, 17]], 3: [303, 203, 125, 40, 320, 9.8, 0, [0, 1, 2, 3]], 4: [305.5, 186, 78, 33, 322, 9.8, 0, [4, 5]], 5: [306.5, 236, 62, 30, 310, 9.8, 0, [6, 2]], 6: [22, 4, 84, 21, 262, 88.5, 0, [8, 9, 10]] } }, // (27.12.2026) on the hill of the kings' Amathus, made a second time for about AD 150: 1 the whole hill as in the kings' time, 2 the shore, 3 to 5 the market place, 6 the temple on the top
   'later-paphos': { scene: 'paphosrome', by: { 5: ['paphostombs', 1] }, near: { 1: [250, 480, 1000, 30, 0, 6, 0, [6, 7]], 2: [40, 10, 160, 32, 120, 6, 0, [0, 1]], 3: [623, -108, 210, 50, 180, 6, 0, [2]], 4: [-99, 228, 48, 48, 70, 3, 0, [3]], 5: [-15, -3, 46, 50, 20, 2.5, 0, [0, 1]], 6: [6, 0, 46, 26, 255, 3, 0, []] } },
@@ -1113,7 +1113,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612270731')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612270931')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
