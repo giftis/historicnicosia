@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271105';
-import { buildGlyph } from './before-glyphs.js?v=2612271105'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271105';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271105';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271105'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612271105'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612271105'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612271105'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612271105';
-import { FILM_SOURCES } from './before-sources.js?v=2612271105';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271230';
+import { buildGlyph } from './before-glyphs.js?v=2612271230'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271230';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271230';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271230'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612271230'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612271230'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612271230'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612271230';
+import { FILM_SOURCES } from './before-sources.js?v=2612271230';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -66,7 +66,7 @@ const FILM_SCENES = {
   'later-tamassos': { scene: 'tamassostombs', near: { 1: [-13.5, -2, 66, 30, 320, 2.6, 0, [0, 1, 2]], 2: [-.7, -2.6, 9.5, 27, 15, 1.46, 0, [0, 3, 4]], 3: [0, 3.32, 12, 15, 63, 1.61, 0, [5, 6, 7]] } }, /* the scene is turned (its z runs along the tombs): the places of the views are given in the scene's own x and z, the headings stay compass headings */
   'later-kourion': { scene: 'kourionrome', near: { 1: [171.5, 126.5, 118, 19, 216, [9], 0, [0]], 2: [268, 176, 195, 10, -30, 44, 0, [4, 8]], 3: [-131.4, -143.65, 105, 30, -25.4, [3], 0, [1]], 4: [-930, -612, 130, 28, 15, [3], 0, [3]], 5: [-6, 8, 250, 36, 320, 4, 0, [0, 2, 4, 5]], 6: [-22, 26, 95, 24, 175, 5, 0, [3, 4, 5]], 7: [13, -50, 62, 14, 14, 8, 0, [0, 1, 2]], 8: [171, 127, 44, 17, 216, [4], 0, [7]] }, by: { 5: ['kourionapollo', 0], 6: ['kourionapollo', 0], 7: ['kourionapollo', 0] } },
   'later-constantia': { scene: 'salamislate', near: { 1: [-362, -904, 125, 30, 78, 3, 0, []], 2: [-286.2, -925.7, 46, 13, 250, 3.5, 0, [0]], 3: [-368, -838, 120, 28, 190, 3, 0, [1]], 4: [-548, -203, 150, 27, 52, 6, 0, [3]], 5: [0, -52, 200, 52, 0, 0, 0, [4]], 6: [-217, -226, 95, 58, 10, 3, 0, [5]], 7: [-203.4, -235.4, 22, 62, 100, .5, 0, [6]] } },
-  'later-kourion-eustolios': { scene: 'eustolios', near: { 1: [-4, 2, 128, 40, 35, 5, 0, [0, 1, 3, 5, 6]], 2: [0, 1.5, 33, 54, 205, 3.2, 0, [8, 9]] } },
+  'later-kourion-eustolios': { scene: 'eustolios', near: { 1: [-4, 2, 128, 40, 35, 5, 0, [0, 1, 3, 5, 6]], 2: [-1.4, 2.6, 15, 33, 203, 3.4, 0, [8, 9]] } },
   'later-kourion-church': { scene: 'kourionchurch', near: { 1: [-7.3, -5.6, 135, 38, 30, 4.2, 0, [0, 2, 3, 4]], 2: [5.4, -2.7, 74, 42, 50, 4.2, 0, [6, 7, 1]], 3: [-23.1, -19.3, 72, 50, 40, 4.2, 0, [2, 3, 8, 9]] } },
   'later-soloi': { scene: 'soloirome', near: { 1: [300, -610, 1150, 27, 220, 10, 0, [3, 4, 0, 5]], 2: [131, -74, 200, 16, 22, 44, 0, [0, 1]], 3: [133, -62, 70, 23, 52, 43, 0, [2, 6]] } },
   'later-vouni': { scene: 'vouni', near: { 1: [.5, 11.3, 250, 36, 215, 39, 0, [0, 1, 2, 4]], 2: [-9.8, 8.7, 58, 26, 236, 40, 0, [0, 6]], 3: [-.07, -1.55, 16, 28, 42.6, 36.5, 0, [1, 7]], 4: [20.1, 36, 64, 52, 312.6, 38, 0, [2]], 5: [-9.2, -16.6, 50, 56, 96, 36, 0, [12, 11, 8]] } }, // (27.12.2026, draft) the palace of Vouni about 400 BC
@@ -1115,7 +1115,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612271105')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612271230')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
