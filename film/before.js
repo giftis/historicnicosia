@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271657';
-import { buildGlyph } from './before-glyphs.js?v=2612271657'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271657';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271657';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271657'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612271657'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612271657'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612271657'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612271657';
-import { FILM_SOURCES } from './before-sources.js?v=2612271657';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612271730';
+import { buildGlyph } from './before-glyphs.js?v=2612271730'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612271730';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612271730';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612271730'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612271730'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612271730'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612271730'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612271730';
+import { FILM_SOURCES } from './before-sources.js?v=2612271730';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -1123,7 +1123,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612271657')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612271730')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

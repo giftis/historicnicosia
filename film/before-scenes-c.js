@@ -4,16 +4,16 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612271657';
-import { KITION_WALLS } from './before-plans.js?v=2612271657';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612271657';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612271657';
-import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612271657';
-import { DIONYSOS } from './before-plan-dionysos.js?v=2612271657';
-import { VILLA } from './before-plan-villa.js?v=2612271657';
-import { orpheus9, aion9 } from './before-scenes-d.js?v=2612271657';
-import { VOUNI } from './before-plan-vouni.js?v=2612271657';
-import { STOPS9, add9 } from './before-steps.js?v=2612271657';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612271730';
+import { KITION_WALLS } from './before-plans.js?v=2612271730';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612271730';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612271730';
+import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612271730';
+import { DIONYSOS } from './before-plan-dionysos.js?v=2612271730';
+import { VILLA } from './before-plan-villa.js?v=2612271730';
+import { orpheus9, aion9 } from './before-scenes-d.js?v=2612271730';
+import { VOUNI } from './before-plan-vouni.js?v=2612271730';
+import { STOPS9, add9 } from './before-steps.js?v=2612271730';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1775,8 +1775,8 @@ SCENES.kourionapollo = function (K) {
    mosaic9 gives a floor of w by h metres; draw(x, w, h) paints it in metres (0, 0 = the far left corner); then the joints of the small stones are laid over it. */
 const MO9 = { cream: '#e4d9bf', pale: '#f1e9d6', grey: '#71828d', deep: '#46545f', rose: '#93696a', red: '#9b5548', ochre: '#c79a56', brown: '#5b4138', black: '#2d2826' };
 function mosaic9(K, w, h, ppm, draw) {
-  const T = K.THREE, c = document.createElement('canvas'), W = Math.round(w * ppm), H = Math.round(h * ppm); c.width = W; c.height = H; const x = c.getContext('2d'); x.scale(ppm, ppm); x.fillStyle = MO9.cream; x.fillRect(0, 0, w, h); draw(x, w, h, ppm);
-  const n = 24, s = Math.max(4, Math.round(ppm * .026)), t = document.createElement('canvas'); t.width = t.height = n * s; const q = t.getContext('2d'); let k = 11; const rn = () => { k = (k * 16807) % 2147483647; return k / 2147483647; };
+  const T = K.THREE, c = document.createElement('canvas'), W = Math.round(w * ppm), H = Math.round(h * ppm); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); /* painted on the processor (27.12.2026): on the graphics card a floor of thousands of small stones took up to 0.6 s when it was handed over, and the film stood still; here 0.01 to 0.06 s */ x.scale(ppm, ppm); x.fillStyle = MO9.cream; x.fillRect(0, 0, w, h); draw(x, w, h, ppm);
+  const n = 24, s = Math.max(4, Math.round(ppm * .026)), t = document.createElement('canvas'); t.width = t.height = n * s; const q = t.getContext('2d', { willReadFrequently: true }); let k = 11; const rn = () => { k = (k * 16807) % 2147483647; return k / 2147483647; };
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = rn(); q.fillStyle = v < .5 ? 'rgba(40,30,20,' + (.17 * (1 - v * 2)).toFixed(3) + ')' : 'rgba(255,250,235,' + (.2 * (v - .5) * 2).toFixed(3) + ')'; q.fillRect(i * s, j * s, s, s); q.fillStyle = 'rgba(60,48,36,.2)'; q.fillRect(i * s, j * s, s, 1); q.fillRect(i * s, j * s, 1, s); }
   x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = x.createPattern(t, 'repeat'); x.fillRect(0, 0, W, H);
   const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; return K.formed(new T.MeshStandardMaterial({ map: tx, roughness: .62, metalness: 0 }));
