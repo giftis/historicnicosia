@@ -1,7 +1,7 @@
 // ISLAND FILM, second file of scenes (24.12.2026): the four kingdoms that were only a light on the map: Lapethos, Marion, Soloi, Chytroi.
 // Written by the session that made the old island page; the scenes use the helpers of before-scenes.js and are added to its list. x east, z south, metres.
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612272120';
-import { STOPS9, add9 } from './before-steps.js?v=2612272120';
+import { SCENES, MORE9, bonePrep9, skeleton9, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612272130';
+import { STOPS9, add9 } from './before-steps.js?v=2612272130';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 
 const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -30,6 +30,7 @@ const people = (K, y9, list) => { for (const [x, z, f, w] of list) K.person({ at
 // below Ayia Anastasia"; "It has no large natural harbour, but its shore is sheltered"; "Several Kastros tombs, 412, 417, 420 and 422 ... held one to three bodies in the dromos, outside the sealed chamber and usually
 // without offerings". The ground (sea 1.4 km north, head spring about 530 m south and about 100 m higher, 177 m against 78 m) is taken from the map heights (hmap) and the review's OpenStreetMap points.
 SCENES.lapethos = function (K) {
+  bonePrep9(K);
   const T = K.THREE, TAU = Math.PI * 2;
   const P = [[-1960, -14], [-1500, -9], [-1466, -6], [-1440, -.4], [-1421, 1.6], [-1200, 12], [-1000, 19], [-774, 24], [-553, 31], [-332, 47], [-190, 58], [-100, 66], [55, 82], [200, 102], [562, 152], [770, 200], [950, 222], [1120, 170]];
   const riv = (z) => 106 + 24 * (1 - sm(330, 560, z)) + Math.sin(z / 84) * 10 * sm(-60, -300, z), TX = 0, TZ = -24, SZ = 562, SX = riv(SZ);
@@ -76,17 +77,8 @@ SCENES.lapethos = function (K) {
   const seg = (L, A, B, r) => { const a = new T.Vector3(...A), b = new T.Vector3(...B), d = b.clone().sub(a), len = d.length(); L.push([new T.CylinderGeometry(r * .8, r, len, 7), M4.clone().compose(a.clone().add(b).multiplyScalar(.5), Q4.clone().setFromUnitVectors(UP, d.normalize()), new T.Vector3(1, 1, 1))]); for (const p of [A, B]) lump(L, p[0], p[1], p[2], r * 1.5, r * 1.5, r * 1.5); };
   const tube = (L, pts, r) => { L.push([new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q))), 12, r, 5), new T.Matrix4()]); };
   /* a skeleton on its back, head at the group's origin, feet towards +z; parts = what is kept of it */
-  const skeleton = (x, y, z, ry, sc, parts, tilt) => {
-    const g = new T.Group(), L = [], D = []; g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(sc); if (tilt) g.rotation.x = tilt; K.add(g); const has = (k) => parts.includes(k);
-    if (has('skull')) { lump(L, 0, .085, .1, .075, .085, .1); lump(L, 0, .04, .205, .05, .028, .05); lump(D, -.03, .13, .15, .02, .008, .02); lump(D, .03, .13, .15, .02, .008, .02); }
-    if (has('spine')) { const n = has('spinefull') ? 1 : .55; tube(L, [[0, .03, .22], [0, .025, .4], [0, .025, .6], [0, .03, .22 + .56 * n]], .011); for (let i = 0; i < 16 * n; i++) lump(L, 0, .03, .23 + i * .035, .02, .014, .016); }
-    if (has('ribs')) for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const zz = .3 + i * .045; tube(L, [[0, .03, zz], [s * .06, .06, zz + .01], [s * .12, .07, zz + .03], [s * .155, .04, zz + .07]], .0065); }
-    if (has('arms')) for (const s of [-1, 1]) { seg(L, [s * .17, .035, .29], [s * .2, .03, .6], .014); seg(L, [s * .2, .03, .6], [s * .15, .03, .85], .011); lump(L, s * .14, .025, .9, .04, .015, .05); }
-    if (has('shoulders')) for (const s of [-1, 1]) seg(L, [s * .02, .05, .25], [s * .17, .04, .28], .009);
-    if (has('pelvis')) { for (const s of [-1, 1]) lump(L, s * .1, .045, .8, .085, .03, .065, s * .4); lump(L, 0, .035, .78, .05, .02, .05); }
-    if (has('femora')) for (const s of [-1, 1]) seg(L, [s * .09, .035, .85], [s * .11, .035, 1.28], .017);
-    if (has('tibiae')) { for (const s of [-1, 1]) { seg(L, [s * .11, .03, 1.3], [s * .11, .03, 1.66], .013); lump(L, s * .11, .025, 1.75, .04, .02, .09); } }
-    if (L.length) { const m = new T.Mesh(merge(L), bone); m.castShadow = m.receiveShadow = true; g.add(m); } if (D.length) g.add(new T.Mesh(merge(D), socket)); return g; };
+  const skeleton = (x, y, z, ry, sc, parts, tilt) => { const g = new T.Group(), P = []; g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(sc); if (tilt) g.rotation.x = tilt; K.add(g);
+    for (const k of parts) { if (k === 'spinefull') continue; P.push(k); if (k === 'arms') P.push('hands'); if (k === 'tibiae') P.push('feet'); } if (!parts.includes('spinefull')) P.push('half'); const b = skeleton9(K, 'back', { parts: P }); b.rotation.y = -Math.PI / 2; g.add(b); return g; };
   const FULL = ['skull', 'spine', 'spinefull', 'ribs', 'arms', 'shoulders', 'pelvis', 'femora', 'tibiae'], tiltD = Math.atan(.55 / 5.1);
   const fy = FC + .03;
   /* Skeleton I (a woman with gold): on her back, head to the front wall in a flat bowl, skull, spine, arms and thigh bones kept. Skeleton II: scanty remains along her left (east) side, head to the front wall. Skeleton III: along the back wall, head near the right (west) wall, skull, spine and thigh bones, somewhat disturbed */
@@ -132,6 +124,7 @@ SCENES.lapethos = function (K) {
 // situated about 1 km. from the sea." Measures (fig. 1 and fig. 4): origin = the sanctuary of Peristeries; Petrerades [-714,408]; Maratheri [-618,219]; Evrethades [650,-44]; entrances counted from tomb 65.
 
 SCENES.marion = function (K) {
+  bonePrep9(K);
   const T = K.THREE, SHp = [[-1300, -250], [-1100, -320], [-980, -380], [-500, -540], [0, -598], [600, -640], [1000, -670]], shore = (x) => line9(SHp, x), riv = (z) => -980 + Math.sin(z / 120) * 34 + Math.sin(z / 47) * 6;
   /* the three rises: the eastern plateau (Peristeries) from [-200,-50] to [131,160], the western one (Petrerades) round [-714,408], the low hill of Evrethades at [650,-44]; ell = distance in "radii" from the middle of a turned ellipse */
   const ell = (x, z, q) => { const dx = x - q[0], dz = z - q[1], c = Math.cos(q[4]), s = Math.sin(q[4]); return Math.hypot((dx * c + dz * s) / q[2], (-dx * s + dz * c) / q[3]); }, PE = [-35, 55, 235, 140, .56], PW = [-760, 385, 135, 165, 0], PV = [650, -42, 92, 132, 0];
@@ -166,10 +159,7 @@ SCENES.marion = function (K) {
     const prof = [[0, 0], [.08, .02], [.2, .16], [.27, .34], [.25, .55], [.14, .74], [.09, .84], [.1, .95], [.13, .98]], pc = new T.CatmullRomCurve3(prof.map((q) => new T.Vector3(q[0], q[1], 0)), false, 'centripetal').getPoints(26).map((q) => new T.Vector2(Math.max(0, q.x), q.y)), half = new T.LatheGeometry(pc, 24, 0, Math.PI);
     /* a jar lying on its side, its upper half broken away as the excavators found it; the neck lies to the east (+x); j = jar number */
     const jar = (u, w, turn, j, sc, withBones) => { const g = new T.Group(); g.position.set(wx(u, w), FY + .04, wz(u, w)); g.rotation.y = turn; K.add(g); const m = new T.Mesh(half, clay[j % 3]); m.rotation.z = -Math.PI / 2; m.position.set(-.5 * sc, .27 * sc, 0); m.scale.setScalar(sc); g.add(m);
-      if (withBones) { const y0 = .1 * sc, q = sc, tube = (pts, r) => g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), 12, r, 6), bone)); /* the body inside, as it lay: the skull towards the neck, the backbone along the jar, the ribs fallen flat, the long bones drawn up */
-        lump(g, .06 * q, y0 + .085, 0, .095, .08, .082); lump(g, .15 * q, y0 + .05, .01, .05, .035, .045);
-        tube([[-.06 * q, y0 + .03, .02], [-.25 * q, y0 + .04, .03], [-.5 * q, y0 + .03, .02]], .02 * q); for (let i = 0; i < 6; i++) { const x = (-.1 - i * .065) * q, k = 1 - Math.abs(i - 2) / 6; for (const e of [-1, 1]) tube([[x, y0 + .03, .02], [x - .02 * q, y0 + .09 * k + .03, e * .08 * q + .02], [x - .06 * q, y0 + .04, e * .15 * k * q + .02]], .011 * q); }
-        seg(g, [-.5 * q, y0 + .03, .05], [-.27 * q, y0 + .05, .17 * q], .022 * q); seg(g, [-.27 * q, y0 + .05, .17 * q], [-.43 * q, y0 + .04, .2 * q], .018 * q); seg(g, [-.5 * q, y0 + .03, -.02], [-.29 * q, y0 + .05, -.14 * q], .022 * q); seg(g, [-.29 * q, y0 + .05, -.14 * q], [-.45 * q, y0 + .04, -.19 * q], .018 * q); seg(g, [-.1 * q, y0 + .04, .1 * q], [.1 * q, y0 + .05, .14 * q], .014 * q); }
+      if (withBones) { const b = skeleton9(K, 'side'); b.scale.set(.64 * sc, .8 * sc, .84 * sc); b.position.set(-.06 * sc, .075 * sc, 0); b.rotation.y = -Math.PI / 2; g.add(b); } /* the body inside, as it lay: the skull towards the neck, the legs drawn up */
       return g; };
     jar(-3.5, -.8, .1, 0, 1.1, true); jar(-3.6, .06, -.12, 1, 1.1, true); jar(-3.4, .86, .2, 2, 1, false);
     { const g = new T.Group(); g.position.set(wx(-3.4, 1.0), FY + .04, wz(-3.4, 1.0)); g.rotation.y = .2; K.add(g); for (let i = 0; i < 2; i++) lump(g, .15 * i - .1, .12, i * .05, .06, .05, .05); }
@@ -257,6 +247,7 @@ SCENES.soloirome = SCENES.soloi; /* (27.12.2026) the same hill about AD 200: the
 // on the Kefalovryso, the largest spring in Cyprus, which watered its gardens and turned its water mills."; "At Sgaftos, on the south-western edge of the town beside the Nicosia road, the Department of Antiquities
 // excavated in 1954 and 1962 ... tombs of a cemetery of the same period, of the 9th century BC. One held nearly 125 vases and a skeleton with two bronze brooches on the shoulder" (cyprus1974.org, "Kythrea").
 SCENES.chytroi = function (K) {
+  bonePrep9(K);
   const T = K.THREE, TX = -1600, TZ = 1000, DEEP = 1.35, OFF = 62, SPX = -882, SPZ = -1338;
   /* the real ground: heights of the island map every 228 m, relative to the town (174 m), read smoothly; the acropolis hill, the valley of the stream, and the flat of the tomb field are added */
   const GX = [-2432, -2204, -1976, -1749, -1521, -1293, -1066, -838, -610, -383, -155, 73, 301, 528, 756], GZ = [-1791, -1570, -1349, -1128, -907, -686, -464, -243, -22, 199, 420, 641, 862, 1084, 1305, 1526, 1747], GH = [
@@ -304,26 +295,16 @@ SCENES.chytroi = function (K) {
       q4(P(a[0], a[1], FY), P(b[0], b[1], FY), P(b[0], b[1], GY + .02), P(a[0], a[1], GY + .02), K.mat('earth', l, 1.5, { tile: 1.6, color: 0xa78c6c, side: T.DoubleSide }));
       const c0 = [x0 + nx * .36 - tx * .3, z0 + nz * .36 - tz * .3], c1 = [x1 + nx * .36 + tx * .3, z1 + nz * .36 + tz * .3]; q4(P(c0[0], c0[1], GY + dy), P(c1[0], c1[1], GY + dy), P(c1[0] - nx * .46, c1[1] - nz * .46, GY + dy), P(c0[0] - nx * .46, c0[1] - nz * .46, GY + dy), K.mat('earth', l, .5, { tile: 1.6, color: 0xc4ad88, side: T.DoubleSide })); };
     wall(-2.4, -1.8, 2.4, -1.8, 0, 1); wall(-2.4, 1.8, 2.4, 1.8, 0, -1); wall(-2.4, -1.8, -2.4, 1.8, 1, 0); wall(2.4, -1.8, 2.4, 1.8, -1, 0); }
-  { const fl = K.mesh(new T.PlaneGeometry(4.78, 3.58), K.plain(0x3d2f22, { rough: 1 }), TX, FY, TZ); fl.rotation.x = -Math.PI / 2;
-    const shapes = [lathe9(T, [[0, 0], [.05, .01], [.1, .09], [.11, .16], [.07, .23], [.04, .26], [.05, .3]], 14, 16), lathe9(T, [[0, 0], [.04, .01], [.09, .04], [.1, .07]], 14, 8), lathe9(T, [[0, 0], [.05, .01], [.08, .1], [.06, .17], [.03, .2], [.03, .27], [.05, .28]], 14, 16)], cols = [0xd8c3a0, 0xb98862, 0xc9a078];
+  { const fl = K.mesh(new T.PlaneGeometry(4.78, 3.58), K.mat('mud', 4.78, 3.58, { tile: 1.9, color: 0x8d7450 }), TX, FY, TZ); fl.rotation.x = -Math.PI / 2;
+    const shapes = [lathe9(T, [[0, 0], [.05, .01], [.1, .09], [.11, .16], [.07, .23], [.04, .26], [.05, .3]], 30, 24), lathe9(T, [[0, 0], [.04, .01], [.09, .04], [.1, .07]], 30, 12), lathe9(T, [[0, 0], [.05, .01], [.08, .1], [.06, .17], [.03, .2], [.03, .27], [.05, .28]], 30, 24)], cols = [0xd8c3a0, 0xb98862, 0xc9a078];
     const cand = []; for (let i = 0; i < 15; i++) for (let j = 0; j < 11; j++) { const x = TX - 1.89 + i * .27 + (K.rnd() - .5) * .05, z = TZ - 1.35 + j * .27 + (K.rnd() - .5) * .05; if (Math.abs(x - TX) < 1.02 && Math.abs(z - TZ) < .5) continue; cand.push([x, z]); }
     while (cand.length > 124) cand.splice(Math.floor(K.rnd() * cand.length), 1);
-    const M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(); shapes.forEach((g, k) => { const L = cand.filter((q, i) => i % 3 === k), im = new T.InstancedMesh(g, K.plain(cols[k], { rough: .85 }), L.length); L.forEach(([x, z], c) => { const k9 = .85 + K.rnd() * .45; V.set(x, FY, z); S.set(k9, k9, k9); M.compose(V, Q, S); im.setMatrixAt(c, M); }); im.frustumCulled = false; K.add(im); });
+    const M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(); shapes.forEach((g, k) => { const L = cand.filter((q, i) => i % 3 === k), im = new T.InstancedMesh(g, K.plain(cols[k], { rough: .85, side: T.DoubleSide }), L.length); L.forEach(([x, z], c) => { const k9 = .85 + K.rnd() * .45; V.set(x, FY, z); S.set(k9, k9, k9); M.compose(V, Q, S); im.setMatrixAt(c, M); }); im.frustumCulled = false; K.add(im); });
     /* the dead, on the back, head to the west: bones pale on the dark floor */
-    const bone = K.plain(0xece3cb, { rough: .85 }), hole = K.plain(0x1e1611, { rough: 1 }), UP = new T.Vector3(0, 1, 0), g = new T.Group(); g.position.set(TX - .9, FY + .01, TZ); K.add(g);
-    const seg = (a, b, r) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), m = new T.Mesh(new T.CylinderGeometry(r * .8, r, A.distanceTo(B), 7), bone); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(UP, B.clone().sub(A).normalize()); g.add(m); for (const P of [A, B]) { const k = new T.Mesh(new T.SphereGeometry(r * 1.5, 8, 6), bone); k.position.copy(P); g.add(k); } };
-    const tube = (pts, r) => { g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q))), 14, r, 6), bone)); };
-    const lump = (x, y, z, a, b, c, m) => { const e = new T.Mesh(new T.SphereGeometry(1, 14, 10), m || bone); e.position.set(x, y, z); e.scale.set(a, b, c); g.add(e); return e; };
-    lump(.1, .085, 0, .105, .08, .085); lump(.2, .05, 0, .055, .025, .045); lump(.155, .12, .035, .018, .012, .018, hole); lump(.155, .12, -.035, .018, .012, .018, hole); /* the skull and the jaw, the face up */
-    for (let i = 0; i < 13; i++) lump(.26 + i * .045, .035, 0, .02, .016, .02); /* the backbone */
-    seg([.29, .06, .02], [.26, .07, .19], .012); seg([.29, .06, -.02], [.26, .07, -.19], .012); /* the collar bones, to the shoulders */
-    for (let i = 0; i < 9; i++) for (const e of [-1, 1]) tube([[.34 + i * .045, .04, e * .02], [.35 + i * .045, .09, e * .09], [.38 + i * .045, .07, e * .15], [.41 + i * .045, .03, e * .13]], .0065); /* the ribs, fallen flat */
-    for (const e of [-1, 1]) { seg([.26, .05, e * .2], [.56, .04, e * .24], .016); seg([.56, .04, e * .24], [.82, .04, e * .21], .012); lump(.88, .035, e * .2, .05, .015, .035); /* the arms along the body, the hands */
-      lump(.86, .05, e * .1, .075, .03, .09); seg([.9, .04, e * .09], [1.3, .04, e * .115], .02); seg([1.3, .04, e * .115], [1.68, .04, e * .115], .015); lump(1.76, .03, e * .1, .075, .02, .04); } /* the hip bones, thigh bones, shin bones, feet */
-    lump(.9, .04, 0, .045, .02, .05);
+    const g = new T.Group(); g.position.set(TX - .9, FY + .01, TZ); K.add(g); g.add(skeleton9(K, 'back'));
     /* the two bow brooches of bronze, one on each shoulder: an arched bow with a bead, a spring of two turns, the pin, the catch */
     const bz = K.plain(0x9c7438, { rough: .4, metal: .15 });
-    for (const e of [-1, 1]) { const b = new T.Group(); b.position.set(.27, .075, e * .215); b.rotation.set(0, e * .3, 0); b.scale.setScalar(1.8); g.add(b); const put = (geo, x, y, z, rz) => { const m = new T.Mesh(geo, bz); m.position.set(x, y, z || 0); if (rz) m.rotation.z = rz; b.add(m); return m; };
+    for (const e of [-1, 1]) { const b = new T.Group(); b.position.set(.345, .098, e * .165); b.rotation.set(0, e * .3, 0); b.scale.setScalar(1.8); g.add(b); const put = (geo, x, y, z, rz) => { const m = new T.Mesh(geo, bz); m.position.set(x, y, z || 0); if (rz) m.rotation.z = rz; b.add(m); return m; };
       put(new T.TorusGeometry(.03, .0042, 10, 26, Math.PI), 0, 0); put(new T.SphereGeometry(.0085, 12, 10), 0, .03).scale.set(1.5, 1, 1); for (const u of [-.02, .02]) put(new T.SphereGeometry(.0055, 10, 8), u, .023);
       put(new T.CylinderGeometry(.0016, .0016, .066, 8), .003, -.004, 0, Math.PI / 2); for (const w of [0, .004]) put(new T.TorusGeometry(.006, .0018, 8, 16), -.03, -.002, w - .002).rotation.y = Math.PI / 2; put(new T.BoxGeometry(.012, .012, .002), .033, -.002); } }
   const sx = (z) => { for (let i = 0; i + 1 < SL.length; i++) if (z <= SL[i + 1][1]) return SL[i][0] + (SL[i + 1][0] - SL[i][0]) * (z - SL[i][1]) / (SL[i + 1][1] - SL[i][1]); return SL[SL.length - 1][0]; };
