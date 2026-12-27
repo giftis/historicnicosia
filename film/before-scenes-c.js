@@ -4,11 +4,11 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612270148';
-import { KITION_WALLS } from './before-plans.js?v=2612270148';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612270148';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612270148';
-import { STOPS9, add9 } from './before-steps.js?v=2612270148';
+import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9 } from './before-scenes.js?v=2612270307';
+import { KITION_WALLS } from './before-plans.js?v=2612270307';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612270307';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612270307';
+import { STOPS9, add9 } from './before-steps.js?v=2612270307';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1435,6 +1435,126 @@ SCENES.kourionchurch = function (K) {
       recorded: 'every wall and column of the bishop\'s precinct as A. H. S. Megaw restored it on plan (Curium Basilica, Fig. Z; traced by program, set on the ground to about 2 m): a church of three halls with one round end, twelve columns on each side, 36 m long inside, the middle hall 10.5 m wide; a corridor outside each aisle; on the plan are named the East Street, the N.-E. Portico, a chapel, outer and inner vestibule, Treasury, East Court, Baptistery with Chrismarion and Apodyterion, the Atrium, the Diakonikon and the South-West Court with its fountain; built at the beginning of the 5th century AD, altered in the 6th, destroyed in the 7th.',
       assumed: 'every height; all roofs (the middle hall on two walls above the columns with the aisles, corridors and narthex leaning against it, a half dome over the round end, tiled roofs with four slopes over the rooms); round arches over the columns; the basin of the six-sided fountain; the trees and the people. The town round the precinct and the cliff south-west of it are not drawn. In the third picture the roof of the middle hall and the walls that carry it are taken away, so that the columns can be seen.' },
     update(dt, form, step) { show(step === 2); } };
+};
+/* ===== (27.12.2026) AMATHUS ABOUT AD 150, ON THE HILL OF THE KINGS' AMATHUS =====
+   The maker "amathus" of before-scenes.js makes the hill a second time for the scene "amathusrome" (the same shore, wall, roads and houses; the palace gone, the cove filled up and marshy) and calls this
+   for what is new about AD 150. x east, z south of the middle of the temple of Aphrodite (34.71402 N, 33.14056 E).
+   Research: scratchpad kres/amathus_roman/findings.md (every quotation checked there). Places read on the plans of the French School at Athens: the agora plan (Archives EFA 31188; set on the ground
+   by five surveyed points, 0.35 m), the plan of the summit (EFA 42009; by its 5 m grid) and the town plan of 1996 (walls, street, contour lines).
+   Market place: "un grand espace pave, d'une surface approchant 1200 m2"; the west stoa of the 3rd century BC, in its later state with "dix-sept colonnes et piliers" (colonnade 39.2 m, columns 0.56 to 0.58 m, 2.35 m apart),
+   a doorway of about 2.55 m through its back wall; the south stoa of the mid 2nd century BC, 39.9 by about 6 m, 13 Doric columns, a great doorway in its back wall, roof tiles of Roman kind found; the north portico
+   (36.5 m, 13 columns on the plan, three steps) and the east portico (13.1 m, 6 columns) laid with the paving, "not before Augustus"; the east temple of about 9.0 by 6.2 m on a podium (mid 1st to mid 2nd century AD);
+   the square monument in the middle, a ring of 12 columns 7.4 m square round an inner square of 3 m (not dated); the fountain-reservoir at the north-west corner, 10.1 by 8.7 m (not dated); the round bath of 8.8 m
+   in its square enclosure (Hellenistic); the street to Salamis along the south stoa (blue line of the town plan).
+   Summit: the temple "mesure 31,87 x 15,12 m au niveau de la premiere assise de son soubassement (krepis), qui comportait trois degres", begun "dans le dernier quart du Ier s. apr. J.-C.", axis 131 degrees, front to the
+   south-east; its four front columns at their measured places (3.6, 4.4 and 3.6 m apart, 1.4 m inside the edge of the base); the side walls 5.6 m either side of the axis, ending 2.4 m behind the columns; the wall with the
+   door 5.2 m behind the columns (all read on the plan). Its look after the School's own restoration drawing (Archives EFA 23521): three steps all round, a narrow stair with low side walls in the middle of the front,
+   columns with horned ("Nabataean") capitals, a pilaster with the same capital at each front corner of the walls, smooth ashlar, a tall door, a plain pediment, all of one pale local limestone ("aucune trace d'enduit peint").
+   The "Maison Sud" of 10.7 by 8.6 m: a porch of five columns along its north-east side (3.8 m deep), two rooms behind it, doors as drawn. The small chapel (plan no. XI) 3.8 m from the north-east side of the temple:
+   about 4.4 by 3.4 m, in line with the temple (read on the plan by me; the drawing shows it with a pediment of its own). The two great stone vases (made by the maker of the hill, as about 700 BC).
+   Shore: the outer harbour of the end of the 4th century BC, in use "au plus tard jusqu'a la fin du IIIe s. av. J.-C.": its three moles at their measured lines, as rows of blocks.
+   Ours (said in the Sources panel): every height (none is published; the temple's columns about ten times their thickness, after the drawing), the depth of the north and east porticoes (the plan gives their colonnades
+   only), the two columns of the east temple's porch, what the square monument carried, the dome of the round bath, the roofs, how much of the moles showed above the water, the people.
+   Left out: the baths north-east of the square (called late Roman), the court west of the west stoa (only pieces dug), the aqueduct from the north (its course is drawn as supposed, no height is published and the
+   ground there is not surveyed in the scene), the Roman building against the north wall (no plan). */
+MORE9.amathusRome = function (K, E) {
+  const T = K.THREE, PI = Math.PI, st = stone9(K), y9 = E.y9, A = (e, n) => [e, -n], G = y9(299.9, 188.9), S = y9(0, 0);
+  const plaster = K.mat('mud', 1, 1, { tile: 5, color: 0xf3ecdc }), sto = { order: 'doric', mat: st.stucco, wallMat: plaster }, over = (m, k) => { m.polygonOffset = true; m.polygonOffsetFactor = -2 * k; m.polygonOffsetUnits = -40 * k; return m; };
+  const poly = (pts, m, y) => { const sh = new T.Shape(pts.map((q) => new T.Vector2(q[0], -q[1]))), g = new T.ShapeGeometry(sh); g.rotateX(-PI / 2); return K.mesh(g, m, 0, y, 0); };
+  const who = (e, n, y, face, o = {}) => K.person({ at: A(e, n), y, face, ...o });
+  { const t0 = st.tile; st.tile = (w, h) => { const m = t0(w, h); m.userData.roof9 = 1; return m; }; } /* (the roofs can be taken off for a straight-down picture: window.SLNOROOF, see the end of part3) */
+  /* the market place: the paved square between the three walks, open to the street on the south; the paved stretch of the street; the west walk (17 columns, 39.2 m, a doorway of 2.55 m in its back wall),
+     the south walk (13 columns, 39.9 m, a great doorway in its back wall), the north and east walks */
+  const part0 = () => {
+    poly([A(279.1, -190.8), A(312.2, -169.5), A(319.2, -182.1), A(321.5, -197), A(318, -207.5), A(296.5, -218.2), A(296.9, -215.6)], over(st.slab(40, 40), 1), G + .12); /* 1,185 square metres, down to the street */
+    poly([A(263.78, -242.16), A(327.77, -210.28), A(324.7, -204.1), A(260.7, -235.99)], over(st.slab(72, 7), 2), G + .3); /* the street, 7 m wide between the south end of the double hall and the south walk */
+    /* the west walk is a double hall (plan: STOA DOUBLE): 17 columns and pillars toward the square (39.2 m), a middle wall 5.2 m behind them with a doorway of 2.55 m (23 m from the first column), and behind that wall a second hall
+       0.8 m higher, with columns between end walls, open to the west; a closed room at the north end. s along the columns from the first one, t to the west */
+    { const O = A(272.7, -181.8), a = [.580, .815], p = [-.815, .580], D = (s, t) => [O[0] + a[0] * s + p[0] * t, O[1] + a[1] * s + p[1] * t], y = G + .1, ry = Math.atan2(-a[1], a[0]), dor = { order: 'doric', mat: st.stucco };
+      const top = colonnade9(K, st, D(0, 0), D(39.2, 0), 17, 4.2, .57, y, dor), hw = top - y;
+      wallAB9(K, plaster, D(-6.8, 0), D(-.9, 0), y, hw, .6); wallAB9(K, plaster, D(40.1, 0), D(41.6, 0), y, hw, .6); wallAB9(K, plaster, D(-.6, .3), D(-.6, 5.2), y, hw, .5, [[0, 1.2, 2.4, 0]]);
+      wallAB9(K, plaster, D(-6.8, 5.2), D(41.6, 5.2), y, hw + 1.45, .7, [[5.8, 2.55, 3.4, 0]]); wallAB9(K, plaster, D(-6.8, -.3), D(-6.8, 9.7), y, hw, .6); wallAB9(K, plaster, D(41.6, 9.7), D(41.6, -.3), y, hw, .6);
+      beam9(K, st.slab(48.4, 4.35), D(-6.8, 7.72), D(41.6, 7.72), y - .3, 4.35, 1.1); beam9(K, st.lime, D(-6.8, 10.15), D(41.6, 10.15), y - .3, .5, .83); beam9(K, st.lime, D(-6.8, 10.65), D(41.6, 10.65), y - .3, .5, .56);
+      wallAB9(K, plaster, D(-6.8, 9.4), D(2.2, 9.4), y, hw, .6); wallAB9(K, plaster, D(36.8, 9.4), D(41.6, 9.4), y, hw, .6); colonnade9(K, st, D(3.4, 9.4), D(35.6, 9.4), 15, 3.53, .5, y + .8, dor);
+      floor9(K, over(st.slab(48.4, 5.2), 1), D(17.4, 2.6), 48.4, 5.2, y + .05, ry); gable9(K, st, D(17.4, 4.7), 48.7, 10.7, top, top + 1.75, ry, K.plain(0xf3ecdc, { rough: .95, side: T.DoubleSide })); }
+    stoa9(K, st, A(276.4, -236.1), A(312.1, -218.3), 13, 4.2, .5, 6.1, G + .1, { ...sto, wh: 5.6, doors: [[-12.8, 2.1, 3.3, 0]] });
+    stoa9(K, st, A(281.4, -189.2), A(311.5, -168.5), 13, 4, .5, -3.6, G + .1, { ...sto, wh: 5.3, step: .45 });
+    stoa9(K, st, A(312.9, -170.6), A(319.2, -182.1), 6, 4, .5, -3.6, G + .1, { ...sto, wh: 5.3, step: .45 });
+  };
+  const part1 = () => {
+    /* the little temple on the east side: about 9.0 by 6.2 m on a base, its front to the south-south-east (148 degrees) */
+    temple9(K, st, { at: A(310.9, -180.4), ry: Math.atan2(.5299, .848), y: G + .1, w: 6.2, l: 9, ph: 1.1, ch: 4.2, cd: .5, front: 2, order: 'doric' });
+    /* the square monument in the middle: an inner square of 3 m with four piers, in a ring of twelve columns 7.4 m square, on a low step */
+    { const R = [A(300.5, -183.7), A(304.9, -189.6), A(299, -194), A(294.6, -188.1)], c = A(299.9, -188.9), ry = Math.atan2(-(R[1][1] - R[0][1]), R[1][0] - R[0][0]), base = K.mesh(new T.BoxGeometry(8.8, .3, 8.8), st.lime, c[0], G + .3, c[1]); base.rotation.y = ry;
+      for (let i = 0; i < 4; i++) colonnade9(K, st, R[i], R[(i + 1) % 4], 4, 3.6, .46, G + .45, { order: 'doric', mat: st.stucco, beam: .32, ends: i % 2 === 0 });
+      const inn = K.mesh(new T.BoxGeometry(3, .9, 3), st.lime, c[0], G + .9, c[1]); inn.rotation.y = ry; for (const q of [A(300.3, -186.8), A(301.9, -189.3), A(299.6, -190.9), A(297.8, -188.6)]) { const p = K.mesh(new T.BoxGeometry(.6, 2.4, .6), st.lime, q[0], G + 1.65, q[1]); p.rotation.y = ry; } }
+    /* the fountain-reservoir at the north-west corner: thick walls round two basins */
+    { const Q = [A(262.4, -159), A(266.4, -166.7), A(258.1, -172.5), A(253.2, -167.5)]; for (let i = 0; i < 4; i++) wallAB9(K, plaster, Q[i], Q[(i + 1) % 4], G - .3, 1.8, .8); const m0 = [(Q[0][0] + Q[1][0]) / 2, (Q[0][1] + Q[1][1]) / 2], m1 = [(Q[2][0] + Q[3][0]) / 2, (Q[2][1] + Q[3][1]) / 2]; wallAB9(K, plaster, m0, m1, G - .3, 1.8, .6); poly(Q, st.water(), G + 1.1).userData.noShadow = 1; }
+    /* the round bath behind the south walk, 8.8 m across, inside its square wall */
+    { const c = A(307.4, -237.1), Q = [A(310.2, -231.2), A(314.1, -239.8), A(305.2, -243.9), A(301.5, -235.6)]; for (let i = 0; i < 4; i++) wallAB9(K, plaster, Q[i], Q[(i + 1) % 4], G - .3, 2.9, .5, i === 0 ? [[0, 1.2, 2.4, 0]] : []);
+      const rm = K.mat('mud', 28, 3.5, { tile: 5, color: 0xf3ecdc, side: T.DoubleSide }); K.mesh(new T.CylinderGeometry(4.4, 4.4, 3.5, 40, 1, true), rm, c[0], G + 1.45, c[1]); const dg = new T.SphereGeometry(4.4, 32, 10, 0, 2 * PI, 0, PI / 2); dg.scale(1, .55, 1); K.mesh(dg, st.mortar, c[0], G + 3.2, c[1]);
+      /* the round room stands in a square building: a flat roof between the outer walls and the dome; the door, with the dark of the room behind it */
+      const ry = Math.atan2(-(Q[1][1] - Q[0][1]), Q[1][0] - Q[0][0]), slab = K.mesh(new T.BoxGeometry(9.9, .3, 9.9), st.mortar, c[0], G + 2.55, c[1]); slab.rotation.y = ry;
+      const dm = [(Q[0][0] + Q[1][0]) / 2, (Q[0][1] + Q[1][1]) / 2], dn = [c[0] - dm[0], c[1] - dm[1]], dl = Math.hypot(dn[0], dn[1]), dk = K.mesh(new T.BoxGeometry(1.2, 2.1, .12), st.dark, dm[0] + dn[0] / dl * .2, G + 1.05, dm[1] + dn[1] / dl * .2); dk.rotation.y = ry; }
+    who(296, -200, G + .12, 60); who(305, -196, G + .12, 250, { woman: true }); who(291, -193, G + .12, 120); who(309, -207, G + .12, 20); who(286.5, -229.5, G + .32, 70, { woman: true }); who(303, -176, G + .12, 200);
+    K.person({ at: A(270, -237), y: G + .32, walk: [A(300, -222), A(322, -211), A(270, -237)], speed: .85, yAt: () => G + .32 });
+  };
+  /* the temple of Aphrodite on the top: 31.87 by 15.12 m on three steps, its front to the south-east (131 degrees). Its own measure: u to the north-east, w to the front */
+  const F = frame9(0, 0, Math.atan2(.7536, .6574)), lm = K.plain(0xeadfc2, { rough: .9 }), lm2 = K.plain(0xeadfc2, { rough: .9, side: T.DoubleSide }), wm = st.ash(1, 1), top = .78, tall = 10.4;
+  wm.color.setHex(0xfff3d6);
+  const box = (u, w, lu, h, lw, yy, m) => { const q = F.p(u, w), e = K.mesh(new T.BoxGeometry(lu, h, lw), m, q[0], S + yy + h / 2, q[1]); e.rotation.y = F.ry; return e; };
+  const part2 = () => {
+    for (let i = 0; i < 3; i++) box(0, 0, 15.12 - .66 * i, .26 * (i + 1) + .6, 31.87 - .66 * i, -.6, lm); /* the base of three steps */
+    for (let j = 0; j < 6; j++) box(0, 15.275 + .3 * j + .15, 5.2, top - .13 * j + .6, .3, -.6, lm); for (const q of [-1, 1]) box(q * 2.78, 16.2, .36, 1.75, 1.95, -.6, lm); /* the narrow stair in the middle of the front, between low side walls */
+    /* the four columns of the front at their measured places, with the horned capitals: a round bell, a square block that widens to nearly 2 m, a thin slab */
+    const ncol = (h, d) => { const r = d / 2, rt = r * .86, y1 = h - 1.3, P = [[r * 1.36, 0], [r * 1.36, .16], [r * 1.22, .24], [r * 1.3, .38], [r * 1.1, .5], [r, .6]]; for (let i = 1; i <= 5; i++) { const t = i / 5; P.push([r + (rt - r) * t, .6 + (y1 - .6) * t]); } P.push([rt * 1.08, y1 + .12], [rt * 1.22, y1 + .5]);
+      const fr = new T.CylinderGeometry(.95 * Math.SQRT2, rt * 1.22 * Math.SQRT2, .7, 4, 1); fr.rotateY(PI / 4); fr.translate(0, y1 + .85, 0); const ab = new T.BoxGeometry(1.96, .1, 1.96); ab.translate(0, h - .05, 0); return mergeGeometries([new T.LatheGeometry(P.map((q) => new T.Vector2(q[0], q[1])), 20), fr, ab]); };
+    const cols = []; for (const u of [5.8, 2.2, -2.2, -5.8]) { const q = F.p(u, 14.5); cols.push([q[0], S + top, q[1], F.ry]); } many9(K, ncol(tall, 1.05), lm, cols);
+    /* the walls of smooth ashlar: the two long walls end in pilasters with the same capital, 2.4 m behind the corner columns; the wall with the tall door stands 5.2 m behind the columns */
+    const yb = S + top; wallAB9(K, wm, F.p(-5.6, -14.4), F.p(-5.6, 12.1), yb, tall, .9); wallAB9(K, wm, F.p(5.6, 12.1), F.p(5.6, -14.4), yb, tall, .9); wallAB9(K, wm, F.p(5.6, -13.95), F.p(-5.6, -13.95), yb, tall, .9); wallAB9(K, wm, F.p(-5.15, 9.3), F.p(5.15, 9.3), yb, tall, .9, [[0, 3.1, 7.4, 0]]);
+    for (const q of [-1, 1]) { box(q * 5.6, 12.1, 1.15, tall - .8, 1.15, top, lm); const p = F.p(q * 5.6, 12.1), cap = new T.CylinderGeometry(.95 * Math.SQRT2, .6 * Math.SQRT2, .7, 4, 1); cap.rotateY(PI / 4); K.mesh(cap, lm, p[0], S + top + tall - .45, p[1]).rotation.y = F.ry; box(q * 5.6, 12.1, 1.96, .1, 1.96, top + tall - .1, lm); box(q * 1.72, 9.8, .34, 7.57, .14, top, lm); }
+    box(0, 9.8, 3.78, .42, .18, top + 7.4, lm); box(0, 8.95, 3.3, 7.4, .1, top, st.dark);
+    for (const q of [-1, 1]) for (const w of [-14.3, -8.6]) { box(q * 5.95, w, .5, tall - .8, 1.15, top, lm); box(q * 5.95, w, .9, .7, 1.6, top + tall - .8, lm); } /* pilasters at the back corners and on the long sides toward the back ("vers l'arriere des longs cotes") */
+    /* the beam and the ledge with its row of small blocks; the plain pediments and the roof */
+    const ye = top + tall, wc = .1, len = 29.9, wid = 12.75; box(0, wc, wid, 1.5, len, ye, lm); box(0, wc, wid + .7, .32, len + .7, ye + 1.5, lm);
+    { const list = [], g = new T.BoxGeometry(.22, .2, .16); for (let v = -14.7; v <= 14.95; v += .5) for (const q of [-1, 1]) { const p = F.p(q * (wid / 2 + .08), v); list.push([p[0], S + ye + 1.38, p[1], F.ry + PI / 2]); } for (let u = -6.2; u <= 6.21; u += .5) for (const v of [-14.93, 15.13]) { const p = F.p(u, v); list.push([p[0], S + ye + 1.38, p[1], F.ry]); } many9(K, g, lm, list); }
+    gable9(K, st, F.p(0, wc), len + .9, wid + .9, S + ye + 1.82, S + ye + 4.35, F.ry + PI / 2, lm2);
+  };
+  const part3 = () => {
+    /* the house south of the temple front, 10.7 by 8.6 m (plan no. IX): a porch of five columns along its north-east side, two rooms behind; s along the columns, t into the house */
+    { const P1 = [-3.5, 13.2], a = [.869, .495], d = [-.502, .864], H = (s, t) => [P1[0] + a[0] * s + d[0] * t, P1[1] + a[1] * s + d[1] * t], yh = S - .3, hw = 3.6, ry = Math.atan2(-a[1], a[0]);
+      wallAB9(K, plaster, H(0, 0), H(0, 8.56), yh, hw, .5, [[-2.48, 1.4, 2.5, 0]]); wallAB9(K, plaster, H(0, 8.56), H(10.7, 8.56), yh, hw, .5); wallAB9(K, plaster, H(10.7, 8.56), H(10.7, 0), yh, hw, .5);
+      wallAB9(K, plaster, H(0, 3.8), H(10.7, 3.8), yh, hw, .45, [[-3.65, .95, 2.4, 0], [2.07, .95, 2.4, 0]]); wallAB9(K, plaster, H(3.6, 3.8), H(3.6, 8.56), yh, hw, .45);
+      const list = []; for (const s of [1.8, 3.49, 5.18, 6.87, 8.56]) { const q = H(s, .25); list.push([q[0], S, q[1], ry]); } many9(K, col9(T, 2.9, .4, 'doric'), st.stucco, list); beam9(K, st.lime, H(0, .25), H(10.7, .25), S + 2.9, .5, .4);
+      floor9(K, over(st.slab(10.7, 3.8), 1), H(5.35, 1.9), 10.7, 3.8, S + .08, ry); gable9(K, st, H(5.35, 4.28), 11.4, 9.3, S + 3.3, S + 5, ry, K.plain(0xefe6d2, { rough: .95, side: T.DoubleSide })); }
+    /* the small chapel beside the temple (plan no. XI): about 4.4 by 3.4 m, in line with the temple, 3.8 m from its north-east side; its door and pediment to the south-east, as in the School's drawing */
+    { const c = [13.24, 9.12], yb = S - .3, hw = 3.9, W = (u0, w0, u1, w1, doors) => wallAB9(K, wm, F.p(c[0] + u0, c[1] + w0), F.p(c[0] + u1, c[1] + w1), yb, hw, .45, doors);
+      W(-1.72, -2.18, -1.72, 2.18); W(1.72, 2.18, 1.72, -2.18); W(1.72, -2.18, -1.72, -2.18); W(-1.72, 2.18, 1.72, 2.18, [[0, 1.2, 2.7, 0]]); box(c[0], c[1] + 1.8, 1.4, 2.4, .1, 0, st.dark);
+      box(c[0], c[1], 3.9, .3, 4.82, 3.6, lm); gable9(K, st, F.p(c[0], c[1]), 5, 4.1, S + 3.9, S + 4.7, F.ry + PI / 2, lm2); }
+    /* the three moles of the harbour of about 300 BC, given up within a hundred years: rows of blocks along their measured lines, at the level of the water */
+    { const list = [], g = new T.BoxGeometry(2.4, 1.1, 1.5); let k = 11; const rnd = () => { k = (k * 16807) % 2147483647; return k / 2147483647; };
+      for (const [a, b] of [[[208, 442], [257, 546]], [[257, 546], [427, 491]], [[411, 300], [434, 469]]]) { const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(len / 2.6), ry = Math.atan2(-(b[1] - a[1]), b[0] - a[0]);
+        for (let i = 0; i <= n; i++) for (const side of [-1.6, 0, 1.6]) { if (rnd() < .3) continue; const t = i / n, x = a[0] + (b[0] - a[0]) * t + Math.sin(ry) * side + (rnd() - .5) * .8, z = a[1] + (b[1] - a[1]) * t + Math.cos(ry) * side + (rnd() - .5) * .8; list.push([x, Math.max(y9(x, z), -.25) + .1 + (rnd() - .5) * .3, z, ry + (rnd() - .5) * .25]); } }
+      many9(K, g, K.mat('rubble', 2.4, 1.1, { tile: 2.4, color: 0xd9cfb8 }), list); }
+    who(22, -14, S, 320); who(24.5, -11.5, S, 300, { woman: true }); who(30, -6, S, 250); who(14, -21, S, 30); who(36, 0, S, 220, { woman: true });
+    if (typeof window !== 'undefined' && window.SLNOROOF) K.group.traverse((o) => { if (o.material && o.material.userData && o.material.userData.roof9) o.visible = false; });
+  };
+  const Lb = (x, z, y, text, far) => [x, y, z, text, 'note', far];
+  return { more: [part0, part1, part2, part3],
+    labels: [Lb(300, 200, G + 5.5, 'A paved square of about 1,200 square metres', 900), Lb(283, 198, G + 8, 'The west walk: 17 columns, 39 m', 900), Lb(295, 229, G + 8, 'The south walk: 13 columns, 40 m', 900), Lb(297, 178, G + 7.5, 'The north walk', 900),
+      Lb(299.9, 188.9, G + 6.2, 'A monument in a ring of twelve columns', 300), Lb(310.9, 180.4, G + 9, 'A little temple, new about AD 100', 300), Lb(307.4, 237.1, G + 6.5, 'A round bath house, 8.8 m across', 300), Lb(259.5, 166, G + 4, 'A fountain with two basins', 300),
+      Lb(0, 0, S + 17.5, 'The temple of Aphrodite: 32 m long, four columns', 900), Lb(32.3, 3, S + 3.6, 'Two stone vases of the old sanctuary, 1.9 m high', 300), Lb(-1, 19.5, S + 6.4, 'A house beside the temple', 300),
+      Lb(0, 0, S + 26, 'The temple of Aphrodite on the top', 2400), Lb(300, 190, G + 18, 'The market place', 2400), Lb(9, 230, y9(9, 230) + 16, 'Here stood the palace of the kings', 2400), Lb(-163, 248, y9(-163, 248) + 13, 'The old wall round hill and town', 2400),
+      Lb(300, 340, 7, 'The cove of the kings: marsh now', 2400), Lb(424, 392, 7, 'The moles of a harbour given up long ago', 2400), Lb(440, 160, y9(440, 160) + 12, 'The street to Salamis', 2400)],
+    note: { say: { 'later-amathus 1': 'the hill of Amathus about AD 150: the temple of Aphrodite on the top, the empty terrace of the palace on the slope, the old wall round hill and town, the market place at the foot',
+        'later-amathus 2': 'the shore of Amathus about AD 150: the filled cove, marsh now, behind the beach; the three moles of the harbour of about 300 BC at their measured lines; the street to Salamis through the lower town',
+        'later-amathus 3': 'the market place of Amathus about AD 150 on the plan of the French School: a paved square of nearly 1,200 square metres between the west stoa (17 columns), the north and east porticoes and the street before the south stoa (13 columns)',
+        'later-amathus 4': 'the middle and the east side of the square: the square monument, a ring of twelve columns 7.4 m square; the east temple of about 9.0 by 6.2 m on its base',
+        'later-amathus 5': 'behind the south stoa the round bath of 8.8 m in its square enclosure, of the Hellenistic period',
+        'later-amathus 6': 'the summit of Amathus about AD 150: the temple of Aphrodite, 31.87 by 15.12 m on three steps with four columns in front, begun in the last quarter of the 1st century AD; the two stone vases of the 7th century BC before it; the house and the small chapel beside it' },
+      film: 'the tone of the stone and the plaster, the light and the shadows.', bar: 'Amathus about AD 150 on its hill, 88 m high: the market place at the foot and the temple of Aphrodite on the top, each building at its measured place on the plans of the French School at Athens',
+      recorded: 'the hill of Amathus, 88 m high (261 by 395 m at the 50 m line), with the shore as it is today; the old wall round hill and town, standing but no longer kept as a defence in the Roman peace; the palace terrace empty since the palace burned between 296 and 294 BC; the cove behind the beach filled up by the end of the Hellenistic period, its ground still marshy; the outer harbour of the end of the 4th century BC, in use at the latest until the end of the 3rd, with its three moles at their measured lines; the street to Salamis through the lower town (town plan of 1996). The market place as dug (plan of the French School at Athens, set on the ground to about 0.4 m): a paved square of nearly 1,200 square metres; the west stoa of the 3rd century BC, a double hall, in its later state with 17 columns and pillars toward the square (colonnade 39.2 m), a middle wall with a doorway of about 2.55 m, and a second hall behind it at a higher level, open to the west through columns between end walls; the street, about 7 m wide, between its south end and the south stoa; the south stoa of the mid 2nd century BC, 39.9 by about 6 m, with 13 Doric columns and a great doorway in its back wall; the north portico (36.5 m, 13 columns) and the east portico (13.1 m, 6 columns), laid with the paving not before Augustus; the east temple of about 9.0 by 6.2 m on a base, of the mid 1st to mid 2nd century AD; the square monument in the middle, twelve columns in a ring 7.4 m square round an inner square of 3 m; the fountain-reservoir of 10.1 by 8.7 m; the round bath of 8.8 m in its square enclosure. The temple of Aphrodite on the summit: 31.87 by 15.12 m at the first course of its base of three steps (no podium), its long axis at 131 degrees with the front to the south-east, four columns in front at measured places (3.6, 4.4 and 3.6 m apart), pilasters at the corners, capitals of the kind called Nabataean, a pronaos, a cella and a back room; begun in the last quarter of the 1st century AD and given up about the middle of the 3rd; of bare local limestone without painted plaster; south of its front the Maison Sud of 10.7 by 8.6 m with five column bases along its north-east side; beside its north-east wall a small chapel; east of it the two great stone vases of the 7th century BC, 3.2 m across, the only things kept from the old sanctuary.',
+      assumed: 'every height (none is published): the columns of the temple are drawn about ten times their thickness and its stair, door, ledge and pediment after the restoration drawing of the French School; the form of the capitals in detail; all roofs; how deep the north and east porticoes of the market place were (the plan gives only their rows of columns); the number of columns on the west side of the double hall and its roof in two slopes; where the paving of the square ended on the east; the two columns of the little temple\'s porch; what the square monument carried (its date is not published either); the dome of the round bath, whose last use is not known; the size of the small chapel (about 4.4 by 3.4 m, read on the plan by me) and its door; the rooms of the Maison Sud above their footings; how much of the moles showed above the water about AD 150; the street west and east of its dug stretch (the line of the town plan); every house of the town and the form of the wall, as in the scene of the kings\' Amathus; the marsh plants, the trees and the people. The place of the summit against the lower town is known to about 10 m. Left out: the baths north-east of the square (called late Roman by the excavators), the court west of the west stoa (only pieces of it are dug), the aqueduct that brought water from the north (its course is drawn as supposed and its height is not published), a Roman building against the north wall (no plan is published).' } };
 };
 const read9 = (text) => eval(text); for (const k in SCENES) if (!had9.has(k)) SCENES[k].read9 = read9;
 add9({ stone9, many9, colonnade9, cavea9, scaena9, stoa9, temple9, vault9, dome9, tileTown9, blocks9, ring9, aqueduct9, apse9, domeRoom9, arcade9, basilica9, salamisGym9 }, read9);

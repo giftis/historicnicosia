@@ -6,16 +6,16 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612270148';
-import { buildGlyph } from './before-glyphs.js?v=2612270148'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612270148';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612270148';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612270148'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612270148'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612270148'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612270148'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612270148';
-import { FILM_SOURCES } from './before-sources.js?v=2612270148';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612270307';
+import { buildGlyph } from './before-glyphs.js?v=2612270307'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612270307';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612270307';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612270307'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612270307'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612270307'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612270307'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612270307';
+import { FILM_SOURCES } from './before-sources.js?v=2612270307';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -32,7 +32,7 @@ const FILM_LABELS = { klimonas: { 1: [0, 1, 2, 6], 2: [3, 4, 5] }, wells: { 0: [
 const PLACEFIX9 = { 'Enkomi': [33.87028, 35.16583], 'Tamassos': [33.24389, 35.02917], 'Asprokremnos': [33.33944, 34.99611], 'Maroni': [33.38139, 34.74611], 'Maa Palaeokastro': [32.3628, 34.8538], 'Vounous': [33.37389, 35.315] };
 for (const m of MEMORIES) for (const p of m.places || []) { const f = PLACEFIX9[p.name] || PLACEFIX9[String(p.name).split(':')[0]]; if (f) { p.lon = f[0]; p.lat = f[1]; } } /* also 'Tamassos: king Admetos' */
 const PLACE9 = { hittiteships: { lon: 33.3, lat: 35.95 }, medinet: { lon: 32.6, lat: 25.72 } }; /* by scene name: for a scene that must stand somewhere else than its memory's place */
-Object.assign(PLACE9, { kourionapollo: { lon: 32.863459, lat: 34.672922 } /* (27.12.2026) the middle of the sanctuary of Apollo, 2.06 km west and 0.85 km north of the middle of Kourion (research: outlines of OpenStreetMap) */, kition: { lon: 33.63032, lat: 34.9232 } /* (26.12.2026) the middle of Temple 1: the outline of the excavation pit laid on the footpath round it in OpenStreetMap, good to about 4 m */, maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, souskioutomb: { lon: 32.58988, lat: 34.72855 } /* the cemetery of Laona, 285 m along the ridge from the village */, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.892193, lat: 35.176297 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 }, lapethos: { lon: 33.172, lat: 35.339 }, marion: { lon: 32.4331, lat: 35.0416 }, soloi: { lon: 32.8105, lat: 35.1391 }, chytroi: { lon: 33.4942, lat: 35.2518 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
+Object.assign(PLACE9, { amathusrome: { lon: 33.14056, lat: 34.71402 } /* (27.12.2026) the hill of Amathus about AD 150: the very place of the kings' Amathus */, kourionapollo: { lon: 32.863459, lat: 34.672922 } /* (27.12.2026) the middle of the sanctuary of Apollo, 2.06 km west and 0.85 km north of the middle of Kourion (research: outlines of OpenStreetMap) */, kition: { lon: 33.63032, lat: 34.9232 } /* (26.12.2026) the middle of Temple 1: the outline of the excavation pit laid on the footpath round it in OpenStreetMap, good to about 4 m */, maa: { lon: 32.36357, lat: 34.8542 }, idalion: { lon: 33.4244, lat: 35.0142 }, amathus: { lon: 33.14056, lat: 34.71402 }, kourion: { lon: 32.88598, lat: 34.66526 }, erimi: { lon: 32.9235, lat: 34.7121 }, souskiou: { lon: 32.5872, lat: 34.72724 }, souskioutomb: { lon: 32.58988, lat: 34.72855 } /* the cemetery of Laona, 285 m along the ridge from the village */, westcoast: { lon: 32.4059, lat: 34.8131 }, halasultan: { lon: 33.6045, lat: 34.8867 }, pyla: { lon: 33.7134, lat: 34.99 }, klimonas: { lon: 33.1436, lat: 34.7318 }, alassa: { lon: 32.9219, lat: 34.7583 }, nitovikla: { lon: 34.2905, lat: 35.4879 }, vrysi: { lon: 33.42244, lat: 35.33239 }, vrysihouse: { lon: 33.42244, lat: 35.33239 }, sotira: { lon: 32.8568, lat: 34.7131 }, salamistown: { lon: 33.9068, lat: 35.1781 }, salamis: { lon: 33.892193, lat: 35.176297 }, opheltas: { lon: 32.5835, lat: 34.7 }, irini: { lon: 32.9595, lat: 35.2977 }, lapethos: { lon: 33.172, lat: 35.339 }, marion: { lon: 32.4331, lat: 35.0416 }, soloi: { lon: 32.8105, lat: 35.1391 }, chytroi: { lon: 33.4942, lat: 35.2518 } }); // the true map points of the scenes (reviews of 24.12.2026 against the excavation records)
 const FILM_SCENES = {
   walls: { scene: 'citywall', place: 1, near: { 1: [86, -4, 56, 17, 172, [3], 0, [8, 9, 10]] } },
   'copper-roads': { scene: 'coppermine', near: {} },
@@ -67,6 +67,7 @@ const FILM_SCENES = {
   'later-kourion': { scene: 'kourionrome', near: { 1: [171.5, 126.5, 118, 19, 216, [9], 0, [0]], 2: [268, 176, 195, 10, -30, 44, 0, [4, 8]], 3: [-131.4, -143.65, 105, 30, -25.4, [3], 0, [1]], 4: [-930, -612, 130, 28, 15, [3], 0, [3]], 5: [-6, 8, 250, 36, 320, 4, 0, [0, 2, 4, 5]], 6: [-22, 26, 95, 24, 175, 5, 0, [3, 4, 5]], 7: [13, -50, 62, 14, 14, 8, 0, [0, 1, 2]], 8: [171, 127, 44, 17, 216, [4], 0, [7]] }, by: { 5: ['kourionapollo', 0], 6: ['kourionapollo', 0], 7: ['kourionapollo', 0] } },
   'later-constantia': { scene: 'salamislate', near: { 1: [-362, -904, 125, 30, 78, 3, 0, []], 2: [-286.2, -925.7, 46, 13, 250, 3.5, 0, [0]], 3: [-368, -838, 120, 28, 190, 3, 0, [1]], 4: [-548, -203, 150, 27, 52, 6, 0, [3]], 5: [0, -52, 200, 52, 0, 0, 0, [4]], 6: [-217, -226, 95, 58, 10, 3, 0, [5]], 7: [-203.4, -235.4, 22, 62, 100, .5, 0, [6]] } },
   'later-kourion-church': { scene: 'kourionchurch', near: { 1: [-7.3, -5.6, 135, 38, 30, 4.2, 0, [0, 2, 3, 4]], 2: [5.4, -2.7, 74, 42, 50, 4.2, 0, [6, 7, 1]], 3: [-23.1, -19.3, 72, 50, 40, 4.2, 0, [2, 3, 8, 9]] } },
+  'later-amathus': { scene: 'amathusrome', near: { 1: [120, 150, 1000, 17, 18, 40, 0, [11, 12, 13, 14]], 2: [300, 400, 520, 28, 350, 5, 0, [15, 16, 12, 17]], 3: [303, 203, 125, 40, 320, 9.8, 0, [0, 1, 2, 3]], 4: [305.5, 186, 78, 33, 322, 9.8, 0, [4, 5]], 5: [306.5, 236, 62, 30, 310, 9.8, 0, [6, 2]], 6: [22, 4, 84, 21, 262, 88.5, 0, [8, 9, 10]] } }, // (27.12.2026) on the hill of the kings' Amathus, made a second time for about AD 150: 1 the whole hill as in the kings' time, 2 the shore, 3 to 5 the market place, 6 the temple on the top
   'later-paphos': { scene: 'paphosrome', by: { 5: ['paphostombs', 1] }, near: { 1: [250, 480, 1000, 30, 0, 6, 0, [6, 7]], 2: [40, 10, 160, 32, 120, 6, 0, [0, 1]], 3: [623, -108, 210, 50, 180, 6, 0, [2]], 4: [-99, 228, 48, 48, 70, 3, 0, [3]], 5: [-15, -3, 46, 50, 20, 2.5, 0, [0, 1]], 6: [6, 0, 46, 26, 255, 3, 0, []] } },
   'later-salamis': { scene: 'salamisrome', near: { 1: [-385, -838, 360, 27, 262, 6, 0, [0, 1, 2]], 2: [-392.4, -747.4, 104, 25, 315, 9, 0, [3]], 3: [-366, -902, 135, 32, 78, 3, 0, [4, 5]], 4: [-346.1, -922, 42, 12, 85, 3, 0, []], 5: [-293.6, -902.4, 118, 20, 286, 6, 0, [6]], 6: [-669, 85, 96, 3, 167, 5.5, 0, [8]], 7: [-722, -92, 185, 21, 258, 5, 0, [9, 10]], 8: [-337.6, -919, 36, 7, 78, 4.5, 0, []] } },
   'ten-kings': { scene: 'stele', near: { 0: [.6, .4, 8.4, 11, 20, 3.0, 0, [0]], 4: [-6, 0, 90, 16, -100, 7, 0, [0, 2]] }, by: { 4: ['hillhouse', 8] } }, /* (25.12.2026) the film ends on the hill by the river, where the story of the town begins */
@@ -89,6 +90,7 @@ for (const m of MEMORIES) if (FILM_GLYPHS[m.id]) m.glyph = FILM_GLYPHS[m.id];
 { const seen9 = new Map(); for (const m of MEMORIES) if (m.glyph) { if (seen9.has(m.glyph)) console.error('two memories carry the sign ' + m.glyph + ': ' + seen9.get(m.glyph) + ', ' + m.id); seen9.set(m.glyph, m.id); } }
 for (const m of MEMORIES) { const f = FILM_SCENES[m.id]; if (!f || Q0.get('filmscenes') === '0') continue; m.scene = f.scene; if (f.at) m.sceneAt = f.at; /* a scene of a memory that has no place of its own on the map */ if (f.place) m.scenePlace = f.place; if (f.by) { m.sceneBy = f.by; m.scene0 = [f.scene, f.place || 0]; } for (const k in f.near) { const v = f.near[k], st = m.steps[k]; if (!st) continue; st.cam = { near: [v[0], v[1]], dist: v[2] / 1000, pitch: v[3], head: v[4], look: v[5] }; if (v[6]) st.cut = v[6] > 0 ? 1 : 0; if (v[7]) st.lab9 = v[7]; } }
 for (const m of MEMORIES) { const f = FILM_LABELS[m.id]; if (f) for (const k in f) if (m.steps[k]) m.steps[k].lab9 = f[k]; }
+{ const v9 = Q0.get('v9'), m9 = v9 && MEMORIES.find((q) => q.id === Q0.get('m')), st9 = m9 && m9.steps[+Q0.get('s')]; if (st9 && st9.cam && st9.cam.near) { const a9 = v9.split(',').map(Number); st9.cam = { near: [a9[0], a9[1]], dist: a9[2] / 1000, pitch: a9[3], head: a9[4], look: a9[5] }; st9.lab9 = []; } } // for checking only (27.12.2026): ?v9=x,z,distance,pitch,heading,look shows the sentence of the address from another place, without labels (a straight-down picture to lay beside the published plan)
 // film edition (24.12.2026, owner: "this 'I was working on a pre-conceived idea' doesnt make much sense as we dont know what the Swedish team meant"): the shared
 // sentence gives the quotation without the idea it speaks of. The page read (Wikipedia, Enkomi) goes on: "Since burial-grounds and settlements were topographically
 // separated, as far as was known, during the whole Bronze Age in Cyprus, there was no reason to suppose that there were other habits in Enkomi", and before it: "As
@@ -508,7 +510,7 @@ function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h
 for (const m of MEMORIES) if (FILM_SOURCES[m.id]) m.sources = (m.sources || []).concat(FILM_SOURCES[m.id]); // film edition: the records behind the film's own sentences and scenes, after those of the shared story
 // film edition: every close view of the film into a scene ({ scene: [{ x, z, dist (m), pitch, head }] }), so that the scene plants no tree between the eye and what it looks at
 const SIGHT9 = {}; for (const m of MEMORIES) if (m.scene || m.sceneBy) m.steps.forEach((st, i) => { if (!st.cam || !st.cam.near) return; const k = m.sceneBy && m.sceneBy[i] ? m.sceneBy[i][0] : m.scene0 ? m.scene0[0] : m.scene; (SIGHT9[k] = SIGHT9[k] || []).push({ x: st.cam.near[0], z: st.cam.near[1], dist: st.cam.dist * 1000, pitch: st.cam.pitch, head: st.cam.head }); });
-const kit9 = (key) => { const K = createKit(); K.sight = SIGHT9[key] || []; return K; };
+const kit9 = (key) => { const K = createKit(); K.sight = SIGHT9[key] || []; K.key9 = key; /* (27.12.2026) a maker that serves two scenes reads which one it is making (the hill of Amathus about 700 BC and about AD 150) */ return K; };
 const turn9 = (c9, dx, dz) => { const th = c9.K.group.rotation.y, cs = Math.cos(th), sn = Math.sin(th); return [dx * cs + dz * sn, -dx * sn + dz * cs]; }; // film edition: a scene may lie turned against north (the grid of Enkomi): places inside it are turned with it
 const view = (c) => (c.near && closeup ? { x: toX(closeup.lon) + turn9(closeup, c.near[0], c.near[1])[0] / 1000, z: toZ(closeup.lat) + turn9(closeup, c.near[0], c.near[1])[1] / 1000, dist: c.dist, pitch: c.pitch, head: c.head, look: (Array.isArray(c.look) ? (closeup.S.yAt ? closeup.S.yAt(c.near[0], c.near[1]) : 0) + c.look[0] : c.look || 0) / 1000 }
   : { x: toX(c.lon), z: toZ(c.lat), dist: c.dist, pitch: c.pitch, head: c.head, look: 0 });
@@ -1109,7 +1111,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612270148')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612270307')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
