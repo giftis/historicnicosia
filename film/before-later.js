@@ -119,8 +119,10 @@ export const LATER = [
     steps: [
       { text: 'In the late 300s earthquakes ruin Kourion and its theatre. At the end of that century a great house goes up beside the ruined theatre. A mosaic in its floor tells who built it: "Eustolios the Kourian, having seen that his fellow citizens were in abject misery, he did not forget the city of his ancestors".', cam: c(32.9, 34.6, 110, 50), sea: 0, upto: 1 },
       { text: 'The house stands on the edge of the cliff, close beside the fallen theatre. It has more than 35 rooms round two courts, and towards the sea a great hall with a round end.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
-      { text: 'On its north side, a little higher up the slope, Eustolios adds baths a few years later, and gives them to the town.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
       { text: 'In the middle lies a garden, 10 m by 11 m, with covered walks round it. Water runs into its pond through three inlets, so that one hears it running.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
+      { text: 'The halls beside the garden have floors of mosaic, shown here without the roof: small stones in fifteen colours. In the first square stands a guinea hen, in the second a grey goose.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
+      { text: 'On its north side, a little higher up the slope, Eustolios adds baths a few years later, and gives them to the town.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
+      { text: 'In the long room of the baths a young woman looks up from the floor, a measuring rod in her hand. Her name stands beside her head: Ktisis, the spirit of founding.', cam: c(32.888725, 34.66421, 60, 46), sea: 0, upto: 1 },
     ],
     recorded: 'the House of Eustolios at Kourion as excavated and planned: built at the end of the 4th century AD, its baths a few years later; its rooms, courts, garden and pond.',
     assumed: 'in the close views: see the notes of the scene (heights, roofs, the columns round the garden, the level of the baths).',
