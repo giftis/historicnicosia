@@ -1,10 +1,10 @@
 // film edition (27.12.2026): sixth file of scenes (second chat). THE HILL OF ATHENA AT IDALION about 500 to 470 BC: the sanctuary and fortress on the western acropolis (Ambelleri), Period 6 of the Swedish excavation, a scene of its own (idalionlate).
 // This file and before-scenes-c.js import each other, so nothing of before-scenes-c.js may be used at the top level here (only inside the builders).
-import { SCENES, hill9, axis9, grove9, wood9, lathe9 } from './before-scenes.js?v=2612280946';
-import { many9, beam9, floor9, frame9, planWalls9, tiled9, tile9, doorLeaves9, stone9, col9, pool9, gabled9, statue9 } from './before-scenes-c.js?v=2612280946';
-import { IDALION } from './before-plan-idalion.js?v=2612280946';
-import { TABLET9 } from './before-idalion-tablet.js?v=2612280946';
-import { STOPS9, add9 } from './before-steps.js?v=2612280946'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
+import { SCENES, hill9, axis9, grove9, wood9, lathe9 } from './before-scenes.js?v=2612281000';
+import { many9, beam9, floor9, frame9, planWalls9, tiled9, tile9, doorLeaves9, stone9, col9, pool9, gabled9, statue9 } from './before-scenes-c.js?v=2612281000';
+import { IDALION } from './before-plan-idalion.js?v=2612281000';
+import { TABLET9 } from './before-idalion-tablet.js?v=2612281000';
+import { STOPS9, add9 } from './before-steps.js?v=2612281000'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
 
 /* ===== Read (E. Gjerstad and others, The Swedish Cyprus Expedition II, 1935, pp. 460-628, word for word):
    "The entrance gate ... is 1.90 m. long and 1.35 m. wide. It leads into a newly built gate-chamber XLIX, 3.50 m. x 3.20 m. In the middle of the room was the polygonal column 18 C supporting its roof" (sixteen sides, .35 m thick);

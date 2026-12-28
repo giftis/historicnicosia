@@ -6,17 +6,18 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612280946';
-import { buildGlyph } from './before-glyphs.js?v=2612280946'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612280946';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612280946';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612280946'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612280946'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612280946'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612280946'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612280946'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612280946';
-import { FILM_SOURCES } from './before-sources.js?v=2612280946';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281000';
+import { buildGlyph } from './before-glyphs.js?v=2612281000'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281000';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281000';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281000'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612281000'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612281000'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612281000'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612281000'; // memories of the film's own, after the last of the shared story
+import { createLook } from './before-look.js?v=2612281000'; // the line of time, and looking around in a place (28.12.2026)
+import { createCinema } from './before-cinema.js?v=2612281000';
+import { FILM_SOURCES } from './before-sources.js?v=2612281000';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -515,6 +516,7 @@ async function buildTerrain() {
 
 // ---- the camera: a point looked at, a distance, a pitch and a heading; flights between such views ------------------------------
 const cam = { x: 0, z: 0, dist: 400, pitch: 52, head: 0 };
+let look = null, cardD = 1, cardL = 1; // look: the line of time and the looking around; cardD, cardL: how far the view makes room for the card (not while somebody looks around)
 let flight = null, free = false, seaNow = 0, closeup = null, ghost = null; // closeup: the close-up scene that is open, if any; ghost: the one just left, sinking back into white
 const ex = () => U.uEx.value; // heights are drawn 2.5 times too high from far away and true to scale close to the ground
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -541,6 +543,7 @@ function flyTo(v, dur) {
    were not to be seen). The camera stays where it is (moved back it would stand behind walls or roofs) and opens its eye instead, until the middle half of the wide picture fits the width. narrow9 = by how much (1: a wide window, nothing changes) */
 const narrow9 = () => { const a = innerWidth / innerHeight; return a >= 1.6 ? 1 : Math.max(1, lerp(.52, .727, clamp((a - .46) / 1.14, 0, 1)) * 2.2 / a); };
 function stepCamera(dt) {
+  if (look && look.on) look.step(realDt); { const lk = look && look.on ? 0 : 1, kk = Math.min(1, realDt * 4); cardD += (lk - cardD) * kk; cardL += (lk - cardL) * kk; }
   if (flight) {
     flight.t = Math.min(1, flight.t + dt / flight.d); const t = flight.t, k = ease(t), { a, b } = flight; let kp = k, dist;
     if (flight.dive) {
@@ -573,10 +576,10 @@ function stepCamera(dt) {
   U.uRing.value.set(flat.x, flat.z, cam.dist * .11, flat.own ? smooth((cam.dist - .95) / .5) * (1 - smooth((cam.dist - 5) / 5)) * (!flight && mi >= 0 && MEMORIES[mi].steps[si] && MEMORIES[mi].steps[si].cam.near ? 0 : 1) : 0); /* film edition: the ring marks the place only from above a kilometre: nearer, where whole towns are now drawn, it lay as a blue circle across the houses */
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0;
   const ty = Math.max(groundH(lon, lat), seaNow) * ex() * .001 + (cam.look || 0), p = cam.pitch * Math.PI / 180, hd = cam.head * Math.PI / 180;
-  const cin9 = !!(cine && cine.on), fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * (cin9 ? .04 : .075) : 0; // the card covers the lower part: look a little "below" the place
+  const cin9 = !!(cine && cine.on), fwd = new THREE.Vector3(Math.sin(hd), 0, -Math.cos(hd)), drop = cardOpen ? cam.dist * (cin9 ? .04 : .075) * cardD : 0; // the card covers the lower part: look a little "below" the place
   const tx = cam.x - fwd.x * drop, tz = cam.z - fwd.z * drop; look9.set(tx, ty, tz);
   camera.position.set(tx - fwd.x * cam.dist * Math.cos(p), ty + cam.dist * Math.sin(p), tz - fwd.z * cam.dist * Math.cos(p));
-  camera.lookAt(tx, ty - (cardOpen && !cin9 ? cam.dist * .14 * (1 - smooth(cam.pitch / 34)) : 0), tz); // in a low, level view the card would cover the subject: look a little lower, so it sits higher in the picture
+  camera.lookAt(tx, ty - (cardOpen && !cin9 ? cam.dist * .14 * (1 - smooth(cam.pitch / 34)) * cardL : 0), tz); // in a low, level view the card would cover the subject: look a little lower, so it sits higher in the picture
   camera.near = Math.min(Math.max(.0004, cam.dist * .02), Math.max(.00008, cam.dist * .3)); /* film edition: things as small as a sign on a spit are looked at from half a metre */ camera.far = cam.dist < 6 ? 420 : cam.dist * 6 + 2500;
   // on a phone the card covers the lower half of the window: the picture is moved up, so the middle of the view comes to lie three quarters
   // of the way down the part left free (not half way: many views are already aimed below their place, to clear the card of a wide screen)
@@ -596,11 +599,13 @@ function bindPointer() {
   el.addEventListener('pointermove', (e) => {
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { userMove(); cam.dist = clamp(cam.dist * pinch / d, closeup ? .02 : 25, 1100); } pinch = d; return; }
+    if (look && look.on) { look.drag(p, dx, dy, e); return; } if (look && look.may()) { p.m = (p.m || 0) + Math.abs(dx) + Math.abs(dy); if (p.m > 5) { if (cine && cine.on) { cardD = .53; cardL = 0; } look.enter(true); } return; } // whoever takes hold of a place looks around in it
     userMove();
     if (p.b === 2 || e.shiftKey) { const s = cam.dist / innerHeight * .75, hd = cam.head * Math.PI / 180; cam.x -= (dx * Math.cos(hd) - dy * Math.sin(hd)) * s; cam.z -= (dx * Math.sin(hd) + dy * Math.cos(hd)) * s; cam.x = clamp(cam.x, -420, 290); cam.z = clamp(cam.z, -200, 140); }
     else { cam.head -= dx * .25; cam.pitch = clamp(cam.pitch + dy * .2, closeup && cam.dist < 1 ? 4 : 18, 88); }
   });
-  el.addEventListener('wheel', (e) => { e.preventDefault(); userMove(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * .0012), closeup ? .02 : 25, 1100); }, { passive: false });
+  el.addEventListener('dblclick', (e) => { if (look && (look.on || look.may())) { if (!look.on) look.enter(true); look.dbl(e); } });
+  el.addEventListener('wheel', (e) => { e.preventDefault(); if (look && (look.on || look.may())) { if (!look.on) { if (cine && cine.on) { cardD = .53; cardL = 0; } look.enter(true); } look.wheel(e); return; } userMove(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * .0012), closeup ? .02 : 25, 1100); }, { passive: false });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
@@ -623,10 +628,11 @@ function placeLabels() {
     if (L.world) V.copy(L.world); else V.set(L.x, Math.max(groundH(L.lon, L.lat), seaNow) * ex() * .001 + L.lift, L.z);
     V.project(camera);
     let x = (V.x * .5 + .5) * W, y = (-V.y * .5 + .5) * H; const out = V.z > 1 || x < -40 || x > W + 40 || y < (cine && cine.on ? cine.bar + 4 : 0) || y > cardTop - 26;
-    if (out || L.hide || (L.world && !L.at[3]) || (L.world && /football pitch/.test(L.at[3])) || /* film edition: no football pitch in the pictures (owner: "why football fields everywhere"); with its label hidden the pitch itself stays out too */ (!L.world && closeup && cam.dist < 1.2) || (L.place && closeup && closeup.form >= 1 && closeup.lab9 && closeup.lab9.length && cam.dist < 2.6) || /* a town seen from close carries the labels of its picture, not its name a second time */ (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !(closeup.showLabels || (closeup.S.closedLabels && L.at && L.at[1] >= 0)) : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
+    if (out || (look && look.on && (look.sites ? L.group !== 'look' : false)) || L.hide || (L.world && !L.at[3]) || (L.world && /football pitch/.test(L.at[3])) || /* film edition: no football pitch in the pictures (owner: "why football fields everywhere"); with its label hidden the pitch itself stays out too */ (!L.world && closeup && cam.dist < 1.2) || (L.place && closeup && closeup.form >= 1 && closeup.lab9 && closeup.lab9.length && cam.dist < 2.6) || /* a town seen from close carries the labels of its picture, not its name a second time */ (L.world && closeup && closeup.lab9 && !closeup.lab9.includes(L.i9)) || (L.world ? cam.dist > (L.at && L.at[5] ? L.at[5] / 1000 : .25) || !closeup || closeup.form < 1 || !(closeup.showLabels || (closeup.S.closedLabels && L.at && L.at[1] >= 0)) : cam.dist < (L.place && closeup && L.lon === closeup.lon && L.lat === closeup.lat ? 1 : 3) && L.pr >= 3)) { L.el.style.visibility = 'hidden'; continue; } // the name of the place the camera comes down to stays until the place itself can be seen
     x = Math.round(x - L.w / 2); if (L.world) x = clamp(x, 8, Math.max(8, W - L.w - 8)); /* film edition: a label of a scene is never cut by the edge of the picture */ else if (L.w && (x < 6 || x + L.w > W - 6)) { L.el.style.visibility = 'hidden'; continue; } /* nor is a name of the map: it stays out until it fits whole */ y = Math.round(y + (L.pr === 1 ? -L.h - 13 : L.pr === 4 ? -L.h / 2 : 9)); const y9 = y;
     if (L.pr < 4) for (let tries = 0; tries < 5; tries++) { const hit = used.find((r) => x < r.x + r.w + 4 && x + L.w + 4 > r.x && y < r.y + r.h + 2 && y + L.h + 2 > r.y); if (!hit) break; y = hit.y + hit.h + 3; }
     if ((!L.world && L.pr < 4 && (x < 5 || x + L.w > W - 5)) || y + L.h > cardTop - 30 || (y - y9 > 34 && (L.place || L.pr === 0 || L.pr === 3))) { L.el.style.visibility = 'hidden'; continue; } /* half a label, a label under the words, a name pushed away from its place: rather none */
+    if (look && look.on && look.hits(x, y, L.w, L.h)) { L.el.style.visibility = 'hidden'; continue; }
     L.shown = true;
     used.push({ x, y, w: L.w, h: L.h }); L.el.style.visibility = ''; L.el.style.transform = 'translate(' + x + 'px,' + y + 'px)';
   }
@@ -951,7 +957,7 @@ function buildTicks() {
     const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--g', KINDS[m.kind][0]); b.dataset.t = m.when + ': ' + m.short; b.setAttribute('aria-label', b.dataset.t); b.onclick = () => { go(i, 0); }; box.appendChild(b); m.tick = b;
   });
 }
-function paintTicks() { MEMORIES.forEach((m, i) => { m.tick.classList.toggle('seen', seen.has(m.id)); m.tick.classList.toggle('now', i === mi); }); $('unlocked').textContent = 'Memories unlocked ' + MEMORIES.filter((m) => seen.has(m.id)).length + ' of ' + MEMORIES.length; }
+function paintTicks() { MEMORIES.forEach((m, i) => { m.tick.classList.toggle('seen', seen.has(m.id)); m.tick.classList.toggle('now', i === mi); }); $('unlocked').textContent = 'Memories unlocked ' + MEMORIES.filter((m) => seen.has(m.id)).length + ' of ' + MEMORIES.length; if (look) look.paint(seen); }
 function fillCard(m) {
   const c = $('card'), k = KINDS[m.kind], st = STATUS[m.status];
   document.body.style.setProperty('--g', k[0]);
@@ -1024,7 +1030,7 @@ const short9 = (t) => { let o = ''; for (const c of (t || '').split(/;\s+/)) { i
 const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: (st.kick ? st.kick : m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '') + (st.when && st.when !== m.when ? '  \u00b7  ' + st.when : ''), /* a sentence that tells of another time says when */ long: stepDur >= 9 ? stepDur / RATE : 0, own: !!st.own }; };
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
 function prev() { if (si > 0) go(mi, si - 1); else if (mi > 0) go(mi - 1, MEMORIES[mi - 1].steps.length - 1); }
-function setPlaying(p) { playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; }
+function setPlaying(p) { if (p && look && look.on) look.off(); playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; }
 function stepStory(dt) {
   if (mi < 0) return; const bar = $('card').querySelectorAll('.c-bars b')[si];
   if (waitCam > 0) { waitCam -= dt; cineWait -= dt; if (subAt && waitCam <= subAt) { subAt = 0; if (cine && cine.on && !cineArr) cine.step(subOf()); } return; }
@@ -1082,9 +1088,10 @@ function frame(now) {
   U.uDropN.value = Math.abs(dropTarget - U.uDropN.value) < .5 ? dropTarget : lerp(U.uDropN.value, dropTarget, 1 - Math.exp(-dt / 1.5));
   const shores = (shoresStep || shoresUser) && deepTarget < .5 ? 1 : 0; U.uShoreOn.value = lerp(U.uShoreOn.value, shores, 1 - Math.exp(-dt / .7)); $('shores').hidden = !shores;
   stepStory(dt); stepCamera(dt); land9(); stepScene(dt); stepPatches(dt); stepArrows(dt); stepGlyphs(dt); placeLabels();
-  if ((roT += dt) > .2) { roT = 0; readout(); drawMini(); mini.box = $('mini').hidden ? null : $('mini').getBoundingClientRect(); cardTop = cine && cine.on ? cine.free[1] + 26 : cardOpen ? $('card').getBoundingClientRect().top : innerHeight; }
+  if ((roT += dt) > .2) { roT = 0; readout(); drawMini(); mini.box = $('mini').hidden ? null : $('mini').getBoundingClientRect(); cardTop = cine && cine.on ? cine.free[1] + 26 : look && look.on ? $('timeline').getBoundingClientRect().top : cardOpen ? $('card').getBoundingClientRect().top : innerHeight; if (look) look.tick(pos9()); }
   prepare9(dt); draw9();
 }
+const pos9 = () => (mi < 0 ? 0 : (mi + (si + clamp(stepT / stepDur, 0, 1)) / MEMORIES[mi].steps.length) / MEMORIES.length); // how far the film has come, from 0 to 1
 function readout() {
   const lon = cam.x / META.kmPerDegLon + META.lon0, lat = -cam.z / META.kmPerDegLat + META.lat0; let t = lat.toFixed(2) + '° N  ' + lon.toFixed(2) + '° E  ·  ' + (cam.dist < 1 ? Math.round(cam.dist * 1000) + ' m' : Math.round(cam.dist) + ' km');
   if (U.uDeep.value > .5) t += ''; else if (Math.abs(seaNow) >= 1) t += '\nSea ' + Math.round(Math.abs(seaNow)) + ' m ' + (seaNow < 0 ? 'below' : 'above') + ' today\'s  ·  island about ' + nf(fmtArea(seaNow)) + ' km²';
@@ -1092,7 +1099,7 @@ function readout() {
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); for (const L of labels) { L.w = L.el.offsetWidth; L.h = L.el.offsetHeight; } }
 function bindUi() {
-  $('play').onclick = () => { if (mi === MEMORIES.length - 1 && si === MEMORIES[mi].steps.length - 1 && !playing) go(0, 0); setPlaying(!playing); };
+  $('play').onclick = () => { if (look && look.on) { look.back(); return; } if (mi === MEMORIES.length - 1 && si === MEMORIES[mi].steps.length - 1 && !playing) go(0, 0); setPlaying(!playing); };
   $('next').onclick = () => next(); $('prev').onclick = () => prev(); $('return').onclick = () => toNicosia();
   $('recentre').onclick = () => flyTo(view({ lon: 33.25, lat: 35.02, dist: 400, pitch: 52, head: 0 }));
   const sb = $('shores-btn'); sb.onclick = () => { shoresUser = !shoresUser; sb.setAttribute('aria-pressed', shoresUser ? 'true' : 'false'); };
@@ -1103,6 +1110,7 @@ function bindUi() {
   $('ab-relief').textContent = META.attribution + ' The land is from a survey by radar from space (about 30 m, shown here at about 230 m).'; $('ab-sea').textContent = SEA_NOTE;
   addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (look && look.key(e)) return;
     if (e.key === ' ') { e.preventDefault(); $('play').click(); } else if (e.key === 'ArrowRight') next(); else if (e.key === 'ArrowLeft') prev(); else if (e.key === 'c' || e.key === 'C' || e.key === 'Home') $('recentre').click();
     else if (e.key === 'f' || e.key === 'F') act9('full');
     else if (e.key === 'Escape') { if (cine && cine.on) setPlaying(false); else if (!about.hidden) about.hidden = true; else if (!card.querySelector('.c-srcs').hidden) card.querySelector('.c-src').click(); }
@@ -1115,6 +1123,7 @@ function act9(k) {
   else if (k === 'prev') { if (mi > 0) go(mi - 1, 0); }
   else if (k === 'next') { if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
   else if (k === 'speed') { RATE = RATE >= 4 ? 1 : RATE * 2; cine.speed(RATE > 1 ? 'Speed \u00d7' + RATE : 'Speed'); }
+  else if (k === 'look') { if (cine && cine.on) { cardD = .53; cardL = 0; } look.enter(); }
   else if (k === 'sources') { setPlaying(false); $('card').querySelector('.c-srcs').hidden = false; }
   else if (k === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* not allowed here */ } }
 }
@@ -1137,7 +1146,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612280946')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612281000')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
@@ -1151,7 +1160,12 @@ async function start() {
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); { const sc = sun.shadow.camera; sc.left = sc.bottom = -.075; sc.right = sc.top = .075; sc.near = .02; sc.far = .6; sc.updateProjectionMatrix(); } sun.shadow.bias = -.00002; sun.shadow.normalBias = .00004; SUN = sun;
   Object.assign(cam, view({ lon: 33.25, lat: 35.02, dist: 560, pitch: 60, head: -90 })); seaNow = seaTarget = 2600; U.uDeep.value = deepTarget = 1;
   { const m0 = Q.has('m') ? MEMORIES.find((m) => m.id === Q.get('m')) : null, s0 = m0 ? m0.steps[clamp(+Q.get('s') || 0, 0, m0.steps.length - 1)] : null; if (s0) { seaNow = seaTarget = s0.sea || 0; U.uDeep.value = deepTarget = s0.deep ? 1 : 0; } } // film edition: a page opened at a memory starts with that memory's sea (it began under 2,600 m of water and drained in the first seconds)
-  cine = createCinema({ KINDS, STATUS, ERAS, list: MEMORIES, act: act9, getPos: () => (mi < 0 ? 0 : (mi + (si + clamp(stepT / stepDur, 0, 1)) / MEMORIES[mi].steps.length) / MEMORIES.length), rate: () => RATE }); if (RATE > 1) cine.speed('Speed \u00d7' + RATE);
+  cine = createCinema({ KINDS, STATUS, ERAS, list: MEMORIES, act: act9, getPos: pos9, rate: () => RATE }); if (RATE > 1) cine.speed('Speed \u00d7' + RATE);
+  look = createLook({ MEMORIES, KINDS, ERAS, cam, camera, go, setPlaying, flyTo, view, addLabel, dropLabels, short: short9, labels: () => labels, get mi() { return mi; }, get si() { return si; }, get playing() { return playing; }, get closeup() { return closeup; }, get flight() { return flight; },
+    stopFlight: () => { flight = null; free = true; }, hurry: (s) => { if (flight) flight.d = Math.min(flight.d, s); }, wait: (s) => { waitCam = s; stepT = 0; }, lastView: () => lastView, sources: () => { $('card').querySelector('.c-srcs').hidden = false; },
+    groundY: (x, z) => Math.max(groundH(x / META.kmPerDegLon + META.lon0, -z / META.kmPerDegLat + META.lat0), seaNow) * ex() * .001,
+    toScene: (x, z) => { const th = closeup.K.group.rotation.y, cs = Math.cos(th), sn = Math.sin(th), wx = (x - closeup.fx) * 1000, wz = (z - closeup.fz) * 1000; return [wx * cs - wz * sn, wx * sn + wz * cs]; },
+    worldOf: (L) => { const r = turn9(closeup, L.at[0], L.at[2]); return new THREE.Vector3(closeup.fx + r[0] / 1000, (closeup.h + (closeup.S.lift || 0) + L.at[1]) * .001, closeup.fz + r[1] / 1000); } });
   // film edition: the programs of the land, of the sign over a place and of the arrows, and those most scenes share, are worked out beside the page while the opening picture moves. Whatever is
   // ready soon after the land (at most two and a half seconds on a first visit, half of that later) is also used once, with the photographs that have come, still behind the opening picture: each first use stops the picture for a moment
   { const m0 = MEMORIES[Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')))], g0 = buildGlyph(m0.glyph || 'fort', THREE, { LineSegments2, LineSegmentsGeometry, LineMaterial }), a0 = new THREE.Mesh(new THREE.BufferGeometry(), ARROW_MAT());
@@ -1161,7 +1175,7 @@ async function start() {
     for (const t = performance.now(); idle9 && performance.now() - t < most; await breath9()) { photo9(0); if (step() === 1) draw9(); } }
   $('mini-c').getContext('2d'); status('Ready', 1); paintTicks(); last = performance.now(); requestAnimationFrame(frame);
   window.__beforeStarted = true;
-  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps), pr: +prNow.toFixed(2) }), cam, MEMORIES, renderer, U };
+  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps), pr: +prNow.toFixed(2) }), cam, MEMORIES, renderer, U, get look() { return look; } };
   const first = Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')));
   // for building scenes: ?m=<memory>&scene=<name> shows that scene at the memory's place; then __before.near(dx, dz, distance m, pitch, heading, look m, open ground 0/1) sets a close view
   if (Q.get('scene')) MEMORIES[first].scene = Q.get('scene');
