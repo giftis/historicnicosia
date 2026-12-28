@@ -1,11 +1,11 @@
 // film edition (27.12.2026): fifth file of scenes. THE EARTHQUAKE HOUSE AT KOURION, on its measured plan, before, during and after the earthquake of the later 4th century, used by the maker of Kourion in before-scenes-c.js;
 // and THE NORTH-EAST GATE OF OLD PAPHOS with the siege of 498 BC, a scene of its own (paphosgate). This file and before-scenes-c.js import each other, so nothing of before-scenes-c.js may be used at the top level here (only inside the builders).
-import { SCENES, MORE9, mass9, noise9, pebble9, hill9, axis9, grove9, wood9, boxField9 } from './before-scenes.js?v=2612281230';
-import { many9, beam9, col9, floor9, frame9, planWalls9, tiled9, tile9, veil9, doorLeaves9, gabled9 } from './before-scenes-c.js?v=2612281230';
-import { cast9 } from './before-scenes-d.js?v=2612281230';
-import { QUAKE } from './before-plan-quake.js?v=2612281230';
-import { GATE9 } from './before-plan-gate.js?v=2612281230';
-import { STOPS9, add9 } from './before-steps.js?v=2612281230'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
+import { SCENES, MORE9, mass9, noise9, pebble9, hill9, axis9, grove9, wood9, boxField9 } from './before-scenes.js?v=2612281410';
+import { many9, beam9, col9, floor9, frame9, planWalls9, tiled9, tile9, veil9, doorLeaves9, gabled9 } from './before-scenes-c.js?v=2612281410';
+import { cast9 } from './before-scenes-d.js?v=2612281410';
+import { QUAKE } from './before-plan-quake.js?v=2612281410';
+import { GATE9 } from './before-plan-gate.js?v=2612281410';
+import { STOPS9, add9 } from './before-steps.js?v=2612281410'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
 
 /* (28.12.2026) pieces of broken monuments, each about 1 long: 'block' a squared stone with one end broken off, 'torso' the statue of a young man without head and legs, 'head' the head of one; until then plain boxes */
 function broken9(T, kind) {
@@ -150,7 +150,7 @@ function quakehouse9(K, st, F, y, state) {
     const cr = pebble9(T, 1), L = []; for (let i = 0; i < 70; i++) { const a = i * 2.39996, q = .014 + .15 * Math.sqrt(i / 70), s9 = .0007 + .0028 * ((i * .618) % 1) ** 2; L.push([...at(RG[0] + Math.cos(a) * q, RG[1] + Math.sin(a) * q, .612 + s9 * .4), a, s9, s9 * .75, s9 * .9]); } many9(K, cr, K.plain(0xb79a6c, { rough: 1 }), L); }
   const ringAll = K.group.children.slice(n3), pl = []; for (const o of ringAll) o.visible = false;
   for (let i = 0; i < 38; i++) pl.push([...at(-8.5 + (i * 5.3) % 22, -20 + (i * 7.1) % 26, .8), 3.2 + (i % 5) * .7]); for (let i = 0; i < near9.length; i++) pl.push([near9[i][0], near9[i][6] + 1.2, near9[i][1], 5.5 + (i % 3)]);
-  const puffs = dustPuffs9(K, pl), hallV = veil9(hallTop.filter((o) => o)), upV = veil9(topUp.filter((o) => o)), ne = [-Math.sin(F.ry), -Math.cos(F.ry)]; let t9 = -1;
+  const puffs = dustPuffs9(K, pl, '168,140,103', { op: .55 }), hallV = veil9(hallTop.filter((o) => o)), upV = veil9(topUp.filter((o) => o)), ne = [-Math.sin(F.ry), -Math.cos(F.ry)]; let t9 = -1;
   /* step 2: the stable open, the upper floor off; 3: the hall open; 4: the house stands until the camera has come, shakes, falls to the north-east in its dust; from 5 on the ruin with the ring. town: the other houses, they fall with it */
   return { P, show(step, dt, town = []) {
     t9 = step === 4 ? (t9 < 0 || t9 > 90 ? 0 : t9 + (dt || 0)) : step > 4 ? 99 : -1; const k = Math.max(0, Math.min(1, (t9 - 4.4) / 1.3)) ** 2, sh = t9 > 2.6 ? Math.min(1, (t9 - 2.6) / .8) * (1 - k) : 0, down = k >= 1, sx = .045 * sh * Math.sin(t9 * 33), sz = .045 * sh * Math.sin(t9 * 27 + 1);

@@ -4,17 +4,17 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, pebble9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281230';
-import { KITION_WALLS } from './before-plans.js?v=2612281230';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281230';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612281230';
-import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281230';
-import { DIONYSOS } from './before-plan-dionysos.js?v=2612281230';
-import { VILLA } from './before-plan-villa.js?v=2612281230';
-import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281230';
-import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281230';
-import { VOUNI } from './before-plan-vouni.js?v=2612281230';
-import { STOPS9, add9 } from './before-steps.js?v=2612281230';
+import { SCENES, MORE9, pebble9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281410';
+import { KITION_WALLS } from './before-plans.js?v=2612281410';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281410';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612281410';
+import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281410';
+import { DIONYSOS } from './before-plan-dionysos.js?v=2612281410';
+import { VILLA } from './before-plan-villa.js?v=2612281410';
+import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281410';
+import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281410';
+import { VOUNI } from './before-plan-vouni.js?v=2612281410';
+import { STOPS9, add9 } from './before-steps.js?v=2612281410';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -39,7 +39,7 @@ function stone9(K) {
     dark2: K.plain(0x1b1510, { rough: 1, side: T.DoubleSide }), stucco: K.plain(0xf4f1e8, { rough: .8 }), sand: K.mat('earth', 30, 30, { tile: 7, color: 0xf0e2c2, normal: false }),
     mortar: K.plain(0xd2c4ab, { rough: .95, side: T.DoubleSide }), brick: K.plain(0xb98a68, { rough: .95, side: T.DoubleSide }), wood: K.plain(0x6a4b30, { rough: .9 }),
     tile: (w, h) => std({ map: tex(tileT, w / 2.6, h / 2.6) }), slab: (w, h) => std({ map: tex(slabT, w / 7, h / 7), roughness: .82 }), steps: (l) => std({ map: tex(stepT, 1, l / .7), color: 0xf2ead8 }),
-    water: () => std({ color: 0x4b96aa, roughness: .12, opacity: .92 }), paint: (c) => K.plain(c, { rough: .95 }),
+    water: (o) => K.water(o), paint: (c) => K.plain(c, { rough: .95 }),
     sectile: (w, h) => std({ map: tex(sectT, w / 4, h / 4), roughness: .6 }), /* a floor of cut marble in colours */
   };
 }

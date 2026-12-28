@@ -1,7 +1,7 @@
 // ISLAND FILM, second file of scenes (24.12.2026): the four kingdoms that were only a light on the map: Lapethos, Marion, Soloi, Chytroi.
 // Written by the session that made the old island page; the scenes use the helpers of before-scenes.js and are added to its list. x east, z south, metres.
-import { SCENES, MORE9, pebble9, tomb69, slab9, grain9, bonePrep9, skeleton9, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612281230';
-import { STOPS9, add9 } from './before-steps.js?v=2612281230';
+import { SCENES, MORE9, pebble9, tomb69, slab9, grain9, bonePrep9, skeleton9, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612281410';
+import { STOPS9, add9 } from './before-steps.js?v=2612281410';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 
 const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -53,7 +53,7 @@ SCENES.lapethos = function (K) {
   const land9 = hill9(K, AXs, AZs, y9, 5, (x, z) => (rockK(x, z) ? .1 : z < -300 ? .95 * sm(-1440, -1400, z) : .55));
   { const w = []; for (let z = SZ; z >= -1400; z -= 14) w.push([riv(z), y9(riv(z), z), z]); water9(K, w, 2.2, .45); }
   /* the spring: the water comes out under a face of rock into a pool */
-  const sy = y9(SX, SZ); K.mesh(new T.CircleGeometry(6, 28), K.plain(0x6f93a4, { rough: .4 }), SX, sy + .5, SZ - 2).rotation.x = -Math.PI / 2; for (let i = 0; i < 7; i++) { const r = K.mesh(pebble9(T, 3 + K.rnd() * 2.4, 0), K.mat('rubble', 4, 4, { tile: 3, color: 0xd9cfbc }), SX - 9 + i * 3 + K.rnd(), sy + 2 + K.rnd() * 2, SZ + 5 + K.rnd() * 2); r.rotation.set(K.rnd() * 3, K.rnd() * 3, 0); r.scale.y = 1.3; }
+  const sy = y9(SX, SZ); K.mesh(new T.CircleGeometry(6, 28), K.water({ color: 0x2f6570, wave: 1.5, size: 1.6 }), SX, sy + .5, SZ - 2).rotation.x = -Math.PI / 2; for (let i = 0; i < 7; i++) { const r = K.mesh(pebble9(T, 3 + K.rnd() * 2.4, 0), K.mat('rubble', 4, 4, { tile: 3, color: 0xd9cfbc }), SX - 9 + i * 3 + K.rnd(), sy + 2 + K.rnd() * 2, SZ + 5 + K.rnd() * 2); r.rotation.set(K.rnd() * 3, K.rnd() * 3, 0); r.scale.y = 1.3; }
   /* Kastros: the passages of the other tombs, cut down into the bare rock of the slope */
   const tb = []; for (let i = 0; i < 400 && tb.length < 27; i++) { const x = -84 + K.rnd() * 168, z = -88 + K.rnd() * 132; if (Math.hypot(x - TX, z - TZ - 3) < 14 || tb.some((q) => Math.hypot(q[0] - x, q[1] - z) < 15)) continue; tb.push([x, z, (K.rnd() - .5) * .9, 5 + K.rnd() * 3]); } tombs9(K, tb, y9);
   /* what lies in tomb 420 (shown open from above): dark earth floors, the door, the niche, the bones as the excavators found them, the gifts where they lay */
@@ -267,7 +267,7 @@ SCENES.chytroi = function (K) {
   const meshH = (x, z) => { const [i, u] = idx(xs, x), [j, v] = idx(zs, z), a = y9(xs[i], zs[j]), b = y9(xs[i + 1], zs[j]), c = y9(xs[i], zs[j + 1]), d = y9(xs[i + 1], zs[j + 1]); return u + v < 1 ? a + (b - a) * u + (c - a) * v : d + (c - d) * (1 - u) + (b - d) * (1 - v); } /* the height of the drawn ground between its points */;
   { const w = []; for (let z = SPZ; z <= 1500; z += 20) { let x = SL[SL.length - 1][0]; for (let i = 0; i + 1 < SL.length; i++) if (z <= SL[i + 1][1]) { x = SL[i][0] + (SL[i + 1][0] - SL[i][0]) * (z - SL[i][1]) / (SL[i + 1][1] - SL[i][1]); break; } w.push([x, meshH(x, z), z]); } water9(K, w, 4.5, .6); }
   /* the great spring (Kefalovryso): the water comes out under a face of rock into a pool, and runs down the valley */
-  const py = y9(SPX, SPZ); K.mesh(new T.CircleGeometry(8, 30), K.plain(0x6f93a4, { rough: .4 }), SPX, py + .55, SPZ + 1).rotation.x = -Math.PI / 2; for (let i = 0; i < 9; i++) { const r = K.mesh(pebble9(T, 3.4 + K.rnd() * 3, 0), K.mat('rubble', 4, 4, { tile: 3, color: 0xd9cfbc }), SPX - 13 + i * 3.2 + K.rnd(), py + 2.2 + K.rnd() * 3, SPZ - 8 - K.rnd() * 3); r.rotation.set(K.rnd() * 3, K.rnd() * 3, 0); r.scale.y = 1.4; }
+  const py = y9(SPX, SPZ); K.mesh(new T.CircleGeometry(8, 30), K.water({ color: 0x2f6570, wave: 1.5, size: 1.6 }), SPX, py + .55, SPZ + 1).rotation.x = -Math.PI / 2; for (let i = 0; i < 9; i++) { const r = K.mesh(pebble9(T, 3.4 + K.rnd() * 3, 0), K.mat('rubble', 4, 4, { tile: 3, color: 0xd9cfbc }), SPX - 13 + i * 3.2 + K.rnd(), py + 2.2 + K.rnd() * 3, SPZ - 8 - K.rnd() * 3); r.rotation.set(K.rnd() * 3, K.rnd() * 3, 0); r.scale.y = 1.4; }
   /* the tombs of Sgaftos (800s BC) south-west of Kythrea; the large burial ground south and south-east of the lower town as slits in the ground */
   const tb = [[TX + 30, TZ - 14, .3, 7], [TX + 41, TZ + 9, .1, 6], [TX - 26, TZ + 17, .5, 6], [TX - 36, TZ - 8, .2, 6], [TX + 60, TZ + 26, .4, 6], [90, 330, .2, 7], [160, 380, .5, 6], [230, 330, .1, 6], [300, 410, .4, 7], [120, 470, .3, 6], [380, 300, .2, 6], [240, 480, .5, 6]]; tombs9(K, tb, y9);
   /* the tomb with nearly 125 vases, opened, as the excavators found it: the vases stand where they were set, the dead lies on the floor with a bronze brooch at each shoulder */

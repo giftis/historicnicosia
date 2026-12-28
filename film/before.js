@@ -6,18 +6,18 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281230';
-import { buildGlyph } from './before-glyphs.js?v=2612281230'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281230';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281230';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281230'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612281230'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612281230'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612281230'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612281230'; // memories of the film's own, after the last of the shared story
-import { createLook } from './before-look.js?v=2612281230'; // the line of time, and looking around in a place (28.12.2026)
-import { createCinema } from './before-cinema.js?v=2612281230';
-import { FILM_SOURCES } from './before-sources.js?v=2612281230';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281410';
+import { buildGlyph } from './before-glyphs.js?v=2612281410'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281410';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281410';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281410'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612281410'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612281410'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612281410'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612281410'; // memories of the film's own, after the last of the shared story
+import { createLook } from './before-look.js?v=2612281410'; // the line of time, and looking around in a place (28.12.2026)
+import { createCinema } from './before-cinema.js?v=2612281410';
+import { FILM_SOURCES } from './before-sources.js?v=2612281410';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -55,7 +55,7 @@ const FILM_SCENES = {
   sotira: { scene: 'sotira', near: { 0: [1.35, 8.62, 2.7, 25, -8, 3.2, 0, [0]], 1: [-3, -2, 84, 45, 10, 3.5, 1, [1, 2, 3]] } },
   enkomi: { scene: 'enkomi2', near: { 1: [60, 320, 1050, 33, 0, 0, 0, [7, 22, 23]], 2: [49, 226.5, 36, 14, -4, 2.4, 0, [0, 1]], 3: [-9.305, -178.938, .33, 52, -6, .503, 0, [12, 13]], 4: [-215.02, 20.06, .6, 47, 0, .005, 0, [30]], 5: [-22.5, -177, 36, 50, 4, .5, 0, [4, 5, 24, 25]] } },
   'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-59, 47.25, 7.6, 43, 0, -1.2, 1, [26, 27]], 1: [-58.09, 45.98, 2.75, 40, 0, -2.3, 1, [16, 17]], 2: [-57.83, 46.235, .35, 27, 0, -2.362, 1, [19]], 3: [-42, 46, 24, 46, 18, .2, 1, [28, 29]], 4: [-46, 48, 100, 55, 12, 0, 0, [28]] } },
-  'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3]], 1: [-12.74, -50.3, 1.55, 11, -4, .71, 0, [9, 10]], 2: [-198, 95, 7, 28, -50, .6, 0, [31]] } },
+  'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3]], 1: [-12.74, -50.3, 1.55, 11, -4, .71, 0, [9, 10]], 2: [-198.5, 95, 4.9, 21, 158, .62, 0, [31, 32]] } },
   wells: { scene: 'well', near: { 2: [0, .3, 9, 14, 0, -2.2, 1, [1]], 3: [-3.5, .3, 44, 9, 0, -9.6, 1, [4, 9]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [3.6, .6, 27, 32, 128, .7, 0, [0, 1, 4, 5]] } },
   forts: { scene: 'nitovikla', near: { 1: [-12, -16, 115, 15, 143, [4], 0, [0, 1, 3]], 2: [84, 92, 760, 31, -19, 14, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['nikolidhes', 1] } },
@@ -166,7 +166,7 @@ const FILM_STEPS = {
   crosses: [2, 'Copper will make the island rich.', [-.01, .02, 1.1, 38, -25, .07, 0, [0]], ['erimichisel', 1], 'Erimi'],
   walls: [[0, 'A town wall is as high as a house of two floors and as thick as a small room is wide. At Idalion the wall of the lower town is 4.25 m thick, with a bastion 8.25 m across, and on the west terrace it still stands 7.8 m high.', [-38, -4, 48, 11, 180, [4], 0, [0, 1, 2, 3]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms'],
     [0, 'The builders first lay a foot of two faces of big stones with rubble between. On it they build with bricks of mud and straw, dried in the sun, course on course. At Kition such a wall, 2.4 m thick, carried three courses of brick that are still there.', [16, -6, 40, 21, 160, 3, 0, [4, 5, 6, 7]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms']],
-  'copper-roads': [[0, 'In the hills the miners follow the ore through narrow galleries, held up with wooden props. Beside one mine, Kokkinoyia, the waste of the furnaces has piled into a heap 27 m long and 10 m high, with pottery of the 700s to 300s BC in its layers.', [-48, -26, 58, 11, 90, 12, 0, [0, 1, 8]], ['coppermine', 0], 'Kokkinoyia, near Mitsero', 'The 700s BC and later'],
+  'copper-roads': [[0, 'In the hills the miners follow the ore through narrow galleries, held up with wooden props. Beside one mine, Kokkinoyia, the waste of the furnaces has piled into a heap 27 m long and 10 m high, with pottery of the 700s to 300s BC in its layers.', [-50, -24, 72, 3, 86, 14.5, 0, [0, 1, 8]], ['coppermine', 0], 'Kokkinoyia, near Mitsero', 'The 700s BC and later'],
     [0, 'The ore is melted in small furnaces of clay, fed with pine charcoal and blown with bellows. The oldest workshop dug on the island, of about 1500 BC, had furnaces 43 cm across. Its whole life gave only 300 to 350 kg of copper.', [15, -6.3, 9.6, 22, 0, 5.8, 0, [2, 3, 4]], ['coppermine', 0], 'The copper hills', 'Furnaces of about 1500 BC'],
     [1, 'From the mines the copper goes down to the coast by road, 10 to 15 km to Idalion, where the metal is worked again. Donkeys, which have lived on the island since the Early Bronze Age, can carry the loads.', [-28, -3.9, 24.5, 9, 97, [7.2], 0, [0, 1]], ['copperroad', 2], 'Idalion', 'The 700s BC and later'],
     [1, 'From Idalion the road runs on to the port of Kition, a harbour town since the 1200s BC. There the copper is put on ships.', [213.4, 241.3, 38, 17, 42, 1.5, 0, [7, 8, 9]], ['kition', 5], 'Kition', 'The 700s BC and later']],
@@ -293,7 +293,7 @@ const U = {
   // close to the ground: the land levelled at an open scene (x, z in km, height in m, strength), a rectangle of ground opened for a section (x0, z0, x1, z1 in km),
   // how near the camera is (0..1), and two ground textures of the city (dry grass, dry earth)
   uLand: { value: null }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 }, /* film edition: the outline of land and sea round a close scene (a headland, a shore), as a small picture */
-  uFlat: { value: new THREE.Vector4(0, 0, 0, 0) }, uCut: { value: new THREE.Vector4(1, 1, 0, 0) }, uNear: { value: 0 }, uG1: { value: null }, uG2: { value: null },
+  uFlat: { value: new THREE.Vector4(0, 0, 0, 0) }, uFlatR: { value: new THREE.Vector2(.7, 2.4) }, uCut: { value: new THREE.Vector4(1, 1, 0, 0) }, uNear: { value: 0 }, uG1: { value: null }, uG2: { value: null },
 };
 const NORTH = /* glsl */`
 uniform float uDropN; uniform vec2 uDiv[5];
@@ -303,12 +303,12 @@ float northOf(vec2 p) { // 1 on the northern range, 0 south of its foot
   return smoothstep(-2.5, 2.5, z - p.y) * step(uDiv[0].x - 30., p.x);
 }`;
 const VERT = /* glsl */`
-attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat, uLandBox; uniform float uLandOn; uniform vec3 uCamP; varying vec3 vW; varying float vH; varying vec2 vUv, vN9;
+attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat, uLandBox; uniform vec2 uFlatR; uniform float uLandOn; uniform vec3 uCamP; varying vec3 vW; varying float vH; varying vec2 vUv, vN9;
 ${NORTH}
 void main() { vUv = uv; vH = aH; vec3 p = position;
 #ifdef ISLAND
   float hh = aH - uDropN * northOf(position.xz);
-  float fk9 = uFlat.w * (1. - smoothstep(.7, 2.4, distance(position.xz, uFlat.xy)));
+  float fk9 = uFlat.w * (1. - smoothstep(uFlatR.x, uFlatR.y, distance(position.xz, uFlat.xy)));
   if (uLandOn > .5 && aH < uSea) { vec2 b9 = abs((position.xz - uLandBox.xy) * uLandBox.zw - .5); if (max(b9.x, b9.y) > .44) fk9 = 0.; } // film edition: the sea beyond the shore of the scene stays sea (levelled up to the ground of the place it came out of the water as a white band)
   hh = mix(hh, uFlat.z, fk9);
   p.y = max(hh, uSea) * uEx * 0.001;
@@ -320,7 +320,7 @@ const FRAG = /* glsl */`
 precision highp float;
 uniform float uSea, uSalt, uTime, uDeep; uniform sampler2D uMask; uniform vec4 uMaskBox, uRing; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
 uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
-uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2; uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn, uLandK;
+uniform vec4 uFlat, uCut; uniform vec2 uFlatR; uniform float uNear; uniform sampler2D uG1, uG2; uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn, uLandK;
 varying vec3 vW; varying float vH; varying vec2 vUv, vN9;
 #ifdef ISLAND
 uniform sampler2D uHt; uniform vec2 uTexel; uniform vec2 uCell;
@@ -348,7 +348,7 @@ void main() {
   g = vec2((texture2D(uHt, vUv + vec2(uTexel.x, 0.)).r - texture2D(uHt, vUv - vec2(uTexel.x, 0.)).r) / (2. * uCell.x),
            (texture2D(uHt, vUv + vec2(0., uTexel.y)).r - texture2D(uHt, vUv - vec2(0., uTexel.y)).r) / (2. * uCell.y));
   if (vW.x > uCut.x && vW.x < uCut.z && vW.z > uCut.y && vW.z < uCut.w) discard; // the ground is opened here: the scene shows what lies below
-  float fl = uFlat.w * (1. - smoothstep(.7, 2.4, distance(vW.xz, uFlat.xy))); if (uLandOn > .5 && h0 < uSea) { vec2 b9 = abs((vW.xz - uLandBox.xy) * uLandBox.zw - .5); if (max(b9.x, b9.y) > .44) fl = 0.; } h = mix(h, uFlat.z, fl); g *= 1. - fl;
+  float fl = uFlat.w * (1. - smoothstep(uFlatR.x, uFlatR.y, distance(vW.xz, uFlat.xy))); if (uLandOn > .5 && h0 < uSea) { vec2 b9 = abs((vW.xz - uLandBox.xy) * uLandBox.zw - .5); if (max(b9.x, b9.y) > .44) fl = 0.; } h = mix(h, uFlat.z, fl); g *= 1. - fl;
 #else
   if (vW.x > uHole.x && vW.x < uHole.z && vW.z > uHole.y && vW.z < uHole.w) discard;
   #ifdef REGION
@@ -525,7 +525,7 @@ const ex = () => U.uEx.value; // heights are drawn 2.5 times too high from far a
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // the ground as it is drawn: near an open scene the land is levelled to the height of the place (uFlat), so the scene stands on it
 const flat = { x: 0, z: 0, h: 0, on: 0, own: null }, lift = { now: 0, want: 0, t: 0 };
-function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - .7) / 1.7))); }
+function groundH(lon, lat) { const h = hAt(lon, lat); if (flat.on <= 0) return h; const d = Math.hypot(toX(lon) - flat.x, toZ(lat) - flat.z); return lerp(h, flat.h, flat.on * (1 - smooth((d - U.uFlatR.value.x) / (U.uFlatR.value.y - U.uFlatR.value.x)))); }
 // a view: far ones name a place on the map (lon, lat, distance in km); close ones (near) are given in metres from the place of the open scene
 for (const m of MEMORIES) if (FILM_SOURCES[m.id]) m.sources = (m.sources || []).concat(FILM_SOURCES[m.id]); // film edition: the records behind the film's own sentences and scenes, after those of the shared story
 // film edition: every close view of the film into a scene ({ scene: [{ x, z, dist (m), pitch, head }] }), so that the scene plants no tree between the eye and what it looks at
@@ -571,7 +571,7 @@ function stepCamera(dt) {
   U.uEx.value = 1 + (EX - 1) * smooth((cam.dist - 2.5) / 22);
   // the levelled ground belongs to the place the camera is at: it changes hands only where it does not show (camera high) or once the camera has stopped
   const fo = 1 - smooth((cam.dist - 6) / 8);
-  if (closeup && flat.own !== closeup && (fo <= 0 || !flat.own || !flight)) { flat.x = closeup.fx; flat.z = closeup.fz; flat.h = closeup.h; flat.own = closeup; }
+  if (closeup && flat.own !== closeup && (fo <= 0 || !flat.own || !flight)) { flat.x = closeup.fx; flat.z = closeup.fz; flat.h = closeup.h; flat.own = closeup; const lv9 = closeup.S && closeup.S.level; U.uFlatR.value.set(lv9 ? lv9[0] : .7, lv9 ? lv9[1] : 2.4); }
   if (!closeup && flat.own && fo <= 0) flat.own = null;
   flat.on = flat.own ? fo : Math.max(0, flat.on - .05); U.uFlat.value.set(flat.x, flat.z, flat.h, flat.on); U.uNear.value = 1 - smooth((cam.dist - 1.5) / 5);
   // a ring of light on the ground round that place, always the same size in the picture: between the map (above 10 km) and the place itself
@@ -908,7 +908,7 @@ function openScene(m, may) { // may: the story can wait for the scene (a title a
   let r = ready9; ready9 = null; if (!r.made) { drop9(r); const K0 = kit9(m.scene); r = { key: m.scene, K: K0, S: SCENES[m.scene](K0), made: false, done: false, live: false, show: null, shore: null }; r.it = steps9(r); run9(r, 0, true); } // (it could not be made in pieces: in one go)
   const K = r.K, S = r.S, h0 = hAt(p.lon, p.lat), sea0 = m.steps[0].sea || 0, h = S.shore != null ? sea0 + S.shore : h0 < sea0 - 3 ? sea0 : Math.max(h0, sea0 + 4); // (film edition: a town by the sea gives its own height above the water, S.shore) a scene at sea floats on the water; a place on land stands at least 4 m above it (film edition: ground at the very level of the sea was drawn as white surf: the town by the salt lake stood on a white floor)
   K.group.scale.setScalar(.001); K.group.visible = false; scene.add(K.group);
-  closeup = { id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [], ...r.shore, shG: r.sheet, r9: r, held: 0, shown: false }; warm9 = r;
+  closeup = { swift: !!ghost && cam.dist < 2.5, id: m.id, key: m.scene, lon: p.lon, lat: p.lat, fx: toX(p.lon), fz: toZ(p.lat), h, K, S, form: 0, cut: 0, cutOn: false, showLabels: false, labels: [], ...r.shore, shG: r.sheet, r9: r, held: 0, shown: false }; warm9 = r;
   if (r.shore) closeup.landBox = [closeup.fx + r.shore.landBox[0], closeup.fz + r.shore.landBox[1], r.shore.landBox[2], r.shore.landBox[3]];
   for (const l of S.labels || []) { const L = addLabel(p.lon, p.lat, l[3], l[4] || 'note', 'scene'); L.world = new THREE.Vector3(); L.at = l; L.i9 = closeup.labels.length; closeup.labels.push(L); }
 }
@@ -938,13 +938,14 @@ function stepScene(dt) {
   { const c9 = closeup && closeup.landTex ? closeup : ghost && ghost.landTex ? ghost : null; if (c9 && cam.dist < 9) { U.uLand.value = c9.landTex; U.uLandBox.value.set(c9.landBox[0], c9.landBox[1], c9.landBox[2], c9.landBox[3]); U.uLandK.value = c9.landK || 30; U.uLandOn.value = 1; } else U.uLandOn.value = 0; }
   let open = null; // the one rectangle of opened ground: the place being left keeps it until it has closed
   if (ghost) { // by the camera's height while it flies away; by the clock if the camera stays
-    const g = ghost, k = 1 - smooth(Math.log(cam.dist / g.d0) / Math.log(g.d1 / g.d0));
+    const g = ghost, k = Math.min(1 - smooth(Math.log(cam.dist / g.d0) / Math.log(g.d1 / g.d0)), closeup && flight ? 1 - smooth((flight.t - .03) / .3) : 1); /* (28.12.2026) when another place is waiting, this one sinks in the first third of the flight. Until then a low flight kept it to the end,
+      and the new place formed only after that: the words stood over bare ground for up to seven seconds */
     if (k < 1 || !flight) g.cutOn = false; // its opened ground stays open until it starts to sink
     g.form = Math.max(0, Math.min(flight ? g.form : g.form - dt / 1.6, k)); if (drawScene(g, dt)) open = g;
   }
   if (closeup) {
-    { const low = cam.dist < 2.5 && !ghost; if (low && warm9 && warm9 === closeup.r9 && !warm9.done) closeup.held += realDt; else if (low) closeup.held = 9; closeup.shown = low && closeup.held >= 2.5; } // film edition: it begins to form when its first drawing is finished (as a rule long before the camera comes; two and a half seconds later at most)
-    if (cam.dist < 2.4 && closeup.shown) closeup.form = Math.min(1, closeup.form + dt / 3.6); // it forms as the camera comes down to it, from the moment it can be seen
+    { const low = cam.dist < (closeup.swift ? 14 : 2.5); if (low && warm9 && warm9 === closeup.r9 && !warm9.done) closeup.held += realDt; else if (low) closeup.held = 9; closeup.shown = low && !ghost && closeup.held >= 2.5; } // film edition: it begins to form when its first drawing is finished (as a rule long before the camera comes; two and a half seconds later at most)
+    if (closeup.shown && (closeup.swift || cam.dist < 2.4)) closeup.form = Math.min(1, closeup.form + dt / (closeup.swift ? 2.1 : 3.6)); // it forms as the camera comes down to it, from the moment it can be seen
     if (drawScene(closeup, dt) && !open) open = closeup;
     closeup.showLabels = !closeup.S.cut || closeup.cut > .9;
   }
@@ -1152,7 +1153,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612281230')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612281410')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
@@ -1181,7 +1182,7 @@ async function start() {
     for (const t = performance.now(); idle9 && performance.now() - t < most; await breath9()) { photo9(0); if (step() === 1) draw9(); } }
   $('mini-c').getContext('2d'); status('Ready', 1); paintTicks(); last = performance.now(); requestAnimationFrame(frame);
   window.__beforeStarted = true;
-  window.__before = { go, next, prev, setPlaying, state: () => ({ mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps), pr: +prNow.toFixed(2) }), cam, MEMORIES, renderer, U, get look() { return look; } };
+  window.__before = { go, next, prev, setPlaying, state: () => ({ form: closeup ? closeup.form : -1, old: ghost ? ghost.form : -1, place: closeup ? closeup.key : '', next9: ready9 ? ready9.key + (ready9.made ? ' made' : '') : '', words: !!(cine && cine.on) && !subAt && !cineArr, mi, si, playing, stepT, stepDur, waitCam, sea: seaNow, dist: cam.dist, labels: labels.length, arrows: arrows.length, patches: patches.filter((p) => p.w > .5).length, flight: !!flight, drop: Math.round(U.uDropN.value), shores: +U.uShoreOn.value.toFixed(2), fps: Math.round(fps), pr: +prNow.toFixed(2) }), cam, MEMORIES, renderer, U, get look() { return look; } };
   const first = Math.max(0, MEMORIES.findIndex((m) => m.id === Q.get('m')));
   // for building scenes: ?m=<memory>&scene=<name> shows that scene at the memory's place; then __before.near(dx, dz, distance m, pitch, heading, look m, open ground 0/1) sets a close view
   if (Q.get('scene')) MEMORIES[first].scene = Q.get('scene');

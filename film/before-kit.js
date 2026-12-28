@@ -2,7 +2,7 @@
 // with the origin at the place itself on the levelled ground. The engine (before.js) puts the scene's group on the map.
 // Materials use the city's own photographed textures (assets/textures, Poly Haven CC0) and the city's people (assets/life, Quaternius CC0).
 // Things "form out of white": a scene rises from the ground with a white band at its growing edge, like the buildings of the city page.
-import { animal9 } from './before-beasts.js?v=2612281230'; // horse and donkey (28.12.2026)
+import { animal9 } from './before-beasts.js?v=2612281410'; // horse and donkey (28.12.2026)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -80,7 +80,7 @@ function ground9(P, m, clip, t, k) {
   P.mixer.stopAllAction(); const c = clip.clone(); c.tracks = c.tracks.filter((q) => !/Leg|Foot|PoleTarget/.test(q.name)); for (const [b, p, q, s] of keep) { b.position.copy(p); b.quaternion.copy(q); b.scale.copy(s); } P.mixer.clipAction(c).play(); P.mixer.setTime(t); m.position.y -= .335 * ((P.o.h || (P.o.woman ? 1.5 : 1.6)) / 1.6);
 }
 export function createKit() {
-  const group = new THREE.Group(), people = [], movers = [], form = { uForm: { value: 0 }, uBase: { value: 0 }, uTop: { value: 6 }, uHigh: { value: 6 }, uFade: { value: 1 } }; /* uHigh (27.12.2026): the highest point of the scene; what lies above uTop forms in the last part of the same time and is no longer cut away */
+  const group = new THREE.Group(), people = [], movers = [], form = { uForm: { value: 0 }, uBase: { value: 0 }, uTop: { value: 6 }, uHigh: { value: 6 }, uFade: { value: 1 }, uT9: { value: 0 } }; /* uHigh (27.12.2026): the highest point of the scene; what lies above uTop forms in the last part of the same time and is no longer cut away */
   // film edition: in a scene made in small pieces (slow9) people and plants wait until everything else stands, and then come one at a time; their chance numbers are drawn in the same order as before
   const wait9 = [], fresh9 = []; let slow9 = false; const then9 = (p, f) => p.then((g) => (slow9 ? void wait9.push(() => f(g)) : f(g)));
   const work9 = () => { const f = wait9.shift(); if (f) try { f(); } catch (e) { console.error('person or plant', e); } return wait9.length; };
@@ -111,6 +111,55 @@ export function createKit() {
     return hold(formed(new THREE.MeshStandardMaterial({ map, normalMap, aoMap, aoMapIntensity: 1.15, color: col9, roughness: o.rough != null ? o.rough : .95, metalness: 0, side: o.side || THREE.FrontSide })), kind);
   }
   const plain = (color, o = {}) => formed(new THREE.MeshStandardMaterial({ color, roughness: o.rough != null ? o.rough : .9, metalness: o.metal || 0, side: o.side || THREE.FrontSide, transparent: true, opacity: o.opacity != null ? o.opacity : 1 }));
+  // (28.12.2026) water: ripples that run slowly over it, the sky in it where the eye looks along it, the sun on the ripples, the net of light on the ground of a basin, and the ground seen through it. Until then every basin, tank and
+  // stream was a flat sheet of paint. o: color (of deep water), clear (how much of the ground shows through, 0 to 1), wave (how strong the ripples are, 1 = a basin in a light wind), size (how long they are, 1 = about half a metre)
+  function water(o = {}) {
+    const m = formed(new THREE.MeshStandardMaterial({ color: o.color != null ? o.color : 0x2e6f7a, roughness: .2, metalness: 0, side: o.side || THREE.FrontSide, opacity: 1 - (o.clear != null ? o.clear : .2) })), f = m.onBeforeCompile, uW9 = { value: new THREE.Vector4(o.wave != null ? o.wave : 1, 1 / (o.size || 1), o.net != null ? o.net : 1, 0) };
+    m.onBeforeCompile = (sh, rd) => { f(sh, rd); sh.uniforms.uW9 = uW9;
+      sh.vertexShader = sh.vertexShader.replace('varying float vFy;', 'varying float vFy; varying vec3 vWt9;').replace('vFy = (modelMatrix', 'vWt9 = mat3(modelMatrix) * transformed * 1000.;\nvFy = (modelMatrix');
+      sh.fragmentShader = sh.fragmentShader.replace('varying float vFy;', `varying float vFy; varying vec3 vWt9; uniform float uT9; uniform vec4 uW9;
+float h9w(vec2 p) { p = mod(p, 289.); return fract(sin(dot(p, vec2(12.71, 31.17))) * 4375.85); }
+float n9w(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h9w(i), h9w(i + vec2(1., 0.)), f.x), mix(h9w(i + vec2(0., 1.)), h9w(i + vec2(1., 1.)), f.x), f.y); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+{ vec2 p9 = vWt9.xz * uW9.y; float fw9 = length(fwidth(p9)), k9 = uW9.z * (1. - smoothstep(.05, .3, fw9)), t9 = uT9 * .16;
+  float a9 = 1. - abs(2. * n9w(p9 * 2.1 + vec2(t9, t9 * .7) + n9w(p9 * 1.3 - t9) * 1.1) - 1.), b9 = 1. - abs(2. * n9w(p9 * 2.6 + vec2(3.7 - t9 * .8, t9) + n9w(p9 * 1.7 + t9 + 5.) * 1.1) - 1.);
+  diffuseColor.rgb *= 1. + k9 * (1.5 * pow(a9 * b9, 5.) - .1) + .16 * (n9w(p9 * .45 + t9 * .4) - .5); }`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{ vec2 p9 = vWt9.xz * uW9.y; float fw9 = length(fwidth(p9)), t9 = uT9, am9 = uW9.x * (1. - smoothstep(.1, .5, fw9)), w9 = 2. * n9w(p9 * .37), s1 = dot(p9, vec2(.94, .34)) * 7.1 + t9 * 1.7 + w9 * 2.6, s2 = dot(p9, vec2(-.42, .91)) * 10.3 + t9 * 2.1 - w9 * 3.1, s3 = dot(p9, vec2(.63, -.77)) * 16.9 + t9 * 2.9 + w9 * 1.9;
+  vec2 sl9 = vec2(.94, .34) * cos(s1) * .03 + vec2(-.42, .91) * cos(s2) * .028 + vec2(.63, -.77) * cos(s3) * .02 + (vec2(n9w(p9 * 4.3 + vec2(t9 * .5, 0.)), n9w(p9 * 4.3 + vec2(7.3, t9 * .45))) - .5) * .09;
+  normal = normalize(normal - (viewMatrix * vec4(sl9.x, 0., sl9.y, 0.)).xyz * am9); }`)
+        .replace('#include <opaque_fragment>', `{ float fr9 = .035 + .965 * pow(1. - max(dot(normalize(normal), normalize(vViewPosition)), 0.), 5.); outgoingLight = mix(outgoingLight, vec3(.60, .74, .86), min(fr9 * 1.25, .85)); diffuseColor.a = mix(diffuseColor.a, 1., min(1., fr9 * 1.6)); }
+#include <opaque_fragment>`); };
+    m.customProgramCacheKey = () => 'formed-water9'; return m;
+  }
+  // (28.12.2026) the open sea round ships, for a place that is not lit on the map (nobody knows where these fleets met): the running waves of the film's own sea (before.js), which goes over into the white mist from r0 to r1 metres round the middle of the thing
+  function sea(r0, r1) {
+    const m = formed(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 })), f = m.onBeforeCompile, uS9 = { value: new THREE.Vector2(r0, r1) };
+    m.onBeforeCompile = (sh, rd) => { f(sh, rd); sh.uniforms.uS9 = uS9;
+      sh.vertexShader = sh.vertexShader.replace('varying float vFy;', 'varying float vFy; varying vec3 vWt9;').replace('vFy = (modelMatrix', 'vWt9 = mat3(modelMatrix) * transformed * 1000.;\nvFy = (modelMatrix');
+      sh.fragmentShader = sh.fragmentShader.replace('varying float vFy;', `varying float vFy; varying vec3 vWt9; uniform float uT9; uniform vec2 uS9;
+float h9w(vec2 p) { p = mod(p, 289.); return fract(sin(dot(p, vec2(12.71, 31.17))) * 4375.85); }
+float n9w(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h9w(i), h9w(i + vec2(1., 0.)), f.x), mix(h9w(i + vec2(0., 1.)), h9w(i + vec2(1., 1.)), f.x), f.y); }`)
+        .replace('#include <opaque_fragment>', `float sun9 = 1.;
+#if NUM_DIR_LIGHTS > 0
+sun9 = clamp(reflectedLight.directDiffuse.g / max(1e-4, directionalLights[0].color.g * max(dot(normal, directionalLights[0].direction), 0.) * RECIPROCAL_PI), 0., 1.);
+#endif
+#include <opaque_fragment>`)
+        .replace('#include <dithering_fragment>', `#include <dithering_fragment>
+{ vec2 p9 = vWt9.xz, s9 = vec2(0.); float tw9 = uT9, fw9 = fwidth(p9.x) + fwidth(p9.y), jt9 = 5. * n9w(p9 / 31.) + 3. * n9w(p9 / 9.7 + 4.2), am9 = .4 + .6 * (1. - smoothstep(.12, .7, fw9));
+  s9 += vec2(.94, .34) * cos(dot(p9, vec2(.94, .34)) * .698 + tw9 * 2.6 + jt9) * .075 * am9;
+  s9 += vec2(.77, -.64) * cos(dot(p9, vec2(.77, -.64)) * 1.142 + tw9 * 3.3 - jt9 * .7) * .07 * am9;
+  s9 += vec2(.98, -.17) * cos(dot(p9, vec2(.98, -.17)) * 2.027 + tw9 * 4.5 + 1.3 + jt9 * 1.3) * .06 * am9;
+  s9 += vec2(.5, .87) * cos(dot(p9, vec2(.5, .87)) * 3.696 + tw9 * 5.9 + 2.1 - jt9) * .05 * am9;
+  s9 += (vec2(n9w(p9 * 1.9 + vec2(tw9 * .9, 0.)), n9w(p9 * 1.9 + vec2(7.3, tw9 * .8))) - .5) * .24 * (1. - smoothstep(.08, .4, fw9));
+  s9 *= 1. - .8 * smoothstep(.7, 6., fw9);
+  vec3 n9 = normalize(vec3(-s9.x * .6, 1., -s9.y * .6)), e9 = normalize((vec4(vViewPosition, 0.) * viewMatrix).xyz);
+  float fr9 = .03 + .97 * pow(1. - max(dot(n9, e9), 0.), 5.);
+  vec3 wc9 = mix(vec3(.042, .185, .295), vec3(.054, .243, .345), smoothstep(-.2, .24, s9.x + s9.y));
+  wc9 = mix(wc9, vec3(.80, .88, .95), fr9) * mix(.66, 1., sun9) + sun9 * vec3(1., .95, .85) * pow(max(dot(n9, normalize(e9 + normalize(vec3(-.6, .6, .52)))), 0.), 200.) * .6;
+  gl_FragColor.rgb = mix(wc9, vec3(.937, .957, .980), smoothstep(uS9.x, uS9.y, length(p9))); }`); };
+    m.customProgramCacheKey = () => 'formed-sea9'; return m;
+  }
   const add = (o) => { group.add(o); return o; };
   const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); return add(m); };
 
@@ -160,7 +209,7 @@ export function createKit() {
 
   let fadeT = 0, quiet9 = false; /* film edition: a scene can send its people away (a place that is left) */
   function update(dt, formK) {
-    form.uForm.value = formK; fadeT = formK >= .8 && !quiet9 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / (quiet9 ? 2.4 : .5)); // people and plants come once the place has formed, and fade first when it is left
+    form.uT9.value = (form.uT9.value + dt) % 3600; form.uForm.value = formK; fadeT = formK >= .8 && !quiet9 ? Math.min(1, fadeT + dt / 1.2) : Math.max(0, fadeT - dt / (quiet9 ? 2.4 : .5)); // people and plants come once the place has formed, and fade first when it is left
     for (const P of people) {
       P.g.visible = fadeT > 0; if (!P.mixer) continue; if (P.o.stone == null) P.mixer.update(dt);
       if ((P.n9 = (P.n9 || 0) - 1) < 0) { P.n9 = 11; P.mats = []; P.model.traverse((c) => { if (c.isMesh) P.mats.push(...[].concat(c.material)); }); } for (const mm of P.mats) mm.opacity = fadeT; /* film edition: looked up every twelfth picture (a scene may give a figure a tool) */
@@ -176,6 +225,6 @@ export function createKit() {
   function dispose() { group.traverse(drop); }
   // an animal of the city's figures ('donkey', 'horse'): o as for a person, with h = its height in metres
   const animal = (name, o) => animal9(self9, name, o); // (28.12.2026) made by ourselves; the block figures of the library are not used any more
-  const self9 = { THREE, group, form, mat, plain, formed, add, mesh, shadow, person, animal, prop, rnd, each: (f) => movers.push(f), update, dispose, quiet: (v) => { quiet9 = !!v; }, drop, slow: (v) => { slow9 = !!v; }, work: work9, fresh: fresh9, get waiting() { return wait9.length; } };
+  const self9 = { THREE, group, form, mat, plain, water, sea, formed, add, mesh, shadow, person, animal, prop, rnd, each: (f) => movers.push(f), update, dispose, quiet: (v) => { quiet9 = !!v; }, drop, slow: (v) => { slow9 = !!v; }, work: work9, fresh: fresh9, get waiting() { return wait9.length; } };
   return self9;
 }
