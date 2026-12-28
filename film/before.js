@@ -6,17 +6,17 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612272346';
-import { buildGlyph } from './before-glyphs.js?v=2612272346'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612272346';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612272346';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612272346'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612272346'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612272346'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612272346'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612272346'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612272346';
-import { FILM_SOURCES } from './before-sources.js?v=2612272346';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612280855';
+import { buildGlyph } from './before-glyphs.js?v=2612280855'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612280855';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612280855';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612280855'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612280855'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612280855'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612280855'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612280855'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612280855';
+import { FILM_SOURCES } from './before-sources.js?v=2612280855';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -58,7 +58,7 @@ const FILM_SCENES = {
   wells: { scene: 'well', near: { 2: [0, .3, 9, 14, 0, -2.2, 1, [1]], 3: [-3.5, .3, 44, 9, 0, -9.6, 1, [4, 9]] } },
   'kingdom-ties': { scene: 'irini', near: { 1: [3.6, .6, 27, 32, 128, .7, 0, [0, 1, 4, 5]] } },
   forts: { scene: 'nitovikla', near: { 1: [-12, -16, 115, 15, 143, [4], 0, [0, 1, 3]], 2: [84, 92, 760, 31, -19, 14, 0, [0, 1, 2, 3, 4, 5]] }, by: { 2: ['nikolidhes', 1] } },
-  salamis: { scene: 'salamis', near: { 1: [1, 9, 26, 30, -116, 3.1, 0, [0, 1, 2]], 2: [4.2, -.3, 6.5, 26, -60, 1.9, 0, [3, 4]] } },
+  salamis: { scene: 'salamis', near: { 1: [1, 9, 26, 30, -116, 3.1, 0, [0, 1, 2]], 2: [3.95, -.62, 5.2, 24, -45, 2.05, 0, [3, 4, 15, 16]] } },
   maroni: { scene: 'maroni', near: { 1: [-3, 3, 66, 34, -34, [2], 0, [0, 3, 9]], 2: [428, 325, 290, 25, -41, [2], 0, [4, 6, 7]] } },
   opheltas: { scene: 'opheltas', near: { 0: [-.35, -2.0, 2.6, 22, 45, 1.15, 0, [0, 1]], 1: [-.76, -1.925, .165, 4, 315, 1.464, 0, [3, 4, 5, 6, 7, 8]] } },
   cat: { scene: 'shillourokambos', near: { 1: [2.75, 4.06, 3.5, 56, -35, .1, 0, [0, 1]], 2: [34, 20, 230, 38, 14, 0, 0, [2, 3, 5, 6, 7]], 3: [31, 13, 36, 30, 40, .5, 0, [3]] } },
@@ -86,7 +86,7 @@ const FILM_SCENES = {
   crosses: { scene: 'westcoast', near: { 0: [-25, -25, 400, 32, -82, 0, 0, [2, 3, 4, 5, 0]], 1: [1.93, 13.76, .47, 30, -90, 9.15, 0, [1]], 2: [.0, .016, .2, 46, -8, .074, 0, [0]] }, by: { 2: ['erimichisel', 1] } },
   'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 43, -62, 56, 0, [0, 1, 2, 3, 4, 8]], /* (27.12.2026) steep enough to look down into the valley: with the far plateau at its true height the stream lay hidden behind its edge */ 1: [0, -.2, 5.2, 28, 0, -1.03, 1, [0, 1, 2, 3]], 2: [-1.57, -1.87, .86, 60, -14, .07, 0, [0, 1]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3, 4, 5]] }, by: { 1: ['souskioutomb', 0], 2: ['lembalady', 1], 3: ['hoard', 1] } },
   aetokremnos: { scene: 'aetokremnos', near: { 1: [0, -1.5, 19, 32, 45, 43.3, 0, [0, 1, 3]], 2: [2, -1.5, 34, 20, 95, 43.6, 0, [1, 2]] } },
-  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 4, 24, 40, -16, .2, 1, [2, 0, 3]], 2: [.85, 1.7, 1.15, 45, 10, -.05, 1, [1]] } },
+  asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 4, 24, 40, -16, .2, 1, [2, 0, 3]], 2: [.95, 1.74, 1.02, 42, 6, .0, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [80, -80, 460, 30, 326, 6, 0, [0, 1, 2, 6]], 1: [20, -40, 170, 30, 236, 6, 0, []], 2: [20, 0, 720, 32, 18, 0, 0, [4, 1, 2, 3]] }, by: { 2: ['pyla', 1] } },
   uluburun: { scene: 'uluburun', by: { 2: ['gelidonya', 1] }, near: { 0: [0, 0, 36, 17, 52, 2.5, 0, [3]], 1: [.3, .4, 9.5, 44, 8, .6, 0, [0, 1]], 2: [.5, .8, 8.5, 22, 0, -26.5, 0, [0, 1, 2]] } },
   hittites: { scene: 'hittiteships', near: { 2: [0, 0, 105, 19, 0, 4.5, 0, [0, 1]] } },
@@ -160,7 +160,7 @@ for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f)
 // sentence of the shared story: { memory: [after which sentence, text, view as in FILM_SCENES, [scene, place]] }. Put in last, so that all numbers above mean the shared story.
 const FILM_STEPS = {
   uluburun: [[1, 'Each ingot weighs about 24 kg, as much as a child of eight. They lie in rows, layer on layer, in the middle of the ship and in its stern.', [-4.6, -.5, 2.6, 50, 20, 1.75, 0, [2, 4]], null, 'The ship of Uluburun', 'About 1320 BC'],
-    [1, 'In 1982 a sponge diver sees ingots on the sea floor. The ship lies 44 to 52 m down, on a steep rocky slope. The ingots still lie in rows, and the large jars from Cyprus stand half in the sand.', [0, 1.5, 12, 13, 75, -47.5, 0, [0, 1, 2, 3]], ['uluburunfloor', 0], 'Uluburun, under the sea', 'About 1320 BC']],
+    [1, 'In 1982 a sponge diver sees ingots on the sea floor. The ship lies 44 to 52 m down, on a steep rocky slope. The ingots still lie in rows, and the large jars from Cyprus stand half in the sand.', [0, 1.5, 12, 13, 75, -47.5, 0, [0, 1, 3]], ['uluburunfloor', 0], 'Uluburun, under the sea', 'About 1320 BC']],
   crosses: [2, 'Copper will make the island rich.', [-.01, .02, 1.1, 38, -25, .07, 0, [0]], ['erimichisel', 1], 'Erimi'],
   walls: [[0, 'A town wall is as high as a house of two floors and as thick as a small room is wide. At Idalion the wall of the lower town is 4.25 m thick, with a bastion 8.25 m across, and on the west terrace it still stands 7.8 m high.', [-38, -4, 48, 11, 180, [4], 0, [0, 1, 2, 3]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms'],
     [0, 'The builders first lay a foot of two faces of big stones with rubble between. On it they build with bricks of mud and straw, dried in the sun, course on course. At Kition such a wall, 2.4 m thick, carried three courses of brick that are still there.', [16, -6, 40, 21, 160, 3, 0, [4, 5, 6, 7]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms']],
@@ -218,6 +218,7 @@ const FILM_STEPS = {
   /*/maroni*//*forts*/forts: [1, 'The fort is a square of 40 by 36 m round a court. Its gate lies between two towers, and whoever comes in must turn to the left. One tower holds a cistern more than 7 m deep; inside are a kitchen with its hearth and rooms along the walls.', [2, -4, 64, 44, 150, [3], 0, [1, 2, 3, 4]], null, 'Nitovikla'],
   /*/forts*/salamis: [[0, 'Their burial ground lies on the flat plain west of the town. When a funeral is over, the passage to the tomb is filled in and a mound of earth is raised over it.', [-8, -14, 125, 26, -105, 0, 0, [5, 6, 7, 8]], null, 'Salamis', 'About 700 BC'],
     [1, 'The diggers found the horses where they fell. In the passage of the next tomb lay the skeletons of two horses, still side by side under their yoke. Half a metre higher lay six more, from a second funeral.', [-21.1, -71.9, 15.6, 34, 72, [.6], 0, [9, 10]], null, 'Salamis', 'As the diggers found it'],
+    [2, 'In the same tomb lay a bed covered with plaques of ivory. Its headboard is carved with rows of figures in the style of Egypt.', [3.05, -2.6, 2.3, 24, -22, 1.42, 0, [15]], null, 'Salamis', 'About 700 BC'],
     [2, 'A hundred years later one king is buried under a mound of earth 60 m across and 10 m high, as high as a house of three floors.', [-110, -176, 115, 14, -137, 3, 0, [11, 12]], null, 'Salamis', 'About 600 BC'],
     [2, 'Inside the mound, above the porch of the tomb, the builders raised a dome of sun-dried brick shaped like a beehive, 9.4 m across.', [-128, -198, 36, 24, 8, 2.5, 0, [13, 14]], null, 'Salamis', 'About 600 BC']] };
 { const m = MEMORIES.find((q) => q.id === 'copper-roads'); /* (26.12.2026) the mine of the film's first two sentences is Kokkinoyia near Mitsero, 12.5 km west-north-west of Tamassos (Kassianidou 2004: 'located 12 km north-west of Tamassos'; a mapped adit of the Mitsero mines). It becomes the first place of the memory in the film, so that the scene stands there on opened ground; the sign of the memory stays over Tamassos */
@@ -1135,7 +1136,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612272346')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612280855')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
