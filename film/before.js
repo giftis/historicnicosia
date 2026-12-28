@@ -6,18 +6,18 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281539';
-import { buildGlyph } from './before-glyphs.js?v=2612281539'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281539';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281539';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281539'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612281539'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612281539'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612281539'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612281539'; // memories of the film's own, after the last of the shared story
-import { createLook } from './before-look.js?v=2612281539'; // the line of time, and looking around in a place (28.12.2026)
-import { createCinema } from './before-cinema.js?v=2612281539';
-import { FILM_SOURCES } from './before-sources.js?v=2612281539';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281548';
+import { buildGlyph } from './before-glyphs.js?v=2612281548'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281548';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281548';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281548'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612281548'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612281548'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612281548'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612281548'; // memories of the film's own, after the last of the shared story
+import { createLook } from './before-look.js?v=2612281548'; // the line of time, and looking around in a place (28.12.2026)
+import { createCinema } from './before-cinema.js?v=2612281548';
+import { FILM_SOURCES } from './before-sources.js?v=2612281548';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -374,6 +374,8 @@ void main() {
 
   // which blocks of the picture are unlocked: one dot of a small picture per block of 0.7 km (kept up to date by stepPatches)
   const float CS = .7; float m = texture2D(uMask, (floor(vW.xz / CS) - uMaskBox.xy + .5) * uMaskBox.zw).r;
+  if (uNear > .002) { vec2 p9 = vW.xz / CS - .5, i9 = floor(p9) - uMaskBox.xy + .5, f9 = fract(p9); f9 = f9 * f9 * (3. - 2. * f9); // film edition (28.12.2026): seen from a place the opened land passes softly into the mist (at the horizon its blocks stood as square tiles)
+    m = mix(m, mix(mix(texture2D(uMask, i9 * uMaskBox.zw).r, texture2D(uMask, (i9 + vec2(1., 0.)) * uMaskBox.zw).r, f9.x), mix(texture2D(uMask, (i9 + vec2(0., 1.)) * uMaskBox.zw).r, texture2D(uMask, (i9 + 1.) * uMaskBox.zw).r, f9.x), f9.y), uNear); }
   float gr = max(lineG(vW.x, fwX, 20., 1.), lineG(vW.z, fwZ, 20., 1.)) * .55 + max(lineG(vW.x, fwX, 100., 1.3), lineG(vW.z, fwZ, 100., 1.3)) * .7;
   vec3 lk = vec3(0.), un = vec3(0.); // each of the two is worked out only where it shows
 
@@ -458,8 +460,8 @@ void main() {
   un = mix(un, vec3(.98), (1. - smoothstep(.5, 2.4, cd)) * (1. - isLand * .5) * .8 * sf9);
   }
 
-  vec3 colr = mix(lk, un, m);
-  float bl = max(lineG(vW.x, fwX, CS, 1.), lineG(vW.z, fwZ, CS, 1.)) * smoothstep(0., .12, m) * (1. - smoothstep(.85, 1., m));
+  vec3 colr = mix(mix(lk, mist, uNear), un, m);
+  float bl = max(lineG(vW.x, fwX, CS, 1.), lineG(vW.z, fwZ, CS, 1.)) * smoothstep(0., .12, m) * (1. - smoothstep(.85, 1., m)) * (1. - uNear);
   colr = mix(colr, cyan, bl * .55);
 
   // today's coast as a dashed line while the sea stands at another level
@@ -1163,7 +1165,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612281539')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612281548')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
