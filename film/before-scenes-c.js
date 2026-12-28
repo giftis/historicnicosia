@@ -4,17 +4,17 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, pebble9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281043';
-import { KITION_WALLS } from './before-plans.js?v=2612281043';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281043';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612281043';
-import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281043';
-import { DIONYSOS } from './before-plan-dionysos.js?v=2612281043';
-import { VILLA } from './before-plan-villa.js?v=2612281043';
-import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281043';
-import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281043';
-import { VOUNI } from './before-plan-vouni.js?v=2612281043';
-import { STOPS9, add9 } from './before-steps.js?v=2612281043';
+import { SCENES, MORE9, pebble9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281136';
+import { KITION_WALLS } from './before-plans.js?v=2612281136';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281136';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612281136';
+import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281136';
+import { DIONYSOS } from './before-plan-dionysos.js?v=2612281136';
+import { VILLA } from './before-plan-villa.js?v=2612281136';
+import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281136';
+import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281136';
+import { VOUNI } from './before-plan-vouni.js?v=2612281136';
+import { STOPS9, add9 } from './before-steps.js?v=2612281136';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -610,16 +610,16 @@ SCENES.kourionrome = function (K) {
     const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
     for (const R of RIBS) { const tb = R.tombs; if (!tb.length) continue;
       /* the line of the face: through the marks, carried on straight at both ends until the face has died away */
-      let line = tb.map((c) => [c.x, c.z]); if (line.length === 1) { const c = tb[0]; line = [[c.x - c.oz * 6, c.z + c.ox * 6], [c.x + c.oz * 6, c.z - c.ox * 6]]; }
+      let line = tb.map((c) => [c.x, c.z]); if (line.length === 1) { const c = tb[0]; line = [[c.x - c.oz * 4, c.z + c.ox * 4], [c.x + c.oz * 4, c.z - c.ox * 4]]; }
       { const a = line[0], b = line[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = line.length, c = line[n - 2], d = line[n - 1], l2 = Math.hypot(d[0] - c[0], d[1] - c[1]); line = [[a[0] - (b[0] - a[0]) / l * 16, a[1] - (b[1] - a[1]) / l * 16], ...line, [d[0] + (d[0] - c[0]) / l2 * 16, d[1] + (d[1] - c[1]) / l2 * 16]]; }
       const smp = []; let sAcc = 0; for (let i = 0; i + 1 < line.length; i++) { const a = line[i], b = line[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 1.1)); for (let k = 0; k < n; k++) { const t = k / n; smp.push({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, s: sAcc + l * t }); } sAcc += l; if (i === line.length - 2) smp.push({ x: b[0], z: b[1], s: sAcc }); }
       const ref = tb[Math.floor(tb.length / 2)];
       smp.forEach((q, i) => { const a = smp[Math.max(0, i - 2)], b = smp[Math.min(smp.length - 1, i + 2)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; let ox = dz / l, oz = -dx / l; let near = ref, dm = 1e9; for (const c of tb) { const d = Math.hypot(c.x - q.x, c.z - q.z); if (d < dm) { dm = d; near = c; } } if (ox * near.ox + oz * near.oz < 0) { ox = -ox; oz = -oz; } q.ox = ox; q.oz = oz; q.dd = dm;
-        q.yb = yM(q.x + ox * 1.6, q.z + oz * 1.6); q.yt = yM(q.x - ox * BK, q.z - oz * BK); q.Hf = Math.max(6.5, q.yt - q.yb) * sm(0, 12, q.s) * sm(0, 12, sAcc - q.s); q.ok = q.Hf > .5; });
-      const pos = [], uv = [], ix = [], NR = FR.length + 2; let prev = -1;
+        q.yb = yM(q.x + ox * 1.6, q.z + oz * 1.6); q.yt = yM(q.x - ox * BK, q.z - oz * BK); q.near = 1 - sm(2.6, 8.5, dm); q.Hf = Math.max(6.5 * q.near, q.yt - q.yb) * sm(0, 9, q.s) * sm(0, 9, sAcc - q.s); q.ok = q.Hf > .35; }); /* (28.12.2026) away from the doors the face is only as high as the hill behind it: its ends stood in the open air as pointed slabs */
+      const pos = [], uv = [], ix = [], LB9 = [1.3, 2.9, 4.6, 6.3, 7.8, 9.6], NR = FR.length + LB9.length; let prev = -1;
       smp.forEach((q, i) => { if (!q.ok) { prev = -1; return; } const H = q.Hf + .5, lean = Math.min(.9, H * .07), base = pos.length / 3;
         FR.forEach((f, j) => { const h = H * f, flat = j === 0 || j === FR.length - 1 || (q.dd < 1.7 && h < 3.1), jt = flat ? 0 : (hash(i * .37 + j, j * 1.7 + i) - .5) * .7 * Math.min(1, q.Hf / 5), off = -lean * f * f + jt, y = q.yb - .5 + h; pos.push(q.x + q.ox * off, y, q.z + q.oz * off); uv.push(q.s / 6, y / 6); });
-        { const tx = q.x - q.ox * 6.2, tz = q.z - q.oz * 6.2, bx2 = q.x - q.ox * 10.8, bz2 = q.z - q.oz * 10.8; pos.push(tx, Math.max(yM(tx, tz) + .06, q.yb + q.Hf - 1), tz, bx2, yM(bx2, bz2) - .7, bz2); uv.push(q.s / 6, (q.yb + q.Hf + 6) / 6, q.s / 6, (q.yb + q.Hf + 11) / 6); }
+        { const top = q.yb + q.Hf, gb = yM(q.x - q.ox * 7.8, q.z - q.oz * 7.8) + .3; LB9.forEach((b, j) => { const tx = q.x - q.ox * b, tz = q.z - q.oz * b, g = yM(tx, tz), last = j === LB9.length - 1; pos.push(tx, last ? g - 1.1 : Math.max(g + .12, top + (gb - top) * sm(0, 7.8, b) + (hash(i * .73 + j * 2.1, j * .9 + i * .31) - .5) * .5 * Math.min(1, q.Hf / 5)), tz); uv.push(q.s / 6, (top + b) / 6); }); } /* the ledge of rock behind the edge, broken like the face; two long points here made it look like a row of teeth */
         if (prev >= 0) for (let j = 0; j + 1 < NR; j++) { const a = prev + j, b = prev + j + 1, c = base + j, d = base + j + 1; ix.push(a, c, b, b, c, d); }
         prev = base; });
       if (ix.length) { const g0 = new T.BufferGeometry(); g0.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g0.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g0.setIndex(ix); const g = g0.toNonIndexed(); g.computeVertexNormals(); K.mesh(g, rockM, 0, 0, 0); }
