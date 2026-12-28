@@ -6,18 +6,18 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281000';
-import { buildGlyph } from './before-glyphs.js?v=2612281000'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281000';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281000';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281000'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612281000'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612281000'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612281000'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612281000'; // memories of the film's own, after the last of the shared story
-import { createLook } from './before-look.js?v=2612281000'; // the line of time, and looking around in a place (28.12.2026)
-import { createCinema } from './before-cinema.js?v=2612281000';
-import { FILM_SOURCES } from './before-sources.js?v=2612281000';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281043';
+import { buildGlyph } from './before-glyphs.js?v=2612281043'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281043';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281043';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281043'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612281043'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612281043'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612281043'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612281043'; // memories of the film's own, after the last of the shared story
+import { createLook } from './before-look.js?v=2612281043'; // the line of time, and looking around in a place (28.12.2026)
+import { createCinema } from './before-cinema.js?v=2612281043';
+import { FILM_SOURCES } from './before-sources.js?v=2612281043';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -362,7 +362,7 @@ void main() {
   // every slope of the picture is taken here, before the branches below
   float fwH = fwidth(h), fwH0 = fwidth(h0), fwX = fwidth(vW.x), fwZ = fwidth(vW.z), fwD = fwidth(vW.x + vW.z);
 #ifdef ISLAND
-  vec2 gm = vW.xz * 1000., gmx = dFdx(gm), gmy = dFdy(gm);
+  vec2 gm = vN9, gmx = dFdx(gm), gmy = dFdy(gm);
 #endif
   float land = h - uSea, gw = max(fwH, 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw, sf9 = 1.;
   if (uLandOn > .5) { vec2 l9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (l9.x > .06 && l9.x < .94 && l9.y > .06 && l9.y < .94) { float t9 = texture2D(uLand, l9).r, s9 = (t9 - .5) * uLandK, q9 = max(1e-4, (fwX + fwZ) * 620.), a9 = smoothstep(.40, .49, abs(t9 - .5)); isLand = mix(smoothstep(-.8, .8, s9 / q9), step(.5, t9), a9); cd = mix(abs(s9) / q9, 40., a9); sf9 = 1. - smoothstep(1.2, 5., abs(s9)); } } /* (a9: away from the shore the small picture says land or sea outright; measured against a dot of the screen that covers 50 m of ground it came out half sea) */
@@ -820,12 +820,12 @@ function high9(K) {
 function* steps9(r) {
   const K = r.K, S = r.S || (yield* make9(K, r.key)); r.S = S; if (STOPS9.now()) yield;
   if (S.land) { r.shore = yield* shore9.it({ S, K }); renderer.initTexture(r.shore.landTex); }
-  r.sheet = sheet9(K, S); K.group.traverse((o) => { if (o.isMesh && !o.userData.noShadow) o.castShadow = o.receiveShadow = true; }); K.high9 = Q0.get('high') === '0' ? 0 : high9(K); r.made = true; yield 1;
+  r.sheet = sheet9(K, S); K.group.traverse(cast9); K.high9 = Q0.get('high') === '0' ? 0 : high9(K); r.made = true; yield 1;
   const done = new Set(), pairs = new Map();
   for (;;) {
     while (K.waiting) { K.work(); yield; } // its people and plants, one at a time
     const list = [], late = K.fresh.splice(0); for (const q of late) q.visible = false; // (they are not shown before they are ready; what comes from the network when the scene is already open goes the same way)
-    K.group.traverse((o) => { if (o.material && !done.has(o)) { done.add(o); list.push(o); if (o.isMesh && !o.userData.noShadow && !o.userData.shadow) o.castShadow = o.receiveShadow = true; } });
+    K.group.traverse((o) => { if (o.material && !done.has(o)) { done.add(o); list.push(o); cast9(o); } });
     if (!list.length) { r.done = true; yield 1; continue; } r.done = false; for (const o of list.slice()) { const f = sides9(o, pairs); if (f) { done.add(f); list.push(f); } }
     for (const t = performance.now(); performance.now() - t < 8000 && list.some((o) => [].concat(o.material).some((m) => m.userData.wait9 > 0));) yield 1; // a photograph that is still on its way changes the program of its surface: it is waited for
     for (const o of list) yield program9(o) ? 1 : 0;
@@ -862,7 +862,7 @@ function* common9() {
   for (const photos of [false, true]) {
     if (photos) for (const t = performance.now(); performance.now() - t < 60000 && PHOTOS9.some((p) => !p.done9);) yield 0;
     const K = createKit(), left = samples9(K, photos).map((o) => ({ o, need: [] }));
-    for (const q of left) { if (!q.o.userData.shadow) q.o.castShadow = true; for (const f of [program9, shade9]) { f(q.o); q.need.push(...waits9); waits9.clear(); yield 2; } }
+    for (const q of left) { if (!q.o.userData.shadow && !q.o.userData.floor9 && !q.o.userData.noShadow) q.o.castShadow = true; for (const f of [program9, shade9]) { f(q.o); q.need.push(...waits9); waits9.clear(); yield 2; } }
     while (left.length) {
       const i = left.findIndex((q) => q.need.every((p) => p.isReady())); if (i < 0) { yield 0; continue; } const { o, need } = left.splice(i, 1)[0];
       for (const p of need) if (!p.asked9) { p.asked9 = 1; p.getUniforms(); yield 0; }
@@ -915,12 +915,15 @@ function leaveScene() {
   ghost.d0 = Math.max(cam.dist * 2.5, .15); ghost.d1 = 2.4; // it sinks while the camera climbs from d0 to d1 (km): seen going, until it is too small to see
 }
 function dropScene(c) { if (!c) return; if (c === ghost) ghost = null; scene.remove(c.K.group); bin9.push(c.K); if (c.landTex) { if (U.uLand.value === c.landTex) { U.uLandOn.value = 0; U.uLand.value = LAND0; } c.landTex.dispose(); } }
+const V9 = new THREE.Vector3(), cast9 = (o) => { if (!o.isMesh || o.userData.noShadow || o.userData.shadow) return; o.receiveShadow = true; if (o.userData.floor9 == null) o.userData.floor9 = floor9(o) ? 1 : 0; o.castShadow = !o.userData.floor9; };
+function floor9(o) { // a floor or a path made as one thin sheet that is drawn from both sides: it lies on the ground, so it throws no shadow (on itself it threw one, in fine stripes)
+  const m = [].concat(o.material)[0], g = o.geometry; if (!m || m.side !== THREE.DoubleSide || o.isInstancedMesh || o.isSkinnedMesh || !g || !g.attributes.normal) return false; const n = g.attributes.normal, st = Math.max(1, Math.floor(n.count / 80)); let y = 0, k = 0; for (let i = 0; i < n.count; i += st) { V9.fromBufferAttribute(n, i).applyQuaternion(o.quaternion); y += Math.abs(V9.y); if (Math.abs(V9.y) < .8) return false; k++; } if (y / k < .95) return false; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; return (o.rotation.x ? 0 : b.max.y) * o.scale.y + o.position.y < .5 && Math.max(b.max.x - b.min.x, b.max.z - b.min.z, b.max.y - b.min.y) > 1; }
 function drawScene(c, dt) {
   const y0 = (c.h + (c.S.lift || 0)) * ex() * .001, near = cam.dist < 2.5 && (c !== closeup || c.shown); // film edition: a scene on a hill of its own (Khirokitia) stands lifted by the height of that hill (S.lift, metres); the land round it stays levelled at the scene's foot (c.h), and its views give their heights from that foot
   c.K.group.position.set(c.fx, y0, c.fz); c.K.group.visible = near; c.K.form.uBase.value = y0; c.K.form.uTop.value = c.S.top || 4; c.K.form.uHigh.value = Math.max(c.S.top || 4, (c.K.high9 || 0) + .5);
   c.cut = clamp(c.cut + (c.cutOn && c.form >= 1 ? dt / 1.8 : -dt / 1.2), 0, 1); // the ground opens after the place has formed, and closes again
   c.K.form.uFade.value = 1; c.K.update(realDt, c.form); if (c.S.update) c.S.update(realDt, c.form, c.si != null ? c.si : si, c.cut, c.id);
-  if ((c.look9 = (c.look9 || 0) - 1) < 0) { c.look9 = 9; c.cut9 = []; c.K.group.traverse((o) => { if (o.userData.below || o.userData.closedOnly) c.cut9.push(o); if (o.isMesh && !o.castShadow && !o.userData.shadow && !o.userData.noShadow) { o.castShadow = o.receiveShadow = true; } }); }
+  if ((c.look9 = (c.look9 || 0) - 1) < 0) { c.look9 = 9; c.cut9 = []; c.K.group.traverse((o) => { if (o.userData.below || o.userData.closedOnly) c.cut9.push(o); if (o.isMesh && !o.castShadow && !o.userData.shadow && !o.userData.noShadow && !o.userData.floor9) cast9(o); }); }
   for (const o of c.cut9) o.visible = o.userData.below ? c.cut > .02 : c.cut <= .02;
   if (c.shG) c.shG.material.opacity = .56 * smooth(c.form * 1.2 - .2); if (SUN && (c === closeup || !closeup)) { const f9 = sunFit.own === c ? sunFit : null, r9 = f9 ? f9.r : .075, ld9 = Math.max(.3, r9 * 1.6 + .1); SUN.target.position.set(f9 ? f9.x : c.fx, y0 + (f9 && f9.y || 0), f9 ? f9.z : c.fz); SUN.position.copy(SUN.target.position).addScaledVector(SUN_DIR, ld9);
     if (SUN.userData.r9 !== r9) { SUN.userData.r9 = r9; const sc = SUN.shadow.camera, tx9 = 2 * r9 / 2048; sc.left = sc.bottom = -r9; sc.right = sc.top = r9; sc.near = Math.max(.005, ld9 - r9 * 1.5 - .03); sc.far = ld9 + r9 * 1.5 + .03; sc.updateProjectionMatrix(); SUN.shadow.normalBias = tx9 * .6; SUN.shadow.bias = -tx9 * .18 / (sc.far - sc.near); } } // what lies under the ground shows only while it is open
@@ -1146,7 +1149,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612281000')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612281043')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

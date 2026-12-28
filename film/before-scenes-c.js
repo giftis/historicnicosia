@@ -4,17 +4,17 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281000';
-import { KITION_WALLS } from './before-plans.js?v=2612281000';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281000';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612281000';
-import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281000';
-import { DIONYSOS } from './before-plan-dionysos.js?v=2612281000';
-import { VILLA } from './before-plan-villa.js?v=2612281000';
-import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281000';
-import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281000';
-import { VOUNI } from './before-plan-vouni.js?v=2612281000';
-import { STOPS9, add9 } from './before-steps.js?v=2612281000';
+import { SCENES, MORE9, pebble9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281043';
+import { KITION_WALLS } from './before-plans.js?v=2612281043';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281043';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612281043';
+import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281043';
+import { DIONYSOS } from './before-plan-dionysos.js?v=2612281043';
+import { VILLA } from './before-plan-villa.js?v=2612281043';
+import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281043';
+import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281043';
+import { VOUNI } from './before-plan-vouni.js?v=2612281043';
+import { STOPS9, add9 } from './before-steps.js?v=2612281043';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -1540,7 +1540,7 @@ MORE9.kition = function (K) {
   box(2.2, 5.2, .5, 7.6, 0, .45, rub); box(8.45, 7.2, .5, 4.6, 0, .45, rub);
   { const q = P(5.3, 2.9), fire = K.plain(0xff8a3a, { rough: 1 }); const ring = K.mesh(new T.CylinderGeometry(.55, .6, .28, 14, 1, true), st.lime2, q[0], .14, q[1]); const top = new T.RingGeometry(.4, .55, 14); top.rotateX(-PI / 2); K.mesh(top, st.lime, q[0], .28, q[1]); const coal = new T.CircleGeometry(.4, 14); coal.rotateX(-PI / 2); K.mesh(coal, fire, q[0], .2, q[1]).userData.noShadow = 1;
     for (const [u, v] of [[6.15, 3.3], [6.3, 2.6]]) { const b = P(u, v); K.mesh(new T.CylinderGeometry(.14, .09, .16, 10), K.plain(0xb9835c, { rough: 1 }), b[0], .08, b[1]); }
-    let sd = 5; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, slag = K.plain(0x4a433e, { rough: 1 }), list = []; for (let i = 0; i < 26; i++) { const a = rn() * TAU, r = Math.sqrt(rn()) * .7, b = P(6.3 + Math.cos(a) * r, .95 + Math.sin(a) * r * .7), s = .1 + rn() * .14; list.push([b[0], s * .45 + (.7 - r) * .22, b[1], rn() * 3, s, s * .8, s]); } many9(K, new T.DodecahedronGeometry(1, 0), slag, list); }
+    let sd = 5; const rn = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, slag = K.plain(0x4a433e, { rough: 1 }), list = []; for (let i = 0; i < 26; i++) { const a = rn() * TAU, r = Math.sqrt(rn()) * .7, b = P(6.3 + Math.cos(a) * r, .95 + Math.sin(a) * r * .7), s = .1 + rn() * .14; list.push([b[0], s * .45 + (.7 - r) * .22, b[1], rn() * 3, s, s * .8, s]); } many9(K, pebble9(T, 1, 0), slag, list); }
   /* the south front: a podium, on it the seven upright blocks, and on their outer faces the ships, scratched small (most 18 to 40 cm long) */
   box(13, -20.86, 20.9, .7, 0, .3, blockM);
   { const ends = [2.94, 6.05, 9.08, 12.12, 15.09, 17.85, 20.27, 23.1], count = [1, 3, 5, 1, 4, 2, 3], PX = 200; let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

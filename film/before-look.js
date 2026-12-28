@@ -102,7 +102,7 @@ export function createLook(A) {
   const label = (L) => (L && L.at && L.at[3] && !/football pitch/.test(L.at[3]) ? L.at[3] : '');
   function fill() { // what stands in the panel: the place, what is there, and the other places of the same memory
     const m = M[A.mi], g = here(), c = A.closeup; if (!m) return; pt.textContent = ''; pl.textContent = ''; pt.append(el('small', '', 'Looking around'), el('b', '', g ? g.name : m.where ? m.where[0] : m.title), el('span', '', (g ? g.when : m.when) + '  ·  ' + m.title)); panel.style.setProperty('--g', colour(m));
-    if (g && c) { const seen = new Map(); for (const k of g.steps) { const la = m.steps[k].lab9; c.labels.forEach((L, i) => { const t = label(L); if (t && !seen.has(t) && (!la || !la.length || la.includes(i))) seen.set(t, [k, i]); }); }
+    if (g && c) { const seen = new Map(); for (const k of g.steps) { const la = m.steps[k].lab9; c.labels.forEach((L, i) => { const t = label(L); if (!t || t.length < 4 || (la && la.length && !la.includes(i))) return; /* (single signs of writing are not things to go to) */ const n = la && la.length ? la.length : 99, was = seen.get(t); if (!was) seen.set(t, [k, i, n]); else if (n < was[2]) { was[0] = k; was[1] = i; was[2] = n; } /* the sentence that names the fewest things tells of this one */ }); }
       if (seen.size) { pl.append(el('h4', '', 'What is here')); for (const [t, [k, i]] of seen) { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { b.blur(); pick(k, i); }; b._k = k; b._i = i; pl.append(b); } } }
     const other = ofMem(A.mi).filter((q) => q !== g); if (other.length) { pl.append(el('h4', '', 'Also in this memory')); for (const q of other) { const b = el('button', '', q.name); b.type = 'button'; b.onclick = () => { b.blur(); place(q); }; pl.append(b); } }
     mark(); moved();
@@ -121,7 +121,9 @@ export function createLook(A) {
   const eye = (v) => { const y = A.groundY(v.x, v.z) + (v.look || 0), p = v.pitch * RAD, h = v.head * RAD; return new THREE.Vector3(v.x - Math.sin(h) * v.dist * Math.cos(p), y + v.dist * Math.sin(p), v.z + Math.cos(h) * v.dist * Math.cos(p)); };
   function pick(k, i) {
     const m = M[A.mi], st = m.steps[k]; if (!st) return; if (k !== A.si) A.go(A.mi, k); const c = A.closeup, L = c && c.labels[i]; sel = { k, i }; if (!L) { fill(); return; }
-    const v = A.view(st.cam), e = eye(v), P = A.worldOf(L); const d0 = P.distanceTo(e); P.y -= Math.min(.03 * d0, .0012); const d = P.clone().sub(e), D = d.length(), n = clamp(D * .46, .0013, 1.5), pitch = clamp(Math.asin(clamp(-d.y / D, -1, 1)) / RAD, 5, 84), head = Math.atan2(d.x, -d.z) / RAD;
+    { const la = st.lab9, w = A.view(st.cam); if (w.dist < .0065 && la && la.length && la.length < 4) { A.flyTo({ ...w, dist: w.dist * .9 }, 1.9); want = null; if (!pl.querySelector('button')) fill(); else mark(); return; } } // a small thing has a picture of its own already
+    // in the picture of the sentence a thing lies right under its name: the first surface there, seen from the eye of that picture, is what the camera goes to, halfway along the same line
+    const v = A.view(st.cam), e = eye(v), Q = A.worldOf(L).sub(e), D0 = Q.length(), head = Math.atan2(Q.x, -Q.z) / RAD, down0 = Math.asin(clamp(-Q.y / D0, -1, 1)) / RAD, pitch = clamp(down0 + 3.4, 4, 86), dir = new THREE.Vector3(Math.sin(head * RAD) * Math.cos(pitch * RAD), -Math.sin(pitch * RAD), -Math.cos(head * RAD) * Math.cos(pitch * RAD)), D = Math.min(along(e, dir) || D0, D0 * 1.6), P = e.clone().addScaledVector(dir, D), n = clamp(D * (D < .004 ? .62 : .5), .0007, 1.5);
     A.flyTo({ x: P.x, z: P.z, dist: n, pitch, head, look: P.y - A.groundY(P.x, P.z) }, 1.9); want = null; if (!pl.querySelector('button')) fill(); else mark();
   }
 
@@ -146,8 +148,10 @@ export function createLook(A) {
   }
   function drag(p, dx, dy, e) { hands(); document.body.classList.add('grab9'); if (p.b === 2 || p.b === 1 || e.shiftKey) { const s = .63 * want.dist / innerHeight; ahead(dy * s / Math.max(.35, Math.sin(want.pitch * RAD)), -dx * s); } else { want.head -= dx * .24; want.pitch += dy * .2; } }
   function wheel(e) { hands(); const f = Math.exp(clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1), -260, 260) * .0013), r = aim(e.clientX, e.clientY); if (r.direction.y < -.03) { const t = (want.y - r.origin.y) / r.direction.y, x = r.origin.x + r.direction.x * t, z = r.origin.z + r.direction.z * t; if (t > 0 && Math.hypot(x - want.x, z - want.z) < want.dist * 2.5) shift((x - want.x) * (1 - f), (z - want.z) * (1 - f)); } want.dist *= f; }
-  function spot(x, y) { // the nearest thing under the pointer that can be seen
-    const c = A.closeup, r = aim(x, y); let best = null; const out = []; if (!c) return null;
+  function along(from, dir) { rc.ray.origin.copy(from); rc.ray.direction.copy(dir); rc.camera = A.camera; const b = first(rc.ray); return b ? b.d : 0; }
+  function spot(x, y) { return first(aim(x, y)); }
+  function first(r) { // the nearest thing on a line of sight that can be seen
+    const c = A.closeup; let best = null; const out = []; if (!c) return null; c.K.group.updateMatrixWorld();
     const walk = (o) => { if (!o.visible) return; if (o.isMesh && o.geometry && !o.userData.shadow && o !== c.shG) { const m = [].concat(o.material)[0]; if (m && m.visible !== false && !(m.transparent && m.opacity < .2)) { out.length = 0; try { o.raycast(rc, out); } catch (q) { /* a shape that cannot be asked */ } for (const h of out) if (!best || h.distance < best.d) best = { d: h.distance, p: h.point.clone() }; } } for (const k of o.children) walk(k); }; walk(c.K.group);
     if (!best && r.direction.y < -.02) { const t = (sceneY(want ? want.x : c.fx, want ? want.z : c.fz) - r.origin.y) / r.direction.y; if (t > 0) best = { d: t, p: r.origin.clone().addScaledVector(r.direction, t) }; } return best; }
   function dbl(e) { if (!want) sync(); const h = spot(e.clientX, e.clientY); if (!h) return; if (sel) { sel = null; mark(); } A.flyTo({ x: h.p.x, z: h.p.z, dist: clamp(h.d * .36, .0014, 1.2), pitch: clamp(A.cam.pitch, 9, 64), head: A.cam.head, look: h.p.y - A.groundY(h.p.x, h.p.z) }, 1.3); want = null; }
