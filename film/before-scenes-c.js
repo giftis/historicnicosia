@@ -4,17 +4,17 @@
 // First part of this file: the building blocks of a town of cut stone (columns, rows of columns, walls with real openings, roofs of tile, vaults, seats in a half circle).
 // Every block stands on the height it is given: nothing here guesses a ground level, the scene passes it in.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { SCENES, MORE9, pebble9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281410';
-import { KITION_WALLS } from './before-plans.js?v=2612281410';
-import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281410';
-import { KCHURCH } from './before-plan-kchurch.js?v=2612281410';
-import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281410';
-import { DIONYSOS } from './before-plan-dionysos.js?v=2612281410';
-import { VILLA } from './before-plan-villa.js?v=2612281410';
-import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281410';
-import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281410';
-import { VOUNI } from './before-plan-vouni.js?v=2612281410';
-import { STOPS9, add9 } from './before-steps.js?v=2612281410';
+import { SCENES, MORE9, pebble9, hill9, axis9, water9, grove9, wood9, boxField9, boat9, line9, lathe9, wall9, in9, far9, ashlarMaker, ground9, tint9, drawn9 } from './before-scenes.js?v=2612281515';
+import { KITION_WALLS } from './before-plans.js?v=2612281515';
+import { APOLLO_WALLS, APOLLO_ROOMS } from './before-plan-apollo.js?v=2612281515';
+import { KCHURCH } from './before-plan-kchurch.js?v=2612281515';
+import { EUSTOLIOS } from './before-plan-eustolios.js?v=2612281515';
+import { DIONYSOS } from './before-plan-dionysos.js?v=2612281515';
+import { VILLA } from './before-plan-villa.js?v=2612281515';
+import { orpheus9, aion9, gladhouse9, athena9, athenaHill9 } from './before-scenes-d.js?v=2612281515';
+import { quakehouse9, quakeDrop9 } from './before-scenes-e.js?v=2612281515';
+import { VOUNI } from './before-plan-vouni.js?v=2612281515';
+import { STOPS9, add9 } from './before-steps.js?v=2612281515';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 const TAU = Math.PI * 2, sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -479,7 +479,7 @@ SCENES.kourionrome = function (K) {
   const late = K.key9 === 'kourionlate', HM = [251.325, 116.453], GH = 69.6, FT = EUSTOLIOS.fit, HX = (x, y) => [HM[0] + FT[0] + FT[1] * x + FT[2] * y - FT[4], HM[1] - (FT[3] + FT[2] * x - FT[1] * y - FT[5])];
   /* ---- the ground: the hill of the scene kourion (same outline of the cliffs, same height function); only the hill behind the town is eased to the west so that the stadium lies on level ground */
   const BL = [[-510, -485], [-446, -269], [-412, -198], [-377, -127], [-350, -77], [-335, -31], [-313, 43], [-284, 99], [-266, 143], [-242, 177], [-191, 148], [-137, 126], [3, 119], [16, 117], [32, 71], [80, 26], [106, 27], [135, 21], [159, 8], [205, -9], [226, -31], [226, -60], [199, -72], [162, -84], [127, -100], [85, -117], [39, -134], [-42, -167], [-145, -206], [-225, -281], [-257, -356], [-290, -429], [-426, -441], [-510, -485]].map((p) => [p[0] + 175, p[1] + 118]);
-  const C = [[-1500, -490], [-1035, -192], [-840, -67], [-612, 102], [-380, 313], [117, 794], [579, 1346], [852, 1736], [1033, 1965], [1300, 2400]], SEAP = C.concat([[-2500, 2400], [-2500, -490]]), sd = (x, z) => { const f = far9(C, x, z); return in9(SEAP, x, z) ? -f : f; };
+  const C = [[-4089, 132], [-3921, 250], [-3804, 43], [-3699, -231], [-3480, -518], [-3340, -561], [-3161, -480], [-2951, -371], [-2745, -466], [-2541, -369], [-2317, -217], [-2216, -81], [-2121, -36], [-2000, -102], [-1902, -173], [-1661, -269], [-1486, -265], [-1273, -185], [-1035, -190], [-888, -101], [-609, 102], [-380, 313], [-54, 620], [117, 794], [233, 937], [579, 1346], [852, 1736], [962, 1870], [1034, 1981], [1103, 2142], [1240, 2314], [1415, 2408], [1700, 2480]], SEAP = C.concat([[1700, 3600], [-4089, 3600]]), sd = (x, z) => { const f = far9(C, x, z); return in9(SEAP, x, z) ? -f : f; };
   const top0 = (x, z) => { const t = -(x * .67 + z * .74); return 71 + (t > 0 ? 15 * sm(0, 430, t) : -9 * sm(0, 330, -t)) + Math.sin(x / 60) * 1.4 + Math.sin(z / 44) * 1.1; };
   const alt = (x, z) => { const d = sd(x, z); if (d < -46) return -13; const g = -13 * (1 - sm(-40, 0, d)) + .2 + 2.4 * sm(0, 26, d) + Math.min(55, .045 * Math.max(0, d)), inb = in9(BL, x, z), f = far9(BL, x, z), tp = top0(x, z); let h;
     if (inb) h = tp - 4 * (1 - sm(0, 40, f)); else { const M = f < 12 ? 1 - .5 * (f / 12) : .5 * (1 - sm(12, 150, f)); h = g + (tp - 4 - g) * M; }

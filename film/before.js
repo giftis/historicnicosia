@@ -6,18 +6,18 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281410';
-import { buildGlyph } from './before-glyphs.js?v=2612281410'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281410';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281410';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281410'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612281410'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612281410'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612281410'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612281410'; // memories of the film's own, after the last of the shared story
-import { createLook } from './before-look.js?v=2612281410'; // the line of time, and looking around in a place (28.12.2026)
-import { createCinema } from './before-cinema.js?v=2612281410';
-import { FILM_SOURCES } from './before-sources.js?v=2612281410';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281515';
+import { buildGlyph } from './before-glyphs.js?v=2612281515'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281515';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281515';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281515'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612281515'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612281515'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612281515'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612281515'; // memories of the film's own, after the last of the shared story
+import { createLook } from './before-look.js?v=2612281515'; // the line of time, and looking around in a place (28.12.2026)
+import { createCinema } from './before-cinema.js?v=2612281515';
+import { FILM_SOURCES } from './before-sources.js?v=2612281515';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -64,7 +64,7 @@ const FILM_SCENES = {
   opheltas: { scene: 'opheltas', near: { 0: [-.35, -2.0, 2.6, 22, 45, 1.15, 0, [0, 1]], 1: [-.76, -1.925, .165, 4, 315, 1.464, 0, [3, 4, 5, 6, 7, 8]] } },
   cat: { scene: 'shillourokambos', near: { 1: [2.75, 4.06, 3.5, 56, -35, .1, 0, [0, 1]], 2: [34, 20, 230, 38, 14, 0, 0, [2, 3, 5, 6, 7]], 3: [31, 13, 36, 30, 40, .5, 0, [3]] } },
   alashiya: { scene: 'alassa', place: 1, by: { 0: ['letter', 1] }, near: { 0: [.005, .068, .36, 56, 8, .775, 0, [0, 1]], 4: [16, 0, 150, 40, 270, 2, 1, [3, 1]] } },
-  'hala-sultan': { scene: 'halasultan', near: { 1: [-29, -60, 1250, 35, 45, 3, 0, [0, 5, 6, 13]], 2: [-49.47, -128.92, 1.68, 27, 13, 3.155, 0, [7, 8, 9, 10, 11]], 3: [330, 170, 1950, 38, 30, 3, 0, [6, 12]] } },
+  'hala-sultan': { scene: 'halasultan', near: { 1: [-29, -60, 1250, 35, 45, 10, 0, [0, 5, 6, 13]], 2: [-49.47, -128.92, 1.68, 27, 13, 10.155, 0, [7, 8, 9, 10, 11]], 3: [690, 330, 2330, 41, 14, 10, 0, [6, 12]] } },
   'later-tamassos': { scene: 'tamassostombs', near: { 1: [-13.5, -2, 66, 30, 320, 2.6, 0, [0, 1, 2]], 2: [-.7, -2.6, 9.5, 27, 15, 1.46, 0, [0, 3, 4]], 3: [0, 3.32, 12, 15, 63, 1.61, 0, [5, 6, 7]] } }, /* the scene is turned (its z runs along the tombs): the places of the views are given in the scene's own x and z, the headings stay compass headings */
   'later-kourion-fountain': { scene: 'kourionfountain', near: { 1: [2, -7, 106, 38, -80, -5, 1, [0, 1, 2, 3, 9]], 2: [-9.9, -34.2, 16.5, 15, -17, 2.5, 0, [4]], 3: [.2, .9, 15.5, 27, 163, 1.8, 0, [5, 6]], 4: [16.6, 25.6, 21, 46, 58, -1.7, 1, [7, 8]] } },
   'later-kourion': { scene: 'kourionrome', near: { 1: [171.5, 126.5, 118, 19, 216, [9], 0, [0]], 2: [268, 176, 195, 10, -30, 44, 0, [4, 8]], 3: [-131.4, -143.65, 105, 30, -25.4, [3], 0, [1]], 4: [-930, -612, 130, 28, 15, [3], 0, [3]], 5: [-6, 8, 250, 36, 320, 4, 0, [0, 2, 4, 5]], 6: [-22, 26, 95, 24, 175, 5, 0, [3, 4, 5]], 7: [17.5, 20.2, 33, 33, -66, 3.6, 0, [9]], 8: [13, -50, 62, 14, 14, 8, 0, [0, 1, 2]], 9: [171, 127, 44, 17, 216, [4], 0, [7]] }, by: { 5: ['kourionapollo', 0], 6: ['kourionapollo', 0], 7: ['kourionapollo', 0], 8: ['kourionapollo', 0] } },
@@ -219,7 +219,7 @@ const FILM_STEPS = {
     [2, 'The ships are held by anchors of stone: slabs with a hole for the rope. Divers have counted 41 of them on the sea floor here, and some were left half made.', [428.9, 294.9, 5.6, 30, 24, [.3], 0, [11, 12]], null, 'Tsaroukkas'],
     [2, 'In the low bank beside the harbour lie the tombs of the town, cut into the rock. At least 26 of them were opened in 1897.', [358, 346, 54, 17, -41, [2], 0, [6]], null, 'Tsaroukkas'],
     [2, 'Their gifts came from far away: more than 90 painted vases from Greece, one of them with fish, a flask from Crete, glass and gold, and two small boats of clay.', [352.1, 369.4, 2.5, 40, 4, [.2], 0, [13, 14, 15, 16, 17]], null, 'Tsaroukkas']],
-  'hala-sultan': [2, 'The seal came more than 1,000 km and was already old: cut in Mesopotamia soon after 1800 BC, laid in a grave here some 400 years later. Beside it lies a lotus flower of gold, from Egypt.', [-49.404, -128.819, .125, 63, 15, 3.056, 0, [14, 15, 16]], null, 'Hala Sultan Tekke', 'Buried in the 1300s BC'],
+  'hala-sultan': [2, 'The seal came more than 1,000 km and was already old: cut in Mesopotamia soon after 1800 BC, laid in a grave here some 400 years later. Beside it lies a lotus flower of gold, from Egypt.', [-49.404, -128.819, .125, 63, 15, 10.056, 0, [14, 15, 16]], null, 'Hala Sultan Tekke', 'Buried in the 1300s BC'],
   /*/maroni*//*forts*/forts: [1, 'The fort is a square of 40 by 36 m round a court. Its gate lies between two towers, and whoever comes in must turn to the left. One tower holds a cistern more than 7 m deep; inside are a kitchen with its hearth and rooms along the walls.', [2, -4, 64, 44, 150, [3], 0, [1, 2, 3, 4]], null, 'Nitovikla'],
   /*/forts*/salamis: [[0, 'Their burial ground lies on the flat plain west of the town. When a funeral is over, the passage to the tomb is filled in and a mound of earth is raised over it.', [-8, -14, 125, 26, -105, 0, 0, [5, 6, 7, 8]], null, 'Salamis', 'About 700 BC'],
     [1, 'The diggers found the horses where they fell. In the passage of the next tomb lay the skeletons of two horses, still side by side under their yoke. Half a metre higher lay six more, from a second funeral.', [-21.1, -71.9, 15.6, 34, 72, [.6], 0, [9, 10]], null, 'Salamis', 'As the diggers found it'],
@@ -359,7 +359,8 @@ void main() {
   h = -3000.; h0 = h; g = vec2(0.);
   #endif
 #endif
-  if (uLandOn > .5) { vec2 lu9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (lu9.x > 0. && lu9.x < 1. && lu9.y > 0. && lu9.y < 1.) { float ed9 = min(min(lu9.x, 1. - lu9.x), min(lu9.y, 1. - lu9.y)); h = mix(h, mix(uSea - 7., h, smoothstep(.42, .58, texture2D(uLand, lu9).r)), smoothstep(0., .05, ed9)); } } // film edition: where the scene says sea, the levelled ground is sea
+  float wb9 = uLandOn > .5 ? (.05 * vnoise(vN9 / 310.) + .024 * vnoise(vN9 / 95. + 3.) + .01 * vnoise(vN9 / 31.)) * smoothstep(1.1, 2.1, 1. / uLandBox.z) : 0.; // film edition (28.12.2026): the outline of a place ends in an uneven line; as a square it cut the coast along a ruler where it differs from the coast of the map
+  if (uLandOn > .5) { vec2 lu9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (lu9.x > 0. && lu9.x < 1. && lu9.y > 0. && lu9.y < 1.) { float ed9 = min(min(lu9.x, 1. - lu9.x), min(lu9.y, 1. - lu9.y)); h = mix(h, mix(uSea - 7., h, smoothstep(.42, .58, texture2D(uLand, lu9).r)), smoothstep(wb9, .05 + wb9, ed9)); } } // film edition: where the scene says sea, the levelled ground is sea
   vec3 n = normalize(vec3(-g.x * 6., 1., -g.y * 6.));
   float shade = clamp(dot(n, normalize(vec3(-.52, .72, -.46))), 0., 1.);
   // every slope of the picture is taken here, before the branches below
@@ -368,7 +369,7 @@ void main() {
   vec2 gm = vN9, gmx = dFdx(gm), gmy = dFdy(gm);
 #endif
   float land = h - uSea, gw = max(fwH, 1e-3), isLand = smoothstep(-gw * .75, gw * .75, land), depth = max(-land, 0.), cd = abs(land) / gw, sf9 = 1.;
-  if (uLandOn > .5) { vec2 l9 = (vW.xz - uLandBox.xy) * uLandBox.zw; if (l9.x > .06 && l9.x < .94 && l9.y > .06 && l9.y < .94) { float t9 = texture2D(uLand, l9).r, s9 = (t9 - .5) * uLandK, q9 = max(1e-4, (fwX + fwZ) * 620.), a9 = smoothstep(.40, .49, abs(t9 - .5)); isLand = mix(smoothstep(-.8, .8, s9 / q9), step(.5, t9), a9); cd = mix(abs(s9) / q9, 40., a9); sf9 = 1. - smoothstep(1.2, 5., abs(s9)); } } /* (a9: away from the shore the small picture says land or sea outright; measured against a dot of the screen that covers 50 m of ground it came out half sea) */
+  if (uLandOn > .5) { vec2 l9 = (vW.xz - uLandBox.xy) * uLandBox.zw; float b9 = min(min(l9.x, 1. - l9.x), min(l9.y, 1. - l9.y)); if (b9 > .06 + wb9 || (b9 > .004 && (texture2D(uLand, l9).r < .5) == (h0 < uSea))) { float t9 = texture2D(uLand, l9).r, s9 = (t9 - .5) * uLandK, q9 = max(1e-4, (fwX + fwZ) * 620.), a9 = smoothstep(.40, .49, abs(t9 - .5)); isLand = mix(smoothstep(-.8, .8, s9 / q9), step(.5, t9), a9); cd = mix(abs(s9) / q9, 40., a9); sf9 = 1. - smoothstep(1.2, 5., abs(s9)); } } /* (a9: away from the shore the small picture says land or sea outright; measured against a dot of the screen that covers 50 m of ground it came out half sea) */
   vec3 mist = vec3(.933, .957, .980), cyan = vec3(.27, .70, .86);
 
   // which blocks of the picture are unlocked: one dot of a small picture per block of 0.7 km (kept up to date by stepPatches)
@@ -428,6 +429,13 @@ void main() {
   { vec2 q9 = vW.xz * 1.9; float t9 = uTime * .22; vec2 sw9 = vec2(vnoise(q9 + vec2(t9, t9 * .6)) - vnoise(q9 + vec2(.9 - t9 * .7, .4 + t9)), vnoise(q9 * 1.7 + vec2(-t9, 3.1)) - vnoise(q9 * 1.7 + vec2(2.3, t9 * .8)));
     vec3 nw9 = normalize(vec3(sw9.x * .22, 1., sw9.y * .22)), vd9 = normalize(uCamP - vW), hv9 = normalize(vd9 + normalize(vec3(-.6, .6, .52)));
     sea = mix(sea, vec3(.80, .90, .96), pow(max(dot(nw9, hv9), 0.), 90.) * .5) + vec3(.02, .035, .04) * (sw9.x + sw9.y); }
+  if (uNear > .002 && isLand < .98) { // film edition (28.12.2026): the sea along a coast seen from the height of a town: deep blue-green, darker and lighter where the wind goes over it, and light over the sand only close to the shore (eight looks at the outline of the land, 50 and 115 m away). Until then the whole bay was one flat turquoise
+    vec2 q9 = vN9; float w9 = vnoise(q9 / 470. + uTime * .004) * .5 + vnoise(q9 / 150. + 7.3 - uTime * .006) * .32 + vnoise(q9 / 41. + vec2(uTime * .02, 3.)) * .18, sh9 = 0.;
+    if (uLandOn > .5) { vec2 u9 = (vW.xz - uLandBox.xy) * uLandBox.zw; for (int i = 0; i < 8; i++) { float a9 = float(i) * .7854 + .3; vec2 v9 = u9 + vec2(cos(a9), sin(a9)) * (mod(float(i), 2.) < .5 ? .05 : .115) * uLandBox.zw, i9 = abs(v9 - .5); if (max(i9.x, i9.y) < .44) sh9 += texture2D(uLand, v9).r; } sh9 = smoothstep(.02, .55, sh9 / 8.); }
+    vec3 mc9 = mix(vec3(.105, .335, .435), vec3(.155, .415, .505), smoothstep(.25, .75, w9)); mc9 = mix(mc9, vec3(.075, .265, .40), smoothstep(25., 420., depth)); mc9 = mix(mc9, vec3(.33, .64, .665), sh9 * .8);
+    float up9 = max(normalize(uCamP - vW).y, 0.); mc9 = mix(mc9, vec3(.72, .83, .91), (.03 + .97 * pow(1. - up9, 5.)) * .75);
+    sea = mix(sea, mc9, uNear);
+  }
 #ifndef FAR9
   { // film edition: water seen from close by (the ship off Lycia, a harbour): waves that run, the sky in the water where the eye looks along it, the sun's glint. An illustration: no record of the sea on a day
     float nk9 = uNear * (1. - smoothstep(.25, 2.6, length(vW - uCamP)));
@@ -1153,7 +1161,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612281410')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612281515')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

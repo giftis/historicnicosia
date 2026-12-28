@@ -2,7 +2,7 @@
 // with the origin at the place itself on the levelled ground. The engine (before.js) puts the scene's group on the map.
 // Materials use the city's own photographed textures (assets/textures, Poly Haven CC0) and the city's people (assets/life, Quaternius CC0).
 // Things "form out of white": a scene rises from the ground with a white band at its growing edge, like the buildings of the city page.
-import { animal9 } from './before-beasts.js?v=2612281410'; // horse and donkey (28.12.2026)
+import { animal9 } from './before-beasts.js?v=2612281515'; // horse and donkey (28.12.2026)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';

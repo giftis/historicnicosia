@@ -1,7 +1,7 @@
 // ISLAND FILM, second file of scenes (24.12.2026): the four kingdoms that were only a light on the map: Lapethos, Marion, Soloi, Chytroi.
 // Written by the session that made the old island page; the scenes use the helpers of before-scenes.js and are added to its list. x east, z south, metres.
-import { SCENES, MORE9, pebble9, tomb69, slab9, grain9, bonePrep9, skeleton9, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612281410';
-import { STOPS9, add9 } from './before-steps.js?v=2612281410';
+import { SCENES, MORE9, pebble9, tomb69, slab9, grain9, bonePrep9, skeleton9, hill9, axis9, water9, grove9, wood9, boxField9, tombs9, boat9, line9, lathe9, pitch9, townField, roofs9, wall9, roundField, in9, far9, country9, rock, boxHouse, ashlarMaker, ground9 } from './before-scenes.js?v=2612281515';
+import { STOPS9, add9 } from './before-steps.js?v=2612281515';
 const had9 = new Set(Object.keys(SCENES)); // the scenes of the files before this one
 
 const sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -177,6 +177,7 @@ SCENES.soloi = function (K) {
     const rn = r * (1 + .3 * Math.max(0, -z / Math.max(r, 1))), knoll = rome ? (line9(PR, Math.max(0, rn - 16)) + 2 * line9(PR, rn) + line9(PR, rn + 16)) / 4 : line9(PR, rn); /* (about AD 200 the camera stands close above the hill: the bends of its outline are rounded) */
     const south = (42 + 38 * sm(200, 850, z)) * sm(70, 230, z) * sm(1050, 380, Math.abs(x)), west = 42 * sm(-560, -800, x), rise = 11 * Math.exp(-Math.pow(Math.hypot(x - CR[0], z - CR[1]) / 120, 2));
     let h = Math.max(knoll, 1.2 + 2.2 * sm(0, 34, d) + .019 * Math.min(d, 520) + west * sm(0, 60, d) + rise, south) + n * sm(10, 80, d) * .6;
+    h = Math.min(h, .2 + 1.4 * sm(0, 26, d) + .05 * d + west * sm(0, 60, d)); /* (28.12.2026) the plain comes down to a beach: the outline of the hill was given down to 8 m only, and the land ended in a cliff of 8 m at the water */
     const dr = z - shore(riv(z)), bed = .7 + .02 * Math.min(Math.max(dr, 0), 600) + .02 * Math.max(z, 0), dx = Math.abs(x - riv(z));
     return Math.min(h, bed + 4 * sm(3, 22, dx) + Math.max(0, dx - 22) * .5);
   };
