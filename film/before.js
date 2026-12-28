@@ -6,18 +6,18 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281136';
-import { buildGlyph } from './before-glyphs.js?v=2612281136'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281136';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281136';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281136'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612281136'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612281136'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612281136'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612281136'; // memories of the film's own, after the last of the shared story
-import { createLook } from './before-look.js?v=2612281136'; // the line of time, and looking around in a place (28.12.2026)
-import { createCinema } from './before-cinema.js?v=2612281136';
-import { FILM_SOURCES } from './before-sources.js?v=2612281136';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281230';
+import { buildGlyph } from './before-glyphs.js?v=2612281230'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281230';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281230';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281230'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612281230'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612281230'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612281230'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612281230'; // memories of the film's own, after the last of the shared story
+import { createLook } from './before-look.js?v=2612281230'; // the line of time, and looking around in a place (28.12.2026)
+import { createCinema } from './before-cinema.js?v=2612281230';
+import { FILM_SOURCES } from './before-sources.js?v=2612281230';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -52,7 +52,7 @@ const FILM_SCENES = {
   kition: { scene: 'kition', near: { 1: [-5.1, 9.9, 8.5, 5, 7, 7.15, 0, [1]] } },
   kingdoms: { scene: 'paphos', near: { 1: [1, -9, 60, 41, -36, 3, 0, [0, 1, 2]] } },
   tyre: { scene: 'bronzebowl', place: 1, near: { 1: [0, .02, .7, 56, 0, .1, 0, [0, 1, 2]] } },
-  sotira: { scene: 'sotira', near: { 0: [.9, 8, 7.8, 17, -7, 3.6, 0, [0]], 1: [0, -4, 125, 42, 10, 3.5, 1, [1, 2, 3]] } },
+  sotira: { scene: 'sotira', near: { 0: [1.35, 8.62, 2.7, 25, -8, 3.2, 0, [0]], 1: [-3, -2, 84, 45, 10, 3.5, 1, [1, 2, 3]] } },
   enkomi: { scene: 'enkomi2', near: { 1: [60, 320, 1050, 33, 0, 0, 0, [7, 22, 23]], 2: [49, 226.5, 36, 14, -4, 2.4, 0, [0, 1]], 3: [-9.305, -178.938, .33, 52, -6, .503, 0, [12, 13]], 4: [-215.02, 20.06, .6, 47, 0, .005, 0, [30]], 5: [-22.5, -177, 36, 50, 4, .5, 0, [4, 5, 24, 25]] } },
   'enkomi-tombs': { scene: 'enkomi2', near: { 0: [-59, 47.25, 7.6, 43, 0, -1.2, 1, [26, 27]], 1: [-58.09, 45.98, 2.75, 40, 0, -2.3, 1, [16, 17]], 2: [-57.83, 46.235, .35, 27, 0, -2.362, 1, [19]], 3: [-42, 46, 24, 46, 18, .2, 1, [28, 29]], 4: [-46, 48, 100, 55, 12, 0, 0, [28]] } },
   'enkomi-end': { scene: 'enkomi2', near: { 0: [-8, -42, 300, 48, -14, 0, 0, [2, 3]], 1: [-12.74, -50.3, 1.55, 11, -4, .71, 0, [9, 10]], 2: [-198, 95, 7, 28, -50, .6, 0, [31]] } },
@@ -83,9 +83,9 @@ const FILM_SCENES = {
   'later-paphos': { scene: 'paphosrome', by: { 9: ['paphostombs', 1] }, near: { 1: [250, 480, 1000, 30, 0, 6, 0, [6, 7]], 2: [40, 10, 160, 32, 120, 6, 0, [0, 1]], 3: [623, -108, 210, 50, 180, 6, 0, [2]], 4: [-89.6, 233.5, 82, 45, 330, 3, 0, [3]], 5: [-99.93, 229.25, 8.4, 77, 285, [.1], 0, [8, 9, 10]], 6: [-87.57, 231.34, 9.8, 76, 105, [.1], 0, [11, 12]], 7: [-315.5, 386, 80, 47, 222, 3, 0, [5, 16, 17]], 8: [-320.93, 369.4, 12.4, 80, 285, [.1], 0, [15]], 9: [-15, -3, 46, 50, 20, 2.5, 0, [0, 1]], 10: [6, 0, 46, 26, 255, 3, 0, []] } },
   'later-salamis': { scene: 'salamisrome', near: { 1: [-385, -838, 360, 27, 262, 6, 0, [0, 1, 2]], 2: [-392.4, -747.4, 104, 25, 315, 9, 0, [3]], 3: [-366, -902, 135, 32, 78, 3, 0, [4, 5]], 4: [-346.1, -922, 42, 12, 85, 3, 0, []], 5: [-293.6, -902.4, 118, 20, 286, 6, 0, [6]], 6: [-669, 85, 96, 3, 167, 5.5, 0, [8]], 7: [-722, -92, 185, 21, 258, 5, 0, [9, 10]], 8: [-337.6, -919, 36, 7, 78, 4.5, 0, []] } },
   'ten-kings': { scene: 'stele', near: { 0: [.1, 0, 5.3, 7, 25, 3.2, 0, [0, 1]], 4: [-6, 0, 90, 16, -100, 7, 0, [0, 2]] }, by: { 4: ['hillhouse', 8] } }, /* (25.12.2026) the film ends on the hill by the river, where the story of the town begins */
-  'nicosia-hill': { scene: 'hillhouse', near: { 0: [-14, 0, 135, 33, -80, 7, 0, [2]], 1: [-2, 1.5, 30, 20, -80, 7.2, 0, [0, 1, 2]], 2: [.2, -.3, 5.4, 27, 4, 2.5, 0, [0, 1, 2]], 3: [0, 0, 44, 23, 40, 7, 0, []] }, by: { 2: ['paraskevi', 1] } },
+  'nicosia-hill': { scene: 'hillhouse', near: { 0: [-14, 0, 135, 33, -80, 7, 0, [2]], 1: [-2, 1.5, 30, 20, -80, 7.2, 0, [0, 1, 2]], 2: [.15, .12, 3.5, 30, 4, 2.5, 0, [0, 1, 2]], 3: [0, 0, 44, 23, 40, 7, 0, []] }, by: { 2: ['paraskevi', 1] } },
   crosses: { scene: 'westcoast', near: { 0: [-25, -25, 400, 32, -82, 0, 0, [2, 3, 4, 5, 0]], 1: [1.93, 13.76, .47, 30, -90, 9.15, 0, [1]], 2: [.0, .016, .2, 46, -8, .074, 0, [0]] }, by: { 2: ['erimichisel', 1] } },
-  'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 43, -62, 56, 0, [0, 1, 2, 3, 4, 8]], /* (27.12.2026) steep enough to look down into the valley: with the far plateau at its true height the stream lay hidden behind its edge */ 1: [0, -.2, 5.2, 28, 0, -1.03, 1, [0, 1, 2, 3]], 2: [-1.57, -1.87, .86, 60, -14, .07, 0, [0, 1]], 3: [.02, .02, 2.1, 56, 8, .5, 0, [0, 1, 2, 3, 4, 5]] }, by: { 1: ['souskioutomb', 0], 2: ['lembalady', 1], 3: ['hoard', 1] } },
+  'figure-makers': { scene: 'souskiou', near: { 0: [90, 96, 760, 43, -62, 56, 0, [0, 1, 2, 3, 4, 8]], /* (27.12.2026) steep enough to look down into the valley: with the far plateau at its true height the stream lay hidden behind its edge */ 1: [0, -.2, 5.2, 28, 0, -1.03, 1, [0, 1, 2, 3]], 2: [-1.57, -1.87, .86, 60, -14, .07, 0, [0, 1]], 3: [-.05, .1, .86, 57, 168, .47, 0, [0, 1, 7, 8]] }, by: { 1: ['souskioutomb', 0], 2: ['lembalady', 1], 3: ['hoard', 1] } },
   aetokremnos: { scene: 'aetokremnos', near: { 1: [0, -1.5, 19, 32, 45, 43.3, 0, [0, 1, 3]], 2: [2, -1.5, 34, 20, 95, 43.6, 0, [1, 2]] } },
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 4, 24, 40, -16, .2, 1, [2, 0, 3]], 2: [.95, 1.74, 1.02, 42, 6, .0, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [80, -80, 460, 30, 326, 6, 0, [0, 1, 2, 6]], 1: [20, -40, 170, 30, 236, 6, 0, []], 2: [20, 0, 720, 32, 18, 0, 0, [4, 1, 2, 3]] }, by: { 2: ['pyla', 1] } },
@@ -127,7 +127,7 @@ const FILM_TEXT = { // the film's own wording, by memory and shared sentence (24
   "klimonas": { 0: "From about 9100 to 8600 BC villagers live at Klimonas, above the south coast. It is the earliest village known on Cyprus.", 2: "They grow cereals brought from the Levant, the coast to the east, and hunt the island's only large animal, a small wild boar. Cats and small dogs have come with them from the mainland." },
   "vrysi": { 1: "Its houses stand wall to wall in big hollows of the ground, each about 14 m\u00b2. They are rebuilt on the same spot again and again, until the oldest floors lie more than 5 m down." },
   "khirokitia": { 1: "Its houses are round, 2 to 9 m across, of stone and mud, packed close together over the whole hill, behind a stone wall 3 m thick.", 3: "About 6000 BC Khirokitia is left empty, and nobody knows why. The sources differ on how long it takes before new villages appear: from 500 to 1,500 years." },
-  "figure-makers": { 2: "At Lemba a much larger figure, of limestone and 36 cm high, was found lying on its back against the wall of a building, behind the storage jars.", 3: "And at Kissonerga nineteen small figures, of stone and of clay, are buried in a pit, some of them packed into a clay model of a round house, with a large sea shell and a tiny stool. Nobody is buried with them." },
+  "figure-makers": { 2: "At Lemba a much larger figure, of limestone and 36 cm high, was found lying on its back against the wall of a building, behind the storage jars.", 3: "Then its painting is smeared over with clay, parts of it are broken off, and it goes into a pit, packed and surrounded with nineteen figures of stone and clay, a large sea shell and a tiny stool. Nobody is buried with them." },
   "nicosia-hill": { 1: "It is the oldest building found at Nicosia. Tools, grinding stones and obsidian, the black glass from Anatolia, are older still on this hill.", 3: "On this hill begins the story of Nicosia. It has an archive of its own, which opens when this one ends." },
   "philia": { 1: "At the same time come the plough, the loom with hanging weights, the donkey, and cattle again after five thousand years without them." },
   "erimi-workshop": { 0: "In the Middle Bronze Age a community lives on a hilltop above the Kouris river at Erimi. A wall about 1.6 metres thick closes the settlement on the west and below the houses.", 1: "On the top stand the workshops, below them the houses, and outside the wall the tombs: three parts of one planned place." },
@@ -185,11 +185,13 @@ const FILM_STEPS = {
   'kingdom-ties': [1, 'They stand as they were found, all of them facing the altar: the smallest in front, the largest, as tall as a person, at the back.', [2, 3, 7.6, 13, 146, 2.72, 0, [2, 3]], null, 'Agia Irini', 'About 600 BC'],
   wenamun: [2, 'He asks: "Is there no one among you who understands Egyptian?" One man does. Through him Wenamun puts himself under her protection, and she tells him: "Be at rest."', [.6, .4, 12.5, 19, -24, [1.15], 0, [0, 1, 2]], null, 'A town of Alashiya'],
   wells: [3, 'In another, found close by in 2009, the skeleton of a young woman lay at the bottom, among flints, beads and bones thrown in when the well had dried up.', [5.2, .15, 2.6, 26, 0, -4.85, 1, [6, 7, 8]], null, 'Mylouthkia'],
-  'figure-makers': [1, 'In one tomb a person lay whole at one end, with arms and legs drawn up. On the other side lay the bones of five who had been buried earlier, four grown and one young, in two stacks.', [0, -.45, 2.9, 44, 0, -1.4, 1, [5, 6, 7, 8, 9, 10, 11]], ['souskioutomb', 0], 'Souskiou'],
+  'figure-makers': [[1, 'In one tomb a person lay whole at one end, with arms and legs drawn up. On the other side lay the bones of five who had been buried earlier, four grown and one young, in two stacks.', [0, -.45, 2.9, 44, 0, -1.4, 1, [5, 6, 7, 8, 9, 10, 11]], ['souskioutomb', 0], 'Souskiou'],
+    [2, 'At Kissonerga somebody makes a whole house of clay, 37 cm across: a doorway with a door that turns on a pivot, a hearth in the middle, ridges on the floor, and walls painted inside.', [.0, .0, 1.02, 47, 12, .8, 0, [0, 1, 2]], ['hoardhouse', 1], 'Kissonerga']],
   akanthou: [[1, 'Akanthou may have covered 210 by 200 m: groups of round houses, close together on a floor of white plaster, their walls painted. A long ditch closes the village on the south.', [0, -30, 380, 25, 70, 8, 0, [0, 1, 3, 10, 11]], null, 'Akanthou', 'About 8000 BC'],
     [1, 'Six of its houses have been dug out, each five to six metres across, leaning on one another beside the ditch. They were built one after the other; here two still wait for their roofs, which rested on wooden posts.', [.9, 97.2, 35, 43, -62, [1], 0, [12, 13, 14, 15, 18]], null, 'Akanthou', 'About 8000 BC'],
     [1, 'Close up, the walls are plastered and painted in red, brown and black. Between the houses the ground is a clean floor of white plaster, with pits lined in the same way.', [-2.2, 94.5, 9.8, 28, 150, [.7], 0, [16, 17]], null, 'Akanthou', 'About 8000 BC']],
-  'copper-mine': [1, 'Copper is melted here in a small cup of clay and poured into a mould in the shape of an axe. Almost no finished metal was found in the village: it was made to be sent away.', [46.3, 28.6, 2.5, 42, 8, 2.45, 0, [6, 7, 8]], null, 'Ambelikou'],
+  'nicosia-hill': [2, 'Six pots from these graves are in Vienna today: a jug with a long beak and a second spout, a ring on three legs, a box with its lid tied on, two small black jugs and a horn.', [.14, 1.04, .76, 33, 3, 2.545, 0, [3, 4, 5, 6, 7, 8]], ['paraskevi', 1], 'Ayia Paraskevi', 'About 2000 to 1650 BC'],
+  'copper-mine': [1, 'Copper is melted here in a small cup of clay and poured into a mould in the shape of an axe. Almost no finished metal was found in the village: it was made to be sent away.', [46.36, 28.52, 1.32, 47, 6, 2.42, 0, [6, 7, 8, 9]], null, 'Ambelikou'],
   alashiya: [[4, 'Kalavasos is a planned town of about 11 hectares, for perhaps a thousand people. Its main street leads up to the great building of cut stone.', [0, 88, 125, 20, -25, 3.5, 0, [0, 1, 2, 5]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC'],
     [4, 'The jars in its hall stand as tall as a man. Together they held about 33,500 litres of olive oil.', [-9, .4, 25, 33, 40, 7, 0, [3, 4]], ['kalavasos', 0], 'Kalavasos', 'The 1200s BC']],
   'kingdoms-1000s': [[0, 'Amathus grows. By about 700 BC it has a palace on the slope of its hill and houses down to the sea. A wall goes up round hill and town: between 750 and 600 BC by one reading of the remains, after 550 BC by another.', [120, 150, 1000, 17, 18, 40, 0, [0, 1, 3, 4, 2]], ['amathus', 3], 'Amathus', 'About 700 BC'],
@@ -1150,7 +1152,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612281136')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612281230')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);

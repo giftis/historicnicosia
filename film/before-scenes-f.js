@@ -1,10 +1,10 @@
 // film edition (27.12.2026): sixth file of scenes (second chat). THE HILL OF ATHENA AT IDALION about 500 to 470 BC: the sanctuary and fortress on the western acropolis (Ambelleri), Period 6 of the Swedish excavation, a scene of its own (idalionlate).
 // This file and before-scenes-c.js import each other, so nothing of before-scenes-c.js may be used at the top level here (only inside the builders).
-import { SCENES, hill9, axis9, grove9, wood9, lathe9 } from './before-scenes.js?v=2612281136';
-import { many9, beam9, floor9, frame9, planWalls9, tiled9, tile9, doorLeaves9, stone9, col9, pool9, gabled9, statue9 } from './before-scenes-c.js?v=2612281136';
-import { IDALION } from './before-plan-idalion.js?v=2612281136';
-import { TABLET9 } from './before-idalion-tablet.js?v=2612281136';
-import { STOPS9, add9 } from './before-steps.js?v=2612281136'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
+import { SCENES, hill9, axis9, grove9, wood9, lathe9 } from './before-scenes.js?v=2612281230';
+import { many9, beam9, floor9, frame9, planWalls9, tiled9, tile9, doorLeaves9, stone9, col9, pool9, gabled9, statue9, tileTown9, blocks9 } from './before-scenes-c.js?v=2612281230';
+import { IDALION } from './before-plan-idalion.js?v=2612281230';
+import { TABLET9 } from './before-idalion-tablet.js?v=2612281230';
+import { STOPS9, add9 } from './before-steps.js?v=2612281230'; /* (STOPS9 is used by the texts with places to stop, which are read in this file) */
 
 /* ===== Read (E. Gjerstad and others, The Swedish Cyprus Expedition II, 1935, pp. 460-628, word for word):
    "The entrance gate ... is 1.90 m. long and 1.35 m. wide. It leads into a newly built gate-chamber XLIX, 3.50 m. x 3.20 m. In the middle of the room was the polygonal column 18 C supporting its roof" (sixteen sides, .35 m thick);
@@ -186,7 +186,10 @@ SCENES.kourionfountain = function (K) {
   const jar = lathe9(T, [[0, 0], [.07, 0], [.14, .12], [.15, .24], [.09, .36], [.045, .41], [.07, .47], [.05, .47], [.03, .42], [0, .4]], 24, 30), J = [], per = (q, f, o = {}, y = .05) => K.person({ at: q, y, face: f, ...o });
   per(P(30.9, .4), 343, { woman: true }); per(P(30.7, 2.6), 343); per(P(27.4, 3.4), 200, { woman: true }); per(P(16, 1), 163); per(P(13.5, -2.6), 343, { woman: true }); per(P(-.4, 2), 163); per(P(.6, -1.2), 200, { woman: true }); per(P(9.5, 11.5), 250, {}, .02); per(R(-6, -5.2), 150, {}, .1); per(R(-3.6, -3.6), 158, { woman: true }, -.98); per(R(6.4, 1.5), 300, { woman: true }, .02); per([-14, 14], 60, {}, .02); per([-12.6, 15], 40, { woman: true }, .02);
   for (const [q, y] of [[P(31.2, .9), .05], [P(31.15, 2.1), .05], [P(31.2, 3.5), .05], [P(27.2, 4), .05], [P(-1.9, 1.6), .05], [P(.9, -2.2), .05], [P(13.4, -3.2), .05], [R(-6.2, -4.3), .02], [R(-5.8, -5.9), .02], [R(6.1, 2.1), .02]]) J.push([q[0], y, q[1], J.length * 1.9, 1, 1, 1]); many9(K, jar, K.plain(0xc58e63, { rough: .85 }), J);
-  grove9(K, wood9(K, 170, -150, 150, -150, 150, () => 0, (x, z) => Math.hypot(x, z + 8) > 40, ['olive', 'olive', 'bush', 'bush', 'oak']));
+  grove9(K, wood9(K, 170, -150, 150, -150, 150, () => 0, (x, z) => Math.hypot(x, z + 8) > 40 && Math.hypot(x, z + 8) < 58, ['olive', 'olive', 'bush', 'bush', 'oak']));
+  /* (28.12.2026) the town round it: streets of houses beyond the open ground; the market place to the south-east and the places of the two baths beside the house stay open, for no plan of them could be used here */
+  const T8 = blocks9(K, { c: [0, -8], ry: 17 * PI / 180, x0: -190, x1: 190, z0: -190, z1: 190, cell: [42, 32], street: 5, ok: (x, z, m) => { const r = Math.hypot(x, z + 8); return r > 64 + m && r < 176 && !(x > -34 && x < 74 && z > 14 && z < 118); } });
+  tileTown9(K, st, T8, () => 0);
   const Lb = (q, h, t, far) => [q[0], h, q[1], t, 'note', far]; let t9 = 0; void rnd;
   return { top: 9, yAt: () => 0, cut: [4, 13, 28, 37], shadowR: 44, sun: null, update(dt, form, step) { t9 += dt || 0; roofs.forEach((o) => { o.visible = !(window.SLNOROOF || step === 3); }); falls.forEach((m, i) => { m.opacity = .5 + .1 * Math.sin(t9 * 5 + i * 1.7); }); },
     labels: [Lb(P(35, 1.4), 9, 'The great basin', 260), Lb(P(16, 1), 1.6, 'Court', 260), Lb(P(-1.5, .4), 9.6, 'South room', 260), Lb(R(0, 0), 1.4, 'Reservoir in the rock', 260), Lb(P(37.6, 1.45), 6.4, 'Three niches', 60), Lb(P(-2.6, .25), 1.5, 'Fountain', 60), Lb(P(1, -4), 1.5, 'Round basin', 60), Lb(R(-2.2, -3.7), .6, 'Ten steps', 60), Lb(R(-5.2, 6.9), .8, 'Here the dirt settles', 60), Lb([4, 33], 1, 'Market place', 260)],
