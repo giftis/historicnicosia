@@ -6,17 +6,17 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612280855';
-import { buildGlyph } from './before-glyphs.js?v=2612280855'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612280855';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612280855';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612280855'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612280855'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612280855'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612280855'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612280855'; // memories of the film's own, after the last of the shared story
-import { createCinema } from './before-cinema.js?v=2612280855';
-import { FILM_SOURCES } from './before-sources.js?v=2612280855';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612280946';
+import { buildGlyph } from './before-glyphs.js?v=2612280946'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612280946';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612280946';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612280946'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612280946'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612280946'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612280946'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612280946'; // memories of the film's own, after the last of the shared story
+import { createCinema } from './before-cinema.js?v=2612280946';
+import { FILM_SOURCES } from './before-sources.js?v=2612280946';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -88,7 +88,7 @@ const FILM_SCENES = {
   aetokremnos: { scene: 'aetokremnos', near: { 1: [0, -1.5, 19, 32, 45, 43.3, 0, [0, 1, 3]], 2: [2, -1.5, 34, 20, 95, 43.6, 0, [1, 2]] } },
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 4, 24, 40, -16, .2, 1, [2, 0, 3]], 2: [.95, 1.74, 1.02, 42, 6, .0, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [80, -80, 460, 30, 326, 6, 0, [0, 1, 2, 6]], 1: [20, -40, 170, 30, 236, 6, 0, []], 2: [20, 0, 720, 32, 18, 0, 0, [4, 1, 2, 3]] }, by: { 2: ['pyla', 1] } },
-  uluburun: { scene: 'uluburun', by: { 2: ['gelidonya', 1] }, near: { 0: [0, 0, 36, 17, 52, 2.5, 0, [3]], 1: [.3, .4, 9.5, 44, 8, .6, 0, [0, 1]], 2: [.5, .8, 8.5, 22, 0, -26.5, 0, [0, 1, 2]] } },
+  uluburun: { scene: 'uluburun', by: { 2: ['gelidonya', 1] }, near: { 0: [0, 0, 36, 17, 52, 2.5, 0, [3]], 1: [1.35, -.4, 15, 40, 38, 1.35, 0, [0, 1, 4]], 2: [.5, .8, 8.5, 22, 0, -26.5, 0, [0, 1, 2]] } },
   hittites: { scene: 'hittiteships', near: { 2: [0, 0, 105, 19, 0, 4.5, 0, [0, 1]] } },
   collapse: { scene: 'enkomifall', by: { 3: ['ugarit', 1], 4: ['medinet', 0] }, near: { 0: [-12, 6, 32, 21, 12, 1.5, 0, [0, 1]], 3: [-112, 0, 68, 9, -90, 7, 0, [0]], 4: [0, -3, 15.5, 5, 0, 5.1, 0, [1, 2, 3]] } },
   vounous: { scene: 'vounous', near: { 0: [-60, -105, 2300, 12, 165, [20], 0, [0, 1, 3, 4]], 1: [.0, -.025, .69, 40, 209, 2.67, 0, [0, 2, 3, 6]], 2: [.01, .045, .63, 33, 352, 2.675, 0, [1, 4, 5]] }, by: { 0: ['vounouscem', 0] } },
@@ -159,8 +159,9 @@ for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f)
 // film edition (24.12.2026, owner: "I would like kids and people seeing this film to understand the scale of these villages"): sentences of the film's own, put in after a
 // sentence of the shared story: { memory: [after which sentence, text, view as in FILM_SCENES, [scene, place]] }. Put in last, so that all numbers above mean the shared story.
 const FILM_STEPS = {
-  uluburun: [[1, 'Each ingot weighs about 24 kg, as much as a child of eight. They lie in rows, layer on layer, in the middle of the ship and in its stern.', [-4.6, -.5, 2.6, 50, 20, 1.75, 0, [2, 4]], null, 'The ship of Uluburun', 'About 1320 BC'],
-    [1, 'In 1982 a sponge diver sees ingots on the sea floor. The ship lies 44 to 52 m down, on a steep rocky slope. The ingots still lie in rows, and the large jars from Cyprus stand half in the sand.', [0, 1.5, 12, 13, 75, -47.5, 0, [0, 1, 3]], ['uluburunfloor', 0], 'Uluburun, under the sea', 'About 1320 BC']],
+  uluburun: [[1, 'Each ingot weighs about 24 kg, as much as a child of eight. They lie in four rows across the ship, up to eleven layers deep, and overlap like roof tiles.', [-3.9, -.2, 3.7, 38, 74, 1.3, 0, [2]], null, 'The ship of Uluburun', 'About 1320 BC'],
+    [1, 'Behind the copper stand ten large jars from Cyprus, some of them packed with bowls and jugs for sale, and about 150 jars from the Levant, most of them full of resin.', [4.35, .1, 6.3, 42, 62, 1.2, 0, [1, 5]], null, 'The ship of Uluburun', 'About 1320 BC'],
+    [1, 'In 1982 a sponge diver sees ingots on the sea floor. The ship lies 44 to 52 m down, on a steep rocky slope. The ingots still lie in their four rows, and jars and anchors are scattered round them.', [.9, -.5, 13, 36, 350, -48.0, 0, [0, 1, 2]], ['uluburunfloor', 0], 'Uluburun, under the sea', 'About 1320 BC']],
   crosses: [2, 'Copper will make the island rich.', [-.01, .02, 1.1, 38, -25, .07, 0, [0]], ['erimichisel', 1], 'Erimi'],
   walls: [[0, 'A town wall is as high as a house of two floors and as thick as a small room is wide. At Idalion the wall of the lower town is 4.25 m thick, with a bastion 8.25 m across, and on the west terrace it still stands 7.8 m high.', [-38, -4, 48, 11, 180, [4], 0, [0, 1, 2, 3]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms'],
     [0, 'The builders first lay a foot of two faces of big stones with rubble between. On it they build with bricks of mud and straw, dried in the sun, course on course. At Kition such a wall, 2.4 m thick, carried three courses of brick that are still there.', [16, -6, 40, 21, 160, 3, 0, [4, 5, 6, 7]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms']],
@@ -298,7 +299,7 @@ float northOf(vec2 p) { // 1 on the northern range, 0 south of its foot
   return smoothstep(-2.5, 2.5, z - p.y) * step(uDiv[0].x - 30., p.x);
 }`;
 const VERT = /* glsl */`
-attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat, uLandBox; uniform float uLandOn; uniform vec3 uCamP; varying vec3 vW; varying float vH; varying vec2 vUv;
+attribute float aH; uniform float uSea, uEx; uniform vec4 uFlat, uLandBox; uniform float uLandOn; uniform vec3 uCamP; varying vec3 vW; varying float vH; varying vec2 vUv, vN9;
 ${NORTH}
 void main() { vUv = uv; vH = aH; vec3 p = position;
 #ifdef ISLAND
@@ -310,13 +311,13 @@ void main() { vUv = uv; vH = aH; vec3 p = position;
 #else
   p.y = max(aH, uSea) * uEx * 0.001;
 #endif
-  vW = p; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * (p - uCamP), 1.0); }`; // film edition: measured from the camera (uCamP is the camera's place). With the whole island's coordinates in one number of 7 digits the land's depth jumped by up to a centimetre from picture to picture once the camera kept moving, and the sheet of ground shadows 2 cm above it flickered
+  vW = p; vN9 = (p.xz - uFlat.xy) * 1000.; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * (p - uCamP), 1.0); }`; // film edition: measured from the camera (uCamP is the camera's place). With the whole island's coordinates in one number of 7 digits the land's depth jumped by up to a centimetre from picture to picture once the camera kept moving, and the sheet of ground shadows 2 cm above it flickered
 const FRAG = /* glsl */`
 precision highp float;
 uniform float uSea, uSalt, uTime, uDeep; uniform sampler2D uMask; uniform vec4 uMaskBox, uRing; uniform vec4 uScan; uniform vec3 uCamP; uniform vec2 uFog; uniform vec4 uHole, uEdge;
 uniform float uShoreOn; uniform float uShoreLv[4]; uniform vec3 uShoreCol[4];
 uniform vec4 uFlat, uCut; uniform float uNear; uniform sampler2D uG1, uG2; uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn, uLandK;
-varying vec3 vW; varying float vH; varying vec2 vUv;
+varying vec3 vW; varying float vH; varying vec2 vUv, vN9;
 #ifdef ISLAND
 uniform sampler2D uHt; uniform vec2 uTexel; uniform vec2 uCell;
 #endif
@@ -427,17 +428,17 @@ void main() {
   { // film edition: water seen from close by (the ship off Lycia, a harbour): waves that run, the sky in the water where the eye looks along it, the sun's glint. An illustration: no record of the sea on a day
     float nk9 = uNear * (1. - smoothstep(.25, 2.6, length(vW - uCamP)));
     if (nk9 > .002 && isLand < .98) {
-      vec2 p9 = vW.xz * 1000., s9 = vec2(0.); float tw9 = uTime, jt9 = 5. * vnoise(p9 / 31.) + 3. * vnoise(p9 / 9.7 + 4.2), am9 = .4 + .6 * (1. - smoothstep(.12, .7, (fwX + fwZ) * 1000.)); // (each train of waves is bent by a slow unevenness and made flatter with distance: from 150 m they were ruled stripes)
+      vec2 p9 = vN9, s9 = vec2(0.); float tw9 = uTime, jt9 = 5. * vnoise(p9 / 31.) + 3. * vnoise(p9 / 9.7 + 4.2), am9 = .4 + .6 * (1. - smoothstep(.12, .7, (fwX + fwZ) * 1000.)); // (each train of waves is bent by a slow unevenness and made flatter with distance: from 150 m they were ruled stripes)
       s9 += vec2(.94, .34) * cos(dot(p9, vec2(.94, .34)) * .698 + tw9 * 2.6 + jt9) * .075 * am9;
       s9 += vec2(.77, -.64) * cos(dot(p9, vec2(.77, -.64)) * 1.142 + tw9 * 3.3 - jt9 * .7) * .07 * am9;
       s9 += vec2(.98, -.17) * cos(dot(p9, vec2(.98, -.17)) * 2.027 + tw9 * 4.5 + 1.3 + jt9 * 1.3) * .06 * am9;
       s9 += vec2(.5, .87) * cos(dot(p9, vec2(.5, .87)) * 3.696 + tw9 * 5.9 + 2.1 - jt9) * .05 * am9;
       float fp9 = 1. - smoothstep(.08, .4, (fwX + fwZ) * 1000.);
       s9 += (vec2(vnoise(p9 * 1.9 + vec2(tw9 * .9, 0.)), vnoise(p9 * 1.9 + vec2(7.3, tw9 * .8))) - .5) * .24 * fp9;
-      vec3 n9 = normalize(vec3(-s9.x, 1., -s9.y)), e9 = normalize(uCamP - vW);
+      vec3 n9 = normalize(vec3(-s9.x * .6, 1., -s9.y * .6)), e9 = normalize(uCamP - vW);
       float fr9 = .03 + .97 * pow(1. - max(dot(n9, e9), 0.), 5.);
-      vec3 wc9 = mix(vec3(.035, .16, .27), vec3(.06, .29, .39), smoothstep(-.12, .16, s9.x + s9.y));
-      wc9 = mix(wc9, vec3(.80, .88, .95), fr9) + vec3(1., .95, .85) * pow(max(dot(n9, normalize(e9 + normalize(vec3(-.6, .6, .52)))), 0.), 260.) * 1.3;
+      vec3 wc9 = mix(vec3(.042, .185, .295), vec3(.054, .243, .345), smoothstep(-.2, .24, s9.x + s9.y));
+      wc9 = mix(wc9, vec3(.80, .88, .95), fr9) + vec3(1., .95, .85) * pow(max(dot(n9, normalize(e9 + normalize(vec3(-.6, .6, .52)))), 0.), 200.) * .6;
       sea = mix(sea, wc9, nk9);
     } }
 #endif
@@ -1136,7 +1137,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612280855')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612280946')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
