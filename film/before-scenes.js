@@ -4,10 +4,10 @@
 // RULES (docs/SOURCING.md and the owner's standard for scenes): what a source gives is built as given; everything else is named as assumed
 // in the note, which the card shows. No dead bodies. People are illustration: plain undyed cloth, bare legs.
 
-import { beast } from './before-beasts.js?v=2612281515';
+import { beast } from './before-beasts.js?v=2612281539';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612281515'; // a scene can be made in small pieces (see the end of this file)
+import { STOPS9, add9, pieces9 } from './before-steps.js?v=2612281539'; // a scene can be made in small pieces (see the end of this file)
 
 // a curved wall with real thickness, standing on the ground: radius r (outer), thickness t, from height y0 to y1, between angles a0 and a1
 // (angle 0 = east, 90 degrees = north, counted against the clock seen from above)
@@ -1006,9 +1006,12 @@ function ulustones9(K, S, yf) {
 }
 /* the jars: ten large ones of Cyprus behind the last row of copper, then about 150 of the Levant; at the stern the tin and the ingots of blue glass */
 function ulujars9(K, S, yf) {
-  const T = K.THREE, clay = K.formed(new T.MeshStandardMaterial({ map: grain9(K)[0], bumpMap: grain9(K)[1], bumpScale: 1.2, roughness: .95, side: T.DoubleSide })), P = []; for (let i = 0; i < 5; i++) P.push([-3.2, yf, (i - 2) * .775, K.rnd() * 6, 0, 0, .96, i]); for (let i = 0; i < 5; i++) P.push([-3.9, yf, (i - 2) * .69, K.rnd() * 6, 0, 0, .84, i + 1]); cargo9(K, S.g, pithos9(K), clay, P, [0xd9b991, 0xcfa87c, 0xe0c5a0]);
-  const J = [], G = []; for (let l = 0; J.length < 150 && l < 5; l++) for (let c = 0; c < 6; c++) { const x = -4.5 - c * .262 - (l % 2) * .1, y = yf + .02 + l * .34, w = S.hw(x, y + .36) - .17, n = Math.floor(2 * w / .3) + 1; for (let i = 0; i < n && J.length < 150; i++) J.push([x, y, (i - (n - 1) / 2) * .3 + ((c + l) % 2 ? .07 : -.07), K.rnd() * 6, (K.rnd() - .5) * .08, (K.rnd() - .5) * .08, .92 + K.rnd() * .12, c < 2 ? 0 : 1 + (i + c) % 2]); } cargo9(K, S.g, canjar9(K), clay, J, [0xc07d55, 0xddd2b8, 0xcfc4a8]);
-  for (let i = 0; i < 175; i++) { const l = Math.floor(i / 45), j = i % 45; G.push([-6.12 - Math.floor(j / 15) * .16, .16 + l * .065, ((j % 15) - 7) * .155 * (l > 2 ? .8 : 1), 0, 0, 0, 1, i * 7 % 11 < 7 ? 0 : 1]); } const gg = new T.CylinderGeometry(.066, .076, .062, 18); cargo9(K, S.g, gg, K.plain(0xffffff, { rough: .22 }), G.filter((q) => Math.abs(q[2]) < S.hw(q[0], q[1]) - .1), [0x1f3f9e, 0x2f9fb0]);
+  const T = K.THREE, clay = K.formed(new T.MeshStandardMaterial({ map: grain9(K)[0], bumpMap: grain9(K)[1], bumpScale: 1.2, roughness: .95, side: T.DoubleSide })), P = []; for (let i = 0; i < 5; i++) P.push([-3.2, yf + .3, (i - 2) * .762, K.rnd() * 6, 0, 0, .96, i]); for (let i = 0; i < 5; i++) P.push([-3.9, yf + .3, (i - 2) * .668, K.rnd() * 6, 0, 0, .84, i + 1]); cargo9(K, S.g, pithos9(K), clay, P, [0xd9b991, 0xcfa87c, 0xe0c5a0]);
+  /* (28.12.2026) the ten stand on a low platform, where the hull is wide enough for five side by side; the small jars follow the curve of the hull from foot to shoulder. Before, the outer ones went through the planks */
+  S.deck(-4.27, -2.83, yf + .29); { const w = S.hw(-2.83, yf + .1) - .06, e = new T.Mesh(new T.BoxGeometry(.05, .3, 2 * w), K.plain(0x6e5136, { rough: .95 })); e.position.set(-2.83, yf + .145, 0); e.castShadow = e.receiveShadow = true; S.g.add(e); }
+  const fit9 = (x, y) => Math.min(...[[.045, .02], [.066, .1], [.1, .22], [.133, .33], [.15, .39], [.14, .43]].map(([r, h]) => S.hw(x, y + h * .98) - r - .045));
+  const J = [], G = []; for (let l = 0; J.length < 150 && l < 5; l++) for (let c = 0; c < 6; c++) { const x = -4.5 - c * .262 - (l % 2) * .1, y = yf + .02 + l * .34, w = fit9(x, y) - .07, n = w > 0 ? Math.floor(2 * w / .3) + 1 : 0; for (let i = 0; i < n && J.length < 150; i++) J.push([x, y, (i - (n - 1) / 2) * .3 + ((c + l) % 2 ? .07 : -.07), K.rnd() * 6, (K.rnd() - .5) * .08, (K.rnd() - .5) * .08, .92 + K.rnd() * .12, c < 2 ? 0 : 1 + (i + c) % 2]); } cargo9(K, S.g, canjar9(K), clay, J, [0xc07d55, 0xddd2b8, 0xcfc4a8]);
+  for (let i = 0; i < 175; i++) { const l = Math.floor(i / 45), j = i % 45; G.push([-6.12 - Math.floor(j / 15) * .16, .16 + l * .065, ((j % 15) - 7) * .155 * (l > 2 ? .8 : 1), 0, 0, 0, 1, i * 7 % 11 < 7 ? 0 : 1]); } const gg = new T.CylinderGeometry(.066, .076, .062, 18); cargo9(K, S.g, gg, K.plain(0xffffff, { rough: .22 }), G.filter((q) => Math.abs(q[2]) < Math.min(S.hw(q[0] - .09, q[1] - .03), S.hw(q[0], q[1] - .03)) - .14), [0x1f3f9e, 0x2f9fb0]);
   return J.length;
 }
 /* a diver, 1.78 m tall, swimming along +x: a dark suit, a mask, fins and a tank of air */
@@ -1979,8 +1982,8 @@ export const SCENES = {
       const alpha = (g, f) => { const c = g.attributes.color, q = new Float32Array(c.count * 4); for (let i = 0; i < c.count; i++) { q[i * 4] = c.getX(i); q[i * 4 + 1] = c.getY(i); q[i * 4 + 2] = c.getZ(i); q[i * 4 + 3] = f(g.attributes.position.getX(i), g.attributes.position.getZ(i)); } g.setAttribute('color', new T.BufferAttribute(q, 4)); return g; };
       const sh = new T.Shape(); sh.absarc(0, 0, E, 0, TAU, false); for (const [x, z, r] of holes) { const h = new T.Path(); h.absarc(x, -z, r, 0, TAU, true); sh.holes.push(h); }
       { const Rh = R + .45, hw = EW + .1, ou = 7.18, dl = Math.asin(hw / Rh), s0 = Math.sqrt(Rh * Rh - hw * hw), ux = Math.cos(EA), uy = Math.sin(EA), qx = uy, qy = -ux, at = (al, be) => [ux * al + qx * be, uy * al + qy * be], hp = new T.Path(), B0 = at(s0, -hw), A1 = at(s0, hw), O1 = at(ou, hw), O2 = at(ou, -hw); /* the hole over the building, with a notch for the entrance and its ramp */ hp.moveTo(B0[0], B0[1]); hp.absarc(0, 0, Rh, EA + dl, EA - dl + TAU, false); hp.lineTo(O1[0], O1[1]); hp.lineTo(O2[0], O2[1]); hp.closePath(); sh.holes.push(hp); }
-      const m = ground9(K, 100, 100, 5); m.depthWrite = false; const g1 = alpha(flat(new T.ShapeGeometry(sh, 48)), () => 1), g2 = alpha(flat(new T.RingGeometry(E - .2, E + 18, 72, 1)), (x, z) => 1 - Math.min(1, Math.max(0, (Math.hypot(x, z) - E) / 18)));
-      for (const g of [g1, g2]) { const e = K.mesh(g, m, 0, .015, 0); e.userData.noShadow = 1; e.renderOrder = -8; } }
+      const m = ground9(K, 100, 100, 5), m1 = ground9(K, 100, 100, 5); m.depthWrite = false; /* (28.12.2026) m1, the ground with the holes, hides what lies below it: seen from the side the pits stood on it like bowls */ const g1 = alpha(flat(new T.ShapeGeometry(sh, 48)), () => 1), g2 = alpha(flat(new T.RingGeometry(E - .2, E + 18, 72, 1)), (x, z) => 1 - Math.min(1, Math.max(0, (Math.hypot(x, z) - E) / 18)));
+      for (const g of [g1, g2]) { const e = K.mesh(g, g === g1 ? m1 : m, 0, .015, 0); e.userData.noShadow = 1; e.renderOrder = -8; } }
     /* Building 10: a wall of mud brick, 10 m across inside, half buried */
     arcWall(K, R + .5, .5, -dep, 1.0, EA + Math.asin(EW / (R + .25)), EA - Math.asin(EW / (R + .25)) + TAU, mud(), 0, 0); /* the ring is open for the entrance */
     { /* the entrance: about 3 m wide on the north-east, a footing laid down and a ramp up from the floor to the ground ("en plan incline ou par emmarchement"), with the earth cut away on both sides */
@@ -2292,7 +2295,7 @@ export const SCENES = {
   // "The ship carried 22 coastal sandstone (or beachrock) anchors, and two smaller limestone anchors [...] 16 towards the bow [...] and 8 in the center, at the bottom of the hold"; the ships of the time "have a wide hull, a deck covering a hold, include a
   // central mast on which is mounted a large square sail"; "sailing from the east [...] westward". Assumed: the ship's form, where each thing lay, the crew, the sail. The hold is shown open so that the cargo can be seen. The bow points west.
   uluburun(K) {
-    const T = K.THREE, OFF = .95, S = bronzeShip9(K, { ry: Math.PI, y: OFF, hold: 'open', sail: 'set', len: 15, rail: 1 }), g = S.g, yf = -.45, wl = (x, z) => [-x, -z];
+    const T = K.THREE, OFF = .52, S = bronzeShip9(K, { ry: Math.PI, y: OFF, hold: 'open', sail: 'set', len: 15, rail: 1 }), g = S.g, yf = -.45, wl = (x, z) => [-x, -z];
     S.deck(-5.9, 4.1, yf); /* the floor of the hold */
     const top = ulucopper9(K, S, yf);
     const bu = ulubuns9(K, S, yf);
@@ -3060,8 +3063,8 @@ export const SCENES = {
     { const CX = -2.5, CZ = 2, ER = 24, flat = (g) => { g.rotateX(-Math.PI / 2); const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / 100; uv[i * 2 + 1] = -p.getZ(i) / 100; } g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.computeVertexNormals(); tint9(g, () => .35); return g; };
       const alpha = (g, f) => { const c = g.attributes.color, q = new Float32Array(c.count * 4); for (let i = 0; i < c.count; i++) { q[i * 4] = c.getX(i); q[i * 4 + 1] = c.getY(i); q[i * 4 + 2] = c.getZ(i); q[i * 4 + 3] = f(g.attributes.position.getX(i), g.attributes.position.getZ(i)); } g.setAttribute('color', new T.BufferAttribute(q, 4)); return g; };
       const sh = new T.Shape(); sh.absarc(CX, -CZ, ER, 0, TAU, false); for (const k in P) { const [x, z, r] = P[k], h = new T.Path(); h.absarc(x, -z, r + .04, 0, TAU, true); sh.holes.push(h); }
-      const m = ground9(K, 100, 100, 5); m.depthWrite = false; const g1 = alpha(flat(new T.ShapeGeometry(sh, 48)), () => 1), g2 = alpha(flat(new T.RingGeometry(ER - .2, ER + 14, 72, 1)), (x, z) => 1 - Math.min(1, Math.max(0, (Math.hypot(x, z) - ER) / 14)));
-      g2.translate(CX, 0, CZ); for (const g of [g1, g2]) { const e = K.mesh(g, m, 0, .015, 0); e.userData.noShadow = 1; e.renderOrder = -8; } }
+      const m = ground9(K, 100, 100, 5), m1 = ground9(K, 100, 100, 5); m.depthWrite = false; /* (28.12.2026) m1, the ground with the holes, hides what lies below it: seen from the side the pits stood on it like bowls */ const g1 = alpha(flat(new T.ShapeGeometry(sh, 48)), () => 1), g2 = alpha(flat(new T.RingGeometry(ER - .2, ER + 14, 72, 1)), (x, z) => 1 - Math.min(1, Math.max(0, (Math.hypot(x, z) - ER) / 14)));
+      g2.translate(CX, 0, CZ); for (const g of [g1, g2]) { const e = K.mesh(g, g === g1 ? m1 : m, 0, .015, 0); e.userData.noShadow = 1; e.renderOrder = -8; } }
     const lathe = (x, z, r, depth) => { const pts = [[0, -depth], [r * .84, -depth], [r * .96, -depth * .8], [r + .12, 0.01]]; return K.mesh(new T.LatheGeometry(pts.map((p) => new T.Vector2(p[0], p[1])), 40), earth, x, 0, z); };
     /* F300: the first and most careful structure, steep-sided, 5 m across, a channel at the foot of the wall with posts in it; it burned and is abandoned; the broken side on the west is the way in */
     { const [x, z, r] = P.f300; lathe(x, z, r, 1.3); const chan = K.mesh(new T.RingGeometry(r * .68, r * .84, 44, 1, .45, TAU - .9), K.plain(0x32271d, { rough: 1 }), x, -1.27, z); chan.rotation.x = -Math.PI / 2; chan.rotation.z = Math.PI;
@@ -3075,7 +3078,7 @@ export const SCENES = {
       const flakes = new T.InstancedMesh(new T.TetrahedronGeometry(1, 0), K.plain(0xffffff, { rough: .55 }), 1400), M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), S = new T.Vector3(), C = new T.Color(), E2 = new T.Euler();
       for (let i = 0; i < 1400; i++) { const a = K.rnd() * TAU, r = Math.sqrt(K.rnd()), x = dx + Math.cos(a) * r * 4.1, z = dz + Math.sin(a) * r * 2.8, y = .85 * Math.sqrt(Math.max(0, 1 - (r * r))) + .02, s = .03 + K.rnd() * K.rnd() * .07; M.compose(V.set(x, y, z), Q.setFromEuler(E2.set(K.rnd() * 3, K.rnd() * 6, 0)), S.set(s * 1.6, s * .4, s)); flakes.setMatrixAt(i, M); flakes.setColorAt(i, C.setHex(cm[i % 5])); }
       flakes.frustumCulled = false; K.add(flakes);
-      for (const [x, z, a] of [[-3.2, -4.2, .3], [-2.3, -3.7, 1.2], [-.4, -4.0, 2.2]]) { const m = K.mesh(new T.BoxGeometry(.34, .012, .035), K.plain(0xe0d2b4, { rough: .5 }), x, .03 + .35, z); m.rotation.y = a; } }
+      for (const [x, z, a] of [[-3.2, -4.2, .3], [-2.3, -3.7, 1.2], [-.4, -4.0, 2.2]]) { const m = K.mesh(new T.BoxGeometry(.34, .012, .035), K.plain(0xe0d2b4, { rough: .5 }), x, .03 + .85 * Math.sqrt(Math.max(0, 1 - ((x - dx) / 4.2) ** 2 - ((z - dz) / 2.9) ** 2)), z); m.rotation.y = a; } }
     /* F848: 4.5 m across and 20 cm deep, a channel at the foot of the wall, a flat floor, pits in the middle filled with grinders and pounders */
     { const [x, z, r] = P.f848; lathe(x, z, r, .2); const chan = K.mesh(new T.RingGeometry(r * .68, r * .84, 40), K.plain(0x3a2e22, { rough: 1 }), x, -.185, z); chan.rotation.x = -Math.PI / 2;
       for (let i = 0; i < 14; i++) { const a = K.rnd() * TAU, d = K.rnd() * .8; const m = K.mesh(pebble9(T, .07 + K.rnd() * .06, 1), stone(), x + Math.cos(a) * d, -.15, z + Math.sin(a) * d); m.scale.y = .6; } }
@@ -3102,7 +3105,7 @@ export const SCENES = {
       for (const s of [-1, 1]) { const m = K.mesh(new T.BoxGeometry(.5, .12, .32), stone(0x575450), x + s * 1.0, -1.03, z - .75); m.rotation.y = s * .3; } K.mesh(new T.CircleGeometry(.5, 14), K.plain(0x3a2f26, { rough: 1 }), x, -1.19, z + 1.0).rotation.x = -Math.PI / 2; }
     { const [x, z, r] = P.f541; lathe(x, z, r, .55); }
     /* the people: two chip stone on the dump, one grinds ochre at F840, one at the slabs, one brings stones up from the river */
-    K.person({ at: [-3.6, -4.6], face: 50, clip: 'Sitting' }); K.mesh(pebble9(T, .26, 0), stone(), -3.6, .15, -4.6).scale.set(1.2, .7, 1); K.person({ at: [.8, -3.6], face: -120, clip: 'Sitting', woman: true }); K.mesh(pebble9(T, .26, 0), stone(), .8, .15, -3.6).scale.set(1.2, .7, 1);
+    K.person({ at: [-3.6, -4.6], y: .66, face: 50, clip: 'Sitting' }); K.mesh(pebble9(T, .26, 0), stone(), -3.6, .15, -4.6).scale.set(1.2, .7, 1); K.person({ at: [.8, -3.6], y: .42, face: -120, clip: 'Sitting', woman: true }); K.mesh(pebble9(T, .26, 0), stone(), .8, .15, -3.6).scale.set(1.2, .7, 1);
     K.person({ at: [2.0, 8.3], y: -1.0, face: 100, clip: 'Sitting', woman: true });
     K.person({ at: [-2.8, 2.3], face: 60, woman: true }); K.person({ at: [-13, 14], walk: [[-13, 14], [-7, 4], [-6, 1.5]], speed: .75 });
     K.prop('wicker_basket_01', -3.4, 4.6, 1.1, .5); K.shadow(1, 4, 6, .2);

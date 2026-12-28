@@ -6,18 +6,18 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281515';
-import { buildGlyph } from './before-glyphs.js?v=2612281515'; // film edition: its own copy, with signs of their own for memories that shared one
-import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281515';
-import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281515';
-import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281515'; // work that can stop in the middle
-import './before-scenes-b.js?v=2612281515'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
-import './before-scenes-c.js?v=2612281515'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
-import './before-scenes-f.js?v=2612281515'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
-import { LATER, LATER_ERA } from './before-later.js?v=2612281515'; // memories of the film's own, after the last of the shared story
-import { createLook } from './before-look.js?v=2612281515'; // the line of time, and looking around in a place (28.12.2026)
-import { createCinema } from './before-cinema.js?v=2612281515';
-import { FILM_SOURCES } from './before-sources.js?v=2612281515';
+import { MEMORIES, KINDS, STATUS, ERAS, SEA_NOTE } from '../city/before-data.js?v=2612281539';
+import { buildGlyph } from './before-glyphs.js?v=2612281539'; // film edition: its own copy, with signs of their own for memories that shared one
+import { createKit, PHOTOS9, used9, early9, bare9 } from './before-kit.js?v=2612281539';
+import { SCENES, make9, samples9 } from './before-scenes.js?v=2612281539';
+import { STOPS9, add9, slice9 } from './before-steps.js?v=2612281539'; // work that can stop in the middle
+import './before-scenes-b.js?v=2612281539'; // Lapethos, Marion, Soloi, Chytroi (second file of scenes)
+import './before-scenes-c.js?v=2612281539'; // film edition (26.12.2026): the towns of the kings in their great days (third file of scenes)
+import './before-scenes-f.js?v=2612281539'; // film edition (27.12.2026): Idalion, the hill of Athena (sixth file of scenes)
+import { LATER, LATER_ERA } from './before-later.js?v=2612281539'; // memories of the film's own, after the last of the shared story
+import { createLook } from './before-look.js?v=2612281539'; // the line of time, and looking around in a place (28.12.2026)
+import { createCinema } from './before-cinema.js?v=2612281539';
+import { FILM_SOURCES } from './before-sources.js?v=2612281539';
 
 const Q0 = new URLSearchParams(location.search);
 ERAS.push(LATER_ERA); MEMORIES.push(...LATER); /* film edition (26.12.2026): the towns of the kings in their great days follow the list of the ten kings */
@@ -89,7 +89,7 @@ const FILM_SCENES = {
   aetokremnos: { scene: 'aetokremnos', near: { 1: [0, -1.5, 19, 32, 45, 43.3, 0, [0, 1, 3]], 2: [2, -1.5, 34, 20, 95, 43.6, 0, [1, 2]] } },
   asprokremnos: { scene: 'asprokremnos', near: { 1: [1, 4, 24, 40, -16, .2, 1, [2, 0, 3]], 2: [.95, 1.74, 1.02, 42, 6, .0, 1, [1]] } },
   strongholds: { scene: 'maa', near: { 0: [80, -80, 460, 30, 326, 6, 0, [0, 1, 2, 6]], 1: [20, -40, 170, 30, 236, 6, 0, []], 2: [20, 0, 720, 32, 18, 0, 0, [4, 1, 2, 3]] }, by: { 2: ['pyla', 1] } },
-  uluburun: { scene: 'uluburun', by: { 2: ['gelidonya', 1] }, near: { 0: [0, 0, 36, 17, 52, 2.5, 0, [3]], 1: [1.35, -.4, 15, 40, 38, 1.35, 0, [0, 1, 4]], 2: [.5, .8, 8.5, 22, 0, -26.5, 0, [0, 1, 2]] } },
+  uluburun: { scene: 'uluburun', by: { 2: ['gelidonya', 1] }, near: { 0: [0, 0, 36, 17, 52, 2.1, 0, [3]], 1: [1.35, -.4, 15, 40, 38, .92, 0, [0, 1, 4]], 2: [.5, .8, 8.5, 22, 0, -26.5, 0, [0, 1, 2]] } },
   hittites: { scene: 'hittiteships', near: { 2: [0, 0, 105, 19, 0, 4.5, 0, [0, 1]] } },
   collapse: { scene: 'enkomifall', by: { 3: ['ugarit', 1], 4: ['medinet', 0] }, near: { 0: [-12, 6, 32, 21, 12, 1.5, 0, [0, 1]], 3: [-112, 0, 68, 9, -90, 7, 0, [0]], 4: [0, -3, 15.5, 5, 0, 5.1, 0, [1, 2, 3]] } },
   vounous: { scene: 'vounous', near: { 0: [-60, -105, 2300, 12, 165, [20], 0, [0, 1, 3, 4]], 1: [.0, -.025, .69, 40, 209, 2.67, 0, [0, 2, 3, 6]], 2: [.01, .045, .63, 33, 352, 2.675, 0, [1, 4, 5]] }, by: { 0: ['vounouscem', 0] } },
@@ -160,8 +160,8 @@ for (const m of MEMORIES) { const f = FILM_TEXT[m.id]; if (f) for (const k in f)
 // film edition (24.12.2026, owner: "I would like kids and people seeing this film to understand the scale of these villages"): sentences of the film's own, put in after a
 // sentence of the shared story: { memory: [after which sentence, text, view as in FILM_SCENES, [scene, place]] }. Put in last, so that all numbers above mean the shared story.
 const FILM_STEPS = {
-  uluburun: [[1, 'Each ingot weighs about 24 kg, as much as a child of eight. They lie in four rows across the ship, up to eleven layers deep, and overlap like roof tiles.', [-3.9, -.2, 3.7, 38, 74, 1.3, 0, [2]], null, 'The ship of Uluburun', 'About 1320 BC'],
-    [1, 'Behind the copper stand ten large jars from Cyprus, some of them packed with bowls and jugs for sale, and about 150 jars from the Levant, most of them full of resin.', [4.35, .1, 6.3, 42, 62, 1.2, 0, [1, 5]], null, 'The ship of Uluburun', 'About 1320 BC'],
+  uluburun: [[1, 'Each ingot weighs about 24 kg, as much as a child of eight. They lie in four rows across the ship, up to eleven layers deep, and overlap like roof tiles.', [-3.9, -.2, 3.7, 38, 74, .87, 0, [2]], null, 'The ship of Uluburun', 'About 1320 BC'],
+    [1, 'Behind the copper stand ten large jars from Cyprus, some of them packed with bowls and jugs for sale, and about 150 jars from the Levant, most of them full of resin.', [4.35, .1, 6.3, 42, 62, .87, 0, [1, 5]], null, 'The ship of Uluburun', 'About 1320 BC'],
     [1, 'In 1982 a sponge diver sees ingots on the sea floor. The ship lies 44 to 52 m down, on a steep rocky slope. The ingots still lie in their four rows, and jars and anchors are scattered round them.', [.9, -.5, 13, 36, 350, -48.0, 0, [0, 1, 2]], ['uluburunfloor', 0], 'Uluburun, under the sea', 'About 1320 BC']],
   crosses: [2, 'Copper will make the island rich.', [-.01, .02, 1.1, 38, -25, .07, 0, [0]], ['erimichisel', 1], 'Erimi'],
   walls: [[0, 'A town wall is as high as a house of two floors and as thick as a small room is wide. At Idalion the wall of the lower town is 4.25 m thick, with a bastion 8.25 m across, and on the west terrace it still stands 7.8 m high.', [-38, -4, 48, 11, 180, [4], 0, [0, 1, 2, 3]], ['citywall', 1], 'Idalion', 'The walls of the kingdoms'],
@@ -996,8 +996,10 @@ function fillCard(m) {
 function paint9() { const m = MEMORIES[mi], st = m.steps[si];
   if (closeup) { closeup.cutOn = !!st.cut; closeup.lab9 = st.lab9 || null; }
   { const nt9 = closeup && closeup.id === m.id && closeup.S.note; const own9 = st.cam.near && nt9 && nt9.say ? nt9.say[m.id + ' ' + si] : ''; m.sceneRec = st.cam.near && nt9 ? short9(own9 || (nt9.say && nt9.say[m.id]) || nt9.bar || nt9.recorded) : ''; m.sceneRecOwn = !!own9; /* (26.12.2026) only a line written for this very sentence is headed 'In this picture'; what is recorded of the whole place is headed 'Recorded here' (it stood under 'In this picture' beside pictures of one detail) */ } /* a scene may say what is recorded of one memory, or of one sentence of it (note.say) */ /* 'In this picture' stood over the map too, and ran to three lines */
-  const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; });
+  const spans = $('card').querySelectorAll('.c-steps span'), bars = $('card').querySelectorAll('.c-bars b'); spans.forEach((x, k) => x.classList.toggle('on', k === si)); bars.forEach((b, k) => { b.style.width = k < si ? '100%' : '0'; }); see9();
 }
+// the card of the paused film shows five lines at most: the sentence that is told stands in their middle, the others are reached by scrolling (28.12.2026)
+function see9() { if (mi < 0) return; const b = $('card').querySelector('.c-steps'), o = b.querySelector('span.on'); if (o && b.clientHeight) { const h = parseFloat(getComputedStyle(b).lineHeight) || 21; b.scrollTop = Math.ceil(Math.round((o.offsetTop - Math.max(0, (b.clientHeight - o.offsetHeight) / 2)) / h) * h); } }
 function sun9(st, v9) {
   if (closeup) { const R9 = (closeup.S.shadowR || 75) / 1000, nr9 = !!st.cam.near; sunFit.x = nr9 ? v9.x : closeup.fx; sunFit.z = nr9 ? v9.z : closeup.fz; sunFit.r = nr9 ? clamp(v9.dist * 1.3, .045, R9) : R9; sunFit.y = !nr9 ? 0 : closeup.S.yAt ? closeup.S.yAt(st.cam.near[0], st.cam.near[1]) / 1000 : Math.max(0, (+st.cam.look || 0) - (closeup.S.lift || 0)) / 1000; /* (24.12.2026) a summit 88 m up lay outside the box of the sun at the foot of its hill: nothing on it threw a shadow */ sunFit.own = closeup; }
 }
@@ -1045,7 +1047,7 @@ const short9 = (t) => { let o = ''; for (const c of (t || '').split(/;\s+/)) { i
 const subOf = () => { const m = MEMORIES[mi], st = m.steps[si]; return { text: st.text, kick: (st.kick ? st.kick : m.where ? m.where[0] : m.places && m.places[0] ? m.places[0].name : '') + (st.when && st.when !== m.when ? '  \u00b7  ' + st.when : ''), /* a sentence that tells of another time says when */ long: stepDur >= 9 ? stepDur / RATE : 0, own: !!st.own }; };
 function next() { const m = MEMORIES[mi]; if (si < m.steps.length - 1) go(mi, si + 1); else if (mi < MEMORIES.length - 1) go(mi + 1, 0); else toNicosia(); }
 function prev() { if (si > 0) go(mi, si - 1); else if (mi > 0) go(mi - 1, MEMORIES[mi - 1].steps.length - 1); }
-function setPlaying(p) { if (p && look && look.on) look.off(); playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; }
+function setPlaying(p) { if (p && look && look.on) look.off(); playing = p; if (cine) { cine.playing(p); if (p && mi >= 0) { cine.pass(MEMORIES[mi]); cineArr = true; cineWait = Math.max(waitCam, 2.6); } } const b = $('play'); b.classList.toggle('on', p); b.querySelector('.ic').innerHTML = p ? '&#10074;&#10074;' : '&#9654;'; b.querySelector('.tx').textContent = p ? 'Pause' : 'Play'; if (!p) for (const t of [30, 500]) setTimeout(see9, t); }
 function stepStory(dt) {
   if (mi < 0) return; const bar = $('card').querySelectorAll('.c-bars b')[si];
   if (waitCam > 0) { waitCam -= dt; cineWait -= dt; if (subAt && waitCam <= subAt) { subAt = 0; if (cine && cine.on && !cineArr) cine.step(subOf()); } return; }
@@ -1161,7 +1163,7 @@ function bindSound() {
 
 async function start() {
   status('Reading the relief of the island', .08);
-  META = await (await fetch('data/cyprus_relief.json?v=2612281515')).json(); status('Reading the sea floor', .25);
+  META = await (await fetch('data/cyprus_relief.json?v=2612281539')).json(); status('Reading the sea floor', .25);
   const buf = await (await fetch('data/cyprus_relief.bin?v=' + META.built)).arrayBuffer(), I = META.island, R = META.region;
   if (buf.byteLength < (I.w * I.h + R.w * R.h) * 2) throw new Error('The relief file is incomplete.');
   HI = new Int16Array(buf, 0, I.w * I.h); HR = new Int16Array(buf, I.w * I.h * 2, R.w * R.h);
